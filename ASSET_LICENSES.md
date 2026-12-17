@@ -10,7 +10,8 @@ First produced 17 December 2026 during Banao Express. No earlier custom assets, 
 |Rickshaws and background cars|Original procedural meshes in scripts/traffic.gd|Simplified models for the prototype.|
 |Engine and feedback sounds|Original waveforms generated in scripts/sound.gd|Synthesized effects. No recordings or samples acquired.|
 |Godot 4.8 Standard and templates, default UI font and bundled libraries|[Godot contributors](https://godotengine.org/download/archive/4.8-stable/) • obtained 17 December 2026, unmodified|MIT engine permits commercial use and redistribution with notice. Bundled component terms and credits are included in NOTICES.txt generated from the engine at packaging.|
+|Noto Nastaliq Urdu font|[The Noto Project Authors](https://github.com/google/fonts/tree/main/ofl/notonastaliqurdu), copyright 2022. Acquired 18 December 2026. Original variable font, filename simplified, no font modifications.|SIL Open Font License 1.1. Commercial use and bundling permitted with the copyright and license in assets/fonts/OFL.txt and distribution packages. No standalone sale.|
 
-There are no licensed external art imports to modify. The generated files above may be distributed with the owner's build. No separate public reuse license is granted for project originals by this register. Engine and third-party terms remain in effect.
+Original generated files accompany the owner's build. No separate public reuse license is granted for project originals by this register. Engine and third-party terms remain in effect.
 
 The package builder calls tools/notices.gd to retain the complete engine copyright and component notices. See [Godot licensing](https://godotengine.org/license/).

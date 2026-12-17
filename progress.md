@@ -102,3 +102,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 17 Dec 23:58 PKT · 4 Parking · scripts/hud.gd previews both edges along the steered path, warns at static obstructions and respects the assist toggle. scripts/main.gd fits the trolley route above the unload button after Chrome screenshot showed the rear covered. Headless start passed, Web retest underway.
 
 - 18 Dec 00:01 PKT · 3/5 · art.gd single-pass Web lighting. Same Chrome career QA now 12.58s first playable frames vs 55.90s before on Intel UHD. Windows remains on StandardMaterial. 32.4–50.4 FPS sampled. Paid once and reloaded balance. Wedding run on preceding lighting revision passed in 24.46s to first frames. Fixed ground fade and visually checked street colour. Fresh-cache timings vary.
+
+- 18 Dec 00:02 PKT · 3 Art and QA · Original gate panels, licensed Noto Nastaliq Urdu signs and shared guest/planter geometry. Verified rendered welcome and 90 s traffic regression. Short offscreen capture reported two audio objects on immediate exit. Keep shutdown warning under review. Include OFL notice in both packages.

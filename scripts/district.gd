@@ -6,6 +6,7 @@ const COURT = Rect2(-19,-179,38,29)
 const SIDE = [-144,-72,0,72,144]
 var blocks = []
 var props = []
+var guests = [Vector2(-9.6,-157),Vector2(-9.9,-158.3),Vector2(9.63,-161.7),Vector2(-9.75,-166),Vector2(9.68,-169.6),Vector2(-9.65,-172.8),Vector2(9.44,-174.3),Vector2(9.78,-175.6),Vector2(-9.75,-174.1)]
 var edges = []
 var points = []
 
@@ -19,6 +20,11 @@ func _init():
 	for x in [-13,13]:
 		for z in [-174,-167,-160]:
 			props.append(Rect2(x-2.35,z-1.02,4.7,2.04))
+	for p in guests:
+		edges.append(Rect2(p-Vector2.ONE*0.415,Vector2.ONE*0.83))
+	for side in [-1,1]:
+		for j in range(4):
+			edges.append(Rect2(side*16.7-0.64,-155.64-j*6,1.28,1.28))
 	for x in SIDE:
 		for z in SIDE:
 			points.append(Vector2(x,z))

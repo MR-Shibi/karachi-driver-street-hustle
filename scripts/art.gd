@@ -131,6 +131,13 @@ func label3(node,title,p,angle,size,col=WHITE):
 	node.add_child(sign)
 	return sign
 
+func urdu(title,p,a,size):
+	var sign=label3(self,title,p,a,size)
+	sign.font=preload("res://assets/fonts/NotoNastaliqUrdu.ttf")
+	sign.outline_size=0
+	sign.language="ur"
+	return sign
+
 func plank(a,b,width,col):
 	var y=(b-a).normalized()
 	var x=y.cross(Vector3.FORWARD)
@@ -183,6 +190,9 @@ func block(r):
 			if absf(p.x)<86 and absf(p.z)<154 and i%2==0:
 				var store=["GUL • FABRICS","BOMBAY BAKERS","NAZ  OPTICS","CHAI   &   PARATHA","SADDAR   MOTORS","KARACHI   MART","SALIM   TYRES","ROSHAN  STUDIO"][rng.randi_range(0,7)]
 				label3(self,store,p-f*1.21+Vector3.UP*3.27,a,0.55)
+			elif i%2==1 and absf(p.x)<85 and absf(p.z)<135:
+				var urdu_store=["کراچی بازار","چائے خانہ","شیرمال ہاؤس","کپڑے کی دکان","پھول والے"][posmod(int(base.x+base.y)+side+i,5)]
+				urdu(urdu_store,p-f*1.21+Vector3.UP*3.32,a,0.505)
 		var plant = mid+right*23-f*1.65
 		palm(plant.x,plant.z,rng.randf_range(5.0,8.0))
 		var lamp=mid-right*16-f*0.52
@@ -225,7 +235,7 @@ func district(map):
 	piece(self,Vector3(0,-0.16,0),Vector3(400,0.3,400),"50515c")
 	for r in map.blocks:
 		block(r)
-	for r in map.edges:
+	for r in map.edges.slice(0,6):
 		var mid=r.get_center()
 		piece(self,Vector3(mid.x,1,mid.y),Vector3(r.size.x,2,r.size.y),"bd9275")
 		for i in range(14):
@@ -264,11 +274,10 @@ func district(map):
 		for side in [-1,1]:
 			piece(self,Vector3(center.x+side*1.5,0.33,center.y),Vector3(0.66,0.66,2.08),INK,Vector3(PI/2,0,0),tube)
 	bake()
-	for i in range(9):
-		var pos=Vector3(-10,0,0) if i%2==0 else Vector3(10,0,0)
-		pos.z = -157-rng.randf_range(0,17)
+	for i in range(map.guests.size()):
+		var pos=Vector3(map.guests[i].x,0,map.guests[i].y)
 		var guest=human(["b44449","166c65","a14c76","d89240"][i%4])
-		guest.position=pos+Vector3(signf(pos.x)*rng.randf_range(0.0,0.45),0,0)
+		guest.position=pos
 		guest.rotation.y=-signf(pos.x)*1.57
 
 func venue():
@@ -299,7 +308,21 @@ func venue():
 				plank(p,Vector3(i+1,5.8+2.2*pow((i+1)/18.0,2),z),0.04,INK)
 			piece(self,p,Vector3(0.19,0.27,0.19),"ffe497",Vector3.ZERO,ball)
 	label3(self,"R O S E    M A R Q U E E",Vector3(0,8.95,-178.55),0,1.04,"703439")
-	label3(self,"MEHNDI    •    WELCOME",Vector3(0,4.5,-178.1),0,0.42)
+	urdu("خوش آمدید",Vector3(0,5.27,-178.1),0,1.07)
+	label3(self,"MEHNDI    •    WELCOME",Vector3(0,3.66,-178.1),0,0.39)
+	for side in [-1,1]:
+		for x in [6.8,11.5]:
+			piece(self,Vector3(x*side,3.65,-178.89),Vector3(2.24,5.65,0.13),"924349")
+			piece(self,Vector3(x*side,6.58,-178.64),Vector3(2.82,0.19,0.49),BRASS)
+			for j in range(5):
+				piece(self,Vector3(x*side,1.5+j*1.07,-178.72),Vector3(0.49,0.49,0.11),"ffce70",Vector3(0,0,0.785))
+		for j in range(6):
+			var x=side*(4.75+j*1.57)
+			piece(self,Vector3(x,8.0,-178.56),Vector3(0.81,0.63,0.9),"df434d",Vector3.ZERO,ball)
+			piece(self,Vector3(x+side*0.65,7.8,-178.53),Vector3(0.72,0.59,0.96),"ffb136",Vector3.ZERO,ball)
+		for i in range(4):
+			piece(self,Vector3(side*16.7,0.16,-155-i*6),Vector3(1.25,0.3,1.26),"9c503c")
+			piece(self,Vector3(side*16.7,0.75,-155-i*6),Vector3(1.31,1.25,1.32),"558153",Vector3.ZERO,ball)
 
 func human(col):
 	var body=part(self)
@@ -356,7 +379,7 @@ func car(i):
 	var rear=l/2.0- [0.24,0.92,0.12][i]
 	var roof=part(root)
 	roof.name="Shell"
-	var shade=piece(root,Vector3(0,0.024,0),Vector3(w*1.09,0.007,l*1.045),"353039",Vector3.ZERO,tube)
+	var shade=piece(root,Vector3(0,0.024,0),Vector3(w*1.24,0.007,l*1.075),"37333a",Vector3.ZERO,tube)
 	shadowless(shade)
 	var wheels=[]
 	var lamps=[]

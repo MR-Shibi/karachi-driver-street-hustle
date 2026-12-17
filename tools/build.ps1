@@ -17,6 +17,7 @@ $folder = "build/$tag"
 New-Item -ItemType Directory -Force -Path "$folder/web" | Out-Null
 & $Godot --headless -s tools/notices.gd -- "$folder/NOTICES.txt"
 if ($LASTEXITCODE -ne 0 -or !(Test-Path "$folder/NOTICES.txt")) { throw "Notice generation failed" }
+Get-Content "assets/fonts/OFL.txt" -Raw -Encoding UTF8 | Add-Content "$folder/NOTICES.txt" -Encoding UTF8
 Invoke-GodotBuild --export-release Web "$folder/web/index.html"
 foreach($ext in 'html','js','wasm','pck') {
     if (!(Test-Path "$folder/web/index.$ext")) { throw "Missing $ext" }
