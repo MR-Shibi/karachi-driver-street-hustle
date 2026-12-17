@@ -1,0 +1,64 @@
+# Build, verify and release
+
+## Prerequisites
+
+Use Godot 4.8 Standard with exact matching Web and Windows templates. The runtime needs WebAssembly and WebGL 2. Install no editor to play a finished build. The source project uses GDScript, GL Compatibility, a 60 Hz simulation and single-threaded Web exports. PowerShell 7 and Git are used for packaging. Node.js with Playwright and installed Chrome and Edge are optional test dependencies.
+
+## Build from the project root
+
+```powershell
+./tools/build.ps1 -Godot godot -Windows
+```
+
+The script imports resources, generates engine and dependency notices, exports both formats and prints checksums. It puts outputs in a build subfolder named after the Git revision. Builds from a working tree with changes receive a dev suffix. A source archive without Git metadata is labeled local. Omit -Windows for a browser-only export. On Windows, use the console executable of the Godot editor for automated builds.
+
+## Local QA
+
+```powershell
+godot --headless --import
+godot --headless -s tests/economy.gd
+godot --headless -s tests/driving.gd
+godot --headless -s tests/traffic.gd
+godot --headless -s tests/scene.gd
+godot --headless -s tests/career_flow.gd
+godot --headless -s tests/clearance.gd
+godot --headless -s tests/focus.gd
+godot --headless -s tests/loops.gd
+godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800
+godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 90 interrupt
+godot --headless --max-fps 60 -s tests/soak.gd -- 90 interrupt
+```
+
+Keep the native test focused. An operating system focus loss intentionally pauses the game and clears held controls. The separate interrupt mode simulates a pause at second 37 of each 45-second cycle, explicitly resumes and presses the accelerator again. Use a whole number of cycles in that mode. Both modes still require results by second 40.
+
+Unzip the browser package into a new empty directory. Check that index.html, JS, PCK, WASM, worklets, BUILD.txt and NOTICES.txt are present at the root. Serve that folder over HTTP with WebAssembly MIME support. Opening index.html by double-click is unsupported. Use the included Node.js server from the project root with the path to the extracted Web directory.
+
+```powershell
+node tools/preview.cjs EXTRACTED 8096
+```
+
+Open [the local preview](http://127.0.0.1:8096/). The server binds to this PC only. Press Ctrl+C to close it. Use --one-hour after the port to close automatically. If using Python instead, run this from the extracted Web folder.
+
+```powershell
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+With Python, open [the local page](http://127.0.0.1:8080/). A changed origin or port uses separate site storage. For automated verification run these commands from the project root, replacing EXTRACTED with that folder's path.
+
+```powershell
+node tests/web.cjs EXTRACTED career chrome
+node tests/web.cjs EXTRACTED wedding chrome
+node tests/web.cjs EXTRACTED family chrome
+node tests/web.cjs EXTRACTED controls msedge
+node tests/web.cjs EXTRACTED touch msedge
+```
+
+These tests create disposable browser contexts. A #qa fragment enables local state logs for assertions. No remote analytics are sent. For the Windows package, extract the full archive and keep the .exe and .pck together.
+
+## Publication checklist
+
+1. Record the approved commit, ZIP checksum and build ID. Confirm separate owner authorization before hosting.
+2. On itch.io use HTML game, browser play, a responsive 16:9 viewport with fullscreen, click to start, and public visibility only when authorized. Upload the complete Web ZIP with index.html at its root.
+3. Verify the actual public link signed out with a cold cache in Chrome and Edge, including iframe focus, audio after interaction, network errors, full career, wedding, replay, fullscreen, storage and mobile. Test on a physical phone if available. Identify any unverified device explicitly.
+4. Use a second browser profile and compare the build ID. If the game needs repair, reproduce locally and retest the exact replacement within approved publication scope.
+5. Keep the Banao submission text offline. A complete saved draft can auto-submit at the deadline. Obtain separate explicit authorization before saving or submitting. Keep the public game available through results.
