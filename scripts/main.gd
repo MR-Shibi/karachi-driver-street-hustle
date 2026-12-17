@@ -417,6 +417,7 @@ func use():
 				page="blocked"
 				camera_mode=2
 				cross.visible=result.has("point")
+				cross.rotation.x=-PI/2
 				if cross.visible:
 					cross.position=Vector3(result.point.x,2.7,result.point.y)
 				return
@@ -536,9 +537,17 @@ func update_camera(dt,snap=false):
 			camera.look_at(camera.position+forward-Vector3.UP*0.115)
 			camera.fov=78
 		2:
+			var altitude=15.0
 			if c.stage in ["trolley","doors"]:
-				center=center.lerp(Vector3(0,0,-177),0.5)
-			camera.position=center+Vector3(0,22 if c.stage in ["trolley","doors"] else 15,0.01)
+				# Fit the complete trolley path in the portion above the action button.
+				var extents=Rect2(m.pos,Vector2.ZERO)
+				for pt in trail:
+					extents=extents.expand(pt)
+				for pt in m.footprint():
+					extents=extents.expand(pt)
+				altitude=maxf(18,maxf(extents.size.y+4,extents.size.x*0.7+5)*1.25)
+				center=Vector3(extents.get_center().x,0,extents.get_center().y+0.5)
+			camera.position=center+Vector3(0,altitude,0.01)
 			camera.look_at(center,Vector3.FORWARD)
 		3:
 			camera.position=center-forward*(m.SIZE[m.model].y/2+0.13)+Vector3.UP*1.19

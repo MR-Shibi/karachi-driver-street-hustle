@@ -97,8 +97,9 @@ func _draw():
 				modal(c)
 	if g.note_life>0:
 		var tw=mini(1030,int(font.get_string_size(g.note,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+68))
-		panel((W-tw)/2,H-183,tw,55,OIL,24)
-		txt((W-tw)/2,H-148,g.note,20,AMBER,false,tw,HORIZONTAL_ALIGNMENT_CENTER)
+		var y=H-163 if g.page=="" else H-86
+		panel((W-tw)/2,y,tw,49,OIL,22)
+		txt((W-tw)/2,y+31,g.note,20,AMBER,false,tw,HORIZONTAL_ALIGNMENT_CENTER)
 	if c.issue!="":
 		txt(10,H-6,c.issue,15,RED,true)
 
@@ -144,7 +145,8 @@ func mini_map(x,y,extent,zoom,focus,c):
 			var sel=g.goal==i
 			dot(point,9 if sel else 4,AMBER if sel else MUTED)
 			if extent>350:
-				txt(clampf(point.x-31,x+2,end.x-104),point.y-11,c.NAMES[i],14,AMBER if sel else PAPER,true)
+				var dx=[-96,-55,14,-87,-93,-55,-35,-66,14,14][i]
+				txt(clampf(point.x+dx,x+2,end.x-104),point.y-10,c.NAMES[i],14,AMBER if sel else PAPER,true)
 	if g.goal>=0:
 		dot(last.clamp(bounds.position,end),8,AMBER)
 	var p=center+(g.m.pos-focus)*zoom
@@ -153,7 +155,50 @@ func mini_map(x,y,extent,zoom,focus,c):
 	draw_colored_polygon(PackedVector2Array([p+f*14,p-f*10+r*10,p-f*6,p-f*10-r*10]),PAPER)
 	txt(x+12,y+23,"N",15,MINT,true)
 
+func guides():
+	if not g.home.options.assist or g.c.stage in ["doors","trolley"]:
+		return
+	var m=g.m
+	if absf(m.speed)>4.5 or (g.camera_mode not in [2,3] and m.gear>0 and g.c.stage not in ["park","van"]):
+		return
+	var direction=-1 if g.camera_mode==3 else m.gear
+	var size_m=m.SIZE[m.model]
+	var f=Vector2.UP.rotated(m.yaw)
+	var axle=m.pos-f*(m.BASE[m.model]*0.5)
+	var yaw=m.yaw
+	var step=direction*0.25
+	var turn=tan(m.steer)*step/m.BASE[m.model]
+	var extras=[g.parked] if g.c.stage=="van" else []
+	var prev=[]
+	var distance=0.
+	for k in range(25):
+		var front=Vector2.UP.rotated(yaw)
+		var p=axle+front*m.BASE[m.model]*0.5
+		var corners=g.map.box(p,yaw,size_m)
+		var blocked=g.map.blocked(corners,p,extras)
+		var pair=[]
+		for j in [0,1]:
+			var corner=corners[j if direction>0 else 3-j]
+			var world_point=Vector3(corner.x,0.11,corner.y)
+			if not g.camera.is_position_behind(world_point):
+				pair.append(g.camera.unproject_position(world_point)/scale_ui)
+		if pair.size()==2 and prev.size()==2 and k>1:
+			for j in [0,1]:
+				draw_line(prev[j],pair[j],RED if blocked else Color("72facecc"),3,true)
+			if blocked or k in [8,16,24]:
+				draw_line(pair[0],pair[1],RED if blocked else Color("8affd783"),4 if blocked else 2,true)
+		if blocked:
+			if k<12:
+				panel(W/2-114,125,228,38,OIL,12)
+				txt(W/2-114,151,"Obstacle  •  ~%.1f m"%distance,18,RED,true,228,HORIZONTAL_ALIGNMENT_CENTER)
+			break
+		prev=pair
+		axle+=Vector2.UP.rotated(yaw+turn*0.5)*step
+		yaw+=turn
+		distance+=0.25
+
 func hud(c):
+	guides()
 	var touch=g.touch()
 	var obj=g.objective()
 	panel(26,23,545,95,CARD,16)
@@ -175,7 +220,7 @@ func hud(c):
 	button(25,y-57 if not touch else y+100,210,47,["Chase","Cockpit","Overhead","Rear"][g.camera_mode]+"    C","camera",4,17)
 	var act=g.context()
 	if act!="":
-		button(W/2-185,H-98,370,58,act+"   E","use",1,22)
+		button(W/2-185,H-98,370,58,act+("" if touch else "   E"),"use",1,22)
 	elif not touch:
 		panel(W/2-332,H-77,664,48,Color("101f29e9"),24)
 		txt(W/2-332,H-46,"WASD  Drive    ·    R  Reverse    ·    Space  Stop    ·    P  Phone    ·    Esc  Pause",16,PAPER,true,664,HORIZONTAL_ALIGNMENT_CENTER)
@@ -185,7 +230,8 @@ func hud(c):
 		button(W-287,H-143,117,115,"Brake","brake",4,23)
 		button(W-154,H-165,129,137,"Go","gas",2,25)
 	if g.practice:
-		txt(38,144,"PRACTICE   •   No career credits",16,AMBER,true)
+		panel(25,126,310,33,CARD,10)
+		txt(38,149,"PRACTICE   •   No career credits",16,AMBER,true)
 
 func phone(c):
 	var wide=g.page=="map"
@@ -349,7 +395,7 @@ func modal(c):
 		if wedding:
 			layouts(x,y+172,g.before_car,g.before_van,[],"FIRST ATTEMPT")
 			layouts(x+288,y+172,g.parked,g.m.footprint(),g.trail,"DELIVERY")
-			txt(x,y+373,"Gold car   /   Ivory van   /   Mint trolley path",17,MUTED)
+			txt(x,y+373,"Gold car   /   Ivory van   /   Mint trolley path    •    %.1f m"%((g.trail.size()-1)*0.5),17,MUTED)
 			txt(x,y+412,"Earlier   •   "+g.first_issue if g.first_issue!="" else "The doors and trolley had a clear path.",18)
 			button(x,y+446,256,55,"Swap roles","practice")
 			button(x+270,y+446,283,55,"Replay wedding","practice")
