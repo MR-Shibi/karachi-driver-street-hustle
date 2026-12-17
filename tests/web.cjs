@@ -19,6 +19,30 @@ server.listen(0,'127.0.0.1',async()=>{
  try{
  b=await chromium.launch({channel,headless:true,args:['--enable-webgl']});
  page=await b.newPage({viewport:{width:1280*factor,height:720*factor},hasTouch:mobile});
+ if(mode==='controls'){
+   await page.addInitScript(()=>{
+     // Passively monitor audio samples sent to the local Web Audio destination.
+     const meters=[];
+     const connect=AudioNode.prototype.connect;
+     AudioNode.prototype.connect=function(...args){
+       if(args[0]===this.context.destination){
+         const meter=this.context.createAnalyser();
+         connect.call(this,meter);
+         meters.push(meter);
+       }
+       return connect.apply(this,args);
+     };
+     window.readPeak=()=>Math.max(0,...meters.map(m=>{
+       const values=new Float32Array(m.fftSize);
+       m.getFloatTimeDomainData(values);
+       return Math.max(...values.map(Math.abs));
+     }));
+     // Simulate a host fullscreen button clicked by a player.
+     window.addEventListener('keydown',e=>{
+       if(e.key==='F8')document.documentElement.requestFullscreen();
+     });
+   });
+ }
  page.on('console',m=>{
   const t=m.text();
   if(m.type()==='error')errors.push(t);
@@ -66,15 +90,65 @@ server.listen(0,'127.0.0.1',async()=>{
   return ext?ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Unreported';
  }));
  await shot('title');
- if(mode==='wedding'){
-   await click(205,563);await state('','drive');await shot('venue');
+ if(mode==='controls'){
+   await click(315,632);await state('settings');await shot('settings');
+   await click(551,189);await click(551,344);
+   await wait(()=>v[12]===true,'touch enabled');
+   await click(655,608);await state('menu');
+   await key('Enter');await state('','idle');await shot('touch-enabled');
+   await key('F8');
+   await page.waitForFunction(()=>document.fullscreenElement!==null,null,{timeout:5000});
+   await page.evaluate(()=>document.exitFullscreen());
+   await key('Escape');await state('pause');await click(500,305);await state('settings');
+   await click(550,189);await click(550,345);await click(655,608);await state('pause');
+   await key('Escape');await state('','idle');
+   await key('e');await state('garage');await shot('garage');
+   await key('Escape');await state('','idle');
+   await key('r');await page.keyboard.down('w');
+   await wait(()=>v[4]<-1.2,'reverse');await page.keyboard.up('w');await page.keyboard.down('Space');
+   await wait(()=>Math.abs(v[4])<0.05,'handbrake');await page.keyboard.up('Space');
+   await key('f');await key('v');await shot('overhead');
+   await page.keyboard.down('a');await page.keyboard.down('w');
+   await wait(()=>Math.abs(v[5])>0.12,'steer',5000);
+   await page.keyboard.up('w');await page.keyboard.up('a');await page.keyboard.down('s');
+   await wait(()=>Math.abs(v[4])<0.05,'brake');await page.keyboard.up('s');
+   await page.waitForTimeout(600);
+   const peak=await page.evaluate(()=>window.readPeak());
+   console.log('Audio peak',peak,'heading',v[5]);
+   if(peak===0)throw Error('silent engine');
+   await key('Tab');await state('pause');await click(585,450);await state('menu');
+   await click(130,638);await state('help');await shot('help');await key('Escape');await state('menu');
+ }else if(mode==='wedding'||mode==='family'){
+   if(mode==='family'){
+     await key('Enter');await state('','idle');
+     await key('p');await state('phone');
+     await click(735,150);await wait(()=>v[10],'online');
+     await click(626,459);await state('fare','offer');await shot('wedding-offer');
+     if(v[11]!==600)throw Error('expected family request');
+     await click(540,433);await state('','pickup');
+     await drive(35,6.2);await key('e');await state('','drive');
+     await page.waitForTimeout(1400);
+   }else{
+     await click(205,563);await state('','drive');
+   }
+   await shot('venue');
    await drive(-151,6.2);await key('e');await state('','park');
    await page.waitForTimeout(1400);await drive(-165,6.2);await key('e');await state('handoff');await shot('handoff');
    await click(645,517);await state('','van');await shot('van-arrival');
    await drive(-165,5.4);await key('e');await state('','doors');await shot('unload');
    await key('e');await state('','trolley');
    await page.keyboard.down('w');await state('result');await page.keyboard.up('w');await shot('delivered');
-   await click(590,612);await state('','idle');if(v[6]!==0)throw Error('practice credited career');
+   const paid=v[6];
+   if(mode==='family'){
+     if(paid<600||paid>670||v[8]!==1)throw Error('wedding settlement');
+     await click(750,550);await state('','drive');
+     await key('Escape');await state('pause');
+     await click(575,450);await state('menu');
+     await key('Enter');await state('','idle');
+     if(v[6]!==paid||v[8]!==1)throw Error('replay changed payment');
+   }else{
+     await click(590,612);await state('','idle');if(v[6]!==0)throw Error('practice credited career');
+   }
  }else{
    await click(226,493);await state('','idle');await shot('streets');
    await click(1130,52);await state('phone');

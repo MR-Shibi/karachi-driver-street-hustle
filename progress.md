@@ -110,3 +110,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 18 Dec 00:06 PKT · 5 QA · tests/clearance.gd verifies analytic door, overlap and loading strips on rotated pairs plus a walkway cut off by a wall. 1,227 checks passed. Full 7-script regression passed on current project. Earlier ongoing native soak recorded one missed trolley completion at a timed checkpoint. Investigate separately.
 
 - 18 Dec 00:11 PKT · 5 QA · tests/focus.gd passed ten deliberate focus pauses and resumptions. Added checkpoint state to tests/soak.gd. Instrumented 225 s native repeat passed 5/5 on the newer game with 1,197 nodes. One earlier missed checkpoint remains unexplained.
+
+- 18 Dec 00:13 PKT · 5 Browser QA · tests/web.cjs ran a3fa24b locally. Chrome career 467 Cr after reload, practice isolated, full wedding paid 647 Cr once after replay. Edge emulated touch and controls, steering, reverse, audio signal, host fullscreen and settings passed. Extracted Windows 90 frames exited 0. Earlier 30 min native soak finished 107,857 frames, 1 missed trolley result in 40 checkpoints.
