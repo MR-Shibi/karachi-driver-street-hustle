@@ -164,8 +164,7 @@ func start(special=false):
 	else:
 		var p=c.STOPS[c.last_place]
 		spawn(c.active,p,PI if c.last_place==4 else 0)
-		if c.rides==0:
-			notify("Press P to go online, or drive anywhere you like.")
+		note_life=0
 
 func notify(message):
 	note=message

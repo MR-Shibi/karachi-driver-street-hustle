@@ -6,7 +6,7 @@ const GLASS = "264459"
 const BRASS = "ffaf39"
 const WHITE = "fff1d1"
 const TEAL = "0a726d"
-const PAINT = ["e88431","277f8a","eadfc6"]
+const PAINT = ["e76823","277f8a","cee2db"]
 var cube = BoxMesh.new()
 var tube = CylinderMesh.new()
 var ball = SphereMesh.new()
@@ -19,15 +19,15 @@ func _init():
 	tube.bottom_radius=0.5
 	tube.height=1
 	tube.radial_segments=12
-	ball.radial_segments=10
-	ball.rings=5
+	ball.radial_segments=7
+	ball.rings=3
 	rng.seed=8467
 
 func mat(color):
 	if not materials.has(color):
 		var m = StandardMaterial3D.new()
 		m.albedo_color = Color(color)
-		m.roughness = 0.3 if color in PAINT or color==GLASS else 0.91
+		m.roughness = 0.45 if color in PAINT or color==GLASS else 0.91
 		if color=="ffe497":
 			m.emission_enabled=true
 			m.emission=Color("ffbb55")
@@ -40,9 +40,11 @@ func piece(parent,p,dim,col,rot=Vector3.ZERO,mesh=null):
 		mesh=cube
 	var tr = Transform3D(Basis.from_euler(rot).scaled_local(dim),p)
 	if parent==self:
-		if not groups.has(mesh):
-			groups[mesh]=[]
-		groups[mesh].append([tr,Color(col)])
+		var tile = Vector2i(floori(p.x/54),floori(p.z/54)) if dim.length()<18 else Vector2i(20,20)
+		var key=[mesh,tile]
+		if not groups.has(key):
+			groups[key]=[]
+		groups[key].append([tr,Color(col)])
 		return
 	var obj=MeshInstance3D.new()
 	obj.mesh=mesh
@@ -52,8 +54,9 @@ func piece(parent,p,dim,col,rot=Vector3.ZERO,mesh=null):
 	return obj
 
 func bake():
-	for mesh in groups:
-		var list=groups[mesh]
+	for key in groups:
+		var mesh=key[0]
+		var list=groups[key]
 		var mm=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.use_colors=true
@@ -64,6 +67,9 @@ func bake():
 			mm.set_instance_color(i,list[i][1])
 		var inst=MultiMeshInstance3D.new()
 		inst.multimesh=mm
+		if key[1].x!=20:
+			inst.visibility_range_end=160.0 if mesh==cube else 95.0
+			inst.visibility_range_end_margin=9.0
 		var material=StandardMaterial3D.new()
 		material.vertex_color_use_as_albedo=true
 		material.vertex_color_is_srgb=true
@@ -87,6 +93,7 @@ func label3(node,title,p,angle,size,col=WHITE):
 	sign.rotation.y=angle
 	sign.position=p
 	sign.double_sided=false
+	sign.visibility_range_end=65
 	node.add_child(sign)
 	return sign
 
@@ -161,22 +168,22 @@ func district(map):
 	e.sky=Sky.new()
 	var sky=ProceduralSkyMaterial.new()
 	sky.sky_top_color=Color("3781a9")
-	sky.sky_horizon_color=Color("ffdfb5")
+	sky.sky_horizon_color=Color("f4c599")
 	sky.ground_horizon_color=Color("f9c195")
 	sky.ground_bottom_color=Color("857084")
 	e.sky.sky_material=sky
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color=Color("ffece5")
-	e.ambient_light_energy=0.66
+	e.ambient_light_color=Color("d3e0f5")
+	e.ambient_light_energy=0.61
 	e.fog_enabled=true
-	e.fog_light_color=Color("ffdfbb")
-	e.fog_density=0.005
+	e.fog_light_color=Color("eac6b0")
+	e.fog_density=0.0042
 	add_child(env)
 	var sun=DirectionalLight3D.new()
 	sun.name="Evening"
 	sun.rotation_degrees=Vector3(-36,-42,0)
-	sun.light_color=Color("ffdfad")
-	sun.light_energy=1.55
+	sun.light_color=Color("ffdeb2")
+	sun.light_energy=0.72
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=55
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -210,6 +217,9 @@ func district(map):
 	for z in [12,-60,60,-132]:
 		for i in range(-7,8):
 			piece(self,Vector3(i,0,z),Vector3(0.55,0.01,2.6),"d3c8af")
+	for poi in [[Vector3(-9.5,2.85,91),PI/2,"GUL   GARAGE"],[Vector3(36,2.85,62.5),0.0,"CLIFTON   CARS"]]:
+		piece(self,poi[0],Vector3(9.2,1.5,0.24),TEAL,Vector3(0,poi[1],0))
+		label3(self,poi[2],poi[0]+Vector3(sin(poi[1]),0,cos(poi[1]))*0.14,poi[1],0.84)
 	venue()
 	for rect in map.props:
 		var center=rect.get_center()
@@ -271,6 +281,37 @@ func human(col):
 	piece(body,Vector3(0.13,1,0.188),Vector3(0.108,0.69,0.021),BRASS)
 	return body
 
+func coachwork(parent,profiles,paint):
+	# Cross sections describe width, height and fore/aft limits of each body panel.
+	var builder=SurfaceTool.new()
+	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var prev=[]
+	for section in profiles:
+		var y=section[0]
+		var w=section[1]*0.5
+		var nose=section[2]
+		var tail=section[3]
+		var bevel=section[4]
+		var points=[
+			Vector3(-w+bevel,y,nose),Vector3(w-bevel,y,nose),
+			Vector3(w,y,nose+bevel),Vector3(w,y,tail-bevel),
+			Vector3(w-bevel,y,tail),Vector3(-w+bevel,y,tail),
+			Vector3(-w,y,tail-bevel),Vector3(-w,y,nose+bevel)]
+		if prev.size()>0:
+			for k in range(8):
+				var j=(k+1)%8
+				for v in [prev[k],points[j],points[k],prev[k],prev[j],points[j]]:
+					builder.add_vertex(v)
+		prev=points
+	for k in range(1,7):
+		for j in [0,k,k+1]:
+			builder.add_vertex(prev[j])
+	builder.generate_normals()
+	var body=MeshInstance3D.new()
+	body.mesh=builder.commit()
+	body.material_override=mat(paint)
+	parent.add_child(body)
+
 func car(i):
 	var root=part(self)
 	var w=Motor.SIZE[i].x
@@ -284,17 +325,30 @@ func car(i):
 	var wheels=[]
 	var lamps=[]
 	var doors=[]
-	piece(roof,Vector3(0,0.55,0),Vector3(w-0.09,0.59,l-0.15),paint)
-	piece(roof,Vector3(0,0.62,0),Vector3(w,0.39,l-0.37),paint)
-	piece(roof,Vector3(0,0.84,0),Vector3(w-0.1,0.21,l-0.29),paint)
-	piece(roof,Vector3(0,0.36,0),Vector3(w-0.14,0.24,l),INK)
-	piece(roof,Vector3(0,tall,(front+rear)*0.5),Vector3(w-0.22,0.11,rear-front),paint)
+	coachwork(roof,[
+		[0.23,w-0.16,-l/2+0.08,l/2-0.08,0.18],
+		[0.35,w-0.02,-l/2,l/2,0.14],
+		[0.65,w,-l/2+0.03,l/2-0.026,0.14],
+		[0.8,w-0.03,-l/2+0.105,l/2-0.078,0.17],
+		[0.916,w-0.105,-l/2+0.33,l/2-0.13,0.20],
+		[0.974,w-0.12,front-0.28,rear+0.12,0.165]
+	],paint)
+	coachwork(roof,[[0.94,w-0.117,front-0.31,rear+0.12,0.115],[tall,w-0.314,front+0.08,rear-0.1,0.102]],GLASS)
+	coachwork(roof,[[tall-0.03,w-0.25,front+0.016,rear-0.042,0.129],[tall+0.054,w-0.38,front+0.124,rear-0.108,0.15]],paint)
+	for side in [-1,1]:
+		piece(roof,Vector3(0,0.35,side*(l/2-0.031)),Vector3(w-0.2,0.149,0.084),INK)
+		if side==-1:
+			for j in range(4):
+				piece(roof,Vector3(0,0.31+0.029*j,-l/2-0.016),Vector3(w-0.62,0.011,0.017),"647075")
+			for s in [-1,1]:
+				piece(roof,Vector3(s*(w/2-0.24),0.36,-l/2-0.02),Vector3(0.15,0.056,0.024),"ffdda5")
 	for side in [-1,1]:
 		var z = front if side==-1 else rear
-		if side==-1 or i!=2:
-			piece(roof,Vector3(0,(tall+0.91)/2,z+side*0.156),Vector3(w-0.18,tall-0.86,0.08),GLASS,Vector3(side*0.48,0,0))
 		for s in [-1,1]:
-			piece(roof,Vector3(s*(w*0.5-0.108),(tall+0.91)/2,z+side*0.12),Vector3(0.12,tall-0.81,0.13),paint,Vector3(side*0.41,0,0))
+			var A=Vector3(s*(w/2-0.09),0.92,z+side*(0.31 if side<0 else 0.127))
+			var B=Vector3(s*(w/2-0.158),tall,z-side*0.09)
+			var rod=piece(roof,(A+B)/2,Vector3(0.09,0.09,A.distance_to(B)),paint)
+			rod.look_at_from_position((A+B)/2,B,Vector3.FORWARD)
 			var pivot=part(root,Vector3(s*(w/2-0.055),0.335,side*Motor.BASE[i]/2))
 			var tire=part(pivot)
 			wheels.append(tire)
@@ -303,14 +357,14 @@ func car(i):
 				piece(tire,Vector3(s*(0.66-r)*0.055,0,0),Vector3(r,0.224,r),tint,Vector3(0,0,PI/2),tube)
 			for n in range(3):
 				piece(tire,Vector3(0.139*s,0,0),Vector3(0.018,0.053,0.36),"b1b5b5",Vector3(n*PI/3,0,0))
-			var lamp=piece(roof,Vector3(s*(w/2-0.298),0.707,side*(l/2-0.067)),Vector3(0.421,0.182,0.072),"ffe497" if side<0 else "bb2736")
+			var lamp=piece(roof,Vector3(s*(w/2-0.298),0.69,side*(l/2-0.032)),Vector3(0.421,0.182,0.072),"ffe497" if side<0 else "bb2736")
 			if side>0:
 				lamps.append(lamp)
 			piece(roof,Vector3(s*(w/2-0.158),0.707,side*(l/2-0.021)),Vector3(0.094,0.139,0.047),BRASS)
 		piece(roof,Vector3(0,0.55,side*(l/2-0.054)),Vector3(0.51,0.15,0.081),"ffd57c")
 		label3(roof,["KA • 802","KHI • 49","ST • 521"][i],Vector3(0,0.554,side*(l/2+0.006)),0 if side>0 else PI,0.088,INK)
-		piece(roof,Vector3(side*(w/2-0.082),(tall+0.91)/2,(front+rear)*0.5),Vector3(0.073,tall-0.91,rear-front),GLASS)
-		piece(roof,Vector3(side*(w/2-0.06),1.2,front+0.93),Vector3(0.098,0.7,0.13),INK)
+		piece(roof,Vector3(side*(w/2-0.078),0.96,(front+rear)*0.5),Vector3(0.049,0.036,rear-front+0.28),INK)
+		piece(roof,Vector3(side*(w/2-0.10),1.21,front+0.93),Vector3(0.051,0.55,0.105),INK,Vector3(0,0,0.175*side))
 		piece(roof,Vector3(side*(w/2+0.045),1.07,front+0.018),Vector3(0.24,0.155,0.15),paint)
 		piece(roof,Vector3(side*(w/2+0.047),1.076,front+0.094),Vector3(0.207,0.12,0.019),"8bb5c4")
 		piece(roof,Vector3(side*w/2,0.439,0),Vector3(0.03,0.07,l*0.51),INK)
@@ -324,23 +378,31 @@ func car(i):
 			piece(door,Vector3(-0.5*side,1.42,0),Vector3(0.99,1.67,0.08),paint)
 			piece(door,Vector3(-0.5*side,1.73,0.05),Vector3(0.85,0.61,0.04),GLASS)
 			piece(door,Vector3(-0.86*side,1.22,0.067),Vector3(0.09,0.21,0.03),INK)
-	piece(roof,Vector3(0,0.707,-l/2+0.045),Vector3(w-1.055,0.174,0.11),INK)
+	piece(roof,Vector3(0,0.69,-l/2+0.018),Vector3(w-1.055,0.174,0.11),INK)
 	if i!=2:
 		piece(roof,Vector3(0,0.9,l/2-0.083),Vector3(0.89,0.055,0.05),INK)
-		piece(roof,Vector3(0,1.44,rear+0.095),Vector3(w-0.24,0.074,0.24),paint)
+		piece(roof,Vector3(0,1.478,rear-0.005),Vector3(w-0.24,0.074,0.24),paint)
+	if i==2:
+		piece(roof,Vector3(0,0.98,-l/2+0.125),Vector3(w-0.13,0.33,0.185),paint)
+		piece(roof,Vector3(0,1.12,-l/2+0.095),Vector3(w-0.27,0.067,0.15),INK)
 	var interior=part(root)
-	piece(interior,Vector3(0,0.83,front+0.1),Vector3(w-0.12,0.32,0.45),INK)
+	var dy=0.31 if i==2 else 0.0
+	piece(interior,Vector3(0,0.83+dy,front+0.1),Vector3(w-0.18,0.32,0.45),INK)
+	var gauge=label3(interior,"0 km/h",Vector3(0.37,1.036+dy,front+0.235),0,0.042,"a7ffdc")
+	piece(interior,Vector3(0.37,1.035+dy,front+0.196),Vector3(0.36,0.112,0.055),"0c1722")
+	for j in range(7):
+		piece(interior,Vector3(-0.16+0.04*j,0.937+dy,front+0.33),Vector3(0.016,0.068,0.021),"4f666a")
 	for s in [-1,1]:
 		piece(interior,Vector3(0.405*s,0.69,front+1.1),Vector3(0.55,0.85,0.25),"684639")
 		piece(interior,Vector3(0.405*s,1.15,front+1.1),Vector3(0.32,0.26,0.16),INK)
-	var wheel = part(interior,Vector3(0.374,0.987,front+0.51))
+	var wheel = part(interior,Vector3(0.374,0.927+dy,front+0.45))
 	var ring=TorusMesh.new()
 	ring.inner_radius=0.15
 	ring.outer_radius=0.185
 	piece(wheel,Vector3.ZERO,Vector3.ONE,INK,Vector3(PI/2,0,0),ring)
 	piece(wheel,Vector3.ZERO,Vector3(0.34,0.064,0.06),"464552")
 	piece(wheel,Vector3.ZERO,Vector3(0.107,0.091,0.08),INK)
-	return {"node":root,"shell":roof,"wheels":wheels,"tail":lamps,"doors":doors,"steering":wheel,"eye":Vector3(0.374,1.30 if i!=2 else 1.63,front+0.98)}
+	return {"node":root,"shell":roof,"wheels":wheels,"tail":lamps,"doors":doors,"gauge":gauge,"steering":wheel,"eye":Vector3(0.374,1.30 if i!=2 else 1.63,front+0.98)}
 
 func pose(car_model,m,braking,cockpit=false):
 	var root=car_model.node
@@ -349,6 +411,9 @@ func pose(car_model,m,braking,cockpit=false):
 	car_model.shell.visible=not cockpit
 	car_model.shell.rotation.x=m.accel*0.003
 	car_model.shell.rotation.z=m.steer*m.speed*0.008
+	car_model.gauge.visible=cockpit
+	if cockpit:
+		car_model.gauge.text=("%d km/h  "%roundi(absf(m.speed)*3.6))+("D" if m.gear>0 else "R")
 	car_model.steering.rotation.z=-m.steer*5
 	for k in range(4):
 		var tire=car_model.wheels[k]

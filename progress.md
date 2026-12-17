@@ -84,3 +84,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 17 Dec 23:27 PKT · 2A–C · main.gd and hud.gd integrate GPS, phone, earnings, garage, storefront, four cameras, passenger flow, van handoff, trolley and practice. tests/loops.gd exercised 100 wedding cycles (injected arrival poses) and 1,300 assertions passed, including repeated attempts, single payment and practice isolation. Next inspect Web output and playtest controls.
 
 - 17 Dec 23:31 PKT · BUG-02 P0 · c4ae510 scene-only Web export omitted 5 scripts. Set both presets to all resources, excluding test and tooling paths. Extracted Chrome build now loads with zero errors. Inspected title, chase, phone, mobile. Found overexposed materials, missing arrow glyph and a notification overlap to address.
+
+- 17 Dec 23:33 PKT · 3/4 Visual review · Rendered 1280x720 on RTX A2000. Changed clipped dash, cab geometry, light level, material response, distance batching and in-car gauge in art.gd. Replaced unsupported symbols and removed overlapping startup hint. Scene and startup tests passed. Browser recapture needed.

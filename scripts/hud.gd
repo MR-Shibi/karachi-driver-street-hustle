@@ -97,15 +97,15 @@ func _draw():
 				modal(c)
 	if g.note_life>0:
 		var tw=mini(1030,int(font.get_string_size(g.note,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+68))
-		panel((W-tw)/2,H-111,tw,55,OIL,24)
-		txt((W-tw)/2,H-76,g.note,20,AMBER,false,tw,HORIZONTAL_ALIGNMENT_CENTER)
+		panel((W-tw)/2,H-183,tw,55,OIL,24)
+		txt((W-tw)/2,H-148,g.note,20,AMBER,false,tw,HORIZONTAL_ALIGNMENT_CENTER)
 	if c.issue!="":
 		txt(10,H-6,c.issue,15,RED,true)
 
 func menu():
-	for i in range(70):
-		var a=i/70.
-		draw_rect(Rect2(i*11,0,11.2,H),Color(0.026,0.078,0.106,0.97*(1-pow(a,2.2))))
+	for i in range(350):
+		var a=i/350.
+		draw_rect(Rect2(i*2.2,0,2.21,H),Color(0.026,0.078,0.106,0.97*(1-pow(a,2.2))))
 	var top=H/2-360
 	panel(56,top+65,39,39,AMBER,12)
 	draw_polyline(PackedVector2Array([Vector2(65,top+95),Vector2(65,top+76),Vector2(75,top+86),Vector2(85,top+76),Vector2(85,top+95)]),OIL,4,true)
@@ -114,7 +114,7 @@ func menu():
 	txt(49,top+324,"Van",126,AMBER,true)
 	txt(57,top+375,"Drive the city. Name your fare.",25,PAPER,true)
 	txt(57,top+409,"Leave room for the next driver.",24,PAPER)
-	button(57,top+461,358,63,("Continue career" if g.home.rides>0 else "Start career")+"      →","career",1,24)
+	button(57,top+461,358,63,("Continue career" if g.home.rides>0 else "Start career"),"career",1,24)
 	button(57,top+537,358,57,"Wedding challenge","practice",0,21)
 	button(57,top+608,171,46,"How to play","help",4)
 	button(239,top+608,176,46,"Settings","settings",4)
@@ -180,8 +180,8 @@ func hud(c):
 		panel(W/2-332,H-77,664,48,Color("101f29e9"),24)
 		txt(W/2-332,H-46,"WASD  Drive    ·    R  Reverse    ·    Space  Stop    ·    P  Phone    ·    Esc  Pause",16,PAPER,true,664,HORIZONTAL_ALIGNMENT_CENTER)
 	if touch:
-		button(24,H-143,120,115,"◀","left",4,36)
-		button(159,H-143,120,115,"▶","right",4,36)
+		button(24,H-143,120,115,"<","left",4,36)
+		button(159,H-143,120,115,">","right",4,36)
 		button(W-287,H-143,117,115,"Brake","brake",4,23)
 		button(W-154,H-165,129,137,"Go","gas",2,25)
 	if g.practice:
@@ -231,7 +231,7 @@ func phone(c):
 				panel(x,row,412,88,SLATE if hover!=id else Color("3a5658"))
 				txt(x+13,row+28,job.name+"   /   "+job.kind,18,AMBER if job.kind=="Wedding" else PAPER,true)
 				txt(x+273,row+28,str(job.price)+" Cr  ›",18,MINT,true,123,HORIZONTAL_ALIGNMENT_RIGHT)
-				txt(x+13,row+63,c.NAMES[job.from]+"  →  "+c.NAMES[job.to],18,PAPER)
+				txt(x+13,row+63,c.NAMES[job.from]+"  to  "+c.NAMES[job.to],18,PAPER)
 				buttons.append([Rect2(x,row,412,88),id])
 				row+=95
 				index+=1
@@ -318,8 +318,8 @@ func modal(c):
 		if shop:
 			button(x,y+410,553,61,"Find garage" if c.owns_sedan else "Buy touring sedan   •   1,050 Cr","garage_nav" if c.owns_sedan else "buy",1)
 		else:
-			button(x,y+410,264,61,"Hatch  "+("✓" if c.active==0 else ""),"hatch",2 if c.active==0 else 0)
-			button(x+277,y+410,276,61,"Sedan  "+("✓" if c.active==1 else "") if c.owns_sedan else "Find dealership","sedan" if c.owns_sedan else "shop_nav",2 if c.active==1 else 0)
+			button(x,y+410,264,61,"Hatch  "+("•" if c.active==0 else ""),"hatch",2 if c.active==0 else 0)
+			button(x+277,y+410,276,61,"Sedan  "+("•" if c.active==1 else "") if c.owns_sedan else "Find dealership","sedan" if c.owns_sedan else "shop_nav",2 if c.active==1 else 0)
 		button(x,y+497,553,55,"Back to the street","close")
 	elif page=="handoff":
 		txt(x,y+102,"Photographer's turn",26,MINT,true)
