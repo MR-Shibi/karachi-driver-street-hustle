@@ -46,8 +46,15 @@ var safe_age=0.
 var guest_goal=Vector3.ZERO
 var walking=0.
 var brake_light=false
+var inspect_run=false
+var run_time=0.0
+var trace_time=0.0
+var frame_ms=[]
+var report_due=5.0
 
 func _ready():
+	if OS.has_feature("web"):
+		inspect_run=str(JavaScriptBridge.get_interface("window").location.hash)=="#qa"
 	home.load_slots("user://karachi-1-")
 	add_child(sound)
 	add_child(world)
@@ -549,3 +556,19 @@ func _process(dt):
 				guest.visible=false
 	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound)
 	hud.queue_redraw()
+	if inspect_run:
+		trace(dt)
+
+func trace(dt):
+	# Local release testing observes the normal game. No commands or mutations.
+	run_time+=dt
+	trace_time-=dt
+	frame_ms.append(dt*1000)
+	if trace_time<=0:
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch]))
+		trace_time=0.11
+	if run_time>=report_due:
+		frame_ms.sort()
+		print("Perf ",frame_ms.size()/5.0," FPS / p95 ms ",frame_ms[int(frame_ms.size()*0.95)])
+		frame_ms.clear()
+		report_due+=5.0

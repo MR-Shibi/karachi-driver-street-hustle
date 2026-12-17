@@ -1,0 +1,101 @@
+// Drive the extracted Godot Web build with real browser inputs. No save injection.
+const {chromium}=require('playwright');
+const fs=require('node:fs'), path=require('node:path'), http=require('node:http');
+const [root,mode='career',channel='chrome',dest='build/evidence']=process.argv.slice(2);
+fs.mkdirSync(dest,{recursive:true});
+const server=http.createServer((req,res)=>{
+ const leaf=path.basename(req.url.split('?')[0])||'index.html';
+ if(!/^index[.][a-z0-9.]+$/.test(leaf)||!fs.existsSync(path.join(root,leaf))){res.writeHead(404);return res.end()}
+ const file=path.join(root,leaf);
+ res.setHeader('Content-Type',({'.html':'text/html','.js':'application/javascript','.wasm':'application/wasm','.pck':'application/octet-stream','.png':'image/png','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');
+ res.setHeader('Content-Length',fs.statSync(file).size);
+ fs.createReadStream(file).pipe(res)
+});
+server.listen(0,'127.0.0.1',async()=>{
+ let b,page,errors=[],v=[],old='',frames=0;
+ const mobile=mode==='touch';
+ const factor=mobile?0.625:1;
+ const shot=async n=>{await page.waitForTimeout(400);await page.screenshot({path:path.resolve(dest,n+'.png'),timeout:90000})};
+ try{
+ b=await chromium.launch({channel,headless:true,args:['--enable-webgl','--use-angle=d3d11']});
+ page=await b.newPage({viewport:{width:1280*factor,height:720*factor},hasTouch:mobile});
+ page.on('console',m=>{
+  const t=m.text();
+  if(m.type()==='error')errors.push(t);
+  if(t.startsWith('MTV ')){
+   v=JSON.parse(t.slice(4));frames++;
+   if(old!=v[0]+'/'+v[1]){old=v[0]+'/'+v[1];console.log('state',...v.slice(0,5),'Cr',v[6])}
+  }else if(/Godot|WebGL|Mind The Van|Perf |ERROR/.test(t))console.log(t.slice(0,280))
+ });
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{if(!r.ok())errors.push(r.status()+' '+r.url())});
+ page.on('requestfailed',r=>errors.push('request '+r.url()));
+ const wait=async(fn,description,timeout=90000)=>{
+   let until=Date.now()+timeout;
+   while(!fn()){
+    if(errors.length||Date.now()>until)throw new Error(description+' at '+JSON.stringify(v)+' '+errors.slice(0,2));
+    await page.waitForTimeout(30)
+   }
+ };
+ const state=async(p,s)=>wait(()=>v[0]===p&&(!s||v[1]===s),'Expected '+p+'/'+s);
+ const key=async k=>{await page.keyboard.press(k);await page.waitForTimeout(220)};
+ const click=async(x,y)=>{
+   if(mobile)await page.touchscreen.tap(x*factor,y*factor);else await page.mouse.click(x,y);
+   await page.waitForTimeout(300)
+ };
+ const drive=async(z,brakes)=>{
+   await page.keyboard.down('w');
+   await wait(()=>v[3]-z < v[4]*v[4]/(2*brakes)+Math.max(0.7,0.19*v[4]),'drive to '+z,45000);
+   await page.keyboard.up('w');await page.keyboard.down('s');
+   await wait(()=>Math.abs(v[4])<0.05,'stop');
+   await page.keyboard.up('s');
+   console.log('stopped at',v[3],'target',z);
+   if(Math.abs(v[3]-z)>5.45)throw Error('missed target');
+ };
+ const t=Date.now();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/#qa');
+ await state('menu','idle');
+ console.log('Scene constructed ms',Date.now()-t);
+ await wait(()=>frames>=5,'first frames');
+ console.log('First playable frames ms',Date.now()-t);
+ await shot('title');
+ if(mode==='wedding'){
+   await click(205,563);await state('','drive');await shot('venue');
+   await drive(-151,6.2);await key('e');await state('','park');
+   await page.waitForTimeout(1400);await drive(-165,6.2);await key('e');await state('handoff');await shot('handoff');
+   await click(645,517);await state('','van');await shot('van-arrival');
+   await drive(-165,5.4);await key('e');await state('','doors');await shot('unload');
+   await key('e');await state('','trolley');
+   await page.keyboard.down('w');await state('result');await page.keyboard.up('w');await shot('delivered');
+   await click(590,612);await state('','idle');if(v[6]!==0)throw Error('practice credited career');
+ }else{
+   await click(226,493);await state('','idle');await shot('streets');
+   await click(1130,52);await state('phone');
+   await click(735,150);await wait(()=>v[10],'online');
+   await shot('requests');
+   await click(626,271);await state('fare','offer');await shot('negotiate');
+   await click(536,515);await state('','pickup');
+   if(v[11]!==420)throw Error('counteroffer');
+   await shot('pickup');
+   if(mobile){
+     await click(1177,320);await state('map');await shot('gps');
+   }else{
+     await drive(35,6.2);await key('e');await state('','drive');
+     await page.waitForTimeout(1400);await drive(-36,6.2);
+     await key('e');await state('result');await shot('payment');
+     const credits=v[6]; if(credits<420||credits>490)throw Error('payment');
+     await key('e');await page.waitForTimeout(1800);if(v[6]!==credits)throw Error('duplicate');
+     v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+     if(v[6]!==credits||v[8]!==1)throw Error('reload lost payment');
+     await key('p');await state('phone');await click(530,646);await state('wallet');await shot('ledger');
+     await key('Escape');await key('Escape');await key('m');await state('map');await shot('gps');
+     await key('Escape');await key('c');await shot('cockpit');
+   }
+ }
+ if(errors.length)throw Error(errors.slice(0,4));
+ console.log('PASS',mode,channel,'samples',frames);
+ }catch(e){
+  console.error('FAIL',e.message,errors.slice(0,4));process.exitCode=1;
+  if(page)await shot('failed').catch(()=>{});
+ }finally{if(b)await b.close();server.close()}
+});

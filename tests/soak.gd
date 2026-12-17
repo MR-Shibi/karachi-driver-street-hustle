@@ -1,0 +1,85 @@
+extends SceneTree
+# Exercise the real renderer and physics clock. No save writes, no external requests.
+const Game=preload("res://scripts/main.gd")
+var g
+var started=0
+var last=0
+var prev_us=0
+var samples=[]
+var cycle=-1
+var base_nodes=0
+var failures=0
+var end=1800
+var ticks=0
+
+func _initialize():
+	call_deferred("launch")
+func launch():
+	g=Game.new()
+	root.add_child(g)
+	g.home=Game.Career.new()
+	g.home.options.sound=false
+	g.home.options.quality=1
+	g.settings()
+	base_nodes=get_node_count()
+	started=Time.get_ticks_msec()
+	prev_us=Time.get_ticks_usec()
+	var args=OS.get_cmdline_user_args()
+	if args.size()>0:
+		end=maxi(10,int(args[0]))
+	print("SOAK start ",end," s ",root.size," ", RenderingServer.get_video_adapter_name())
+
+func _process(_dt):
+	if started==0:
+		return false
+	var t=(Time.get_ticks_msec()-started)*0.001
+	var now=Time.get_ticks_usec()
+	samples.append((now-prev_us)*0.001)
+	prev_us=now
+	ticks+=1
+	var second=int(t)
+	var slot=second%45
+	if second!=cycle:
+		cycle=second
+		match slot:
+			0: g.action("career")
+			1: g.hud.held[0]="gas"
+			4,8,10,14: g.action("camera")
+			11: g.hud.held[0]="brake"
+			15:
+				g.hud.held.clear()
+				g.action("phone")
+			16: g.action("close")
+			17: g.action("practice")
+			18:
+				g.m.pos=g.c.STOPS[4]
+				g.action("use")
+			20:
+				g.m.pos=Vector2(-3,-163)
+				g.action("use")
+			22: g.action("retry")
+			23: g.hud.held[0]="gas"
+			25: g.hud.held[0]="brake"
+			27:
+				g.hud.held.clear()
+				g.m.pos=Vector2(3,-165)
+				g.m.speed=0
+				g.action("use")
+			28:
+				g.action("use")
+				g.hud.held[0]="gas"
+			40:
+				g.hud.held.clear()
+				if g.c.stage!="result" or get_node_count()!=base_nodes:
+					print("Unexpected ",g.c.stage," nodes ",get_node_count()," expected ",base_nodes)
+					failures+=1
+				g.action("menu")
+		if t-last>=60 or t>=end:
+			samples.sort()
+			print("SOAK ",second," fps ",snappedf(samples.size()/(t-last),0.01)," p95 ms ",snappedf(samples[int(samples.size()*0.95)],0.01)," static MiB ",int(Performance.get_monitor(Performance.MEMORY_STATIC)/1048576)," nodes ",get_node_count()," objects ",Performance.get_monitor(Performance.OBJECT_COUNT)," failures ",failures)
+			last=t
+			samples.clear()
+	if t>=end:
+		print("SOAK finished ",ticks," frames, errors ",failures)
+		quit(1 if failures else 0)
+	return false

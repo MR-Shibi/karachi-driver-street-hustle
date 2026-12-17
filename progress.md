@@ -90,3 +90,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 17 Dec 23:35 PKT · 3 Audio · scripts/sound.gd uses original PCM samples rendered at startup. Load and speed affect pitch, UI and job changes trigger tones, settings mute output. Headless start passed, listening and browser audio checks pending.
 
 - 17 Dec 23:43 PKT · 3 Traffic · Added 8 low-speed local agents and nearby collision footprints in traffic.gd and main.gd. tests/traffic.gd ran 90 simulated seconds, 5,005 stopped-agent ticks and 0 overlap or recovery errors. All 100 handoffs still passed. Day 1 local practice clip captured via Godot viewport frames after Movie Maker crashed before start. Verified 720p WebM 30s, no upload.
+
+- 17 Dec 23:49 PKT · 5 QA · tests/web.cjs and opt-in #qa local telemetry. Chrome completed 420 Cr negotiated ride, 467 Cr with bonus, balance unchanged on reload, wallet, map, cockpit and no errors. Cold startup 67.4 s, sampled windows 29.2–35.6 FPS. Earlier 30s screenshot timeout in Chrome and Edge, first draw too slow (P2). tests/soak.gd running on native a34cad5.
