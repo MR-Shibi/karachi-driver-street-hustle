@@ -162,7 +162,7 @@ server.listen(0,'127.0.0.1',async()=>{
      await click(1177,320);await state('map');await shot('gps');
    }else{
      await drive(35,6.2);await key('e');await state('','drive');
-     await page.waitForTimeout(1400);await drive(-36,6.2);
+     await page.waitForTimeout(1400);await drive(-112,6.2);
      await key('e');await state('result');await shot('payment');
      const credits=v[6]; if(credits<420||credits>490)throw Error('payment');
      await key('e');await page.waitForTimeout(1800);if(v[6]!==credits)throw Error('duplicate');

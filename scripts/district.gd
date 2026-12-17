@@ -14,6 +14,7 @@ const LIMIT = 153.0
 const NORTH = -179.0
 const MOUTH = 19.0
 var fixtures = []
+var distances = {}
 
 func _init():
 	for x in range(-2,2):
@@ -51,6 +52,37 @@ func near_nodes(p):
 	if result.is_empty():
 		result.append(12)
 	return result
+
+func metres(a,b):
+	var key=Vector4(a.x,a.y,b.x,b.y)
+	if not distances.has(key):
+		var points_on_route=route(a,b)
+		var total=0.
+		for k in range(1,points_on_route.size()):
+			total+=points_on_route[k-1].distance_to(points_on_route[k])
+		distances[key]=roundi(total)
+	return distances[key]
+
+func next_instruction(path,yaw):
+	if path.size()<2:
+		return ""
+	var ahead=Vector2.UP.rotated(yaw)
+	var prev=path[0]
+	var travel=0.
+	for i in range(1,path.size()):
+		var leg=path[i]-prev
+		if leg.length()<1.1:
+			continue
+		var a=ahead.angle_to(leg)
+		if travel==0 and absf(a)>2.3:
+			return "Turn around when clear"
+		if absf(a)>0.82 and travel<95:
+			var side="Right" if a>0 else "Left"
+			return side+" here" if travel<8 else side+" in %d m"%roundi(travel)
+		ahead=leg.normalized()
+		prev=path[i]
+		travel+=leg.length()
+	return "Follow the mint route"
 
 func route(p, dest):
 	var costs = {}

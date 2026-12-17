@@ -33,6 +33,7 @@ var custom=-1
 var path=[]
 var route_tick=0.0
 var distance=0
+var instruction=""
 var practice=false
 var parked=PackedVector2Array()
 var first_pos=Vector2.ZERO
@@ -354,9 +355,9 @@ func action(a):
 
 func objective():
 	var d=str(distance)+" m   •   "
-	var stop="Stop near the gold ring and press E"
+	var stop="Stop in the gold ring and press E" if distance<=18 else instruction
 	match c.stage:
-		"pickup": return ["Pick up "+c.ride.name,d+c.NAMES[c.ride.from]+"    /    "+str(c.ride.price)+" Cr"]
+		"pickup": return ["Pick up "+c.ride.name,d+c.NAMES[c.ride.from]+"   /   "+("Stop and press E" if distance<=18 else instruction)]
 		"drive": return ["Drop off at "+c.NAMES[c.ride.to],d+stop]
 		"park": return ["Park inside the wedding courtyard","Leave the gate clear. The photographer is next."]
 		"van": return ["Park the photographer’s van","Leave 2.3 m at the rear, then open the doors."]
@@ -491,6 +492,7 @@ func refresh():
 			j+=1
 		length+=vec.length()
 	distance=roundi(length)
+	instruction=map.next_instruction(path,m.yaw)
 	while j<dots.size():
 		dots[j].visible=false
 		j+=1

@@ -146,7 +146,7 @@ func mini_map(x,y,extent,zoom,focus,c):
 			var sel=g.goal==i
 			dot(point,9 if sel else 4,AMBER if sel else MUTED)
 			if extent>350:
-				var dx=[-96,-55,14,-87,-93,-55,-35,-66,14,14][i]
+				var dx=[-96,-55,14,-87,-93,-55,8,4,-94,4][i]
 				txt(clampf(point.x+dx,x+2,end.x-104),point.y-10,c.NAMES[i],14,AMBER if sel else PAPER,true)
 	if g.goal>=0:
 		dot(last.clamp(bounds.position,end),8,AMBER)
@@ -283,7 +283,9 @@ func phone(c):
 				panel(x,row,412,88,SLATE if hover!=id else Color("3a5658"))
 				txt(x+13,row+28,job.name+"   /   "+job.kind,18,AMBER if job.kind=="Wedding" else PAPER,true)
 				txt(x+273,row+28,str(job.price)+" Cr  ›",18,MINT,true,123,HORIZONTAL_ALIGNMENT_RIGHT)
-				txt(x+13,row+63,c.NAMES[job.from]+"  to  "+c.NAMES[job.to],18,PAPER)
+				txt(x+13,row+63,c.NAMES[job.from]+"  to  "+c.NAMES[job.to],17,PAPER,false,314)
+				var trip_m=g.map.metres(c.STOPS[job.from],c.STOPS[job.to])
+				txt(x+325,row+63,str(trip_m)+" m",16,MUTED,true,72,HORIZONTAL_ALIGNMENT_RIGHT)
 				buttons.append([Rect2(x,row,412,88),id])
 				row+=95
 				index+=1
@@ -301,7 +303,8 @@ func phone(c):
 		button(x,t+461,198,58,"Ask +50 Cr","ask50")
 		button(x+212,t+461,200,58,"Ask +100 Cr","ask100")
 		button(x,t+541,412,51,"Decline","decline",3)
-		txt(x,t+630,"Agree a fare before setting off.",17,MUTED)
+		var trip_m=g.map.metres(c.STOPS[job.from],c.STOPS[job.to])
+		txt(x,t+630,"Passenger trip   •   %d m by road"%trip_m,18,MUTED)
 	else:
 		txt(x,t+137,str(c.credits)+" Cr",42,AMBER,true)
 		txt(x,t+187,str(c.rides)+" rides completed",22)
