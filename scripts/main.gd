@@ -55,6 +55,9 @@ var report_due=5.0
 func _ready():
 	if OS.has_feature("web"):
 		inspect_run=str(JavaScriptBridge.get_interface("window").location.hash)=="#qa"
+	if OS.has_feature("web"):
+		home.options.quality=0
+	var timer=Time.get_ticks_msec()
 	home.load_slots("user://karachi-1-")
 	add_child(sound)
 	add_child(world)
@@ -94,12 +97,12 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.1.0 | district ready")
+	print("Mind The Van 0.1.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
 	world.get_node("Evening").shadow_enabled=preset>0
-	get_viewport().scaling_3d_scale=[0.66,0.86,1.0][preset]
+	get_viewport().scaling_3d_scale=[0.75,0.90,1.0][preset]
 	get_viewport().msaa_3d=Viewport.MSAA_2X if preset==2 else Viewport.MSAA_DISABLED
 
 func touch():

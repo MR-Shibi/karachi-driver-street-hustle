@@ -54,6 +54,9 @@ func piece(parent,p,dim,col,rot=Vector3.ZERO,mesh=null):
 	return obj
 
 func bake():
+	var material=StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo=true
+	material.vertex_color_is_srgb=true
 	for key in groups:
 		var mesh=key[0]
 		var list=groups[key]
@@ -70,9 +73,6 @@ func bake():
 		if key[1].x!=20:
 			inst.visibility_range_end=160.0 if mesh==cube else 95.0
 			inst.visibility_range_end_margin=9.0
-		var material=StandardMaterial3D.new()
-		material.vertex_color_use_as_albedo=true
-		material.vertex_color_is_srgb=true
 		inst.material_override=material
 		add_child(inst)
 	groups.clear()
@@ -184,7 +184,7 @@ func district(map):
 	sun.rotation_degrees=Vector3(-36,-42,0)
 	sun.light_color=Color("ffdeb2")
 	sun.light_energy=0.72
-	sun.shadow_enabled=true
+	sun.shadow_enabled=not OS.has_feature("web")
 	sun.directional_shadow_max_distance=55
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
@@ -322,6 +322,8 @@ func car(i):
 	var rear=l/2.0- [0.24,0.92,0.12][i]
 	var roof=part(root)
 	roof.name="Shell"
+	var shade=piece(root,Vector3(0,0.024,0),Vector3(w*1.09,0.007,l*1.045),"353039",Vector3.ZERO,tube)
+	shadowless(shade)
 	var wheels=[]
 	var lamps=[]
 	var doors=[]
@@ -403,6 +405,9 @@ func car(i):
 	piece(wheel,Vector3.ZERO,Vector3(0.34,0.064,0.06),"464552")
 	piece(wheel,Vector3.ZERO,Vector3(0.107,0.091,0.08),INK)
 	return {"node":root,"shell":roof,"wheels":wheels,"tail":lamps,"doors":doors,"gauge":gauge,"steering":wheel,"eye":Vector3(0.374,1.30 if i!=2 else 1.63,front+0.98)}
+
+func shadowless(obj):
+	obj.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func pose(car_model,m,braking,cockpit=false):
 	var root=car_model.node
