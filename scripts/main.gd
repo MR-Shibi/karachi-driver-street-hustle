@@ -47,6 +47,7 @@ var guest_goal=Vector3.ZERO
 var walking=0.
 var brake_light=false
 var inspect_run=false
+var boot_frames=0
 var run_time=0.0
 var trace_time=0.0
 var frame_ms=[]
@@ -545,6 +546,10 @@ func update_camera(dt,snap=false):
 			camera.fov=83
 
 func _process(dt):
+	if boot_frames < 3:
+		boot_frames+=1
+		if boot_frames==3 and OS.has_feature("web"):
+			JavaScriptBridge.eval("window.mtvReady?.()",true)
 	note_life-=dt
 	if page!="menu" and last=="menu" and page=="":
 		last=""

@@ -1,0 +1,36 @@
+<style>
+#arriving {position:fixed;inset:0;background:radial-gradient(ellipse at 85% 12%,#224854,#11202b 65%);color:#fff6df;z-index:2;display:flex;align-items:center;justify-content:center;font:500 clamp(14px,2.3vw,20px)/1.45 system-ui,sans-serif}
+#arriving article {width:min(86vw,32em)}
+#arriving h1 {font-weight:900;font-size:clamp(32px,min(9vw,14vh),84px);line-height:1;letter-spacing:-.055em;margin:.26em 0}
+#arriving strong {color:#ffbf52}
+#arriving small {font-size:.7em;color:#88e1c9;letter-spacing:.16em}
+#arriving p {max-width:29em;color:#e5edf0}
+#arriving .line {height:4px;background:#ffffff20;overflow:hidden;border-radius:4px;margin:1.3em 0}
+#arriving .line div {height:100%;width:30%;background:#ffbf52;animation:road 1.9s ease-in-out infinite alternate}
+@keyframes road {from{transform:translateX(-100%)}to{transform:translateX(335%)}}
+@media(prefers-reduced-motion:reduce){#arriving .line div{animation:none;width:100%}}
+#status {z-index:3;pointer-events:none;background:transparent}
+#status-progress {display:none!important}
+#status-notice {position:relative;pointer-events:auto}
+</style>
+<div id="arriving"><article>
+<small>KARACHI &nbsp; / &nbsp; PK &nbsp; • &nbsp; RELEASE_ID</small>
+<h1>Mind The <strong>Van</strong></h1>
+<p>Start a cab career or share the wheel at a wedding. Where you park decides how the photographer gets in.</p>
+<div class="line"><div></div></div>
+<strong id="bootstep">Loading the streets…</strong>
+<p style="font-size:.82em">WASD to drive &nbsp; · &nbsp; R for reverse &nbsp; · &nbsp; E to interact<br>On a phone, turn sideways for more room.</p>
+</article></div>
+<script>
+window.mtvReady = function () {document.getElementById("arriving")?.remove()};
+window.addEventListener("load",function () {
+  const bar=document.querySelector("#status-progress");
+  const step=document.querySelector("#bootstep");
+  const tick=setInterval(function () {
+    if(!step.isConnected){clearInterval(tick);return}
+    if(!bar.isConnected||bar.position>=1)step.textContent="Preparing the first drive…";
+    else if(bar.position>0)step.textContent="Loading "+Math.floor(bar.position*100)+"%";
+  },250);
+});
+</script>
+<div id="status">

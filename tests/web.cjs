@@ -17,7 +17,7 @@ server.listen(0,'127.0.0.1',async()=>{
  const factor=mobile?0.625:1;
  const shot=async n=>{await page.waitForTimeout(400);await page.screenshot({path:path.resolve(dest,n+'.png'),timeout:90000})};
  try{
- b=await chromium.launch({channel,headless:true,args:['--enable-webgl','--use-angle=d3d11']});
+ b=await chromium.launch({channel,headless:true,args:['--enable-webgl']});
  page=await b.newPage({viewport:{width:1280*factor,height:720*factor},hasTouch:mobile});
  page.on('console',m=>{
   const t=m.text();
@@ -58,6 +58,13 @@ server.listen(0,'127.0.0.1',async()=>{
  console.log('Scene constructed ms',Date.now()-t);
  await wait(()=>frames>=5,'first frames');
  console.log('First playable frames ms',Date.now()-t);
+ await page.locator('#arriving').waitFor({state:'detached'});
+ console.log('Resources',await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>[r.name.split('/').pop(),Math.round(r.duration)])));
+ console.log('WebGL', await page.evaluate(()=>{
+  const ctx=document.querySelector('#canvas').getContext('webgl2');
+  const ext=ctx?.getExtension('WEBGL_debug_renderer_info');
+  return ext?ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Unreported';
+ }));
  await shot('title');
  if(mode==='wedding'){
    await click(205,563);await state('','drive');await shot('venue');
