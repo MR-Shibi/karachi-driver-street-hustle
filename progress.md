@@ -1,0 +1,74 @@
+# Mind The Van — Development Progress
+
+## 1. Project Overview
+A browser-first Karachi cab career with a cooperative wedding delivery. Banao Express 2026. Godot 4.8 Standard, Compatibility, GDScript. Web and Windows x64. [Repository](https://github.com/MR-Shibi/mind-the-van). Work began 17 Dec 2026 at 22:57 PKT after approval. Deadline 20 Dec 2026 at 22:00 PKT.
+
+## 2. Current Status
+Phase 0. No playable build verified. 0% of release gates passed. About 70h56 left at 23:04 PKT. Verify initial Web export next.
+
+## 3. Approved Development Plan
+Estimates in active hours. Each phase depends on the preceding playable milestone. Preserve 12h flexible allowance and 4h final reserve. Protect career and wedding systems before optional polish.
+
+|Phase|Hours|Acceptance|
+|---|---:|---|
+|0 Foundation|2|Fresh public history, clean startup and extracted Web build over HTTP|
+|1 Driving|5|Connected district, two distinct stable vehicles, cameras, steering, braking and collisions measured|
+|2A Cab career|6|Start offline with zero credits, explore, go online, negotiate, navigate, board, deliver and earn|
+|2B Ownership|4|Buy a better sedan after 2–3 introductory fares, garage, premium jobs, saves and recovery verified|
+|2C Wedding|5|Handoff preserves car, door arcs and trolley path reflect parking, retries, comparison and single reward|
+|3 Environment|9|Karachi landmarks, guests, traffic, lighting, audio and cockpit reviewed in motion|
+|4 Polish|6|Onboarding, responsive controls, assistance and replay checked with and without sound|
+|5 QA|12|1,000 geometry, 100 loops, 30 min soak where possible, economy stress and no known P0/P1|
+|6 Delivery|6|Reproducible web and desktop packages, evidence, release notes, live signed-out run after authorization|
+
+## 4. Phase Completion Checklist
+- [ ] 0 Foundation
+- [ ] 1 Driving and district
+- [ ] 2A Cab career
+- [ ] 2B Ownership and persistence
+- [ ] 2C Wedding booking
+- [ ] 3 Environment
+- [ ] 4 Polish
+- [ ] 5 QA
+- [ ] 6 Delivery
+
+## 5. Detailed Task Tracker
+All rows mandatory. Dependencies and acceptance follow section 3. Evidence in history and test reports.
+
+|ID|Work|Status|
+|---|---|---|
+|BASE|Repository, editor, export presets and HTTP|In progress|
+|WORLD-01, CAR-01/02/03|District and three vehicle profiles|Pending|
+|CAREER-01, PHONE-01, CAB-01/02/03/04, GPS-01|Driver phone, requests, counteroffers and route|Pending|
+|ECO-01/02, SHOP-01, OWN-01, GAR-01/02, SAVE-01, CAB-05|Ledger, garage, purchases, saves, premium eligibility|Pending|
+|WED-01/02|Wedding booking, spatial puzzle, replay|Pending|
+|QA-01|Automated, manual and release checks|Pending|
+
+## 6. Development History
+PKT. Each entry identifies a change, files, purpose, actual verification, limitations and next work. Use Git for exact per-file diffs.
+
+- 17 Dec 23:04 · Phase 0 BASE · Initialized fresh documentation and exclusions. Verified empty public remote, Git identity and Godot 4.8 stable 6b1d9928d. Templates downloading. Next verify export.
+
+## 7. Bug Tracker
+Record ID, severity, reproduction, expected and actual, cause, fix, regression and status. No builds yet.
+
+## 8. Performance Measurements
+i7-11850H, RTX A2000 4 GB and Intel UHD, 32 GB RAM, Windows 11. Record version, GPU, resolution, preset, average FPS, p95 frame time, memory, load time and measured changes.
+
+## 9. Testing Results
+Pending automated, driving, collision, camera, parking, handoff, UI, storage, traffic, stress, browser and live tests. Physical mobile UNTESTED.
+
+## 10. Asset Progress
+Start from scratch. Log authorship, source, acquisition date, changes and rights before import.
+
+## 11. Technical Decisions
+Single-threaded WebGL 2 to avoid host isolation dependencies. No online accounts or real money. Save locally. Keep practice separate from career.
+
+## 12. Deployment Information
+No verified exports yet. Record commit, version, paths, checksum and public URL when authorized.
+
+## 13. Known Limitations
+Working title. Hosting, uploads to external video services and dashboard submission require separate approval. No dashboard draft.
+
+## 14. Next Session Instructions
+Read this file, check PKT and deadline, git status and log, retest last build, then continue the current task. Next create Godot presets and smoke-test the Web export.

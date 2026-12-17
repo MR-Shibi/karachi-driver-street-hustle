@@ -1,0 +1,16 @@
+.godot/
+.import/
+build/
+dist/
+*.log
+*.tmp
+*.zip
+*.pck
+*.exe
+*.tpz
+*.key
+.env*
+export_credentials.cfg
+.DS_Store
+.vscode/
+*.blend1
