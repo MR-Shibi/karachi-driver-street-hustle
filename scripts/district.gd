@@ -1,0 +1,181 @@
+extends RefCounted
+## Metric X/Z plan shared by navigation, collisions and world art.
+const SPACE = 72.0
+const GATE = Vector2(0,-177)
+const COURT = Rect2(-19,-179,38,29)
+const SIDE = [-144,-72,0,72,144]
+var blocks = []
+var props = []
+var edges = []
+var points = []
+
+func _init():
+	for x in range(-2,2):
+		for z in range(-2,2):
+			blocks.append(Rect2(x*72+9,z*72+9,54,54))
+	# Curbs and outer walls leave an opening to the wedding forecourt.
+	edges = [Rect2(-158,-191,139,38),Rect2(19,-191,139,38),Rect2(-19,-190,38,11),
+		Rect2(-160,-190,7,350),Rect2(153,-190,7,350),Rect2(-153,153,306,7)]
+	for x in [-13,13]:
+		for z in [-174,-167,-160]:
+			props.append(Rect2(x-2.35,z-1.02,4.7,2.04))
+	for x in SIDE:
+		for z in SIDE:
+			points.append(Vector2(x,z))
+
+func near_nodes(p):
+	var q = p.clamp(Vector2(-144,-144),Vector2(144,144))
+	var result = []
+	var delta = (q-q.snapped(Vector2(72,72))).abs()
+	for i in range(points.size()):
+		var d = (points[i]-q).abs()
+		if (d.x <= 9 and d.y <= 72 and delta.x <= delta.y) or (d.y <= 9 and d.x <= 72 and delta.y <= delta.x):
+			result.append(i)
+	if result.is_empty():
+		result.append(12)
+	return result
+
+func route(p, dest):
+	var costs = {}
+	var prev = {}
+	var open = near_nodes(p)
+	var ends = near_nodes(dest)
+	for id in open:
+		costs[id] = p.distance_to(points[id])
+	var best = INF
+	var final_id = -1
+	while open.size() > 0:
+		var u = open.front()
+		for id in open:
+			if costs[id] < costs[u]:
+				u = id
+		open.erase(u)
+		var total = costs[u] + points[u].distance_to(dest)
+		if u in ends and total < best:
+			best = total
+			final_id = u
+		for v in [u-1,u+1,u-5,u+5]:
+			if v < 0 or v >= points.size() or points[u].distance_to(points[v]) > 73:
+				continue
+			var next = costs[u] + SPACE
+			if next < costs.get(v,INF):
+				costs[v] = next
+				prev[v] = u
+				open.append(v)
+	var path = [dest]
+	while final_id >= 0:
+		path.push_front(points[final_id])
+		final_id = prev.get(final_id,-1)
+	path.push_front(p)
+	# Direct sight within a single clear street eliminates unnecessary U-turns.
+	for i in range(path.size()-1,1,-1):
+		var clear = true
+		for rect in blocks + edges:
+			if Geometry2D.segment_intersects_segment(p,path[i],rect.position-Vector2.ONE,Vector2(rect.end.x+1,rect.position.y-1)) != null or not segment_clear(p,path[i],rect.grow(1.0)):
+				clear = false
+				break
+		if clear:
+			return [p]+path.slice(i)
+	return path
+
+func segment_clear(a,b,r):
+	var top = Vector2(r.end.x,r.position.y)
+	var bottom = Vector2(r.position.x,r.end.y)
+	return not r.has_point(a) and not r.has_point(b) and Geometry2D.segment_intersects_segment(a,b,r.position,bottom)==null and Geometry2D.segment_intersects_segment(a,b,r.end,top)==null and Geometry2D.segment_intersects_segment(a,b,r.end,bottom)==null
+
+static func box(p, angle, size):
+	var right = Vector2.RIGHT.rotated(angle)*size.x*0.5
+	var front = Vector2.UP.rotated(angle)*size.y*0.5
+	return PackedVector2Array([p-right+front,p+right+front,p+right-front,p-right-front])
+
+static func overlap(a,b):
+	# Separating axes for two convex oriented rectangles.
+	for corners in [a,b]:
+		for k in range(2):
+			var axis = corners[k+1]-corners[k]
+			var lo = INF
+			var hi = -INF
+			var lo2 = INF
+			var hi2 = -INF
+			for j in range(4):
+				var x = axis.dot(a[j])
+				var y = axis.dot(b[j])
+				lo = minf(x,lo)
+				hi = maxf(x,hi)
+				lo2 = minf(y,lo2)
+				hi2 = maxf(y,hi2)
+			if lo >= hi2 or lo2 >= hi:
+				return false
+	return true
+
+func blocked(poly, center, extra=[]):
+	for r in blocks + edges + props:
+		if r.grow(4).has_point(center) and overlap(poly,box(r.get_center(),0,r.size)):
+			return true
+	for obstacle in extra:
+		if overlap(poly,obstacle):
+			return true
+	return false
+
+func exit_clear(pos, yaw, size, obstacles):
+	for side in [-1,1]:
+		var exit = pos+Vector2(side*(size.x/2+0.55),0.35).rotated(yaw)
+		if not blocked(box(exit,yaw,Vector2(1.1,1.3)),exit,obstacles):
+			return side
+	return 0
+
+func unloading(pos,yaw,car):
+	var van = box(pos,yaw,Vector2(2.04,5.1))
+	if blocked(van,pos,[car]):
+		return {"error":"Van overlaps an obstacle"}
+	var back = Vector2.DOWN.rotated(yaw)
+	var right = Vector2.RIGHT.rotated(yaw)
+	var rear = pos+back*2.55
+	# At 3 degree increments the tip moves < 5.4 cm. Extra thickness covers the sweep.
+	for side in [-1,1]:
+		var hinge = rear+right*side
+		for degree in range(0,106,3):
+			var dir = (-right*side).rotated(-side*deg_to_rad(degree))
+			var mid = hinge+dir*0.5
+			if blocked(box(mid,dir.angle(),Vector2(1.04,0.16)),mid,[car]):
+				return {"error":("Left" if side < 0 else "Right")+" rear door blocked","point":mid,"angle":degree}
+	var start = rear+back*1.85
+	if blocked(box(rear+back*1.15,yaw,Vector2(1.54,2.3)),rear+back,[car]):
+		return {"error":"Leave 2.3 m behind the van","point":start}
+	var obs = [van,car]
+	for side in [-1,1]:
+		var axis = (-right*side).rotated(-side*deg_to_rad(105))
+		obs.append(box(rear+right*side+axis*0.5,axis.angle(),Vector2(1.0,0.11)))
+	var path = trolley_path(start,obs)
+	if path.is_empty():
+		return {"error":"No clear trolley route to the arch","point":start}
+	return {"error":"","path":path}
+
+func trolley_path(start, obstacles):
+	# Flood-fill at 0.5 m. A square footprint includes a clearance margin.
+	var queue = [Vector2i.ZERO]
+	var visited = {Vector2i.ZERO:Vector2i.ZERO}
+	var j = 0
+	while j < queue.size():
+		var key = queue[j]
+		j += 1
+		var p = start+Vector2(key)*0.5
+		if p.distance_to(GATE)<0.55:
+			var path = []
+			while true:
+				path.push_front(start+Vector2(key)*0.5)
+				if key==Vector2i.ZERO:
+					break
+				key = visited[key]
+			return path
+		for d in [Vector2i.UP,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.DOWN]:
+			var k = key+d
+			if k in visited:
+				continue
+			var q = start+Vector2(k)*0.5
+			if absf(q.x)>18.3 or q.y> -149 or q.y< -178.3:
+				continue
+			visited[k]=key
+			if not blocked(box(q,0,Vector2(1.4,1.4)),q,obstacles):
+				queue.append(k)
+	return []

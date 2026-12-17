@@ -76,3 +76,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 17 Dec 23:07 PKT · Phase 0 BASE · Project, boot scene, mark and tools/build.ps1. Clean import and headless startup passed with standard data access after sandbox denied user storage. Remote 278df89 confirmed. Next recover interrupted template transfer and verify Web.
 
 - 17 Dec 23:10 PKT · 2A/B ECO, CAB, OWN · scripts/career.gd and tests/economy.gd. 1,000 careers. BUG-01 P1 JSON numbers loaded as floats so valid saved vehicles failed the integer list test (2,001 failures). Fixed numeric checks. Rerun 25,171 checks, zero failures, including disk corruption recovery. Pending scene and browser integration.
+
+- 17 Dec 23:19 PKT · 1/2C WORLD-01, CAR, GPS and WED · scripts/motor.gd, district.gd, tests/driving.gd. 1,000 seeded rectangle comparisons and 625 route pairs passed. At 22.5s the van was 7.38m short of the wall. Extended test drive to 30s retaining same collision assertion. 30 km/h stops 5.55/4.55/6.37m and estimated circles 10.01/11.34/12.25m. 3 success layouts and obstructed left door verified. Next connect rendering and input.
