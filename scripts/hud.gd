@@ -1,0 +1,361 @@
+extends Control
+const OIL=Color("101f29")
+const DARK=Color("152b36")
+const SLATE=Color("26414b")
+const CARD=Color("11232afa")
+const PAPER=Color("fff6df")
+const AMBER=Color("ffbf52")
+const MINT=Color("71e5c4")
+const MUTED=Color("adc1c8")
+const RED=Color("ff927f")
+var font=ThemeDB.fallback_font
+var bold=FontVariation.new()
+var g
+var buttons=[]
+var held={}
+var scale_ui=1.0
+var origin=Vector2.ZERO
+var hover=""
+var W=1280.0
+var H=720.0
+
+func _ready():
+	bold.base_font=font
+	bold.variation_embolden=0.72
+	mouse_filter=Control.MOUSE_FILTER_IGNORE
+
+func panel(x,y,w,h,color,r=14):
+	var shape=StyleBoxFlat.new()
+	shape.bg_color=color
+	shape.set_corner_radius_all(r)
+	shape.corner_detail=6
+	draw_style_box(shape,Rect2(x,y,w,h))
+
+func txt(x,y,s,sz=20,col=PAPER,heavy=false,limit=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
+	draw_string(bold if heavy else font,Vector2(x,y),str(s),align,limit,sz,col)
+
+func button(x,y,w,h,s,action,style=0,sz=19):
+	var rect=Rect2(x,y,w,h)
+	var bg=[SLATE,AMBER,MINT,OIL,Color("13232be0")][style]
+	if hover==action:
+		bg=bg.lightened(0.12)
+	if held.values().has(action):
+		bg=bg.lightened(0.27)
+	panel(x,y,w,h,bg,mini(15,int(h/3)))
+	txt(x,y+h/2+sz*0.34,s,sz,OIL if style in [1,2] else PAPER,true,w,HORIZONTAL_ALIGNMENT_CENTER)
+	buttons.append([rect,action])
+
+func hit(at):
+	for i in range(buttons.size()-1,-1,-1):
+		if buttons[i][0].has_point((at-origin)/scale_ui):
+			return buttons[i][1]
+	return ""
+
+func pressed(key):
+	return key in held.values()
+
+func _input(ev):
+	if ev is InputEventMouseMotion:
+		hover=hit(ev.position)
+	elif ev is InputEventMouseButton or ev is InputEventScreenTouch:
+		if ev is InputEventMouseButton and (ev.button_index!=MOUSE_BUTTON_LEFT or ev.device==-1):
+			return
+		var index=ev.index if ev is InputEventScreenTouch else -2
+		if ev.pressed:
+			var act=hit(ev.position)
+			held[index]=act
+			if act!="" and act not in ["left","right","gas","brake","hand"]:
+				g.action(act)
+		else:
+			held.erase(index)
+
+func dot(p,r,col):
+	draw_circle(p,r,col,true,-1,true)
+
+func _draw():
+	if not g:
+		return
+	scale_ui=minf(size.x/1280,size.y/720)
+	if scale_ui<=0:
+		return
+	W=size.x/scale_ui
+	H=size.y/scale_ui
+	origin=Vector2.ZERO
+	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
+	buttons.clear()
+	var c=g.c
+	if g.page=="menu":
+		menu()
+	else:
+		if g.page=="":
+			hud(c)
+		else:
+			panel(0,0,W,H,Color("07161d83"),0)
+			if g.page in ["phone","fare","wallet","map"]:
+				phone(c)
+			else:
+				modal(c)
+	if g.note_life>0:
+		var tw=mini(1030,int(font.get_string_size(g.note,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+68))
+		panel((W-tw)/2,H-111,tw,55,OIL,24)
+		txt((W-tw)/2,H-76,g.note,20,AMBER,false,tw,HORIZONTAL_ALIGNMENT_CENTER)
+	if c.issue!="":
+		txt(10,H-6,c.issue,15,RED,true)
+
+func menu():
+	for i in range(70):
+		var a=i/70.
+		draw_rect(Rect2(i*11,0,11.2,H),Color(0.026,0.078,0.106,0.97*(1-pow(a,2.2))))
+	var top=H/2-360
+	panel(56,top+65,39,39,AMBER,12)
+	draw_polyline(PackedVector2Array([Vector2(65,top+95),Vector2(65,top+76),Vector2(75,top+86),Vector2(85,top+76),Vector2(85,top+95)]),OIL,4,true)
+	txt(110,top+92,"K A R A C H I     /     P K",18,PAPER,true)
+	txt(52,top+212,"Mind The",83,PAPER,true)
+	txt(49,top+324,"Van",126,AMBER,true)
+	txt(57,top+375,"Drive the city. Name your fare.",25,PAPER,true)
+	txt(57,top+409,"Leave room for the next driver.",24,PAPER)
+	button(57,top+461,358,63,("Continue career" if g.home.rides>0 else "Start career")+"      →","career",1,24)
+	button(57,top+537,358,57,"Wedding challenge","practice",0,21)
+	button(57,top+608,171,46,"How to play","help",4)
+	button(239,top+608,176,46,"Settings","settings",4)
+	panel(W-346,H-78,311,49,Color("101e28e8"),22)
+	dot(Vector2(W-319,H-54),6,MINT)
+	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.1",16,PAPER,true)
+
+func mini_map(x,y,extent,zoom,focus,c):
+	panel(x-5,y-5,extent+10,extent+10,CARD,20)
+	var center=Vector2(x,y)+Vector2.ONE*(extent/2)
+	var bounds=Rect2(x+5,y+6,extent-10,extent-12)
+	var end=bounds.end
+	for line in g.map.SIDE:
+		var shift=(Vector2(line,line)-focus)*zoom+center
+		if shift.x>=x+7 and shift.x<x+extent-7:
+			draw_line(Vector2(shift.x,y+6),Vector2(shift.x,end.y),SLATE,zoom*13)
+		if shift.y>=y+7 and shift.y<y+extent-7:
+			draw_line(Vector2(x+6,shift.y),Vector2(end.x,shift.y),SLATE,zoom*13)
+	var last = center+(g.m.pos-focus)*zoom
+	for p in g.path:
+		var spot=(p-focus)*zoom+center
+		draw_line(last.clamp(bounds.position,end),spot.clamp(bounds.position,end),MINT,5,true)
+		last=spot
+	for i in range(c.STOPS.size()):
+		var point=(c.STOPS[i]-focus)*zoom+center
+		if bounds.has_point(point):
+			var sel=g.goal==i
+			dot(point,9 if sel else 4,AMBER if sel else MUTED)
+			if extent>350:
+				txt(clampf(point.x-31,x+2,end.x-104),point.y-11,c.NAMES[i],14,AMBER if sel else PAPER,true)
+	if g.goal>=0:
+		dot(last.clamp(bounds.position,end),8,AMBER)
+	var p=center+(g.m.pos-focus)*zoom
+	var f=Vector2.UP.rotated(g.m.yaw)
+	var r=Vector2.RIGHT.rotated(g.m.yaw)
+	draw_colored_polygon(PackedVector2Array([p+f*14,p-f*10+r*10,p-f*6,p-f*10-r*10]),PAPER)
+	txt(x+12,y+23,"N",15,MINT,true)
+
+func hud(c):
+	var touch=g.touch()
+	var obj=g.objective()
+	panel(26,23,545,95,CARD,16)
+	panel(40,38,6,64,AMBER,3)
+	txt(60,57,obj[0],23,PAPER,true,501)
+	txt(60,92,obj[1],18,MUTED,false,503)
+	button(W-197,24,105,56,"Phone","phone",1)
+	button(W-82,24,58,56,"II","pause",4,22)
+	panel(W-452,24,245,56,CARD)
+	txt(W-435,59,str(c.credits)+" Cr",21,AMBER,true)
+	txt(W-320,58,"ONLINE" if c.online else "OFFLINE",16,MINT if c.online else MUTED,true)
+	mini_map(W-216,103,186,1.35,g.m.pos,c)
+	button(W-218,306,191,42,"Map   M","map",4,17)
+	var y=H-116 if not touch else 148
+	panel(25,y,210,88,CARD,18)
+	txt(43,y+59,"%02d"%roundi(absf(g.m.speed)*3.6),45,PAPER,true)
+	txt(114,y+56,"km/h",16,MUTED)
+	button(167,y+18,52,53,"D" if g.m.gear==1 else "R","gear",2 if g.m.gear==1 else 1,24)
+	button(25,y-57 if not touch else y+100,210,47,["Chase","Cockpit","Overhead","Rear"][g.camera_mode]+"    C","camera",4,17)
+	var act=g.context()
+	if act!="":
+		button(W/2-185,H-98,370,58,act+"   E","use",1,22)
+	elif not touch:
+		panel(W/2-332,H-77,664,48,Color("101f29e9"),24)
+		txt(W/2-332,H-46,"WASD  Drive    ·    R  Reverse    ·    Space  Stop    ·    P  Phone    ·    Esc  Pause",16,PAPER,true,664,HORIZONTAL_ALIGNMENT_CENTER)
+	if touch:
+		button(24,H-143,120,115,"◀","left",4,36)
+		button(159,H-143,120,115,"▶","right",4,36)
+		button(W-287,H-143,117,115,"Brake","brake",4,23)
+		button(W-154,H-165,129,137,"Go","gas",2,25)
+	if g.practice:
+		txt(38,144,"PRACTICE   •   No career credits",16,AMBER,true)
+
+func phone(c):
+	var wide=g.page=="map"
+	var w=638 if wide else 462
+	var left=(W-w)/2
+	var t=(H-670)/2
+	var x=left+25
+	panel(left-5,t-5,w+10,680,Color("859796"),39)
+	panel(left,t,w,670,OIL,36)
+	panel(left+w/2-42,t+11,84,8,SLATE,4)
+	txt(x,t+58,{"phone":"Driver","fare":"Ride offer","wallet":"Wallet","map":"City map"}[g.page],30,PAPER,true)
+	button(left+w-80,t+26,55,44,"×","close",0,28)
+	if wide:
+		mini_map(left+242-169,t+89,492,1.28,Vector2(0,-11),c)
+		button(x,t+601,287,47,"GPS   •   Garage","garage_nav",0)
+		button(x+299,t+601,287,47,"GPS   •   Dealership","shop_nav",1)
+		return
+	if g.page=="phone":
+		panel(x,t+83,412,80,SLATE)
+		dot(Vector2(x+20,t+107),6,MINT if c.online else MUTED)
+		txt(x+35,t+113,"Online" if c.online else "Offline",19,PAPER,true)
+		txt(x+16,t+144,g.m.TITLES[g.m.model],17,MUTED)
+		button(x+230,t+98,167,50,"Go offline" if c.online else "Go online","online",2 if not c.online else 3)
+		if c.stage!="idle":
+			txt(x,t+213,"Trip in progress",24,AMBER,true)
+			txt(x,t+252,c.ride.name+"   /   "+str(c.ride.price)+" Cr",20)
+			txt(x,t+292,g.objective()[0],20)
+			button(x,t+340,412,63,"Resume trip","close",2)
+			button(x,t+415,412,57,"End trip without pay","abandon",0)
+		elif not c.online:
+			txt(x,t+237,"Ready when you are.",25,AMBER,true)
+			txt(x,t+282,"Go online to see offers, negotiate",20)
+			txt(x,t+311,"a fare and pick up a passenger.",20)
+			txt(x,t+386,"Save 1,050 Cr for the touring sedan.",19,MINT)
+			txt(x,t+419,"Drive to Clifton cars to buy it.",19,MINT)
+		else:
+			txt(x,t+196,"NEARBY REQUESTS",15,MUTED,true)
+			button(x+293,t+170,119,33,"Refresh","refresh",3,16)
+			var row=t+209
+			var index=0
+			for job in c.offers():
+				var id="select"+str(index)
+				panel(x,row,412,88,SLATE if hover!=id else Color("3a5658"))
+				txt(x+13,row+28,job.name+"   /   "+job.kind,18,AMBER if job.kind=="Wedding" else PAPER,true)
+				txt(x+273,row+28,str(job.price)+" Cr  ›",18,MINT,true,123,HORIZONTAL_ALIGNMENT_RIGHT)
+				txt(x+13,row+63,c.NAMES[job.from]+"  →  "+c.NAMES[job.to],18,PAPER)
+				buttons.append([Rect2(x,row,412,88),id])
+				row+=95
+				index+=1
+		button(x,t+602,195,47,"Wallet   "+str(c.credits),"wallet",3,17)
+		button(x+207,t+602,205,47,"Map & GPS","map",3,17)
+	elif g.page=="fare":
+		var job=c.ride
+		txt(x,t+117,job.name+"  /  "+job.kind,23,MINT,true)
+		txt(x,t+175,"FROM    "+c.NAMES[job.from],20)
+		txt(x,t+215,"TO         "+c.NAMES[job.to],20)
+		panel(x,t+249,412,115,SLATE)
+		txt(x+17,t+283,"Passenger counteroffer" if job.rounds else "Passenger offer",18,MUTED)
+		txt(x+17,t+339,str(job.price)+" Cr",36,PAPER,true)
+		button(x,t+382,412,63,"Accept ride","accept",2,22)
+		button(x,t+461,198,58,"Ask +50 Cr","ask50")
+		button(x+212,t+461,200,58,"Ask +100 Cr","ask100")
+		button(x,t+541,412,51,"Decline","decline",3)
+		txt(x,t+630,"Agree a fare before setting off.",17,MUTED)
+	else:
+		txt(x,t+137,str(c.credits)+" Cr",42,AMBER,true)
+		txt(x,t+187,str(c.rides)+" rides completed",22)
+		txt(x,t+240,"RECENT TRANSACTIONS",16,MUTED,true)
+		for i in range(mini(6,c.ledger.size())):
+			var r=c.ledger[-1-i]
+			txt(x,t+279+i*44,r.label,19)
+			txt(x+248,t+279+i*44,"%+d Cr"%int(r.amount),19,MINT if r.amount>0 else RED,true,154,HORIZONTAL_ALIGNMENT_RIGHT)
+		button(x,t+531,412,50,"Find dealership","shop_nav",1)
+		button(x,t+595,412,50,"Find my garage","garage_nav",0)
+
+func layouts(x,y,parked,van,route,title):
+	panel(x,y,263,167,SLATE,12)
+	txt(x+12,y+22,title,15,PAPER,true)
+	var center=Vector2(x+131,y+94)
+	var offset=Vector2(0,-165)
+	draw_line(center+Vector2(-19,-56),center+Vector2(19,-56),AMBER,5)
+	for pos in [parked,van]:
+		if not pos.is_empty():
+			var pts=PackedVector2Array()
+			for point in pos:
+				pts.append(center+(point-offset)*4.5)
+			draw_colored_polygon(pts,AMBER if pos==parked else PAPER)
+	for point in route:
+		dot(center+(point-offset)*4.5,2,MINT)
+
+func modal(c):
+	var x=W/2-277
+	var y=H/2-285
+	var page=g.page
+	var names={"pause":"Paused","settings":"Settings","help":"How to play","handoff":"Pass the controls","shop":"Clifton cars","garage":"Gul garage","result":"Ride complete","blocked":"Check the clearance","abandon":"Leave this booking?"}
+	panel(x-32,y-24,618,615,CARD,29)
+	txt(x,y+39,names.get(page,"Mind The Van"),36,PAPER,true)
+	if page not in ["result","handoff","blocked"]:
+		button(x+497,y-1,54,49,"×","close",0,25)
+	if page=="pause":
+		var list=[["Resume","close"],["How to play","help"],["Settings","settings"],["Return to last clear spot","recover"]]
+		if c.stage in ["van","doors","trolley"]:
+			list.append(["Retry van","retry"])
+			list.append(["Move the first car","repark"])
+		list.append(["Main menu","menu"])
+		for i in range(list.size()):
+			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else 0)
+	elif page=="help":
+		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","E    Interact when stopped     Esc    Pause","","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","Buy a sedan at Clifton cars for 1,050 Cr.","Use the garage to switch owned cars.","At the marquee, leave room for both rear","doors and the trolley. Retry via Pause."]
+		for i in range(lines.size()):
+			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
+		button(x,y+511,553,53,"Got it","close",1)
+	elif page=="settings":
+		var settings=c.options
+		var j=0
+		for key in ["sound","assist","touch","motion","quality"]:
+			var value=["Eco","Balanced","High"][settings.quality] if key=="quality" else ("On" if settings[key] else "Off")
+			button(x,y+86+j*78,553,60,{"sound":"Sound","assist":"Parking guides","touch":"Show touch controls","motion":"Camera smoothing","quality":"Graphics"}[key]+"     /     "+value,"set_"+key)
+			j+=1
+		button(x,y+504,553,57,"Save settings","close",1)
+	elif page in ["garage","shop"]:
+		var shop=page=="shop"
+		txt(x,y+98,str(c.credits)+" Cr available",25,AMBER,true)
+		txt(x,y+148,"CITY HATCH",17,MINT,true)
+		txt(x,y+186,"Light steering   /   Compact turning circle",20)
+		txt(x,y+227,"Standard & wedding bookings",18,MUTED)
+		txt(x,y+286,"TOURING SEDAN     •     "+("OWNED" if c.owns_sedan else "1,050 CR"),17,AMBER,true)
+		txt(x,y+325,"Quicker acceleration   /   Stronger brakes",20)
+		txt(x,y+365,"Comfort bonus   /   Higher-paying bookings",18,MUTED)
+		if shop:
+			button(x,y+410,553,61,"Find garage" if c.owns_sedan else "Buy touring sedan   •   1,050 Cr","garage_nav" if c.owns_sedan else "buy",1)
+		else:
+			button(x,y+410,264,61,"Hatch  "+("✓" if c.active==0 else ""),"hatch",2 if c.active==0 else 0)
+			button(x+277,y+410,276,61,"Sedan  "+("✓" if c.active==1 else "") if c.owns_sedan else "Find dealership","sedan" if c.owns_sedan else "shop_nav",2 if c.active==1 else 0)
+		button(x,y+497,553,55,"Back to the street","close")
+	elif page=="handoff":
+		txt(x,y+102,"Photographer's turn",26,MINT,true)
+		txt(x,y+154,"That first car stays exactly where you left it.",21)
+		txt(x,y+192,"Bring the van into the courtyard. Leave 2.3 m",21)
+		txt(x,y+230,"at the back for both doors and the equipment.",21)
+		txt(x,y+295,"Park, then press E to open the doors.",21,AMBER)
+		txt(x,y+335,"Play solo or hand over to a friend.",21)
+		button(x,y+411,553,66,"Drive the van","retry",1)
+		button(x,y+492,553,54,"Reposition first car","repark")
+	elif page=="blocked":
+		txt(x,y+103,g.blocker,25,RED,true)
+		txt(x,y+153,"Check the marked obstruction. Try a different",20)
+		txt(x,y+188,"angle or move the first car to make space.",20)
+		button(x,y+258,553,64,"Adjust van","close",1)
+		button(x,y+339,553,64,"Retry van approach","retry")
+		button(x,y+420,553,64,"Move first car","repark")
+	elif page=="abandon":
+		txt(x,y+140,"This unfinished trip will earn no credits.",22)
+		button(x,y+255,553,64,"Return to trip","close",2)
+		button(x,y+345,553,64,"Leave booking","end")
+	elif page=="result":
+		var pay=c.ledger.back()
+		var wedding=c.ride.kind=="Wedding"
+		txt(x,y+95,"Equipment delivered" if wedding else c.ride.name+" reached "+c.NAMES[c.ride.to],23,MINT,true)
+		txt(x,y+143,"Practice   /   Career wallet unchanged" if g.practice else "Fare %d     +     Safe driving %d     =     %d Cr"%[pay.fare,pay.bonus,pay.amount],21,AMBER,true)
+		if wedding:
+			layouts(x,y+172,g.before_car,g.before_van,[],"FIRST ATTEMPT")
+			layouts(x+288,y+172,g.parked,g.m.footprint(),g.trail,"DELIVERY")
+			txt(x,y+373,"Gold car   /   Ivory van   /   Mint trolley path",17,MUTED)
+			txt(x,y+412,"Earlier   •   "+g.first_issue if g.first_issue!="" else "The doors and trolley had a clear path.",18)
+			button(x,y+446,256,55,"Swap roles","practice")
+			button(x+270,y+446,283,55,"Replay wedding","practice")
+		else:
+			txt(x,y+221,"Wallet   /   "+str(c.credits)+" Cr",29,PAPER,true)
+			if not c.owns_sedan:
+				txt(x,y+281,str(maxi(0,c.PRICE-c.credits))+" Cr to unlock the touring sedan",20)
+				button(x,y+382,553,62,"Navigate to dealership","deal_after",2)
+		button(x,y+511,553,55,"Continue career","finish",1)

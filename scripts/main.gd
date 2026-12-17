@@ -1,10 +1,539 @@
 extends Node3D
+const Motor=preload("res://scripts/motor.gd")
+const District=preload("res://scripts/district.gd")
+const Career=preload("res://scripts/career.gd")
+const Art=preload("res://scripts/art.gd")
+const HUD=preload("res://scripts/hud.gd")
+var home=Career.new()
+var c=home
+var m=Motor.new()
+var map=District.new()
+var world=Art.new()
+var hud=HUD.new()
+var camera=Camera3D.new()
+var camera_mode=0
+var cars=[]
+var marker
+var cross
+var guest
+var trolley
+var dots=[]
+var page="menu"
+var last="menu"
+var note=""
+var note_life=0.0
+var goal=-1
+var custom=-1
+var path=[]
+var route_tick=0.0
+var distance=0
+var practice=false
+var parked=PackedVector2Array()
+var first_pos=Vector2.ZERO
+var first_yaw=0.
+var before_car=[]
+var before_van=[]
+var first_issue=""
+var blocker=""
+var trail=[]
+var open_angle=0.
+var progress=0.
+var safe_pos=Vector2.ZERO
+var safe_yaw=0.
+var safe_age=0.
+var guest_goal=Vector3.ZERO
+var walking=0.
+var brake_light=false
 
 func _ready():
-	var label = Label.new()
-	label.text = "Mind The Van   /   Karachi"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(label)
-	print("Mind The Van startup OK")
+	home.load_slots("user://karachi-1-")
+	add_child(world)
+	world.district(map)
+	for i in range(3):
+		cars.append(world.car(i))
+	guest=world.human("9e4064")
+	guest.visible=false
+	trolley=world.part(world)
+	world.piece(trolley,Vector3(0,0.39,0),Vector3(0.76,0.47,0.83),"243347")
+	for h in [0.21,0.51,0.89]:
+		world.piece(trolley,Vector3(0,h,0),Vector3(0.79,0.043,0.86),"ffc254")
+	world.piece(trolley,Vector3(0,0.75,0),Vector3(0.69,0.33,0.78),"683e36")
+	for s in [-1,1]:
+		for k in [-1,1]:
+			world.piece(trolley,Vector3(0.31*s,0.11,0.31*k),Vector3(0.108,0.23,0.23),"151827",Vector3(0,0,PI/2),world.tube)
+	trolley.visible=false
+	marker=world.part(world)
+	for i in range(28):
+		var a=i*TAU/28
+		world.piece(marker,Vector3(sin(a)*4.5,0.04,cos(a)*4.5),Vector3(0.76,0.05,0.18),"ffbc3e",Vector3(0,a,0))
+	cross=world.part(world)
+	for s in [-1,1]:
+		world.piece(cross,Vector3.ZERO,Vector3(1.1,0.17,0.13),"ff3136",Vector3(0,0,0.79*s))
+	cross.visible=false
+	for i in range(34):
+		var obj=world.piece(world.part(world),Vector3.ZERO,Vector3(0.24,0.042,1.17),"54ffba")
+		dots.append(obj)
+	camera.near=0.06
+	camera.far=280
+	add_child(camera)
+	var layer=CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(hud)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.g=self
+	settings()
+	title()
+	print("Mind The Van 0.1.0 | district ready")
+
+func settings():
+	var preset=int(home.options.quality)
+	world.get_node("Evening").shadow_enabled=preset>0
+	get_viewport().scaling_3d_scale=[0.66,0.86,1.0][preset]
+	get_viewport().msaa_3d=Viewport.MSAA_2X if preset==2 else Viewport.MSAA_DISABLED
+
+func touch():
+	return home.options.touch or DisplayServer.is_touchscreen_available()
+
+func title():
+	page="menu"
+	parked.clear()
+	c=home
+	c.cancel()
+	c.online=false
+	practice=false
+	var i=0
+	for p in [Vector2(1.58,-161.4),Vector2(-4,-165),Vector2(5.4,-165.2)]:
+		m.set_pose(i,p,[-2.52,2.76,-2.65][i])
+		world.pose(cars[i],m,false)
+		cars[i].node.visible=i!=1
+		i+=1
+	reset_doors()
+	guest.visible=false
+	walking=0
+	clear_gps()
+	camera.position=Vector3(0,1.67,-155.6)
+	camera.look_at(Vector3(0.21,1.13,-162.4))
+	camera.fov=49
+
+func clear_gps():
+	path=[]
+	goal=-1
+	custom=-1
+	marker.visible=false
+	for obj in dots:
+		obj.visible=false
+
+func reset_doors():
+	trolley.visible=false
+	cross.visible=false
+	open_angle=0
+	for door in cars[2].doors:
+		door.rotation.y=0
+
+func spawn(id,p,angle=0.0):
+	m.set_pose(id,p,angle)
+	safe_pos=p
+	safe_yaw=angle
+	camera_mode=0
+	for i in range(3):
+		cars[i].node.visible=i==id or (id==2 and i==c.active)
+	reset_doors()
+	world.pose(cars[id],m,false)
+	page=""
+	update_camera(1,true)
+	refresh()
+
+func start(special=false):
+	practice=special
+	c=Career.new() if practice else home
+	c.stage="idle"
+	c.ride={}
+	c.turn=0
+	guest.visible=false
+	walking=0
+	parked.clear()
+	clear_gps()
+	before_car=[]
+	before_van=[]
+	first_issue=""
+	trail=[]
+	if practice:
+		c.ride=c.request("The Ali family",1,4,600,"Wedding")
+		c.stage="drive"
+		spawn(0,Vector2(-3,-143))
+	else:
+		var p=c.STOPS[c.last_place]
+		spawn(c.active,p,PI if c.last_place==4 else 0)
+		if c.rides==0:
+			notify("Press P to go online, or drive anywhere you like.")
+
+func notify(message):
+	note=message
+	note_life=3.3
+
+func _notification(what):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+		hud.held.clear()
+		if page=="":
+			page="pause"
+
+func _unhandled_input(ev):
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		if ev.keycode==KEY_ENTER and page=="menu":
+			action("career")
+		elif ev.keycode==KEY_ESCAPE:
+			if page!="menu":
+				action("pause" if page=="" else "close")
+		elif page=="":
+			var key={KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
+			if key!="":
+				action(key)
+		elif ev.keycode in [KEY_P,KEY_M,KEY_TAB] and page in ["pause","map","phone","wallet"]:
+			action("close")
+
+func action(a):
+	note_life=0
+	if a.begins_with("select"):
+		if c.select(a.right(1).to_int()):
+			page="fare"
+		return
+	if a.begins_with("set_"):
+		var k=a.substr(4)
+		home.options[k]=(int(home.options[k])+1)%3 if k=="quality" else not home.options[k]
+		settings()
+		home.save()
+		return
+	match a:
+		"menu": title()
+		"career": start()
+		"practice": start(true)
+		"pause": page="pause"
+		"help","settings":
+			last=page
+			page=a
+		"close":
+			match page:
+				"settings","help": page=last
+				"fare":
+					c.cancel()
+					page="phone"
+				"wallet": page="phone"
+				"result": action("finish")
+				"handoff": action("retry")
+				_: page=""
+		"phone","map":
+			if absf(m.speed)>0.25:
+				notify("Stop before opening "+("your phone." if a=="phone" else "the map."))
+			elif c.stage not in ["doors","trolley"]:
+				page=a
+		"wallet": page="wallet"
+		"online":
+			if c.stage=="idle":
+				c.online=not c.online
+			else:
+				notify("Finish or end the current trip first.")
+		"refresh": c.turn+=1
+		"accept","ask50","ask100":
+			var result="accepted"
+			if a=="accept":
+				c.accept()
+			else:
+				result=c.counter(c.ride.price+(50 if a=="ask50" else 100))
+			if result=="accepted":
+				page=""
+				custom=-1
+				notify("Fare agreed   •   %d Cr"%c.ride.price)
+				refresh()
+			elif result=="declined":
+				page="phone"
+				notify("Passenger declined. Choose another ride.")
+		"decline":
+			c.cancel()
+			page="phone"
+		"abandon": page="abandon"
+		"end":
+			if practice:
+				title()
+			else:
+				c.cancel()
+				start()
+		"shop_nav","garage_nav":
+			if c.stage!="idle":
+				notify("Complete your current job first.")
+			else:
+				custom=2 if a=="shop_nav" else 0
+				page=""
+				refresh()
+		"buy":
+			if c.buy():
+				notify("Sedan purchased. Switch cars at Gul garage.")
+			else:
+				notify("You need %d more credits."%maxi(0,c.PRICE-c.credits))
+		"hatch","sedan":
+			if c.switch_car(0 if a=="hatch" else 1):
+				spawn(c.active,c.STOPS[0])
+				notify("Now driving the "+m.TITLES[c.active])
+		"finish","deal_after":
+			if practice:
+				start()
+			else:
+				var wedding=c.ride.kind=="Wedding"
+				c.cancel()
+				parked.clear()
+				if wedding:
+					spawn(c.active,first_pos,first_yaw)
+				else:
+					page=""
+				before_car=[]
+				before_van=[]
+				first_issue=""
+				trail=[]
+				if a=="deal_after":
+					custom=2
+				refresh()
+		"retry":
+			c.stage="van"
+			spawn(2,Vector2(3,-145))
+		"repark":
+			c.stage="park"
+			parked.clear()
+			spawn(c.active,first_pos,first_yaw)
+		"recover":
+			spawn(m.model,safe_pos,safe_yaw)
+			if c.stage in ["trolley","doors"]:
+				action("retry")
+		"camera","overhead":
+			camera_mode=2 if a=="overhead" else (camera_mode+1)%4
+			update_camera(1,true)
+		"gear","forward":
+			if absf(m.speed)<0.25:
+				m.gear=1 if a=="forward" else -m.gear
+			else:
+				notify("Brake to a stop before changing gear.")
+		"use": use()
+
+func objective():
+	var d=str(distance)+" m   •   "
+	var stop="Stop near the gold ring and press E"
+	match c.stage:
+		"pickup": return ["Pick up "+c.ride.name,d+c.NAMES[c.ride.from]+"    /    "+str(c.ride.price)+" Cr"]
+		"drive": return ["Drop off at "+c.NAMES[c.ride.to],d+stop]
+		"park": return ["Park inside the wedding courtyard","Leave the gate clear. The photographer is next."]
+		"van": return ["Park the photographer’s van","Leave 2.3 m at the rear, then open the doors."]
+		"doors": return ["Doors open","Press E to unload the photography trolley."]
+		"trolley": return ["Deliver equipment","Hold W or Go to push the trolley along the path."]
+	if custom>=0:
+		return [c.NAMES[custom],d+stop]
+	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
+
+func context():
+	if absf(m.speed)>0.25:
+		return ""
+	match c.stage:
+		"pickup","drive":
+			return ("Pick up passenger" if c.stage=="pickup" else "Drop off") if c.at_stop(m.pos,m.speed) else ""
+		"park": return "Confirm parking" if map.COURT.has_point(m.pos) else ""
+		"van": return "Open rear doors" if map.COURT.has_point(m.pos) else ""
+		"doors": return "Unload equipment"
+		"idle":
+			for i in [0,2]:
+				if m.pos.distance_to(c.STOPS[i])<5.5:
+					return "Garage" if i==0 else "Dealership"
+	return ""
+
+func use():
+	var act=context()
+	if act=="":
+		notify("Stop at your destination first.")
+		return
+	match c.stage:
+		"idle":
+			page="garage" if act=="Garage" else "shop"
+			custom=-1
+		"pickup","drive":
+			var side=map.exit_clear(m.pos,m.yaw,m.SIZE[m.model],[])
+			if not side:
+				notify("Move a little to leave room for a door.")
+				return
+			var pickup=c.stage=="pickup"
+			if c.interact(m.pos,m.speed):
+				var at=cars[m.model].node.position
+				var offset=Vector3(side*1.45,0,0.24).rotated(Vector3.UP,-m.yaw)
+				guest.visible=true
+				guest_goal=at+offset if pickup else at+offset*2
+				if not pickup:
+					guest.position=at+offset
+				walking=1.0
+				if c.stage=="result":
+					page="result"
+				if c.stage=="park":
+					notify("Family dropped off. Drive into the courtyard.")
+				if pickup:
+					notify("Passenger aboard   •   Follow the mint route")
+			refresh()
+		"park":
+			for corner in m.footprint():
+				if not map.COURT.has_point(corner):
+					notify("Move fully into the courtyard.")
+					return
+			if map.overlap(m.footprint(),map.box(map.GATE,0,Vector2(4.3,4.6))):
+				notify("Leave the carpet clear for guests.")
+				return
+			first_pos=m.pos
+			first_yaw=m.yaw
+			parked=m.footprint()
+			world.pose(cars[m.model],m,false)
+			c.stage="handoff"
+			page="handoff"
+		"van":
+			for corner in m.footprint():
+				if not map.COURT.has_point(corner):
+					notify("Bring the whole van into the courtyard.")
+					return
+			var result=map.unloading(m.pos,m.yaw,parked)
+			if before_car.is_empty():
+				before_car=parked.duplicate()
+				before_van=m.footprint()
+				first_issue=result.error
+			if result.error!="":
+				blocker=result.error
+				page="blocked"
+				camera_mode=2
+				cross.visible=result.has("point")
+				if cross.visible:
+					cross.position=Vector3(result.point.x,2.7,result.point.y)
+				return
+			cross.visible=false
+			trail=result.path
+			c.stage="doors"
+			camera_mode=2
+			progress=0
+			refresh()
+		"doors":
+			c.stage="trolley"
+			trolley.visible=true
+			progress=0
+			refresh()
+
+func refresh():
+	route_tick=0.32
+	goal=c.goal_index()
+	if goal<0 and c.stage=="idle":
+		goal=custom
+	path=map.route(m.pos,c.STOPS[goal]) if goal>=0 else []
+	if c.stage in ["park","van"]:
+		path=[m.pos,Vector2(m.pos.x,-164)]
+	if c.stage in ["doors","trolley"]:
+		path=trail
+	marker.visible=goal>=0
+	if goal>=0:
+		var target=c.STOPS[goal]
+		marker.position=Vector3(target.x,0,target.y)
+		if c.stage=="pickup" and walking<=0:
+			guest.position=marker.position+Vector3(-2.7,0,1)
+			guest.visible=true
+	var j=0
+	var length=0.
+	for i in range(1,path.size()):
+		var a=path[i-1]
+		var vec=path[i]-a
+		var count=ceili(vec.length()/3.)
+		for k in range(count):
+			if j>=dots.size():
+				break
+			var q=a+vec*(k/float(count))
+			dots[j].position=Vector3(q.x,0.047,q.y)
+			dots[j].rotation.y=-vec.angle()-PI/2
+			dots[j].visible=true
+			j+=1
+		length+=vec.length()
+	distance=roundi(length)
+	while j<dots.size():
+		dots[j].visible=false
+		j+=1
+
+func gas():
+	return Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or hud.pressed("gas")
+
+func _physics_process(dt):
+	if page!="":
+		return
+	if c.stage in ["doors","trolley"]:
+		open_angle=move_toward(open_angle,deg_to_rad(105),dt*2)
+		for j in range(2):
+			cars[2].doors[j].rotation.y=open_angle*(2*j-1)
+		if c.stage=="trolley":
+			if gas() and open_angle>=deg_to_rad(104):
+				progress=minf(trail.size()-1,progress+dt*4)
+			var idx=int(progress)
+			var p=trail[idx].lerp(trail[mini(idx+1,trail.size()-1)],progress-idx)
+			trolley.position=Vector3(p.x,0,p.y)
+			if progress>=trail.size()-1:
+				c.settle(c.ride.id,true)
+				page="result"
+		return
+	var left=Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) or hud.pressed("left")
+	var right=Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or hud.pressed("right")
+	brake_light=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or hud.pressed("brake")
+	var hand=Input.is_key_pressed(KEY_SPACE) or hud.pressed("hand")
+	var extra=[parked] if c.stage=="van" else []
+	var old_speed=m.speed
+	m.tick(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
+	if m.impact:
+		c.bumps+=1
+		notify("Obstacle ahead. Stop, switch gear with R, then move clear.")
+	if c.stage=="drive" and absf(old_speed)>2:
+		c.roughness+=maxf(0,absf(m.accel)-4.8)*dt*10
+		c.roughness+=maxf(0,absf(m.steer*m.speed)-2.1)*dt*4
+	safe_age+=dt
+	if safe_age>3 and absf(m.speed)>2 and not map.blocked(map.box(m.pos,m.yaw,m.SIZE[m.model]+Vector2(1.5,1.5)),m.pos,extra):
+		safe_pos=m.pos
+		safe_yaw=m.yaw
+		safe_age=0
+	route_tick-=dt
+	if route_tick<0:
+		refresh()
+
+func update_camera(dt,snap=false):
+	var center=Vector3(m.pos.x,0,m.pos.y)
+	var forward=Vector3.FORWARD.rotated(Vector3.UP,-m.yaw)
+	var lerp_speed=1.0 if snap or not home.options.motion else 1.0-exp(-dt*11)
+	camera.fov=63
+	match camera_mode:
+		0:
+			var back=7.9 if m.model==2 else 6.45
+			for j in range(2,ceili(back)+1):
+				var probe=m.pos-Vector2(forward.x,forward.z)*j
+				if map.blocked(map.box(probe,0,Vector2.ONE*0.34),probe):
+					back=maxf(2.2,j-0.75)
+					break
+			camera.position=camera.position.lerp(center-forward*back+Vector3.UP*(4.5 if m.model==2 else 3.24),lerp_speed)
+			camera.look_at(center+forward*3.5+Vector3.UP*0.86)
+		1:
+			camera.position=cars[m.model].node.to_global(cars[m.model].eye)
+			camera.look_at(camera.position+forward-Vector3.UP*0.115)
+			camera.fov=78
+		2:
+			if c.stage in ["trolley","doors"]:
+				center=center.lerp(Vector3(0,0,-177),0.5)
+			camera.position=center+Vector3(0,22 if c.stage in ["trolley","doors"] else 15,0.01)
+			camera.look_at(center,Vector3.FORWARD)
+		3:
+			camera.position=center-forward*(m.SIZE[m.model].y/2+0.13)+Vector3.UP*1.19
+			camera.look_at(camera.position-forward-Vector3.UP*0.27)
+			camera.fov=83
+
+func _process(dt):
+	note_life-=dt
+	if page!="menu" and last=="menu" and page=="":
+		last=""
+	if page not in ["menu","settings","help"] and is_node_ready():
+		world.pose(cars[m.model],m,brake_light,camera_mode==1 and page!="handoff")
+		update_camera(dt)
+		if walking>0:
+			walking-=dt
+			guest.position=guest.position.lerp(guest_goal,minf(1,dt*5))
+			guest.position.y=absf(sin(walking*14))*0.05
+			if walking<=0:
+				guest.visible=false
+	hud.queue_redraw()
