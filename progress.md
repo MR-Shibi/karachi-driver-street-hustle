@@ -108,3 +108,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 18 Dec 00:04 PKT · 2B GAR and SHOP · Reusable display platform and rotating models. First sedan preview clipped the front, adjusted camera and inspected full side view at 1280x720. Purchase and switch integration 30/30 passed. Working name retained provisionally per owner.
 
 - 18 Dec 00:06 PKT · 5 QA · tests/clearance.gd verifies analytic door, overlap and loading strips on rotated pairs plus a walkway cut off by a wall. 1,227 checks passed. Full 7-script regression passed on current project. Earlier ongoing native soak recorded one missed trolley completion at a timed checkpoint. Investigate separately.
+
+- 18 Dec 00:11 PKT · 5 QA · tests/focus.gd passed ten deliberate focus pauses and resumptions. Added checkpoint state to tests/soak.gd. Instrumented 225 s native repeat passed 5/5 on the newer game with 1,197 nodes. One earlier missed checkpoint remains unexplained.

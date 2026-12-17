@@ -68,11 +68,13 @@ func _process(_dt):
 			28:
 				g.action("use")
 				g.hud.held[0]="gas"
+			39:
+				print("Checkpoint t ",t," stage ",g.c.stage," page ",g.page," progress ",g.progress," / ",g.trail.size()," held ",g.hud.held)
 			40:
-				g.hud.held.clear()
 				if g.c.stage!="result" or get_node_count()!=base_nodes:
-					print("Unexpected ",g.c.stage," nodes ",get_node_count()," expected ",base_nodes)
+					print("Unexpected stage ",g.c.stage," page ",g.page," progress ",g.progress," / ",g.trail.size()," nodes ",get_node_count()," expected ",base_nodes," t ",t," held ",g.hud.held)
 					failures+=1
+				g.hud.held.clear()
 				g.action("menu")
 		if t-last>=60 or t>=end:
 			samples.sort()
