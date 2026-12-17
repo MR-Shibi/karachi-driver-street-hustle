@@ -104,3 +104,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 18 Dec 00:01 PKT · 3/5 · art.gd single-pass Web lighting. Same Chrome career QA now 12.58s first playable frames vs 55.90s before on Intel UHD. Windows remains on StandardMaterial. 32.4–50.4 FPS sampled. Paid once and reloaded balance. Wedding run on preceding lighting revision passed in 24.46s to first frames. Fixed ground fade and visually checked street colour. Fresh-cache timings vary.
 
 - 18 Dec 00:02 PKT · 3 Art and QA · Original gate panels, licensed Noto Nastaliq Urdu signs and shared guest/planter geometry. Verified rendered welcome and 90 s traffic regression. Short offscreen capture reported two audio objects on immediate exit. Keep shutdown warning under review. Include OFL notice in both packages.
+
+- 18 Dec 00:04 PKT · 2B GAR and SHOP · Reusable display platform and rotating models. First sedan preview clipped the front, adjusted camera and inspected full side view at 1280x720. Purchase and switch integration 30/30 passed. Working name retained provisionally per owner.

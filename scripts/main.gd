@@ -15,6 +15,10 @@ var camera=Camera3D.new()
 var camera_mode=0
 var cars=[]
 var traffic
+var showroom
+var exhibits=[]
+var exhibit=0
+var rotation_view=0.
 var marker
 var cross
 var guest
@@ -66,6 +70,18 @@ func _ready():
 	traffic=preload("res://scripts/traffic.gd").new(world)
 	for i in range(3):
 		cars.append(world.car(i))
+	showroom=world.part(world,Vector3(390,0,0))
+	world.piece(showroom,Vector3(0,-0.24,0),Vector3(65,0.25,50),"14323d")
+	world.piece(showroom,Vector3(0,-0.01,0),Vector3(6.2,0.05,6.2),"54646a",Vector3.ZERO,world.tube)
+	world.piece(showroom,Vector3(0,-0.069,0),Vector3(6.27,0.05,6.27),"ffb446",Vector3.ZERO,world.tube)
+	world.piece(showroom,Vector3(-5,5,-6),Vector3(55,12,0.5),"294650")
+	for side in range(-4,6):
+		world.piece(showroom,Vector3(side*1.5,3,-5.6),Vector3(0.045,6,0.1),"e7a84d")
+	for i in range(2):
+		var display=world.car(i)
+		display.node.reparent(showroom,false)
+		exhibits.append(display)
+	showroom.visible=false
 	guest=world.human("9e4064")
 	guest.visible=false
 	trolley=world.part(world)
@@ -281,6 +297,9 @@ func action(a):
 				custom=2 if a=="shop_nav" else 0
 				page=""
 				refresh()
+		"turn_left": rotation_view-=0.66
+		"turn_right": rotation_view+=0.66
+		"compare": exhibit=1-exhibit
 		"buy":
 			if c.buy():
 				notify("Sedan purchased. Switch cars at Gul garage.")
@@ -366,6 +385,8 @@ func use():
 	match c.stage:
 		"idle":
 			page="garage" if act=="Garage" else "shop"
+			rotation_view=-2.22
+			exhibit=c.active if page=="garage" else 1
 			custom=-1
 		"pickup","drive":
 			var side=map.exit_clear(m.pos,m.yaw,m.SIZE[m.model],[])
@@ -562,9 +583,21 @@ func _process(dt):
 	note_life-=dt
 	if page!="menu" and last=="menu" and page=="":
 		last=""
-	if page not in ["menu","settings","help"] and is_node_ready():
+	var was_preview=showroom.visible
+	showroom.visible=page in ["shop","garage"]
+	if showroom.visible:
+		if home.options.motion:
+			rotation_view+=dt*0.105
+		for i in range(2):
+			exhibits[i].node.visible=exhibit==i
+			exhibits[i].node.rotation.y=rotation_view
+		var shift=3.1*maxf(1.0,get_viewport().get_visible_rect().size.aspect()/(16.0/9.0))
+		camera.position=Vector3(390.0-shift,3.13,10.0)
+		camera.look_at(Vector3(390.0-shift,0.8,0))
+		camera.fov=39
+	elif page not in ["menu","settings","help"] and is_node_ready():
 		world.pose(cars[m.model],m,brake_light,camera_mode==1 and page!="handoff")
-		update_camera(dt)
+		update_camera(dt,was_preview)
 		if walking>0:
 			walking-=dt
 			guest.position=guest.position.lerp(guest_goal,minf(1,dt*5))

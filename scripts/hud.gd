@@ -90,7 +90,8 @@ func _draw():
 		if g.page=="":
 			hud(c)
 		else:
-			panel(0,0,W,H,Color("07161d83"),0)
+			if g.page not in ["garage","shop"]:
+				panel(0,0,W,H,Color("07161d83"),0)
 			if g.page in ["phone","fare","wallet","map"]:
 				phone(c)
 			else:
@@ -326,6 +327,16 @@ func modal(c):
 	var x=W/2-277
 	var y=H/2-285
 	var page=g.page
+	if page in ["shop","garage"]:
+		x=66
+		var center=W*0.755
+		var id=g.exhibit
+		panel(center-244,y,488,82,CARD,18)
+		txt(center-239,y+35,g.m.TITLES[id],27,PAPER,true,478,HORIZONTAL_ALIGNMENT_CENTER)
+		txt(center-239,y+65,"%.2f m long   /   %.2f m wide   /   %d kg"%[g.m.SIZE[id].y,g.m.SIZE[id].x,g.m.MASS[id]],17,MINT,true,478,HORIZONTAL_ALIGNMENT_CENTER)
+		button(center-219,y+490,75,58,"<","turn_left",4,25)
+		button(center-130,y+490,260,58,"Compare sedan" if id==0 else "Compare hatch","compare",4)
+		button(center+144,y+490,75,58,">","turn_right",4,25)
 	var names={"pause":"Paused","settings":"Settings","help":"How to play","handoff":"Pass the controls","shop":"Clifton cars","garage":"Gul garage","result":"Ride complete","blocked":"Check the clearance","abandon":"Leave this booking?"}
 	panel(x-32,y-24,618,615,CARD,29)
 	txt(x,y+39,names.get(page,"Mind The Van"),36,PAPER,true)
@@ -362,7 +373,10 @@ func modal(c):
 		txt(x,y+325,"Quicker acceleration   /   Stronger brakes",20)
 		txt(x,y+365,"Comfort bonus   /   Higher-paying bookings",18,MUTED)
 		if shop:
-			button(x,y+410,553,61,"Find garage" if c.owns_sedan else "Buy touring sedan   •   1,050 Cr","garage_nav" if c.owns_sedan else "buy",1)
+			if g.exhibit==0 and not c.owns_sedan:
+				button(x,y+410,553,61,"View touring sedan","compare",1)
+			else:
+				button(x,y+410,553,61,"Find garage" if c.owns_sedan else "Buy touring sedan   •   1,050 Cr","garage_nav" if c.owns_sedan else "buy",1)
 		else:
 			button(x,y+410,264,61,"Hatch  "+("•" if c.active==0 else ""),"hatch",2 if c.active==0 else 0)
 			button(x+277,y+410,276,61,"Sedan  "+("•" if c.active==1 else "") if c.owns_sedan else "Find dealership","sedan" if c.owns_sedan else "shop_nav",2 if c.active==1 else 0)
