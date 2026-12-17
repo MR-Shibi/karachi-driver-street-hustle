@@ -69,4 +69,9 @@ func run():
 		g.action("career")
 		check(g.c==g.home and get_node_count()==objects,"no node growth")
 	print("Wedding cycles 100 / checks ",count," / failures ",errors," / elapsed ms ",Time.get_ticks_msec()-start_time)
+	g.action("menu")
+	g.sound.engine.stop()
+	g.sound.click.stop()
+	g.sound.feedback.stop()
+	await create_timer(0.3).timeout
 	quit(1 if errors else 0)
