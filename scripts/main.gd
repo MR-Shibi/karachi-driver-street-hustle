@@ -14,6 +14,7 @@ var hud=HUD.new()
 var camera=Camera3D.new()
 var camera_mode=0
 var cars=[]
+var traffic
 var marker
 var cross
 var guest
@@ -51,6 +52,7 @@ func _ready():
 	add_child(sound)
 	add_child(world)
 	world.district(map)
+	traffic=preload("res://scripts/traffic.gd").new(world)
 	for i in range(3):
 		cars.append(world.car(i))
 	guest=world.human("9e4064")
@@ -140,6 +142,7 @@ func spawn(id,p,angle=0.0):
 	for i in range(3):
 		cars[i].node.visible=i==id or (id==2 and i==c.active)
 	reset_doors()
+	traffic.reset()
 	world.pose(cars[id],m,false)
 	page=""
 	update_camera(1,true)
@@ -479,7 +482,12 @@ func _physics_process(dt):
 	var right=Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or hud.pressed("right")
 	brake_light=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or hud.pressed("brake")
 	var hand=Input.is_key_pressed(KEY_SPACE) or hud.pressed("hand")
-	var extra=[parked] if c.stage=="van" else []
+	var extra=traffic.advance(dt,m)
+	if c.stage=="van":
+		extra.append(parked)
+	if guest.visible and walking<=0:
+		var person=Vector2(guest.position.x,guest.position.z)
+		extra.append(map.box(person,0,Vector2(0.88,0.88)))
 	var old_speed=m.speed
 	m.tick(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
 	if m.impact:

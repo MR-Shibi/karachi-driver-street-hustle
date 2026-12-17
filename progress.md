@@ -88,3 +88,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 17 Dec 23:33 PKT · 3/4 Visual review · Rendered 1280x720 on RTX A2000. Changed clipped dash, cab geometry, light level, material response, distance batching and in-car gauge in art.gd. Replaced unsupported symbols and removed overlapping startup hint. Scene and startup tests passed. Browser recapture needed.
 
 - 17 Dec 23:35 PKT · 3 Audio · scripts/sound.gd uses original PCM samples rendered at startup. Load and speed affect pitch, UI and job changes trigger tones, settings mute output. Headless start passed, listening and browser audio checks pending.
+
+- 17 Dec 23:43 PKT · 3 Traffic · Added 8 low-speed local agents and nearby collision footprints in traffic.gd and main.gd. tests/traffic.gd ran 90 simulated seconds, 5,005 stopped-agent ticks and 0 overlap or recovery errors. All 100 handoffs still passed. Day 1 local practice clip captured via Godot viewport frames after Movie Maker crashed before start. Verified 720p WebM 30s, no upload.
