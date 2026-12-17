@@ -11,6 +11,39 @@ var cube = BoxMesh.new()
 var tube = CylinderMesh.new()
 var ball = SphereMesh.new()
 var materials = {}
+var light_shader = Shader.new()
+var urban_shader = Shader.new()
+
+func shared_finish(color="",instanced=false):
+	# Web uses a single diffuse lighting pass with atmospheric distance fade.
+	var shader=urban_shader if instanced else light_shader
+	if shader.code=="":
+		shader.code = """shader_type spatial;
+render_mode unshaded, fog_disabled;
+uniform vec4 pigment : source_color = vec4(1.);
+uniform float glossy = 0.0;
+varying vec3 tint;
+void vertex() {
+	vec3 pos = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+	vec3 normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	vec3 sun = normalize(vec3(-0.54,0.59,0.61));
+	float key = max(0.,dot(normal,sun));
+	float top = normal.y * 0.14;
+	vec3 light = vec3(0.58,0.62,0.71)+vec3(0.48,0.38,0.24)*key+vec3(top);
+	float shine = pow(max(0.,dot(normal,normalize(sun+normalize(CAMERA_POSITION_WORLD-pos)))),12.)*glossy;
+	vec3 paint = PIGMENT;
+	tint = paint*light+vec3(shine);
+	if (paint.r>0.985 && paint.g>0.83 && paint.b<0.64) {tint=vec3(1.0,0.91,0.61);}
+}
+void fragment() {
+	ALBEDO=mix(tint,vec3(0.94,0.77,0.63),smoothstep(6.0,172.0,-VERTEX.z)*0.87);
+}""".replace("PIGMENT","COLOR.rgb" if instanced else "pigment.rgb")
+	var out=ShaderMaterial.new()
+	out.shader=shader
+	if color!="":
+		out.set_shader_parameter("pigment",Color(color))
+		out.set_shader_parameter("glossy",0.24 if color==GLASS else (0.18 if color in PAINT else 0.03))
+	return out
 var groups = {}
 var rng = RandomNumberGenerator.new()
 
@@ -32,7 +65,7 @@ func mat(color):
 			m.emission_enabled=true
 			m.emission=Color("ffbb55")
 			m.emission_energy_multiplier=1.1
-		materials[color]=m
+		materials[color]=shared_finish(color) if OS.has_feature("web") else m
 	return materials[color]
 
 func piece(parent,p,dim,col,rot=Vector3.ZERO,mesh=null):
@@ -57,6 +90,7 @@ func bake():
 	var material=StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo=true
 	material.vertex_color_is_srgb=true
+	var finish=shared_finish("",true) if OS.has_feature("web") else material
 	for key in groups:
 		var mesh=key[0]
 		var list=groups[key]
@@ -73,7 +107,7 @@ func bake():
 		if key[1].x!=20:
 			inst.visibility_range_end=160.0 if mesh==cube else 95.0
 			inst.visibility_range_end_margin=9.0
-		inst.material_override=material
+		inst.material_override=finish
 		add_child(inst)
 	groups.clear()
 
