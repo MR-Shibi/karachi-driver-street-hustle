@@ -19,6 +19,10 @@ var spin = 0.0
 var gear = 1
 var impact = false
 var wait = 0.0
+var contact = ""
+var struck = -1
+var hit_speed = 0.0
+var stopped_gear = 0
 
 func set_pose(i,p,angle=0.0):
 	model=i
@@ -30,11 +34,18 @@ func set_pose(i,p,angle=0.0):
 	wait=0
 	accel=0
 	impact=false
+	contact=""
+	struck=-1
+	hit_speed=0.
+	stopped_gear=0
 
 func footprint():
 	return District.box(pos,yaw,SIZE[model])
 
 func tick(dt, axis, gas, brake, hand, map=null, others=[]):
+	# No repeated nudging or repeat penalties while holding the same pedal.
+	if not gas or stopped_gear!=gear:
+		stopped_gear=0
 	var before = speed
 	var max_angle = LOCK[model] / (1+0.009*speed*speed)
 	steer = move_toward(steer,axis*max_angle,dt*(1.8 if axis==0 else [1.37,1.58,1.06][model]))
@@ -43,7 +54,7 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	wait = maxf(0,wait-dt)
 	if hand or brake:
 		rate = BRAKE[model] * (1.28 if hand else 1.0)
-	elif gas and wait == 0:
+	elif gas and wait == 0 and stopped_gear==0:
 		target = SPEED[model] if gear>0 else -3.6
 		rate = ENGINE[model]/float(MASS[model]) * (1.0-0.55*clampf(absf(speed/target),0,1))
 		if gear<0:
@@ -53,14 +64,34 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	var arc = speed*dt
 	var offset = BASE[model]*0.5
 	var delta = tan(steer)*arc/BASE[model]
-	var next = pos + Vector2.UP.rotated(yaw+delta*0.5)*arc + (Vector2.UP.rotated(yaw+delta)-Vector2.UP.rotated(yaw))*offset
-	impact = false
-	if map and map.blocked(District.box(next,yaw+delta,SIZE[model]),next,others):
-		impact = absf(speed)>0.8
-		speed=0
-		wait=0.22
+	# Bound the displacement of the fastest corner, even with an unusually long tick.
+	var steps = maxi(1,ceili((absf(arc)+absf(delta)*(offset+SIZE[model].length()*0.5))/0.14))
+	impact=false
+	hit_speed=0.
+	if is_zero_approx(arc):
 		return
-	pos=next
-	yaw=wrapf(yaw+delta,-PI,PI)
-	distance+=absf(arc)
-	spin-=arc/0.32
+	for i in range(steps):
+		var turn=delta/steps
+		var travel=arc/steps
+		var next=pos+Vector2.UP.rotated(yaw+turn*0.5)*travel+(Vector2.UP.rotated(yaw+turn)-Vector2.UP.rotated(yaw))*offset
+		var corners=District.box(next,yaw+turn,SIZE[model])
+		if map and map.blocked(corners,next,others):
+			hit_speed=absf(speed)
+			impact=contact=="" or hit_speed>0.8
+			contact=map.describe(corners,next)
+			struck=-1
+			for j in range(others.size()):
+				if District.overlap(corners,others[j]):
+					struck=j
+					break
+			stopped_gear=gear
+			speed=0
+			accel=0
+			wait=0.22
+			return
+		contact=""
+		struck=-1
+		pos=next
+		yaw=wrapf(yaw+turn,-PI,PI)
+		distance+=absf(travel)
+		spin-=travel/0.32

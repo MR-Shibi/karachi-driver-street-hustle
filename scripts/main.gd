@@ -50,6 +50,8 @@ var safe_age=0.
 var guest_goal=Vector3.ZERO
 var walking=0.
 var brake_light=false
+var bump_flash=0.
+var impact_text=""
 var inspect_run=false
 var boot_frames=0
 var run_time=0.0
@@ -163,6 +165,8 @@ func reset_doors():
 
 func spawn(id,p,angle=0.0):
 	m.set_pose(id,p,angle)
+	bump_flash=0
+	impact_text=""
 	safe_pos=p
 	safe_yaw=angle
 	camera_mode=0
@@ -524,8 +528,21 @@ func _physics_process(dt):
 	var old_speed=m.speed
 	m.tick(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
 	if m.impact:
-		c.bumps+=1
-		notify("Obstacle ahead. Stop, switch gear with R, then move clear.")
+		impact_text=m.contact
+		if m.struck>=0:
+			var body=extra[m.struck]
+			impact_text="Traffic"
+			if body==parked:
+				impact_text="Parked car"
+			elif guest.visible and body==extra.back():
+				impact_text="Passenger"
+		if m.hit_speed>0.8:
+			c.bumps+=1
+			if home.options.sound:
+				sound.thud.play()
+		brake_light=true
+		bump_flash=0.55 if m.hit_speed>0.8 else 0.2
+		notify(impact_text+"   •   Stopped. "+("Select R to reverse." if m.gear>0 else "Select D to pull forward."))
 	if c.stage=="drive" and absf(old_speed)>2:
 		c.roughness+=maxf(0,absf(m.accel)-4.8)*dt*10
 		c.roughness+=maxf(0,absf(m.steer*m.speed)-2.1)*dt*4
@@ -546,12 +563,18 @@ func update_camera(dt,snap=false):
 	match camera_mode:
 		0:
 			var back=7.9 if m.model==2 else 6.45
-			for j in range(2,ceili(back)+1):
-				var probe=m.pos-Vector2(forward.x,forward.z)*j
-				if map.blocked(map.box(probe,0,Vector2.ONE*0.34),probe):
-					back=maxf(2.2,j-0.75)
+			var dest=center-forward*back+Vector3.UP*(4.5 if m.model==2 else 3.24)
+			var goal_cam=camera.position.lerp(dest,lerp_speed)
+			# Clip the full boom from the car, including smoothing across corners.
+			var delta=Vector2(goal_cam.x-center.x,goal_cam.z-center.z)
+			var steps=maxi(1,ceili(delta.length()/0.24))
+			for j in range(1,steps+1):
+				var probe=m.pos+delta*(float(j)/steps)
+				if map.blocked(map.box(probe,0,Vector2.ONE*0.36),probe):
+					var clipped=m.pos+delta*(float(j-1)/steps)
+					goal_cam=Vector3(clipped.x,maxf(3.3,goal_cam.y),clipped.y)
 					break
-			camera.position=camera.position.lerp(center-forward*back+Vector3.UP*(4.5 if m.model==2 else 3.24),lerp_speed)
+			camera.position=goal_cam
 			camera.look_at(center+forward*3.5+Vector3.UP*0.86)
 		1:
 			camera.position=cars[m.model].node.to_global(cars[m.model].eye)
@@ -575,7 +598,11 @@ func update_camera(dt,snap=false):
 			camera.position=center+Vector3(0,altitude,0.01)
 			camera.look_at(center,Vector3.FORWARD)
 		3:
-			camera.position=center-forward*(m.SIZE[m.model].y/2+0.13)+Vector3.UP*1.19
+			var rear=Vector2(center.x,center.z)-Vector2(forward.x,forward.z)*(m.SIZE[m.model].y/2+0.13)
+			if map.blocked(map.box(rear,0,Vector2.ONE*0.25),rear):
+				camera.position=center+Vector3.UP*4.6
+			else:
+				camera.position=Vector3(rear.x,1.19,rear.y)
 			camera.look_at(camera.position-forward-Vector3.UP*0.27)
 			camera.fov=83
 
@@ -585,6 +612,7 @@ func _process(dt):
 		if boot_frames==3 and OS.has_feature("web"):
 			JavaScriptBridge.eval("window.mtvReady?.()",true)
 	note_life-=dt
+	bump_flash=maxf(0,bump_flash-dt)
 	if page!="menu" and last=="menu" and page=="":
 		last=""
 	var was_preview=showroom.visible

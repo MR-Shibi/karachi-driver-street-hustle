@@ -200,6 +200,11 @@ func guides():
 
 func hud(c):
 	guides()
+	if g.bump_flash>0:
+		draw_rect(Rect2(6,6,W-12,H-12),Color(RED,clampf(g.bump_flash*2,0,1)),false,12)
+	if g.m.contact!="" and g.note_life<=0:
+		panel(W/2-180,H-154,360,43,CARD)
+		txt(W/2-180,H-125,g.impact_text+"  •  "+("Reverse with R" if g.m.gear>0 else "Shift to drive"),18,RED,true,360,HORIZONTAL_ALIGNMENT_CENTER)
 	var touch=g.touch()
 	var obj=g.objective()
 	panel(26,23,545,95,CARD,16)

@@ -4,15 +4,18 @@ const HZ=22050
 var engine=AudioStreamPlayer.new()
 var feedback=AudioStreamPlayer.new()
 var click=AudioStreamPlayer.new()
+var thud=AudioStreamPlayer.new()
 var last_stage=""
 var enabled=true
 
 func _ready():
-	for player in [engine,feedback,click]:
+	for player in [engine,feedback,click,thud]:
 		add_child(player)
 	engine.stream=wave(49,true)
 	feedback.stream=wave(660,false)
 	click.stream=wave(385,false)
+	thud.stream=wave(83,false)
+	thud.volume_db=-9
 	engine.volume_db=-30
 	feedback.volume_db=-14
 	click.volume_db=-20

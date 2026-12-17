@@ -239,11 +239,19 @@ func district(map):
 		var mid=r.get_center()
 		piece(self,Vector3(mid.x,1,mid.y),Vector3(r.size.x,2,r.size.y),"bd9275")
 		for i in range(14):
-			var x=rng.randf_range(r.position.x,r.end.x)
-			var z=rng.randf_range(r.position.y,r.end.y)
+			var x=rng.randf_range(r.position.x+3.1,r.end.x-3.1)
+			var z=rng.randf_range(r.position.y+3.1,r.end.y-3.1)
 			if z< -161 and absf(x)<20:
 				continue
 			piece(self,Vector3(x,0,z),Vector3(6,rng.randf_range(8,43),6),"bd9b86")
+	# Hazard paint on the actual road ends. Keep the venue approach open.
+	for side in [-1,1]:
+		for road in map.SIDE:
+			for i in range(-7,8):
+				var stripe="f8bf56" if i%2 else INK
+				piece(self,Vector3(side*152.97,0.88,road+i),Vector3(0.045,0.54,0.96),stripe,Vector3(0.26,0,0))
+				if side==1 or road!=0:
+					piece(self,Vector3(road+i,0.88,side*152.97),Vector3(0.96,0.54,0.045),stripe,Vector3(0,0,0.26))
 	for cross in map.SIDE:
 		for axis in range(2):
 			var a = axis*PI/2

@@ -9,6 +9,11 @@ var props = []
 var guests = [Vector2(-9.6,-157),Vector2(-9.9,-158.3),Vector2(9.63,-161.7),Vector2(-9.75,-166),Vector2(9.68,-169.6),Vector2(-9.65,-172.8),Vector2(9.44,-174.3),Vector2(9.78,-175.6),Vector2(-9.75,-174.1)]
 var edges = []
 var points = []
+# Keep the physical border independent of finite wall thickness.
+const LIMIT = 153.0
+const NORTH = -179.0
+const MOUTH = 19.0
+var fixtures = []
 
 func _init():
 	for x in range(-2,2):
@@ -25,6 +30,12 @@ func _init():
 	for side in [-1,1]:
 		for j in range(4):
 			edges.append(Rect2(side*16.7-0.64,-155.64-j*6,1.28,1.28))
+	for s in [-1,1]:
+		for x in [3.6,5,9,14,17]:
+			fixtures.append(Rect2(s*x-0.425,-179.2,0.85,1.0))
+		for z in range(-176,-151,6):
+			fixtures.append(Rect2(s*18-0.09,z-0.09,0.18,0.18))
+		fixtures.append(Rect2(16*s-0.18,-176.18,0.36,0.36))
 	for x in SIDE:
 		for z in SIDE:
 			points.append(Vector2(x,z))
@@ -114,14 +125,41 @@ static func overlap(a,b):
 				return false
 	return true
 
-func blocked(poly, center, extra=[]):
-	for r in blocks + edges + props:
+func outside(poly):
+	for q in poly:
+		if absf(q.x)>LIMIT or q.y>LIMIT or q.y<NORTH or (q.y< -LIMIT and absf(q.x)>MOUTH):
+			return true
+	return false
+
+func touches_rect(poly, center, rects):
+	for r in rects:
 		if r.grow(4).has_point(center) and overlap(poly,box(r.get_center(),0,r.size)):
 			return true
+	return false
+
+func blocked(poly, center, extra=[]):
+	if outside(poly) or touches_rect(poly,center,blocks) or touches_rect(poly,center,edges) or touches_rect(poly,center,props) or touches_rect(poly,center,fixtures):
+		return true
 	for obstacle in extra:
 		if overlap(poly,obstacle):
 			return true
 	return false
+
+func describe(poly,center):
+	if outside(poly):
+		return "Boundary wall"
+	if touches_rect(poly,center,blocks):
+		return "Kerb"
+	if touches_rect(poly,center,props):
+		return "Parked vehicle"
+	if touches_rect(poly,center,fixtures):
+		return "Post"
+	for p in guests:
+		if overlap(poly,box(p,0,Vector2.ONE*0.83)):
+			return "Guest"
+	if touches_rect(poly,center,edges):
+		return "Planter"
+	return "Obstacle"
 
 func exit_clear(pos, yaw, size, obstacles):
 	for side in [-1,1]:
