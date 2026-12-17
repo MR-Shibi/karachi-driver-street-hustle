@@ -232,7 +232,25 @@ func district(map):
 	sun.directional_shadow_max_distance=55
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
-	piece(self,Vector3(0,-0.16,0),Vector3(400,0.3,400),"50515c")
+	piece(self,Vector3(0,-0.34,0),Vector3(400,0.3,400),"50515c")
+	var asphalt_node=MeshInstance3D.new()
+	asphalt_node.name="BrokenAsphalt"
+	asphalt_node.mesh=map.pavement.mesh()
+	asphalt_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var asphalt=StandardMaterial3D.new()
+	asphalt.vertex_color_use_as_albedo=true
+	asphalt.roughness=.96
+	asphalt.metallic_specular=.07
+	asphalt.cull_mode=BaseMaterial3D.CULL_DISABLED
+	if OS.has_feature("web"):
+		var surface=shared_finish("",true)
+		var road_shader=Shader.new()
+		road_shader.code=surface.shader.code.replace("fog_disabled;","fog_disabled, cull_disabled;")
+		surface.shader=road_shader
+		asphalt_node.material_override=surface
+	else:
+		asphalt_node.material_override=asphalt
+	add_child(asphalt_node)
 	for r in map.blocks:
 		block(r)
 	for r in map.edges.slice(0,6):
@@ -252,6 +270,8 @@ func district(map):
 				piece(self,Vector3(side*152.97,0.88,road+i),Vector3(0.045,0.54,0.96),stripe,Vector3(0.26,0,0))
 				if side==1 or road!=0:
 					piece(self,Vector3(road+i,0.88,side*152.97),Vector3(0.96,0.54,0.045),stripe,Vector3(0,0,0.26))
+	var wear=RandomNumberGenerator.new()
+	wear.seed=2291
 	for cross in map.SIDE:
 		for axis in range(2):
 			var a = axis*PI/2
@@ -259,16 +279,16 @@ func district(map):
 				if i%12 in [0,1,-1]:
 					continue
 				var p=Vector3(cross,0.0,i*6).rotated(Vector3.UP,a)
-				piece(self,p,Vector3(0.16,0.012,3.2),"f7e7c5",Vector3(0,a,0))
+				if wear.randf()>.21:
+					var tint=["e1d8b7","afa997","908f8b","b5ab93"][wear.randi()%4]
+					piece(self,p,Vector3(.125,.012,wear.randf_range(1.2,3.18)),tint,Vector3(0,a,0))
 				for side in [-1,1]:
-					piece(self,p+Vector3(7.45*side,0,0).rotated(Vector3.UP,a),Vector3(0.1,0.012,6.01),"e2b663",Vector3(0,a,0))
-	for i in range(140):
-		var x=rng.randf_range(-140,140)
-		var z=rng.randf_range(-150,140)
-		piece(self,Vector3(x,-0.008,z),Vector3(2.6,0.01,3),"484c56")
+					if wear.randf()>.3:
+						piece(self,p+Vector3(7.45*side,0,0).rotated(Vector3.UP,a),Vector3(.1,.012,wear.randf_range(1.8,5.84)),"a89061",Vector3(0,a,0))
 	for z in [12,-60,60,-132]:
 		for i in range(-7,8):
-			piece(self,Vector3(i,0,z),Vector3(0.55,0.01,2.6),"d3c8af")
+			if wear.randf()>.09:
+				piece(self,Vector3(i,0,z),Vector3(.53,.01,wear.randf_range(1.54,2.65)),"b5ac97" if i%3 else "8e8b85")
 	for poi in [[Vector3(-9.5,2.85,91),PI/2,"GUL   GARAGE"],[Vector3(36,2.85,62.5),0.0,"CLIFTON   CARS"]]:
 		piece(self,poi[0],Vector3(9.2,1.5,0.24),TEAL,Vector3(0,poi[1],0))
 		label3(self,poi[2],poi[0]+Vector3(sin(poi[1]),0,cos(poi[1]))*0.14,poi[1],0.84)
@@ -479,14 +499,16 @@ func pose(car_model,m,braking,cockpit=false):
 	root.position=Vector3(m.pos.x,0,m.pos.y)
 	root.rotation.y=-m.yaw
 	car_model.shell.visible=not cockpit
-	car_model.shell.rotation.x=m.accel*0.003
-	car_model.shell.rotation.z=m.steer*m.speed*0.008
+	car_model.shell.position.y=-m.drop
+	car_model.shell.rotation.x=m.accel*0.003+m.pitch
+	car_model.shell.rotation.z=m.steer*m.speed*0.008+m.roll
 	car_model.gauge.visible=cockpit
 	if cockpit:
 		car_model.gauge.text=("%d km/h  "%roundi(absf(m.speed)*3.6))+("D" if m.gear>0 else "R")
 	car_model.steering.rotation.z=-m.steer*5
 	for k in range(4):
 		var tire=car_model.wheels[k]
+		tire.position.y=-m.dips[k]
 		tire.rotation.x=m.spin
 		if k<2:
 			tire.get_parent().rotation.y=-m.steer

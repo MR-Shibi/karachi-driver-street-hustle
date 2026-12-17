@@ -5,17 +5,20 @@ var engine=AudioStreamPlayer.new()
 var feedback=AudioStreamPlayer.new()
 var click=AudioStreamPlayer.new()
 var thud=AudioStreamPlayer.new()
+var rumble=AudioStreamPlayer.new()
 var last_stage=""
 var enabled=true
 
 func _ready():
-	for player in [engine,feedback,click,thud]:
+	for player in [engine,feedback,click,thud,rumble]:
 		add_child(player)
 	engine.stream=wave(49,true)
 	feedback.stream=wave(660,false)
 	click.stream=wave(385,false)
 	thud.stream=wave(83,false)
 	thud.volume_db=-9
+	rumble.stream=wave(127,false)
+	rumble.volume_db=-17
 	engine.volume_db=-30
 	feedback.volume_db=-14
 	click.volume_db=-20

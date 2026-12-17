@@ -13,6 +13,7 @@ var points = []
 const LIMIT = 153.0
 const NORTH = -179.0
 const MOUTH = 19.0
+var pavement=preload("res://scripts/pavement.gd").new()
 var fixtures = []
 var distances = {}
 

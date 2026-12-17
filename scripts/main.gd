@@ -529,6 +529,9 @@ func _physics_process(dt):
 		extra.append(map.box(person,0,Vector2(0.88,0.88)))
 	var old_speed=m.speed
 	m.tick(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
+	m.follow_road(map.pavement,dt)
+	if m.rough_hit and home.options.sound:
+		sound.rumble.play()
 	if m.impact:
 		impact_text=m.contact
 		if m.struck>=0:
@@ -580,7 +583,9 @@ func update_camera(dt,snap=false):
 			camera.look_at(center+forward*3.5+Vector3.UP*0.86)
 		1:
 			camera.position=cars[m.model].node.to_global(cars[m.model].eye)
-			camera.look_at(camera.position+forward-Vector3.UP*0.115)
+			if home.options.motion:
+				camera.position.y-=m.drop
+			camera.look_at(camera.position+forward-Vector3.UP*(0.115-(m.pitch if home.options.motion else 0.)))
 			camera.fov=78
 		2:
 			var altitude=15.0

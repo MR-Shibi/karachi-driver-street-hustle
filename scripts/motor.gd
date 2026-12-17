@@ -23,6 +23,12 @@ var contact = ""
 var struck = -1
 var hit_speed = 0.0
 var stopped_gear = 0
+var dips=[0.,0.,0.,0.]
+var drop=0.
+var pitch=0.
+var roll=0.
+var rattle=0.
+var rough_hit=false
 
 func set_pose(i,p,angle=0.0):
 	model=i
@@ -38,6 +44,32 @@ func set_pose(i,p,angle=0.0):
 	struck=-1
 	hit_speed=0.
 	stopped_gear=0
+	dips.fill(0.)
+	drop=0.
+	pitch=0.
+	roll=0.
+	rattle=0.
+	rough_hit=false
+
+func follow_road(road,dt):
+	var forward=Vector2.UP.rotated(yaw)*(BASE[model]/2.)
+	var right=Vector2.RIGHT.rotated(yaw)*(SIZE[model].x/2.-.055)
+	var peak=0.
+	for k in range(4):
+		var wheel=pos+(forward if k<2 else -forward)+(right if k%2 else -right)
+		dips[k]=road.dip(wheel)
+		peak=maxf(peak,dips[k])
+	rattle=maxf(0.,rattle-dt)
+	rough_hit=peak>.043 and absf(speed)>5. and rattle==0.
+	if rough_hit:
+		rattle=.68
+		speed*=.962 if model!=1 else .977
+	var filter=1.-exp(-dt*(12. if model==1 else 18.))
+	var front=dips[0]+dips[1]
+	var rear=dips[2]+dips[3]
+	drop=lerpf(drop,(front+rear)*.25,filter)
+	pitch=lerpf(pitch,(rear-front)/BASE[model]*.6,filter)
+	roll=lerpf(roll,(dips[0]+dips[2]-dips[1]-dips[3])/SIZE[model].x*.55,filter)
 
 func footprint():
 	return District.box(pos,yaw,SIZE[model])
