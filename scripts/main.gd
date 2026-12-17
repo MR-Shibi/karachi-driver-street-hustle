@@ -4,6 +4,7 @@ const District=preload("res://scripts/district.gd")
 const Career=preload("res://scripts/career.gd")
 const Art=preload("res://scripts/art.gd")
 const HUD=preload("res://scripts/hud.gd")
+var sound=preload("res://scripts/sound.gd").new()
 var home=Career.new()
 var c=home
 var m=Motor.new()
@@ -47,6 +48,7 @@ var brake_light=false
 
 func _ready():
 	home.load_slots("user://karachi-1-")
+	add_child(sound)
 	add_child(world)
 	world.district(map)
 	for i in range(3):
@@ -191,6 +193,8 @@ func _unhandled_input(ev):
 			action("close")
 
 func action(a):
+	if home.options.sound:
+		sound.click.play()
 	note_life=0
 	if a.begins_with("select"):
 		if c.select(a.right(1).to_int()):
@@ -535,4 +539,5 @@ func _process(dt):
 			guest.position.y=absf(sin(walking*14))*0.05
 			if walking<=0:
 				guest.visible=false
+	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound)
 	hud.queue_redraw()
