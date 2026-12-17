@@ -82,3 +82,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 17 Dec 23:22 PKT · 1/3 WORLD · art.gd creates original mesh instances, shopfronts, palms, venue and vehicle rigs. tests/scene.gd instantiation and 4 wheels per model passed. Phase 0 boot ZIP extracted and verified with local Chrome WebGL 2 and no errors (00df25b). Next visual integration and UI.
 
 - 17 Dec 23:27 PKT · 2A–C · main.gd and hud.gd integrate GPS, phone, earnings, garage, storefront, four cameras, passenger flow, van handoff, trolley and practice. tests/loops.gd exercised 100 wedding cycles (injected arrival poses) and 1,300 assertions passed, including repeated attempts, single payment and practice isolation. Next inspect Web output and playtest controls.
+
+- 17 Dec 23:31 PKT · BUG-02 P0 · c4ae510 scene-only Web export omitted 5 scripts. Set both presets to all resources, excluding test and tooling paths. Extracted Chrome build now loads with zero errors. Inspected title, chase, phone, mobile. Found overexposed materials, missing arrow glyph and a notification overlap to address.
