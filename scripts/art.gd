@@ -1,0 +1,359 @@
+extends Node3D
+## Original low-poly meshes. World props are grouped by mesh and instanced with per-instance colours.
+const Motor = preload("res://scripts/motor.gd")
+const INK = "172638"
+const GLASS = "264459"
+const BRASS = "ffaf39"
+const WHITE = "fff1d1"
+const TEAL = "0a726d"
+const PAINT = ["e88431","277f8a","eadfc6"]
+var cube = BoxMesh.new()
+var tube = CylinderMesh.new()
+var ball = SphereMesh.new()
+var materials = {}
+var groups = {}
+var rng = RandomNumberGenerator.new()
+
+func _init():
+	tube.top_radius=0.5
+	tube.bottom_radius=0.5
+	tube.height=1
+	tube.radial_segments=12
+	ball.radial_segments=10
+	ball.rings=5
+	rng.seed=8467
+
+func mat(color):
+	if not materials.has(color):
+		var m = StandardMaterial3D.new()
+		m.albedo_color = Color(color)
+		m.roughness = 0.3 if color in PAINT or color==GLASS else 0.91
+		if color=="ffe497":
+			m.emission_enabled=true
+			m.emission=Color("ffbb55")
+			m.emission_energy_multiplier=1.1
+		materials[color]=m
+	return materials[color]
+
+func piece(parent,p,dim,col,rot=Vector3.ZERO,mesh=null):
+	if mesh==null:
+		mesh=cube
+	var tr = Transform3D(Basis.from_euler(rot).scaled_local(dim),p)
+	if parent==self:
+		if not groups.has(mesh):
+			groups[mesh]=[]
+		groups[mesh].append([tr,Color(col)])
+		return
+	var obj=MeshInstance3D.new()
+	obj.mesh=mesh
+	obj.material_override=mat(col)
+	parent.add_child(obj)
+	obj.transform=tr
+	return obj
+
+func bake():
+	for mesh in groups:
+		var list=groups[mesh]
+		var mm=MultiMesh.new()
+		mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.use_colors=true
+		mm.mesh=mesh
+		mm.instance_count=list.size()
+		for i in range(list.size()):
+			mm.set_instance_transform(i,list[i][0])
+			mm.set_instance_color(i,list[i][1])
+		var inst=MultiMeshInstance3D.new()
+		inst.multimesh=mm
+		var material=StandardMaterial3D.new()
+		material.vertex_color_use_as_albedo=true
+		material.vertex_color_is_srgb=true
+		inst.material_override=material
+		add_child(inst)
+	groups.clear()
+
+func part(node,p=Vector3.ZERO):
+	var obj=Node3D.new()
+	node.add_child(obj)
+	obj.position=p
+	return obj
+
+func label3(node,title,p,angle,size,col=WHITE):
+	var sign = Label3D.new()
+	sign.text=title
+	sign.font_size=64
+	sign.pixel_size=size/64.
+	sign.modulate=Color(col)
+	sign.outline_size=2
+	sign.rotation.y=angle
+	sign.position=p
+	sign.double_sided=false
+	node.add_child(sign)
+	return sign
+
+func plank(a,b,width,col):
+	var y=(b-a).normalized()
+	var x=y.cross(Vector3.FORWARD)
+	if x.length_squared()<0.01:
+		x=y.cross(Vector3.RIGHT)
+	x=x.normalized()
+	piece(self,(a+b)/2,Vector3(width,a.distance_to(b),width),col,Basis(x,y,x.cross(y)).get_euler())
+
+func palm(x,z,h):
+	var top=Vector3(x,h,z)
+	piece(self,Vector3(x,h/2,z),Vector3(0.35,h,0.35),"856049",Vector3.ZERO,tube)
+	for i in range(9):
+		var a = i*2.4
+		var vec=Vector3(sin(a),0,cos(a))
+		var shade=["337357","467950","245d50","649144"][i%4]
+		var rot=Vector3(-0.42,a,0)
+		piece(self,top+vec*0.88+Vector3.UP*0.37,Vector3(0.76,0.21,2.34),shade,rot,ball)
+		piece(self,top+vec*2.16+Vector3.UP*0.17,Vector3(0.67,0.15,1.85),shade,Vector3(0.61,a,0),ball)
+
+func block(r):
+	var base=r.get_center()
+	piece(self,Vector3(base.x,0.085,base.y),Vector3(54,0.17,54),"bba88d")
+	for side in range(4):
+		var a=side*PI/2
+		var f=Vector3(sin(a),0,cos(a))
+		var right=Vector3(cos(a),0,-sin(a))
+		var mid=Vector3(base.x,0,base.y)+f*27
+		for i in range(18):
+			piece(self,mid+right*(i*3-25.5)+Vector3.UP*0.12,Vector3(3,0.24,0.24),"f3d598" if i%2==0 else "484854",Vector3(0,a,0))
+		for i in range(4):
+			var p=mid+right*(i*11-16.5)
+			var height=3.7+rng.randi_range(0,3)*3.05
+			var wall=["deb287","c38261","e4bd92","c99985","edd0a1","91b5a6"][rng.randi_range(0,5)]
+			var accent=[TEAL,"aa593c","266376","853d41","38536c"][rng.randi_range(0,4)]
+			var rot=Vector3(0,a,0)
+			piece(self,p-f*7+Vector3.UP*height/2,Vector3(10.93,height,8),wall,rot)
+			piece(self,p-f*7+Vector3.UP*height,Vector3(11.1,0.3,8.6),WHITE,rot)
+			piece(self,p-f*2.94+Vector3.UP*1.5,Vector3(8.3,2.7,0.2),accent,rot)
+			for w in [-1,0,1]:
+				piece(self,p-f*2.78+right*w*2.63+Vector3.UP*1.46,Vector3(2.43,2.47,0.12),GLASS,rot)
+			for j in range(1,int(height/3)):
+				var up=Vector3.UP*(j*3+1.75)
+				for w in [-1,0,1]:
+					piece(self,p-f*2.92+up+right*w*3,Vector3(1.52,1.92,0.16),GLASS,rot)
+					piece(self,p-f*2.81+up+right*w*3,Vector3(0.09,1.92,0.15),wall,rot)
+				piece(self,p-f*2.46+up-Vector3.UP,Vector3(9.16,0.18,1.22),WHITE,rot)
+				piece(self,p-f*1.89+up-Vector3.UP*0.55,Vector3(9,0.7,0.1),wall,rot)
+			piece(self,p-f*2.26+Vector3.UP*3,Vector3(9.1,0.27,1.92),accent,Vector3(0.18,a,0))
+			piece(self,p-f*1.31+Vector3.UP*3.26,Vector3(8.94,0.91,0.15),accent,rot)
+			if absf(p.x)<86 and absf(p.z)<154 and i%2==0:
+				var store=["GUL • FABRICS","BOMBAY BAKERS","NAZ  OPTICS","CHAI   &   PARATHA","SADDAR   MOTORS","KARACHI   MART","SALIM   TYRES","ROSHAN  STUDIO"][rng.randi_range(0,7)]
+				label3(self,store,p-f*1.21+Vector3.UP*3.27,a,0.55)
+		var plant = mid+right*23-f*1.65
+		palm(plant.x,plant.z,rng.randf_range(5.0,8.0))
+		var lamp=mid-right*16-f*0.52
+		plank(lamp,lamp+Vector3.UP*7,0.16,INK)
+		plank(lamp+Vector3.UP*6.75,lamp+Vector3.UP*7.25+f*2,0.12,INK)
+		piece(self,lamp+Vector3.UP*7.2+f*2,Vector3(0.4,0.17,1),"ffe497",Vector3(0,a,0))
+		for h in [6.1,6.4]:
+			for k in range(4):
+				var v=lamp+Vector3.UP*h
+				plank(v+right*(k*11-11)-Vector3.UP*sin(k*PI/4)*0.5,v+right*((k+1)*11-11)-Vector3.UP*sin((k+1)*PI/4)*0.5,0.034,INK)
+
+func district(map):
+	var env=WorldEnvironment.new()
+	env.environment=Environment.new()
+	var e=env.environment
+	e.background_mode=Environment.BG_SKY
+	e.sky=Sky.new()
+	var sky=ProceduralSkyMaterial.new()
+	sky.sky_top_color=Color("3781a9")
+	sky.sky_horizon_color=Color("ffdfb5")
+	sky.ground_horizon_color=Color("f9c195")
+	sky.ground_bottom_color=Color("857084")
+	e.sky.sky_material=sky
+	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color=Color("ffece5")
+	e.ambient_light_energy=0.66
+	e.fog_enabled=true
+	e.fog_light_color=Color("ffdfbb")
+	e.fog_density=0.005
+	add_child(env)
+	var sun=DirectionalLight3D.new()
+	sun.name="Evening"
+	sun.rotation_degrees=Vector3(-36,-42,0)
+	sun.light_color=Color("ffdfad")
+	sun.light_energy=1.55
+	sun.shadow_enabled=true
+	sun.directional_shadow_max_distance=55
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	add_child(sun)
+	piece(self,Vector3(0,-0.16,0),Vector3(400,0.3,400),"50515c")
+	for r in map.blocks:
+		block(r)
+	for r in map.edges:
+		var mid=r.get_center()
+		piece(self,Vector3(mid.x,1,mid.y),Vector3(r.size.x,2,r.size.y),"bd9275")
+		for i in range(14):
+			var x=rng.randf_range(r.position.x,r.end.x)
+			var z=rng.randf_range(r.position.y,r.end.y)
+			if z< -161 and absf(x)<20:
+				continue
+			piece(self,Vector3(x,0,z),Vector3(6,rng.randf_range(8,43),6),"bd9b86")
+	for cross in map.SIDE:
+		for axis in range(2):
+			var a = axis*PI/2
+			for i in range(-24,25):
+				if i%12 in [0,1,-1]:
+					continue
+				var p=Vector3(cross,0.0,i*6).rotated(Vector3.UP,a)
+				piece(self,p,Vector3(0.16,0.012,3.2),"f7e7c5",Vector3(0,a,0))
+				for side in [-1,1]:
+					piece(self,p+Vector3(7.45*side,0,0).rotated(Vector3.UP,a),Vector3(0.1,0.012,6.01),"e2b663",Vector3(0,a,0))
+	for i in range(140):
+		var x=rng.randf_range(-140,140)
+		var z=rng.randf_range(-150,140)
+		piece(self,Vector3(x,-0.008,z),Vector3(2.6,0.01,3),"484c56")
+	for z in [12,-60,60,-132]:
+		for i in range(-7,8):
+			piece(self,Vector3(i,0,z),Vector3(0.55,0.01,2.6),"d3c8af")
+	venue()
+	for rect in map.props:
+		var center=rect.get_center()
+		var shade=["99433f","34515c","e8d6b5"][rng.randi_range(0,2)]
+		piece(self,Vector3(center.x,0.6,center.y),Vector3(4.7,0.78,2.04),shade)
+		piece(self,Vector3(center.x,1.13,center.y),Vector3(2.86,0.69,1.83),GLASS)
+		piece(self,Vector3(center.x,1.48,center.y),Vector3(2.8,0.08,1.87),shade)
+		for side in [-1,1]:
+			piece(self,Vector3(center.x+side*1.5,0.33,center.y),Vector3(0.66,0.66,2.08),INK,Vector3(PI/2,0,0),tube)
+	bake()
+	for i in range(9):
+		var pos=Vector3(-10,0,0) if i%2==0 else Vector3(10,0,0)
+		pos.z = -157-rng.randf_range(0,17)
+		var guest=human(["b44449","166c65","a14c76","d89240"][i%4])
+		guest.position=pos+Vector3(signf(pos.x)*rng.randf_range(0.0,0.45),0,0)
+		guest.rotation.y=-signf(pos.x)*1.57
+
+func venue():
+	piece(self,Vector3(0,0,-166),Vector3(38,0.01,26),"aa8673")
+	piece(self,Vector3(0,5,-181),Vector3(38,10,4),"d5a476")
+	piece(self,Vector3(0,3.25,-178.93),Vector3(6.6,6.5,0.04),"622336")
+	piece(self,Vector3(0,0.02,-176.5),Vector3(4.2,0.03,5),"9c3541")
+	for s in [-1,1]:
+		for x in [3.6,5,9,14,17]:
+			piece(self,Vector3(s*x,4,-178.8),Vector3(0.55,8,0.8),WHITE)
+			for h in [0.45,1,6,7.85]:
+				piece(self,Vector3(s*x,h,-178.7),Vector3(0.85,0.28,1),BRASS)
+		for x in [4,8,12,16]:
+			piece(self,Vector3(s*x,0.016,-164),Vector3(0.09,0.01,6),WHITE)
+		palm(16*s,-176,9.3)
+	for i in range(29):
+		var a=i*PI/28
+		var p=Vector3(3.7*cos(a),4.2+3.7*sin(a),-178)
+		piece(self,p,Vector3(0.88,0.86,0.9),["fb6449","ffe497","da3953"][i%3],Vector3.ZERO,ball)
+		piece(self,p+Vector3(0,-0.2,0.43),Vector3.ONE*0.23,"ffe497",Vector3.ZERO,ball)
+	for z in range(-176,-151,6):
+		for s in [-1,1]:
+			plank(Vector3(18*s,0,z),Vector3(18*s,8,z),0.12,INK)
+		for i in range(-18,19):
+			var h=5.8+2.2*pow(i/18.0,2)
+			var p=Vector3(i,h,z)
+			if i<18:
+				plank(p,Vector3(i+1,5.8+2.2*pow((i+1)/18.0,2),z),0.04,INK)
+			piece(self,p,Vector3(0.19,0.27,0.19),"ffe497",Vector3.ZERO,ball)
+	label3(self,"R O S E    M A R Q U E E",Vector3(0,8.95,-178.55),0,1.04,"703439")
+	label3(self,"MEHNDI    •    WELCOME",Vector3(0,4.5,-178.1),0,0.42)
+
+func human(col):
+	var body=part(self)
+	piece(body,Vector3(0,0.86,0),Vector3(0.5,0.9,0.35),col)
+	piece(body,Vector3(0,1.52,0),Vector3(0.38,0.44,0.39),"b97950",Vector3.ZERO,ball)
+	piece(body,Vector3(0,1.67,-0.02),Vector3(0.407,0.22,0.4),"38272b",Vector3.ZERO,ball)
+	for s in [-1,1]:
+		piece(body,Vector3(s*0.115,0.28,0),Vector3(0.18,0.56,0.21),WHITE)
+		piece(body,Vector3(s*0.115,0.065,0.04),Vector3(0.2,0.13,0.29),INK)
+		piece(body,Vector3(s*0.306,1,0),Vector3(0.135,0.61,0.21),col,Vector3(0,0,s*0.13))
+		piece(body,Vector3(s*0.34,0.66,0),Vector3(0.13,0.16,0.16),"b97950",Vector3.ZERO,ball)
+		piece(body,Vector3(s*0.087,1.54,0.179),Vector3(0.043,0.041,0.02),INK)
+	piece(body,Vector3(0.13,1,0.188),Vector3(0.108,0.69,0.021),BRASS)
+	return body
+
+func car(i):
+	var root=part(self)
+	var w=Motor.SIZE[i].x
+	var l=Motor.SIZE[i].y
+	var paint=PAINT[i]
+	var tall=2.26 if i==2 else 1.51
+	var front=-l/2.0+ (0.54 if i==2 else 1.15)
+	var rear=l/2.0- [0.24,0.92,0.12][i]
+	var roof=part(root)
+	roof.name="Shell"
+	var wheels=[]
+	var lamps=[]
+	var doors=[]
+	piece(roof,Vector3(0,0.55,0),Vector3(w-0.09,0.59,l-0.15),paint)
+	piece(roof,Vector3(0,0.62,0),Vector3(w,0.39,l-0.37),paint)
+	piece(roof,Vector3(0,0.84,0),Vector3(w-0.1,0.21,l-0.29),paint)
+	piece(roof,Vector3(0,0.36,0),Vector3(w-0.14,0.24,l),INK)
+	piece(roof,Vector3(0,tall,(front+rear)*0.5),Vector3(w-0.22,0.11,rear-front),paint)
+	for side in [-1,1]:
+		var z = front if side==-1 else rear
+		if side==-1 or i!=2:
+			piece(roof,Vector3(0,(tall+0.91)/2,z+side*0.156),Vector3(w-0.18,tall-0.86,0.08),GLASS,Vector3(side*0.48,0,0))
+		for s in [-1,1]:
+			piece(roof,Vector3(s*(w*0.5-0.108),(tall+0.91)/2,z+side*0.12),Vector3(0.12,tall-0.81,0.13),paint,Vector3(side*0.41,0,0))
+			var pivot=part(root,Vector3(s*(w/2-0.055),0.335,side*Motor.BASE[i]/2))
+			var tire=part(pivot)
+			wheels.append(tire)
+			for r in [0.66,0.421,0.31,0.14]:
+				var tint=INK if r>0.5 or r==0.31 else "b1b5b5"
+				piece(tire,Vector3(s*(0.66-r)*0.055,0,0),Vector3(r,0.224,r),tint,Vector3(0,0,PI/2),tube)
+			for n in range(3):
+				piece(tire,Vector3(0.139*s,0,0),Vector3(0.018,0.053,0.36),"b1b5b5",Vector3(n*PI/3,0,0))
+			var lamp=piece(roof,Vector3(s*(w/2-0.298),0.707,side*(l/2-0.067)),Vector3(0.421,0.182,0.072),"ffe497" if side<0 else "bb2736")
+			if side>0:
+				lamps.append(lamp)
+			piece(roof,Vector3(s*(w/2-0.158),0.707,side*(l/2-0.021)),Vector3(0.094,0.139,0.047),BRASS)
+		piece(roof,Vector3(0,0.55,side*(l/2-0.054)),Vector3(0.51,0.15,0.081),"ffd57c")
+		label3(roof,["KA • 802","KHI • 49","ST • 521"][i],Vector3(0,0.554,side*(l/2+0.006)),0 if side>0 else PI,0.088,INK)
+		piece(roof,Vector3(side*(w/2-0.082),(tall+0.91)/2,(front+rear)*0.5),Vector3(0.073,tall-0.91,rear-front),GLASS)
+		piece(roof,Vector3(side*(w/2-0.06),1.2,front+0.93),Vector3(0.098,0.7,0.13),INK)
+		piece(roof,Vector3(side*(w/2+0.045),1.07,front+0.018),Vector3(0.24,0.155,0.15),paint)
+		piece(roof,Vector3(side*(w/2+0.047),1.076,front+0.094),Vector3(0.207,0.12,0.019),"8bb5c4")
+		piece(roof,Vector3(side*w/2,0.439,0),Vector3(0.03,0.07,l*0.51),INK)
+		for j in [0.72,1.5]:
+			piece(roof,Vector3(side*w/2,0.79,front+j),Vector3(0.044,0.052,0.19),INK)
+		if i==2:
+			piece(roof,Vector3(side*(w/2-0.06),1.54,0.72),Vector3(0.12,1.39,3.46),paint)
+			piece(roof,Vector3(side*(w/2+0.01),1.32,0.72),Vector3(0.026,0.36,3.46),TEAL)
+			var door=part(roof,Vector3(side,0,l/2))
+			doors.append(door)
+			piece(door,Vector3(-0.5*side,1.42,0),Vector3(0.99,1.67,0.08),paint)
+			piece(door,Vector3(-0.5*side,1.73,0.05),Vector3(0.85,0.61,0.04),GLASS)
+			piece(door,Vector3(-0.86*side,1.22,0.067),Vector3(0.09,0.21,0.03),INK)
+	piece(roof,Vector3(0,0.707,-l/2+0.045),Vector3(w-1.055,0.174,0.11),INK)
+	if i!=2:
+		piece(roof,Vector3(0,0.9,l/2-0.083),Vector3(0.89,0.055,0.05),INK)
+		piece(roof,Vector3(0,1.44,rear+0.095),Vector3(w-0.24,0.074,0.24),paint)
+	var interior=part(root)
+	piece(interior,Vector3(0,0.83,front+0.1),Vector3(w-0.12,0.32,0.45),INK)
+	for s in [-1,1]:
+		piece(interior,Vector3(0.405*s,0.69,front+1.1),Vector3(0.55,0.85,0.25),"684639")
+		piece(interior,Vector3(0.405*s,1.15,front+1.1),Vector3(0.32,0.26,0.16),INK)
+	var wheel = part(interior,Vector3(0.374,0.987,front+0.51))
+	var ring=TorusMesh.new()
+	ring.inner_radius=0.15
+	ring.outer_radius=0.185
+	piece(wheel,Vector3.ZERO,Vector3.ONE,INK,Vector3(PI/2,0,0),ring)
+	piece(wheel,Vector3.ZERO,Vector3(0.34,0.064,0.06),"464552")
+	piece(wheel,Vector3.ZERO,Vector3(0.107,0.091,0.08),INK)
+	return {"node":root,"shell":roof,"wheels":wheels,"tail":lamps,"doors":doors,"steering":wheel,"eye":Vector3(0.374,1.30 if i!=2 else 1.63,front+0.98)}
+
+func pose(car_model,m,braking,cockpit=false):
+	var root=car_model.node
+	root.position=Vector3(m.pos.x,0,m.pos.y)
+	root.rotation.y=-m.yaw
+	car_model.shell.visible=not cockpit
+	car_model.shell.rotation.x=m.accel*0.003
+	car_model.shell.rotation.z=m.steer*m.speed*0.008
+	car_model.steering.rotation.z=-m.steer*5
+	for k in range(4):
+		var tire=car_model.wheels[k]
+		tire.rotation.x=m.spin
+		if k<2:
+			tire.get_parent().rotation.y=-m.steer
+	for lamp in car_model.tail:
+		lamp.material_override=mat("ff1735" if braking else ("ffe497" if m.gear<0 else "a72536"))
