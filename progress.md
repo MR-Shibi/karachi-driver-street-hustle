@@ -118,3 +118,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 18 Dec 00:17 PKT · 5 QA · focus.gd and scene.gd passed missing and unwritable storage, 20 owned-car spawn poses, conflicting controls, multi-touch interruption, rapid steering, recovery, partial and gate parking, and all 12 wheel pivots. Include imported test UID to label the next export cleanly. Owner requested local playable review only, no public deployment.
 
 - 18 Dec 00:24 PKT · 6 REL-01 · tools/preview.cjs binds to 127.0.0.1 with an explicit file list and optional one-hour timeout. Confirmed cce4b4a build ID, HTTP 200 and WASM type, project.godot denied with 404, and Chrome career and phone start without test mode. No public deployment.
+
+- 18 Dec 00:26 PKT · 5 QA BUG-04 · cce4b4a native 225 s had one failed checkpoint with pause active and no held input at 36.67 steps. Separate tests/soak.gd interrupt mode at 37 s retained the deadline. Windowed 90 s had another pause and one miss. Headless timed resume passed 2/2 in 5,399 frames. Full controlled retest remains open.

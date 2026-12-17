@@ -11,6 +11,8 @@ var base_nodes=0
 var failures=0
 var end=1800
 var ticks=0
+var interrupt=false
+var resumed=0
 
 func _initialize():
 	call_deferred("launch")
@@ -27,6 +29,7 @@ func launch():
 	var args=OS.get_cmdline_user_args()
 	if args.size()>0:
 		end=maxi(10,int(args[0]))
+	interrupt="interrupt" in args
 	print("SOAK start ",end," s ",root.size," ", RenderingServer.get_video_adapter_name())
 
 func _process(_dt):
@@ -68,6 +71,21 @@ func _process(_dt):
 			28:
 				g.action("use")
 				g.hud.held[0]="gas"
+			37:
+				if interrupt:
+					# Reproduce the lost input seen shortly before the normal result deadline.
+					var before=g.progress
+					if g.page!="" or g.c.stage!="trolley" or not g.hud.pressed("gas"):
+						print("Unexpected state before focus interruption ",g.page," ",g.c.stage)
+						failures+=1
+					g.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+					if g.page!="pause" or not g.hud.held.is_empty() or g.progress!=before:
+						print("Focus pause failed")
+						failures+=1
+					g.action("close")
+					g.hud.held[0]="gas"
+					resumed+=1
+					print("Resumed after simulated focus loss at progress ",before)
 			39:
 				print("Checkpoint t ",t," stage ",g.c.stage," page ",g.page," progress ",g.progress," / ",g.trail.size()," held ",g.hud.held)
 			40:
@@ -82,6 +100,8 @@ func _process(_dt):
 			last=t
 			samples.clear()
 	if t>=end:
-		print("SOAK finished ",ticks," frames, errors ",failures)
+		if interrupt and (end%45!=0 or resumed==0 or resumed!=floori(end/45.)):
+			failures+=1
+		print("SOAK finished ",ticks," frames, errors ",failures," deliberate resumes ",resumed)
 		quit(1 if failures else 0)
 	return false
