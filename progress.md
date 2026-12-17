@@ -74,3 +74,5 @@ Working title. Hosting, uploads to external video services and dashboard submiss
 Read this file, check PKT and deadline, git status and log, retest last build, then continue the current task. Next create Godot presets and smoke-test the Web export.
 
 - 17 Dec 23:07 PKT · Phase 0 BASE · Project, boot scene, mark and tools/build.ps1. Clean import and headless startup passed with standard data access after sandbox denied user storage. Remote 278df89 confirmed. Next recover interrupted template transfer and verify Web.
+
+- 17 Dec 23:10 PKT · 2A/B ECO, CAB, OWN · scripts/career.gd and tests/economy.gd. 1,000 careers. BUG-01 P1 JSON numbers loaded as floats so valid saved vehicles failed the integer list test (2,001 failures). Fixed numeric checks. Rerun 25,171 checks, zero failures, including disk corruption recovery. Pending scene and browser integration.

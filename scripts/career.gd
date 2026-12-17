@@ -1,0 +1,221 @@
+extends RefCounted
+## Pure ride state. Persist the ledger, derive both money and titles from receipts.
+const PRICE = 1050
+const NAMES = ["Gul garage", "Chai corner", "Clifton cars", "Garden flats", "Rose marquee", "Saddar bazaar", "Palm court", "Bakery", "Seaview café", "Station road"]
+const STOPS = [Vector2(-3,75),Vector2(-3,35),Vector2(36,69),Vector2(-3,-36),Vector2(-3,-151),Vector2(35,-3),Vector2(-75,36),Vector2(-37,-69),Vector2(69,-38),Vector2(35,-141)]
+const RIDERS = ["Maha","Hamza","Sana","Azhar","Ali","Rida","Bilal","Iqra"]
+const ROUTES = [[1,3],[3,5],[5,2],[2,8],[8,9],[9,7],[7,6],[6,0],[0,1]]
+
+var online = false
+var active = 0
+var credits = 0
+var rides = 0
+var owns_sedan = false
+var ledger = []
+var ride = {}
+var stage = "idle"
+var turn = 0
+var issue = ""
+var file = ""
+var serial = 0
+var roughness = 0.0
+var bumps = 0
+var last_place = 0
+var options = {"sound":true, "assist":true, "quality":1, "motion":true, "touch":false}
+
+func offers():
+	var result = []
+	if not online or stage != "idle":
+		return result
+	for i in range(2):
+		var n = (rides + turn + i * 2) % ROUTES.size()
+		var route = ROUTES[n]
+		result.append(request(RIDERS[(n+i)%RIDERS.size()], route[0], route[1], 370+25*((n+i)%5), "City"))
+	if active == 1:
+		result.append(request("Daniyal", 2, 9, 655, "Comfort"))
+	result.append(request("The Ali family", 1, 4, 600, "Wedding"))
+	return result
+
+func request(who, start, finish, price, kind):
+	return {"name":who,"from":start,"to":finish,"price":price,"kind":kind,
+		"cap":price+50+25*((start+rides)%3),"rounds":0,"id":rides+1}
+
+func select(index):
+	var list = offers()
+	if index < 0 or index >= list.size():
+		return false
+	ride = list[index].duplicate()
+	stage = "offer"
+	return true
+
+func counter(amount):
+	if stage != "offer" or typeof(amount) != TYPE_INT or amount <= ride.price or amount > 2000:
+		return "invalid"
+	ride.rounds += 1
+	if amount <= ride.cap:
+		ride.price = amount
+		accept()
+		return "accepted"
+	if amount > ride.cap+150 or ride.rounds >= 3:
+		cancel()
+		return "declined"
+	ride.price = mini(ride.price+25,ride.cap)
+	return "counter"
+
+func accept():
+	if stage != "offer":
+		return false
+	stage = "pickup"
+	roughness = 0.0
+	bumps = 0
+	return true
+
+func cancel():
+	ride = {}
+	stage = "idle"
+	turn += 1
+
+func goal_index():
+	if stage == "pickup":
+		return ride.from
+	if stage == "drive":
+		return ride.to
+	return -1
+
+func at_stop(pos, speed):
+	var i = goal_index()
+	return i >= 0 and absf(speed) < 0.25 and pos.distance_to(STOPS[i]) <= 5.5
+
+func interact(pos, speed):
+	if not at_stop(pos,speed):
+		return false
+	if stage == "pickup":
+		stage = "drive"
+	elif ride.kind == "Wedding":
+		stage = "park"
+	else:
+		return settle(ride.id)
+	return true
+
+func bonus():
+	return maxi(0, 70 - bumps*30 - int(roughness / (1.6 if active == 1 else 1.0)))
+
+func settle(id, delivered=false):
+	if stage != "drive" and stage != "trolley":
+		return false
+	if ride.id != id or id != rides+1 or (ride.kind == "Wedding" and (stage != "trolley" or not delivered)):
+		return false
+	var tip = bonus()
+	ledger.append({"id":id,"label":ride.name,"fare":ride.price,"bonus":tip,"amount":ride.price+tip,"place":ride.to})
+	credits += ride.price + tip
+	rides += 1
+	last_place = ride.to
+	stage = "result"
+	save()
+	return true
+
+func buy():
+	if owns_sedan or credits < PRICE or stage != "idle":
+		return false
+	ledger.append({"id":-1,"label":"Touring sedan","amount":-PRICE})
+	credits -= PRICE
+	owns_sedan = true
+	save()
+	return true
+
+func switch_car(which):
+	if stage != "idle" or (which != 0 and (which != 1 or not owns_sedan)):
+		return false
+	active = which
+	last_place = 0
+	save()
+	return true
+
+func snapshot():
+	return {"version":1,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"settings":options.duplicate()}
+
+func restore(data):
+	if typeof(data) != TYPE_DICTIONARY or data.get("version") != 1 or typeof(data.get("transactions")) != TYPE_ARRAY:
+		return false
+	var cash = 0
+	var count = 0
+	var owned = false
+	for row in data.transactions:
+		if typeof(row) != TYPE_DICTIONARY or typeof(row.get("label")) != TYPE_STRING:
+			return false
+		for key in ["amount","id"]:
+			if typeof(row.get(key)) not in [TYPE_FLOAT,TYPE_INT] or row[key] != int(row[key]):
+				return false
+		if row.id == -1 and not owned and row.amount == -PRICE:
+			owned = true
+		elif row.id == count+1 and row.amount > 0 and row.amount <= 2070:
+			count += 1
+		else:
+			return false
+		cash += int(row.amount)
+		if cash < 0:
+			return false
+	if typeof(data.get("active")) not in [TYPE_FLOAT, TYPE_INT] or (data.active != 0 and (data.active != 1 or not owned)):
+		return false
+	if typeof(data.get("place")) not in [TYPE_FLOAT,TYPE_INT] or int(data.place) < 0 or int(data.place) >= STOPS.size():
+		return false
+	if typeof(data.get("serial")) not in [TYPE_FLOAT,TYPE_INT] or data.serial < 0:
+		return false
+	serial = int(data.serial)
+	active = int(data.active)
+	last_place = int(data.place)
+	credits = cash
+	rides = count
+	owns_sedan = owned
+	ledger = data.transactions.duplicate(true)
+	if typeof(data.get("settings")) == TYPE_DICTIONARY:
+		for key in options:
+			var v = data.settings.get(key)
+			if typeof(v) == TYPE_BOOL and key != "quality":
+				options[key] = v
+			elif key == "quality" and typeof(v) in [TYPE_FLOAT,TYPE_INT] and v >= 0 and v <= 2:
+				options[key] = int(v)
+	stage = "idle"
+	online = false
+	ride = {}
+	return true
+
+func save():
+	if file == "":
+		return
+	serial += 1
+	var json = JSON.stringify(snapshot())
+	var path = file + str(serial % 2)
+	var f = FileAccess.open(path,FileAccess.WRITE)
+	if f != null:
+		f.store_string(json.sha256_text()+"\n"+json)
+		f.close()
+		if FileAccess.get_file_as_string(path) == json.sha256_text()+"\n"+json:
+			issue = ""
+			return
+	issue = "Save failed. This session can still be played."
+
+func load_slots(base):
+	file = base
+	var found = false
+	var invalid = false
+	for i in range(2):
+		var path = base+str(i)
+		if not FileAccess.file_exists(path):
+			continue
+		var raw = FileAccess.get_file_as_string(path)
+		var body = raw.substr(65)
+		if raw.left(64) != body.sha256_text():
+			invalid = true
+			continue
+		var data = JSON.parse_string(body)
+		if typeof(data) != TYPE_DICTIONARY or typeof(data.get("serial")) not in [TYPE_FLOAT, TYPE_INT]:
+			invalid = true
+		elif data.serial > serial:
+			if restore(data):
+				found = true
+			else:
+				invalid = true
+	if invalid:
+		issue = "Damaged save. Recovered earlier data." if found else "Save damaged. Starting fresh."
+	return found
