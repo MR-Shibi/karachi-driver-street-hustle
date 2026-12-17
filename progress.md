@@ -112,3 +112,5 @@ Read this file, check PKT and deadline, git status and log, retest last build, t
 - 18 Dec 00:11 PKT · 5 QA · tests/focus.gd passed ten deliberate focus pauses and resumptions. Added checkpoint state to tests/soak.gd. Instrumented 225 s native repeat passed 5/5 on the newer game with 1,197 nodes. One earlier missed checkpoint remains unexplained.
 
 - 18 Dec 00:13 PKT · 5 Browser QA · tests/web.cjs ran a3fa24b locally. Chrome career 467 Cr after reload, practice isolated, full wedding paid 647 Cr once after replay. Edge emulated touch and controls, steering, reverse, audio signal, host fullscreen and settings passed. Extracted Windows 90 frames exited 0. Earlier 30 min native soak finished 107,857 frames, 1 missed trolley result in 40 checkpoints.
+
+- 18 Dec 00:16 PKT · 2C/5 BUG-05 P2 · In 5 new checks the initial trolley envelope could overlap a car despite a clear next step. Updated district.gd and tests/clearance.gd. All 1,260 clearance checks and all 8 suites now pass. Offset the warning and overhead view in hud.gd and main.gd. Inspected the obstruction marker at 1280×720. Re-export next.

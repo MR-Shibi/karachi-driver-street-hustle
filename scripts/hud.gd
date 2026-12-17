@@ -327,6 +327,8 @@ func modal(c):
 	var x=W/2-277
 	var y=H/2-285
 	var page=g.page
+	if page=="blocked":
+		x=50
 	if page in ["shop","garage"]:
 		x=66
 		var center=W*0.755
@@ -392,8 +394,8 @@ func modal(c):
 		button(x,y+492,553,54,"Reposition first car","repark")
 	elif page=="blocked":
 		txt(x,y+103,g.blocker,25,RED,true)
-		txt(x,y+153,"Check the marked obstruction. Try a different",20)
-		txt(x,y+188,"angle or move the first car to make space.",20)
+		txt(x,y+153,"Leave room behind the doors for the trolley.",20)
+		txt(x,y+188,"Adjust your angle or move the first car.",20)
 		button(x,y+258,553,64,"Adjust van","close",1)
 		button(x,y+339,553,64,"Retry van approach","retry")
 		button(x,y+420,553,64,"Move first car","repark")

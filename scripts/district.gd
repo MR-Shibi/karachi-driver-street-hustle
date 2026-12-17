@@ -159,6 +159,8 @@ func unloading(pos,yaw,car):
 
 func trolley_path(start, obstacles):
 	# Flood-fill at 0.5 m. A square footprint includes a clearance margin.
+	if blocked(box(start,0,Vector2(1.4,1.4)),start,obstacles):
+		return []
 	var queue = [Vector2i.ZERO]
 	var visited = {Vector2i.ZERO:Vector2i.ZERO}
 	var j = 0

@@ -559,6 +559,10 @@ func update_camera(dt,snap=false):
 			camera.fov=78
 		2:
 			var altitude=15.0
+			if page=="blocked":
+				# Keep the doors and the obstruction visible beside the retry panel.
+				center.x-=7.6
+				center.z+=cos(m.yaw)*1.8
 			if c.stage in ["trolley","doors"]:
 				# Fit the complete trolley path in the portion above the action button.
 				var extents=Rect2(m.pos,Vector2.ZERO)

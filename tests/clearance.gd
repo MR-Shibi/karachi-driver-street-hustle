@@ -33,6 +33,17 @@ func _initialize():
 			verify("door" in fault,i)
 		else:
 			verify("2.3" in fault,i)
+	# The trolley also needs clearance at the very first sample behind the doors.
+	for i in range(16):
+		var yaw=i*TAU/16
+		var rear=p+Vector2.DOWN.rotated(yaw)*2.55
+		for x in [0.0,0.3]:
+			var car=d.box(rear+Vector2(x,2.40+1.91).rotated(yaw),yaw,Vector2(1.70,3.82))
+			var result=d.unloading(p,yaw,car)
+			verify("trolley" in result.error,"initial footprint "+str(i)+" x "+str(x))
+	var start=Vector2(-3,-161)
+	var inside=d.box(start+Vector2(0.81,0),0,Vector2(0.3,0.3))
+	verify(d.trolley_path(start,[inside]).is_empty(),"starting envelope")
 	# A wall across the walking corridor defeats unloading even with clear doors.
 	var sedan=d.box(Vector2(-6,-170),0,Vector2(1.81,4.54))
 	d.edges.append(Rect2(-19,-173,38,0.3))
