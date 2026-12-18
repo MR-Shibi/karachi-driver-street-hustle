@@ -47,7 +47,11 @@ LINES = [
     ["problem","Kya masla hai, bhai? Aaram se chalao!","क्या मसला है भाई? आराम से चलाओ!","hi+m2",179,61,78],
     ["stop","Abay! Brake bhi laga liya karo!","अबे! ब्रेक भी लगा लिया करो!","hi+m3",183,51,78],
     ["lift","Aray bhai, inko uthao!","अरे भाई, इनको उठाओ!","hi+f3",187,56,78],
-    ["watch","Abay, banda nazar nahin aaya?","अबे, बंदा नज़र नहीं आया?","hi+m4",191,61,78]
+    ["watch","Abay, banda nazar nahin aaya?","अबे, बंदा नज़र नहीं आया?","hi+m4",191,61,78],
+    ["demo","Shibi Ustaad, kal demo hai! Kisi aur se bhi game khelwa lena.","शिबी उस्ताद, कल डेमो है! किसी और से भी गेम खेलवा लेना।","hi+m2",164,51,61],
+    ["campus","Shoaib bhai, campus ke gate tak. Aap bhi games banaate hain?","शोएब भाई, कैम्पस के गेट तक। आप भी गेम्स बनाते हैं?","hi+f3",160,52,56],
+    ["again","Shibi Ustaad, ek aur round! Iss dafa van pehle lagata hoon.","शिबी उस्ताद, एक और राउंड! इस दफ़ा वैन पहले लगाता हूँ।","hi+m1",158,47,53],
+    ["chai","Shibi Ustaad! Chai pi ke jaana!","शिबी उस्ताद! चाय पी के जाना!","hi+m3",162,46,58]
 ]
 
 

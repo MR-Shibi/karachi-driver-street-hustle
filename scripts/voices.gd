@@ -37,4 +37,8 @@ const LINES={
 	"stop":["Abay! Brake bhi laga liya karo!",preload("res://assets/voice/stop.wav")],
 	"lift":["Aray bhai, inko uthao!",preload("res://assets/voice/lift.wav")],
 	"watch":["Abay, banda nazar nahin aaya?",preload("res://assets/voice/watch.wav")],
+	"demo":["Shibi Ustaad, kal demo hai! Kisi aur se bhi game khelwa lena.",preload("res://assets/voice/demo.wav")],
+	"campus":["Shoaib bhai, campus ke gate tak. Aap bhi games banaate hain?",preload("res://assets/voice/campus.wav")],
+	"again":["Shibi Ustaad, ek aur round! Iss dafa van pehle lagata hoon.",preload("res://assets/voice/again.wav")],
+	"chai":["Shibi Ustaad! Chai pi ke jaana!",preload("res://assets/voice/chai.wav")],
 }
