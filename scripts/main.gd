@@ -48,7 +48,9 @@ var progress=0.
 var safe_pos=Vector2.ZERO
 var safe_yaw=0.
 var safe_age=0.
-var guest_goal=Vector3.ZERO
+var footsteps=Curve2D.new()
+var reserved=[]
+var walk_duration=1.
 var walking=0.
 var brake_light=false
 var bump_flash=0.
@@ -117,7 +119,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.1.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.2.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -165,6 +167,9 @@ func reset_doors():
 		door.rotation.y=0
 
 func spawn(id,p,angle=0.0):
+	# Re-evaluate the waiting spot against the recovered car and the reset traffic.
+	guest.visible=false
+	walking=0.
 	m.set_pose(id,p,angle)
 	bump_flash=0
 	impact_text=""
@@ -315,6 +320,8 @@ func action(a):
 				spawn(c.active,c.STOPS[0])
 				notify("Now driving the "+m.TITLES[c.active])
 		"finish","deal_after":
+			guest.visible=false
+			walking=0.
 			if practice:
 				start()
 			else:
@@ -394,19 +401,27 @@ func use():
 			exhibit=c.active if page=="garage" else 1
 			custom=-1
 		"pickup","drive":
-			var side=map.exit_clear(m.pos,m.yaw,m.SIZE[m.model],traffic.physical_boxes(m.pos))
-			if not side:
-				notify("Move a little to leave room for a door.")
-				return
 			var pickup=c.stage=="pickup"
+			if pickup and not guest.visible:
+				refresh()
+				if not guest.visible:
+					notify("Wait for a clear pickup spot.")
+					return
+			var origin=Vector2(guest.position.x,guest.position.z)
+			var route=map.doorway(m.pos,m.yaw,m.SIZE[m.model],traffic.physical_boxes(m.pos,16.),origin,pickup)
+			if route.is_empty():
+				notify("Wait for a clear path or move closer to the passenger side.")
+				return
 			if c.interact(m.pos,m.speed):
-				var at=cars[m.model].node.position
-				var offset=Vector3(side*1.45,0,0.24).rotated(Vector3.UP,-m.yaw)
+				m.speed=0
+				footsteps.clear_points()
+				for point in route.points:
+					footsteps.add_point(point)
+				reserved=route.reserved
 				guest.visible=true
-				guest_goal=at+offset if pickup else at+offset*2
-				if not pickup:
-					guest.position=at+offset
-				walking=1.0
+				walk_duration=clampf(footsteps.get_baked_length()/2.4,.75,3.8)
+				walking=walk_duration
+				walk_guest(0.)
 				if c.stage=="result":
 					page="result"
 				if c.stage=="park":
@@ -538,7 +553,7 @@ func _physics_process(dt):
 	if guest.visible:
 		var person=Vector2(guest.position.x,guest.position.z)
 		person_box=map.box(person,0,Vector2.ONE*.88)
-	var extra=traffic.advance(dt,m,person_box)
+	var extra=traffic.advance(dt,m,person_box,reserved if walking>0 else [])
 	if c.stage=="van":
 		extra.append(parked)
 	if guest.visible and walking<=0:
@@ -563,7 +578,10 @@ func _physics_process(dt):
 				sound.thud.play()
 		brake_light=true
 		bump_flash=0.55 if m.hit_speed>0.8 else 0.2
-		notify(impact_text+"   •   Stopped. "+("Select R to reverse." if m.gear>0 else "Select D to pull forward."))
+		var escape="Press R to reverse." if m.gear>0 else "Press F to drive forward."
+		if touch():
+			escape="Tap D to reverse." if m.gear>0 else "Tap R to drive forward."
+		notify(impact_text+"   •   Stopped. "+escape)
 	if c.stage=="drive" and absf(old_speed)>2:
 		c.roughness+=maxf(0,absf(m.accel)-4.8)*dt*10
 		c.roughness+=maxf(0,absf(m.steer*m.speed)-2.1)*dt*4
@@ -629,6 +647,16 @@ func update_camera(dt,snap=false):
 			camera.look_at(camera.position-forward-Vector3.UP*0.27)
 			camera.fov=83
 
+func walk_guest(dt):
+	walking=maxf(0.,walking-dt)
+	var distance_walked=footsteps.get_baked_length()*(1.-walking/walk_duration)
+	var p=footsteps.sample_baked(distance_walked)
+	var delta=footsteps.sample_baked(distance_walked+.1)-p
+	guest.position=Vector3(p.x,absf(sin(distance_walked*4))*.035,p.y)
+	guest.rotation.y=-delta.angle()+PI/2
+	if walking<=0:
+		guest.visible=false
+
 func _process(dt):
 	if boot_frames < 3:
 		boot_frames+=1
@@ -653,12 +681,8 @@ func _process(dt):
 	elif page not in ["menu","settings","help"] and is_node_ready():
 		world.pose(cars[m.model],m,brake_light,camera_mode==1 and page!="handoff")
 		update_camera(dt,was_preview)
-		if walking>0:
-			walking-=dt
-			guest.position=guest.position.lerp(guest_goal,minf(1,dt*5))
-			guest.position.y=absf(sin(walking*14))*0.05
-			if walking<=0:
-				guest.visible=false
+		if walking>0 and page in ["","result"]:
+			walk_guest(dt)
 	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound)
 	hud.queue_redraw()
 	if inspect_run:

@@ -118,6 +118,36 @@ server.listen(0,'127.0.0.1',async()=>{
    if(peak===0)throw Error('silent engine');
    await key('Tab');await state('pause');await click(585,450);await state('menu');
    await click(130,638);await state('help');await shot('help');await key('Escape');await state('menu');
+ }else if(mode==='boundary'){
+   // No teleport or save injection. Drive from the garage into the north perimeter.
+   await key('Enter');await state('','idle');
+   await page.keyboard.down('w');
+   await wait(()=>v[3]<-174&&v[4]===0,'north courtyard wall',65000);
+   const impact=v[3];
+   await shot('boundary');
+   await page.waitForTimeout(850);
+   if(impact < -176.30||impact > -176.14||v[3]!==impact||v[4]!==0||v[6]!==0)
+     throw Error('wall penetration, creep or wallet change '+impact+' '+JSON.stringify(v));
+   await page.keyboard.up('w');await key('r');await page.keyboard.down('w');
+   await wait(()=>v[3]>impact+4&&v[4]<-1,'reverse away from boundary');
+   await page.keyboard.up('w');await page.keyboard.down('s');
+   await wait(()=>v[4]===0,'stop after reversing');await page.keyboard.up('s');
+   console.log('North post stop',impact,'escape',v[3]);
+   await shot('escaped');
+   // South street ends in a solid wall. Hit it backwards in the rear camera.
+   await key('Escape');await state('pause');await click(575,450);await state('menu');
+   await key('Enter');await state('','idle');await key('r');
+   for(let k=0;k<3;k++)await key('c');
+   await page.keyboard.down('w');
+   await wait(()=>v[3]>150.8&&v[4]===0,'south end wall',65000);
+   const rear=v[3];
+   await shot('south-wall');
+   if(rear>151.10||rear<151||v[3]!==rear||v[4]!==0)throw Error('rear wall penetration '+rear);
+   await page.keyboard.up('w');await key('f');await page.keyboard.down('w');
+   await wait(()=>v[3]<rear-4&&v[4]>1,'forward away from wall');
+   await page.keyboard.up('w');await page.keyboard.down('s');
+   await wait(()=>v[4]===0,'stop after escape');await page.keyboard.up('s');
+   console.log('South wall stop',rear,'escape',v[3]);
  }else if(mode==='wedding'||mode==='family'){
    if(mode==='family'){
      await key('Enter');await state('','idle');

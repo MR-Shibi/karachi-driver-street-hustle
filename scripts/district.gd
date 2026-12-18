@@ -194,12 +194,58 @@ func describe(poly,center):
 		return "Planter"
 	return "Obstacle"
 
-func exit_clear(pos, yaw, size, obstacles):
-	for side in [-1,1]:
+func exit_clear(pos, yaw, size, obstacles, sides=[-1,1]):
+	for side in sides:
 		var exit = pos+Vector2(side*(size.x/2+0.55),0.35).rotated(yaw)
 		if not blocked(box(exit,yaw,Vector2(1.1,1.3)),exit,obstacles):
 			return side
 	return 0
+
+# Keep the walking passenger clear of bumpers, including when approached in reverse.
+# Reserve short axis-aligned swept boxes for other moving traffic until boarding ends.
+func walk_corridor(points,obstacles):
+	var reserved=[]
+	for i in range(1,points.size()):
+		var a=points[i-1]
+		var b=points[i]
+		var n=maxi(1,ceili(a.distance_to(b)/.16))
+		var step=(b-a)/n
+		for j in range(n):
+			var p=a+step*(j+.5)
+			var body=box(p,0,Vector2.ONE*.88+step.abs())
+			if blocked(body,p,obstacles):
+				return []
+			reserved.append(body)
+	return reserved
+
+func doorway(pos,yaw,size,nearby,origin,pickup):
+	var local=(origin-pos).rotated(-yaw)
+	var preferred=1 if pickup and local.x>0 else -1
+	var obstacles=nearby.duplicate()
+	obstacles.append(box(pos,yaw,size))
+	var reach=(absf(cos(yaw))+absf(sin(yaw)))*.44+.14
+	for side in [preferred,-preferred]:
+		if not exit_clear(pos,yaw,size,nearby,[side]):
+			continue
+		var lateral=side*(size.x*.5+reach)
+		var door=pos+Vector2(lateral,.35).rotated(yaw)
+		var options=[]
+		if pickup:
+			options.append([origin,door])
+			for end in [1,-1]:
+				var z=end*(size.y*.5+reach)
+				var edge=pos+Vector2(lateral,z).rotated(yaw)
+				options.append([origin,edge,door])
+				var corner=pos+Vector2(-lateral,z).rotated(yaw)
+				options.append([origin,corner,edge,door])
+		else:
+			for length in [1.45,.65,.22]:
+				options.append([door,door+Vector2.RIGHT.rotated(yaw)*side*length])
+		for points_on_path in options:
+			var reserved=walk_corridor(points_on_path,obstacles)
+			if not reserved.is_empty():
+				return {"points":points_on_path,"reserved":reserved}
+	return {}
 
 func unloading(pos,yaw,car):
 	var van = box(pos,yaw,Vector2(2.04,5.1))

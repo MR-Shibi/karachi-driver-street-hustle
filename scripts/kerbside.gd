@@ -35,7 +35,7 @@ func add(world,spot,unit,facing,waiting):
 	node.rotation.y=-facing.angle()+PI/2
 	node.visible=false
 
-func advance(dt,m,guest):
+func advance(dt,m,guest,reserved=[],agents=[]):
 	elapsed+=dt
 	for person in people:
 		var gap=person.p.distance_squared_to(m.pos)
@@ -51,6 +51,15 @@ func advance(dt,m,guest):
 			var p=person.anchor+person.axis*step
 			var body=District.box(p,0,Vector2.ONE*.84)
 			var occupied=gap<30 and District.overlap(body,m.footprint())
+			if gap<324:
+				for section in reserved:
+					if District.overlap(body,section):
+						occupied=true
+						break
+			for vehicle in agents:
+				if vehicle.shift!=0. and vehicle.p.distance_squared_to(p)<12 and District.overlap(body,vehicle.box):
+					occupied=true
+					break
 			if absf(step)>14.5 or occupied or (not guest.is_empty() and District.overlap(body,guest)):
 				person.dir*=-1
 				person.pause=1.4

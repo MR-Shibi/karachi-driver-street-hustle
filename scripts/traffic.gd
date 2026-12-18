@@ -168,11 +168,11 @@ func clear_lane(a):
 			return false
 	return true
 
-func advance(dt,m,guest=PackedVector2Array()):
+func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	# Existing circuit vehicles have priority at crossing points. Bikes brake later.
 	bodies.clear()
 	labels.clear()
-	street.advance(dt,m,guest)
+	street.advance(dt,m,guest,reserved,agents)
 	var player=m.footprint()
 	for i in range(agents.size()):
 		var a=agents[i]
@@ -216,6 +216,11 @@ func advance(dt,m,guest=PackedVector2Array()):
 		var stop=(a.p.distance_squared_to(m.pos)<49 and District.overlap(a.box,player)) or occupied(i,agents.size())
 		if not stop and not guest.is_empty() and District.overlap(a.box,guest):
 			stop=true
+		if not stop and gap.length_squared()<324:
+			for step in reserved:
+				if District.overlap(a.box,step):
+					stop=true
+					break
 		if not stop and (not is_zero_approx(a.shift) or not is_zero_approx(prev_shift)):
 			stop=not clear_lane(a)
 		if stop:
