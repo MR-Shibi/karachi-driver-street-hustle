@@ -172,6 +172,7 @@ func clear_gps():
 		obj.visible=false
 
 func reset_doors():
+	chapter.door.reset(self)
 	trolley.visible=false
 	cross.visible=false
 	open_angle=0

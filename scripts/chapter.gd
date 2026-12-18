@@ -3,6 +3,7 @@ extends RefCounted
 const Flat=preload("res://scripts/apartment.gd")
 const Student=preload("res://scripts/student.gd")
 const Voice=preload("res://scripts/voices.gd")
+var door=preload("res://scripts/door_motion.gd").new()
 var walk=preload("res://scripts/on_foot.gd").new()
 var flat=Flat.new()
 var actor=Student.new()
@@ -54,6 +55,7 @@ func begin(g,returning=false):
 	tick(g,0.)
 
 func hide(g):
+	door.reset(g)
 	if flat.room:
 		flat.room.visible=false
 	if actor.body:
@@ -87,7 +89,7 @@ func respond(g,a):
 		g.sound.voice.stream_paused=paused
 	elif a=="menu":
 		g.title()
-	elif paused:
+	elif paused or door.active:
 		return
 	elif a=="skip" and walk.opening:
 		depart(g)
@@ -118,6 +120,9 @@ func lens(g,eye,aim,fov):
 
 func tick(g,dt):
 	if paused:
+		return
+	if door.active:
+		door.tick(g,dt)
 		return
 	var base=flat.room.position if flat.room else Vector3.ZERO
 	var motion=g.home.options.motion
@@ -156,6 +161,9 @@ func draw(ui):
 		ui.txt(w/2-169,h/2-58,"Pehla Player",31,ui.PAPER,true)
 		ui.button(w/2-169,h/2-26,338,55,"Resume    Esc","pause",1)
 		ui.button(w/2-169,h/2+42,338,49,"Main menu","menu")
+		return
+	if door.active:
+		ui.button(w-130,24,102,50,"Pause","pause",4,17)
 		return
 	if step in ["stairs","street"]:
 		walk.draw(ui)

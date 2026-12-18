@@ -1,8 +1,15 @@
 extends RefCounted
 ## Traverse the real inspection state machine. Test driver can place Shoaib beside each objective.
+static func finish_door(g):
+	for i in 28:
+		if not g.chapter.door.active:
+			break
+		g.chapter.tick(g,.1)
+
 static func inspect_car(g):
 	if g.page!="chapter":
 		g.action("exit_car")
+	finish_door(g)
 	var w=g.services.work
 	var ch=g.chapter
 	if g.page!="chapter" or ch.step!="street":

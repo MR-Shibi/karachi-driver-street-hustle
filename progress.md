@@ -11,6 +11,13 @@ At 02:28 PKT on 19 December, 43h 32m remained. Five of nine baseline milestones 
 
 ## 3. Approved Development Plan
 
+19 December, 02:47 PKT. Continue Phase 3 on the owner's requested realism work. Preserve all career, garage and wedding checks. The prior local package remains available while this revision is in development.
+
+1. Rebuild the starter silhouette, lamps, glazing, hinged front doors and cabin. Verify access on both sides, seated poses, collision clearance, interruption and return to driving. Tie steps to ground distance.
+2. Extend Pehla Player with a wake-up voice note, Shoaib’s response and a family call with a return-home errand. Check sound off, subtitles, repeat play and older saves.
+3. Seat a group for family fares, account for passenger mass, improve traffic and people, increase density, and test changes to braking, avoidance and rider dialogue.
+4. Inspect real rendered views, run local regression tests and verify fresh packages. Keep any unrelated additions subject to approval.
+
 19 December revision for the approved art and walking work. Keep the home chapter and entire cab career. Verify free movement, exits from both owned vehicles, waiting for Rashid, key custody, inspection and repairs before packaging the revised room, student, hatch and four lanes. Ask before expanding feature scope.
 Estimates in active hours. Each phase depends on the preceding playable milestone. Preserve 12h flexible allowance and 4h final reserve. Protect career and wedding systems before optional polish.
 
@@ -246,3 +253,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 - 19 Dec 02:23 PKT · Verified 7ff0754 in four Chrome routes, both archives, 25 suites and three interrupted wedding runs. The staged close-up exposed a jagged beard, floating collar edge and noisy face. Adjusted hair and jaw contours, skin texture filtering, clothing, straps and arm surfaces. Checked three angles and rerendered the gallery. Scene, free walking, chapter, all four departures, services, damage and career checks passed. Re-export the refined version locally.
 
 - 19 Dec 02:28 PKT · Verified and delivered local 0.4.0 build da9cbf1. All 25 suites passed, including 6288 walking and key custody checks, 108000 simulated district ticks and four steering departures. Three controlled interruptions passed over 8052 rendered frames. Fresh Chrome profiles passed the chapter, touch emulation and full shop visit. Checked packaged files, Windows startup, 24 gallery views and the 30 s inspection video. Next refine motion and cold loading within approved scope. New features need owner approval.
+
+- 19 Dec 02:52 PKT · Replaced overlapping lamps and continuous hatch sides with fitted glazing, hinged doors, sill and trim. Checked driver hand targets and side-dependent door clearance in local renders. Fixed the return-home test to wait for the physical exit. Free walking 6295, chapter 724, services 163, damage 112, career 34 checks and all departures passed. The sedan still uses the original entry.

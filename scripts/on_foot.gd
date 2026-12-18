@@ -71,7 +71,9 @@ func leave(g):
 	var edge=g.m.SIZE[g.m.model].x*.5
 	var side=-1 if garage and across.x>0 else 1
 	for sign_side in [side,-side]:
-		for off in [.24,-.65,.82]:
+		if g.m.model==0 and g.chapter.door.clear_angle(g,sign_side)<.54:
+			continue
+		for off in [.34,-.65,.82]:
 			var door=g.m.pos+forward*off+across*sign_side*(edge+.54)
 			if not clear_at(g,door) or not clear_at(g,door-across*sign_side*.18):
 				continue
@@ -88,6 +90,7 @@ func leave(g):
 			place(door,-PI*.5 if garage else g.m.yaw,false)
 			if garage:
 				g.services.work.arrive(g)
+			g.chapter.door.begin(g,false)
 			g.chapter.tick(g,0.)
 			return
 	g.notify("Both doors are blocked. Move a little and try again.")
@@ -131,7 +134,7 @@ func use(g):
 				inside=true
 			ch.line="The lane is blocked. Try the gate again."
 			ch.remaining=2.
-		"Get in": ch.depart(g)
+		"Get in": ch.door.begin(g,true)
 		"Go upstairs": ch.begin(g,true)
 		"":
 			ch.line="Move closer to the gate." if inside else "Walk alongside the car or approach Ustad at the garage."
@@ -144,7 +147,7 @@ func look(delta):
 
 func advance(g,dir,dt):
 	var before=p
-	var displacement=dir.limit_length()*dt*((1.63 if p.y< -6.65 else 2.05) if inside else 2.55)
+	var displacement=dir.limit_length()*dt*((1.63 if p.y< -6.65 else 2.05) if inside else 2.08)
 	var count=maxi(1,ceili(displacement.length()/.072))
 	for i in count:
 		for offset in [Vector2(displacement.x/count,0),Vector2(0,displacement.y/count)]:
@@ -178,7 +181,7 @@ func tick(g,dt):
 	var at=base+Vector3(p.x,height,p.y)
 	ch.actor.body.position=at
 	ch.actor.body.rotation=Vector3(0,face,0)
-	ch.actor.animate("walk" if moving else "idle",distance*.54 if moving else dt,g.home.options.motion)
+	ch.actor.animate("walk" if moving else "idle",distance*.48 if moving else dt,g.home.options.motion)
 	var forward=Vector2.UP.rotated(yaw)
 	var boom=1.85 if inside else (2.51 if g.services.work.in_bay(p) else 3.38)
 	var reach=.0

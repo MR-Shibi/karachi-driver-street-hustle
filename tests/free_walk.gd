@@ -24,6 +24,7 @@ func run():
 	var car=g.m.pos
 	g.m.speed=4.
 	g.action("exit_car")
+	preload("res://tests/visit.gd").finish_door(g)
 	check(g.page=="","no jump from a moving car")
 	g.m.speed=0.
 	g.action("garage_nav")
@@ -31,12 +32,13 @@ func run():
 	g.action("repair")
 	check(g.page=="" and g.m.damage[0]==32,"GPS never opens garage")
 	g.action("exit_car")
+	preload("res://tests/visit.gd").finish_door(g)
 	check(g.page=="chapter" and ch.step=="street" and w.by_door(g),"exit on foot")
 	g.action("skip")
 	check(g.page=="chapter","no teleport to vehicle")
 	var start=w.p
 	g.hud.held[1]="gas"
-	for i in 31:
+	for i in 38:
 		ch.tick(g,.1)
 		check(g.m.pos==car and not g.map.overlap(g.map.box(w.p,0,w.FEET),g.m.footprint()),"parked car stays solid")
 	g.hud.held.clear()
@@ -72,8 +74,10 @@ func run():
 	check(g.m.damage[0]==0 and g.page=="chapter" and not work.holds_keys(),"return to street on foot")
 	w.p=start
 	g.action("use")
+	preload("res://tests/visit.gd").finish_door(g)
 	check(g.page=="" and g.m.pos==car and g.m.speed==0,"re-enter the parked car")
 	g.action("exit_car")
+	preload("res://tests/visit.gd").finish_door(g)
 	check(work.duty=="free" and work.at==work.BENCH,"different station on next job")
 	g.action("use")
 	for model in [0,1]:
@@ -83,6 +87,7 @@ func run():
 			for a in 16:
 				g.spawn(model,at,a*PI/8)
 				g.action("exit_car")
+				preload("res://tests/visit.gd").finish_door(g)
 				check(g.page=="chapter" and w.by_door(g),"rotated car exit")
 				if g.page!="chapter":
 					continue
@@ -92,10 +97,12 @@ func run():
 					check(not g.map.overlap(g.map.box(w.p,0,w.FEET),g.m.footprint()),"cannot walk through car")
 				w.p=door
 				g.action("use")
+				preload("res://tests/visit.gd").finish_door(g)
 				check(g.page=="" and g.m.pos==at and g.m.yaw==a*PI/8,"pose preserved")
 	g.c.active=0
 	g.spawn(0,g.map.START,PI*.5)
 	g.action("exit_car")
+	preload("res://tests/visit.gd").finish_door(g)
 	var rng=RandomNumberGenerator.new()
 	rng.seed=12379
 	for lane in 4:

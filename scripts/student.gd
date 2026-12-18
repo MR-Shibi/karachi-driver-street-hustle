@@ -17,6 +17,7 @@ var elbows=[]
 var hands=[]
 var shoes=[]
 var phase=0.
+var stride=0.
 var shirt
 var jeans
 var shadow
@@ -181,6 +182,9 @@ func animate(mode,dt,motion=true):
 	var drive=mode=="drive"
 	var moving=mode=="walk"
 	phase+=dt*(8.6 if moving else 2.6) if motion or moving else 0.
+	stride=move_toward(stride,1. if moving else 0.,dt*12.)
+	if seated or drive or dt==0.:
+		stride=0.
 	shadow.visible=not seated and not drive
 	var sway=sin(phase)
 	handover=maxf(0.,handover-dt)
@@ -202,6 +206,28 @@ func animate(mode,dt,motion=true):
 		shoulders[i].rotation=Vector3(-.71 if seated else (-.38 if drive else .33*swing),0,.049*s)
 		elbows[i].rotation=Vector3(-1.29 if drive else (-.696 if seated else (-.31-.14*swing if moving else -.137)),0,-.37*s if seated or drive else 0.)
 		hands[i].rotation.x=-.23+sin(phase*6+i)*.073 if seated else 0.
+	# Each foot stays on the ground for half a step. During recovery the
+	# heel lifts, the knee folds, and the toe comes through to heel strike.
+	if stride>0.:
+		var bob=.024*(1.-absf(sin(phase)))
+		spine.position.y=.925+stride*(bob-.028)
+		spine.position.x=.026*cos(phase)*stride
+		spine.rotation=Vector3(.072,.129*sin(phase),-.029*cos(phase))*stride
+		for i in 2:
+			var a=phase+PI*i
+			var swing=sin(a)
+			var lift=maxf(0.,cos(a))
+			var travel=.347*swing
+			var down=.733+bob-.136*pow(lift,1.3)
+			var knee=acos(clampf((down*down+travel*travel-.418*.418-.391*.391)/(2.*.418*.391),-1.,1.))
+			var thigh=-atan2(travel,down)-atan2(.391*sin(knee),.418+.391*cos(knee))
+			hips[i].rotation.x=thigh*stride
+			knees[i].rotation.x=lerpf(.06,knee,stride)
+			shoes[i].rotation.x=(-thigh-knee+.36*lift-.094*swing)*stride
+			shoulders[i].rotation.x=.364*swing*stride
+			elbows[i].rotation.x=-.22+.145*swing*stride
+	else:
+		spine.position.x=0.
 	if handover>0. and not seated and not drive:
 		var reach=sin(handover*PI)
 		shoulders[1].rotation.x=-1.21*reach

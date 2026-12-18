@@ -83,6 +83,7 @@ func run():
 		if stage=="street":
 			verify(ch.actor.body.position.z>g.m.pos.y+1.,"right hand drive")
 		g.action("use")
+	preload("res://tests/visit.gd").finish_door(g)
 	verify(g.page=="" and g.m.pos.distance_to(g.map.START)<.02 and g.c.intro_seen and not g.c.online,"arrive offline")
 	g._process(.01)
 	verify(ch.actor.body.visible and not ch.flat.room.visible,"driver moved to hatch")
@@ -106,6 +107,7 @@ func run():
 	verify(g.goal==10 and g.path.size()>1,"GPS to chowk")
 	g.spawn(0,g.map.CHOWK)
 	g.action("use")
+	preload("res://tests/visit.gd").finish_door(g)
 	verify(ch.step=="street","exit at chowk")
 	ch.walk.p=g.map.LANDING
 	g.action("use")
@@ -122,6 +124,7 @@ func run():
 	verify(g.goal==10 and g.c.has_wedding(),"new demo route")
 	g.spawn(0,g.map.CHOWK)
 	g.action("use")
+	preload("res://tests/visit.gd").finish_door(g)
 	verify(ch.step=="street","exit at chowk")
 	ch.walk.p=g.map.LANDING
 	g.action("use")
