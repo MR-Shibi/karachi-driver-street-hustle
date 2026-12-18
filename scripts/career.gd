@@ -27,7 +27,7 @@ var panels=[[0,0,0,0],[0,0,0,0],[0,0,0,0]]
 var last_place = 0
 var intro_seen = false
 var demo_played = false
-var options = {"sound":true, "assist":true, "quality":1, "motion":true, "touch":false}
+var options = {"sound":true, "assist":true, "quality":1, "motion":true, "touch":false, "night":true}
 
 func offers():
 	var result = []

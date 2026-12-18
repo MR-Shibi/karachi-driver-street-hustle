@@ -8,7 +8,7 @@ First produced 17 December 2026 during Banao Express. No earlier custom assets, 
 |Three vehicles, wheels, glass, dashboard, wedding venue, shops and street props|Codex-assisted original meshes, lighting and transforms in scripts/art.gd|Project originals, editable at source. Stylized representations with fictional plates.|
 |White starter hatch and custom mesh tools|Original Godot cross-section meshes, tyres, cabin and lights in scripts/hatch.gd and scripts/forms.gd. Shape inspired by a compact Pakistani hatchback.|Fictional body details. No manufacturer marks or real plate on the starter.|
 |Four-way crossing|Procedural buildings, gates, light fixtures and street props in scripts/chowk.gd, 18 Dec 2026.|Fictional street layout and finishes.|
-|Guests and passengers|Original primitive character models in scripts/art.gd|Provisional figures. No likeness references.|
+|Guests and passengers|Original shared tunic, trouser, head and sleeve meshes in scripts/art.gd|Simplified jointed figures. No likeness references.|
 |Rickshaws and background cars|Original procedural meshes in scripts/traffic.gd|Simplified models for the prototype.|
 |Motorcycles, riders and roadside walkers|Original temporary rigs, path design and procedural limb motion in scripts/bikes.gd, scripts/kerbside.gd and scripts/art.gd, 18 Dec 2026|No external models or motion capture.|
 |Pavement and surface feedback|Original seeded road mesh, painted patches, cracks, depressions and synthesized rumble in scripts/pavement.gd, scripts/art.gd and scripts/sound.gd, 18 Dec 2026|Project originals.|

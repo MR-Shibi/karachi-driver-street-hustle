@@ -14,6 +14,30 @@ var ball = SphereMesh.new()
 var materials = {}
 var light_shader = Shader.new()
 var urban_shader = Shader.new()
+var urban_finishes=[]
+var atmosphere
+var sky
+var night=true
+
+func lighting(dark):
+	night=dark
+	sky.sky_top_color=Color("091225" if dark else "354c86")
+	sky.sky_horizon_color=Color("292742" if dark else "999abd")
+	sky.ground_horizon_color=sky.sky_horizon_color
+	sky.ground_bottom_color=Color("181527" if dark else "857084")
+	atmosphere.ambient_light_color=Color("adc1ea" if dark else "bdc9ed")
+	atmosphere.ambient_light_energy=.26 if dark else .42
+	atmosphere.fog_light_color=Color("393751" if dark else "9b9cb0")
+	atmosphere.fog_density=.006 if dark else .0042
+	var key=get_node("Evening")
+	key.light_color=Color("c0d7ff" if dark else "ffdeb2")
+	key.light_energy=.137 if dark else .31
+	if OS.has_feature("web"):
+		for material in materials.values():
+			material.set_shader_parameter("late",dark)
+		for material in urban_finishes:
+			material.set_shader_parameter("late",dark)
+
 
 func shared_finish(color="",instanced=false):
 	# Web uses a single diffuse lighting pass with atmospheric distance fade.
@@ -23,6 +47,7 @@ func shared_finish(color="",instanced=false):
 render_mode unshaded, fog_disabled;
 uniform vec4 pigment : source_color = vec4(1.);
 uniform float glossy = 0.0;
+uniform bool late = true;
 varying vec3 tint;
 void vertex() {
 	vec3 pos = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
@@ -33,14 +58,22 @@ void vertex() {
 	vec3 light = vec3(0.58,0.62,0.71)+vec3(0.48,0.38,0.24)*key+vec3(top);
 	float shine = pow(max(0.,dot(normal,normalize(sun+normalize(CAMERA_POSITION_WORLD-pos)))),12.)*glossy;
 	vec3 paint = PIGMENT;
+	if(late) {
+		vec2 block=abs(fract(pos.xz/72.0+0.5)-0.5);
+		float glow=exp(-38.*dot(block,block));
+		light=light*vec3(.54,.60,.71)+vec3(.35,.21,.11)*glow;
+	}
 	tint = paint*light+vec3(shine);
 	if (paint.r>0.985 && paint.g>0.83 && paint.b<0.64) {tint=vec3(1.0,0.91,0.61);}
 }
 void fragment() {
-	ALBEDO=mix(tint,vec3(0.56,0.57,0.69),smoothstep(6.0,172.0,-VERTEX.z)*0.87);
+	ALBEDO=mix(tint,late ? vec3(.19,.18,.28) : vec3(0.56,0.57,0.69),smoothstep(6.0,172.0,-VERTEX.z)*0.87);
 }""".replace("PIGMENT","COLOR.rgb" if instanced else "pigment.rgb")
 	var out=ShaderMaterial.new()
 	out.shader=shader
+	out.set_shader_parameter("late",night)
+	if instanced:
+		urban_finishes.append(out)
 	if color!="":
 		out.set_shader_parameter("pigment",Color(color))
 		out.set_shader_parameter("glossy",0.24 if color==GLASS else (0.18 if color in PAINT else 0.03))
@@ -211,7 +244,8 @@ func district(map):
 	var e=env.environment
 	e.background_mode=Environment.BG_SKY
 	e.sky=Sky.new()
-	var sky=ProceduralSkyMaterial.new()
+	atmosphere=e
+	sky=ProceduralSkyMaterial.new()
 	sky.sky_top_color=Color("354c86")
 	sky.sky_horizon_color=Color("999abd")
 	sky.ground_horizon_color=Color("87819b")
@@ -233,6 +267,7 @@ func district(map):
 	sun.directional_shadow_max_distance=55
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
+	lighting(true)
 	piece(self,Vector3(0,-0.34,0),Vector3(400,0.3,400),"50515c")
 	var asphalt_node=MeshInstance3D.new()
 	asphalt_node.name="BrokenAsphalt"
@@ -359,23 +394,37 @@ func venue():
 			piece(self,Vector3(side*16.7,0.16,-155-i*6),Vector3(1.25,0.3,1.26),"9c503c")
 			piece(self,Vector3(side*16.7,0.75,-155-i*6),Vector3(1.31,1.25,1.32),"558153",Vector3.ZERO,ball)
 
+# Shared tailored silhouettes keep the animated limb pivots used by pedestrian physics.
+const Tailor=preload("res://scripts/forms.gd")
+var clothes={}
+
 func human(col):
+	if clothes.is_empty():
+		clothes.tunic=Tailor.loft([[.49,.486,-.172,.179],[.527,.49,-.175,.18],[.74,.425,-.134,.147],[.91,.393,-.138,.161],[1.18,.422,-.153,.159],[1.262,.487,-.132,.15],[1.331,.412,-.109,.115],[1.375,.176,-.086,.069]],.83,14)
+		clothes.sleeve=Tailor.loft([[-.567,.119,-.067,.066],[-.54,.128,-.068,.068],[-.304,.154,-.088,.077],[-.059,.163,-.091,.1],[.017,.163,-.083,.086],[.063,.075,-.035,.039]],.9,10)
+		clothes.trouser=Tailor.loft([[-.48,.115,-.06,.076],[-.40,.164,-.069,.086],[-.33,.198,-.11,.094],[-.07,.201,-.124,.127],[.045,.157,-.096,.093]],.9,10)
+		clothes.face=Tailor.loft([[1.359,.104,.01,.126],[1.398,.218,-.035,.159],[1.485,.295,-.114,.179],[1.572,.316,-.145,.166],[1.666,.284,-.137,.143],[1.717,.149,-.084,.08]],.93,14)
 	var body=part(self)
 	var limbs=[]
-	piece(body,Vector3(0,0.86,0),Vector3(0.5,0.9,0.35),col)
-	piece(body,Vector3(0,1.52,0),Vector3(0.38,0.44,0.39),"b97950",Vector3.ZERO,ball)
-	piece(body,Vector3(0,1.67,-0.02),Vector3(0.407,0.22,0.4),"38272b",Vector3.ZERO,ball)
+	var complexion=["ad6843","be7752","955538","bc8157"][col.hex_to_int()%4]
+	piece(body,Vector3.ZERO,Vector3.ONE,col,Vector3.ZERO,clothes.tunic)
+	piece(body,Vector3(0,1.35,0),Vector3(.16,.166,.159),complexion,Vector3.ZERO,tube)
+	piece(body,Vector3.ZERO,Vector3.ONE,complexion,Vector3.ZERO,clothes.face)
+	piece(body,Vector3(0,1.655,-.028),Vector3(.353,.205,.364),"2a2025",Vector3(-.21,0,.12),ball)
+	piece(body,Vector3(0,1.495,.167),Vector3(.056,.089,.051),complexion,Vector3.ZERO,ball)
 	for s in [-1,1]:
 		var leg=part(body,Vector3(s*.115,.55,0))
-		var arm=part(body,Vector3(s*.306,1.28,0))
+		var arm=part(body,Vector3(s*.241,1.256,0))
 		limbs.append(leg)
 		limbs.append(arm)
-		piece(leg,Vector3(0,-.27,0),Vector3(.18,.56,.21),WHITE)
-		piece(leg,Vector3(0,-.485,.04),Vector3(.2,.13,.29),INK)
-		piece(arm,Vector3(0,-.28,0),Vector3(.135,.61,.21),col,Vector3(0,0,s*.13))
-		piece(arm,Vector3(s*.034,-.62,0),Vector3(.13,.16,.16),"b97950",Vector3.ZERO,ball)
-		piece(body,Vector3(s*0.087,1.54,0.179),Vector3(0.043,0.041,0.02),INK)
-	piece(body,Vector3(0.13,1,0.188),Vector3(0.108,0.69,0.021),BRASS)
+		piece(leg,Vector3.ZERO,Vector3.ONE,"dfd3b7",Vector3.ZERO,clothes.trouser)
+		piece(leg,Vector3(0,-.485,.047),Vector3(.173,.149,.303),INK,Vector3.ZERO,ball)
+		piece(arm,Vector3.ZERO,Vector3.ONE,col,Vector3(0,0,s*.118),clothes.sleeve)
+		piece(arm,Vector3(s*.065,-.603,0),Vector3(.105,.163,.123),complexion,Vector3.ZERO,ball)
+		piece(body,Vector3(s*.062,1.54,.159),Vector3(.046,.028,.023),INK,Vector3.ZERO,ball)
+		piece(body,Vector3(s*.157,1.51,.009),Vector3(.043,.093,.062),complexion,Vector3.ZERO,ball)
+		piece(body,Vector3(s*.05,1.31,.127),Vector3(.131,.026,.039),WHITE,Vector3(0,0,s*.69),ball)
+	piece(body,Vector3(0,1.166,.155),Vector3(.022,.24,.027),BRASS,Vector3.ZERO,tube)
 	body.set_meta("joints",limbs)
 	return body
 
@@ -530,6 +579,8 @@ func shadowless(obj):
 
 func pose(car_model,m,braking,cockpit=false):
 	var root=car_model.node
+	if m.model==0:
+		car_model.beam.light_energy=3.55*maxf(.05,1.-m.damage[0]*.017) if night else 0.
 	car_model.finish.apply_damage(m.damage,self)
 	root.position=Vector3(m.pos.x,0,m.pos.y)
 	root.rotation.y=-m.yaw

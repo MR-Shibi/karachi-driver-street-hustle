@@ -20,17 +20,24 @@ func _init(world):
 					add(world,spot,unit,-side*across,false)
 					if road==0 or (side>0 and axis==1):
 						add(world,spot+unit*18,unit,-side*across,true)
+	# Keep foot traffic on the shoulders, clear of the utility poles and parked cars.
+	for route in [[Vector2(-12,-2.89),Vector2.LEFT,Vector2.DOWN,6.0],
+			[Vector2(2.79,-10.5),Vector2.UP,Vector2.LEFT,5.5],
+			[Vector2(13,2.92),Vector2.RIGHT,Vector2.UP,7.0],
+			[Vector2(-2.88,11.5),Vector2.DOWN,Vector2.RIGHT,6.5]]:
+		add(world,District.CHOWK+route[0],route[1],route[2],false,route[3])
 
-func add(world,spot,unit,facing,waiting):
+func add(world,spot,unit,facing,waiting,span=14.5):
 	var id=people.size()
 	var node=world.human(palettes[(id*3+id/4)%palettes.size()])
 	var limbs=world.joints(node)
 	var person={"node":node,"anchor":spot,"axis":unit,"face":facing,"still":waiting,
 		"step":float((id*29)%24)-12,"dir":1 if id%3==1 else -1,"pause":0.,
 		"pace":1.0+(id%5)*.095,"stride":0.,"limbs":limbs}
+	person.span=span
 	person.responding=false
 	people.append(person)
-	if waiting:
+	if waiting or span<14.5:
 		person.step=0.
 	person.p=spot+unit*person.step
 	person.box=District.box(person.p,0,Vector2.ONE*.84)
@@ -68,7 +75,7 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 				if (vehicle.shift!=0. or vehicle.fall!=null or vehicle.hit or vehicle.joining or vehicle.rest>0) and vehicle.p.distance_squared_to(p)<16 and District.overlap(body,vehicle.box):
 					occupied=true
 					break
-			if absf(step)>14.5 or occupied or (not guest.is_empty() and District.overlap(body,guest)):
+			if absf(step)>person.span or occupied or (not guest.is_empty() and District.overlap(body,guest)):
 				person.dir*=-1
 				person.pause=1.4
 			else:

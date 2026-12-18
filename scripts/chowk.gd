@@ -70,8 +70,8 @@ func build(w,d):
 		var lamp=Vector3(-3.31,4.58,5.33)
 		k.line(lamp+Vector3(-1.1,-.3,0),lamp,.043,METAL)
 		k.put(lamp,Vector3(.49,.1,.2),lit)
-		k.lamp(lamp-Vector3.UP*.18,"d2e3ff",7.6,3.2)
-		k.lamp(Vector3(3.35,3.4,20),"ffd49a",8.,2.)
+		k.lamp(lamp-Vector3.UP*.18,"d2e3ff",10.7,3.85)
+		k.lamp(Vector3(3.35,3.4,20),"ffd49a",10.4,2.7)
 		for j in 4:
 			wire(Vector3(-4,5.5+j*.23,1),Vector3(-3.7,6.+j*.33,26),1.14-j*.21)
 		for j in 2:
@@ -81,7 +81,10 @@ func build(w,d):
 			for i in 52:
 				var amt=.031+.092*absf(sin(56.6*i))
 				k.put(Vector3(s*(3.5+sin(i*35.47)*.3),.01,4.+i*.44),Vector3(amt,.52*amt,amt*1.3),"776959" if i%3 else "9d8c7c",k.egg)
+	k.lamp(Vector3(1.95,4.83,10.3),"d1dfff",8.4,2.85)
 	# Damp patches by the entrance, and a shallow threshold.
+	k.place(Vector3.ZERO)
+	k.lamp(Vector3(0,5.95,0),"ffe8ce",10.9,5.5)
 	k.place(Vector3(4.62,0,4),-PI*.5)
 	k.put(Vector3(6,.076,.38),Vector3(3.46,.055,.94),METAL,k.box,Vector3(.164,0,0))
 	k.put(Vector3(6,.002,1.56),Vector3(2.74,.012,.67),k.material("53473e",.14,.27),k.rod)

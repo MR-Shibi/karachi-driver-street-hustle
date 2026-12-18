@@ -94,7 +94,7 @@ func person(world,parent,id,p,yaw):
 	node.position=p
 	node.rotation.y=yaw
 	if id==0:
-		world.piece(node,Vector3(0,1.7,0),Vector3(.415,.16,.408),"1c3b50",Vector3.ZERO,world.tube)
+		world.piece(node,Vector3(0,1.7,0),Vector3(.36,.135,.383),"1c3b50",Vector3.ZERO,world.tube)
 		world.piece(node,Vector3(0,1.655,.225),Vector3(.34,.04,.16),"1c3b50")
 		world.piece(node,Vector3(0,.70,.22),Vector3(.49,.20,.07),"a56a3e")
 		for dx in [-.13,.08]:
@@ -103,8 +103,8 @@ func person(world,parent,id,p,yaw):
 		world.piece(node,Vector3(0,1.17,.202),Vector3(.16,.29,.023),"fff7ec")
 		world.piece(node,Vector3(0,1.093,.225),Vector3(.066,.378,.024),"bc5942")
 	else:
-		world.piece(node,Vector3(0,1.515,-.085),Vector3(.466,.54,.395),"451f36",Vector3.ZERO,world.ball)
-		world.piece(node,Vector3(0,1.318,.04),Vector3(.59,.19,.425),"dd965e",Vector3.ZERO,world.ball)
+		world.piece(node,Vector3(0,1.515,-.085),Vector3(.369,.53,.387),"451f36",Vector3.ZERO,world.ball)
+		world.piece(node,Vector3(0,1.318,.04),Vector3(.52,.16,.391),"dd965e",Vector3.ZERO,world.ball)
 	world.piece(node,Vector3(-.146,1.14,.212),Vector3(.136,.075,.021),"fff2ce")
 	world.piece(node,Vector3(-.146,1.143,.226),Vector3(.092,.022,.01),"11645c")
 	var lips=world.piece(node,Vector3(0,1.448,.18),Vector3(.088,.015,.021),"64302a")

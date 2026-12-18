@@ -119,7 +119,7 @@ func reset(m=null):
 	for person in street.people:
 		if m!=null and District.overlap(person.box,m.footprint()):
 			# A saved clear pose can be revisited after a walker has moved there.
-			person.step=0. if person.still else (-13. if person.step>=0 else 13.)
+			person.step=0. if person.still else (-1. if person.step>=0 else 1.)*minf(13.,person.span)
 			person.p=person.anchor+person.axis*person.step
 			person.box=District.box(person.p,0,Vector2.ONE*.84)
 			person.node.position=Vector3(person.p.x,0,person.p.y)

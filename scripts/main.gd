@@ -131,6 +131,7 @@ func _ready():
 func settings():
 	var preset=int(home.options.quality)
 	world.get_node("Evening").shadow_enabled=preset>0
+	world.lighting(home.options.night)
 	get_viewport().scaling_3d_scale=[0.75,0.90,1.0][preset]
 	get_viewport().msaa_3d=Viewport.MSAA_2X if preset==2 else Viewport.MSAA_DISABLED
 
@@ -147,19 +148,19 @@ func title():
 	c.cancel()
 	c.online=false
 	practice=false
-	var i=0
-	for p in [Vector2(1.58,-161.4),Vector2(-4,-165),Vector2(5.4,-165.2)]:
-		m.set_pose(i,p,[-2.52,2.76,-2.65][i])
-		world.pose(cars[i],m,false)
-		cars[i].node.visible=i!=1
-		i+=1
+	var hub=map.CHOWK
+	m.set_pose(0,hub+Vector2(-1.14,1.39),-.92)
+	world.pose(cars[0],m,false)
+	for i in 3:
+		cars[i].node.visible=i==0
 	reset_doors()
 	guest.visible=false
 	walking=0
 	clear_gps()
-	camera.position=Vector3(0,1.67,-155.6)
-	camera.look_at(Vector3(0.21,1.13,-162.4))
-	camera.fov=49
+	var center=Vector3(hub.x,0,hub.y)
+	camera.position=center+Vector3(-6.57,1.31,-2.53)
+	camera.look_at(center+Vector3(.35,1.91,-.14))
+	camera.fov=52
 
 func clear_gps():
 	path=[]
@@ -295,7 +296,9 @@ func action(a):
 	match a:
 		"menu": title()
 		"chapter": chapter.begin(self)
-		"career": start()
+		"career":
+			home.intro_seen=true
+			start()
 		"practice": start(true)
 		"pause": page="pause"
 		"help","settings":

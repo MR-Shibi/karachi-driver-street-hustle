@@ -79,9 +79,20 @@ func build(w):
 	k.line(Vector3(-.608,.978,1.79),Vector3(.608,.978,1.79),.014,"55555b")
 	k.put(Vector3(0,1.534,1.629),Vector3(.427,.043,.038),"b6242e",k.rounded)
 	k.flush()
+	# The shared low beam follows pitch and steering yaw. It fades with front damage.
+	var beam=SpotLight3D.new()
+	shell.add_child(beam)
+	beam.position=Vector3(0,.695,-1.949)
+	beam.rotation.x=-.118
+	beam.spot_angle=39.
+	beam.spot_angle_attenuation=1.46
+	beam.spot_attenuation=.79
+	beam.spot_range=16.
+	beam.light_energy=3.
+	beam.light_color=Color("ffeace")
 	var cockpit=cabin(w)
 	var finish=preload("res://scripts/bodywork.gd").new(w,shell,skin,Motor.SIZE[0],heads)
-	return {"node":root,"finish":finish,"shell":shell,"wheels":tires,"tail":brakes,"doors":[],
+	return {"beam":beam,"node":root,"finish":finish,"shell":shell,"wheels":tires,"tail":brakes,"doors":[],
 		"gauge":cockpit[0],"steering":cockpit[1],"eye":Vector3(.366,1.33,.145)}
 
 func lenses(s):
@@ -90,7 +101,7 @@ func lenses(s):
 	var rot=Vector3(-.18,-x*.225,0)
 	k.mesh_node(shell,k.rounded,p,Vector3(.358,.285,.13),chrome,rot)
 	k.mesh_node(shell,k.rounded,p+Vector3(0,0,-.035),Vector3(.327,.252,.114),RUBBER,rot)
-	heads.append(k.mesh_node(shell,k.egg,p+Vector3(.028*x,.01,-.09),Vector3(.189,.189,.054),k.material("fff1ce",.21,.27,.42)))
+	heads.append(k.mesh_node(shell,k.egg,p+Vector3(.028*x,.01,-.09),Vector3(.189,.189,.054),k.material("fff1ce",.18,.27,1.43)))
 	k.mesh_node(shell,k.egg,p+Vector3(-.116*x,.015,-.116),Vector3(.059,.122,.042),"de8a3d")
 	var rear=Vector3(.538*x,.414,1.874)
 	k.mesh_node(shell,k.rounded,rear,Vector3(.372,.188,.078),"571e25",Vector3(0,.13*x,0))

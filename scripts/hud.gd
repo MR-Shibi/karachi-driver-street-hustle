@@ -513,9 +513,9 @@ func modal(c):
 	elif page=="settings":
 		var settings=c.options
 		var j=0
-		for key in ["sound","assist","touch","motion","quality"]:
+		for key in ["sound","assist","touch","motion","quality","night"]:
 			var value=["Eco","Balanced","High"][settings.quality] if key=="quality" else ("On" if settings[key] else "Off")
-			button(x,y+86+j*78,553,60,{"sound":"Sound","assist":"Parking guides","touch":"Show touch controls","motion":"Camera smoothing","quality":"Graphics"}[key]+"     /     "+value,"set_"+key)
+			button(x,y+78+j*69,553,56,{"sound":"Sound","assist":"Parking guides","touch":"Show touch controls","motion":"Camera smoothing","quality":"Graphics","night":"Night lighting"}[key]+"     /     "+value,"set_"+key)
 			j+=1
 		button(x,y+504,553,57,"Save settings","close",1)
 	elif page=="handoff":
