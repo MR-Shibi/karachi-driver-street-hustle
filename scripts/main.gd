@@ -15,6 +15,7 @@ var camera=Camera3D.new()
 var camera_mode=0
 var cars=[]
 var traffic
+var services=preload("res://scripts/services.gd").new()
 var reactions=preload("res://scripts/reactions.gd").new()
 var crashes=preload("res://scripts/collisions.gd").new()
 var showroom
@@ -89,6 +90,7 @@ func _ready():
 		var display=world.car(i)
 		display.node.reparent(showroom,false)
 		exhibits.append(display)
+	services.build(self)
 	showroom.visible=false
 	guest=world.human("9e4064")
 	guest.visible=false
@@ -122,7 +124,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.2.2 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.2.3 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -248,13 +250,15 @@ func _unhandled_input(ev):
 			if page!="menu":
 				action("pause" if page=="" else "close")
 		elif page=="":
-			var key={KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
+			var key={KEY_G:"garage_nav",KEY_B:"shop_nav",KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
 			if key!="":
 				action(key)
 		elif ev.keycode in [KEY_P,KEY_M,KEY_TAB] and page in ["pause","map","phone","wallet"]:
 			action("close")
 
 func action(a):
+	if a in ["close","menu","shop_nav","garage_nav","hatch","sedan"] and page in ["shop","garage"]:
+		sound.voice.stop()
 	if home.options.sound:
 		sound.click.play()
 	note_life=0
@@ -323,20 +327,20 @@ func action(a):
 				c.cancel()
 				start()
 		"shop_nav","garage_nav":
-			if c.stage!="idle":
-				notify("Complete your current job first.")
+			var stop=2 if a=="shop_nav" else 0
+			if practice or c.stage!="idle":
+				notify("Finish your current ride first.")
+			elif services.present(self,stop):
+				services.enter(self,stop==2)
 			else:
-				custom=2 if a=="shop_nav" else 0
+				custom=stop
 				page=""
 				refresh()
+				notify("GPS   •   "+c.NAMES[stop]+"   /   Park in the marked bay")
 		"turn_left": rotation_view-=0.66
 		"turn_right": rotation_view+=0.66
-		"compare": exhibit=1-exhibit
-		"buy":
-			if c.buy():
-				notify("Sedan purchased. Switch cars at Gul garage.")
-			else:
-				notify("You need %d more credits."%maxi(0,c.PRICE-c.credits))
+		"buy","repair","hatch","sedan","compare","specs","price","diagnose":
+			services.handle(self,a)
 		"inspect":
 			if absf(m.speed)>.05 or walking>0:
 				notify("Stop first to inspect the bodywork.")
@@ -344,15 +348,6 @@ func action(a):
 				page="inspect"
 				exhibit=m.model
 				rotation_view=PI+.28+PI*.5*m.damage.find(m.damage.max())
-		"repair":
-			if page=="garage" and c.stage=="idle" and m.pos.distance_to(c.STOPS[0])<5.5:
-				m.damage.fill(0)
-				c.save()
-				notify("Repaired at Gul garage   •   No charge")
-		"hatch","sedan":
-			if c.switch_car(0 if a=="hatch" else 1):
-				spawn(c.active,c.STOPS[0])
-				notify("Now driving the "+m.TITLES[c.active])
 		"finish","deal_after":
 			guest.visible=false
 			walking=0.
@@ -406,7 +401,8 @@ func objective():
 		"doors": return ["Doors open","Press E to unload the photography trolley."]
 		"trolley": return ["Deliver equipment","Hold W or Go to push the trolley along the path."]
 	if custom>=0:
-		return [c.NAMES[custom],d+stop]
+		var service="Stop in the bay and tap the gold button" if touch() else "Park in the marked bay and press E"
+		return [c.NAMES[custom]+("   /   Repair & switch" if custom==0 else "   /   Buy a car"),d+(service if distance<=18 else instruction)]
 	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
 
 func context():
@@ -420,8 +416,8 @@ func context():
 		"doors": return "Unload equipment"
 		"idle":
 			for i in [0,2]:
-				if m.pos.distance_to(c.STOPS[i])<5.5:
-					return "Garage" if i==0 else "Dealership"
+				if services.present(self,i):
+					return "Garage & repairs" if i==0 else "Visit showroom"
 	return ""
 
 func use():
@@ -431,10 +427,7 @@ func use():
 		return
 	match c.stage:
 		"idle":
-			page="garage" if act=="Garage" else "shop"
-			rotation_view=-2.22
-			exhibit=c.active if page=="garage" else 1
-			custom=-1
+			services.enter(self,act=="Visit showroom")
 		"pickup","drive":
 			var pickup=c.stage=="pickup"
 			if pickup and not guest.visible:
@@ -776,6 +769,7 @@ func _process(dt):
 	var was_preview=showroom.visible
 	showroom.visible=page in ["shop","garage","inspect"]
 	if showroom.visible:
+		services.animate(page,dt)
 		if home.options.motion:
 			rotation_view+=dt*0.105
 		for i in range(exhibits.size()):
@@ -785,13 +779,13 @@ func _process(dt):
 		var shift=3.1*maxf(1.0,get_viewport().get_visible_rect().size.aspect()/(16.0/9.0))
 		camera.position=Vector3(390.0-shift,3.13,10.0)
 		camera.look_at(Vector3(390.0-shift,0.8,0))
-		camera.fov=39
+		camera.fov=39 if page=="inspect" else 46
 	elif page not in ["menu","settings","help"] and is_node_ready():
 		world.pose(cars[m.model],m,brake_light,camera_mode==1 and page!="handoff")
 		update_camera(dt,was_preview)
 		if walking>0 and page in ["","result"]:
 			walk_guest(dt)
-	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound)
+	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound,page in ["shop","garage"])
 	hud.queue_redraw()
 	if inspect_run:
 		trace(dt)

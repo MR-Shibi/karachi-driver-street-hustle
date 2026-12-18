@@ -290,9 +290,6 @@ func district(map):
 		for i in range(-7,8):
 			if wear.randf()>.09:
 				piece(self,Vector3(i,0,z),Vector3(.53,.01,wear.randf_range(1.54,2.65)),"b5ac97" if i%3 else "8e8b85")
-	for poi in [[Vector3(-9.5,2.85,91),PI/2,"GUL   GARAGE"],[Vector3(36,2.85,62.5),0.0,"CLIFTON   CARS"]]:
-		piece(self,poi[0],Vector3(9.2,1.5,0.24),TEAL,Vector3(0,poi[1],0))
-		label3(self,poi[2],poi[0]+Vector3(sin(poi[1]),0,cos(poi[1]))*0.14,poi[1],0.84)
 	venue()
 	for rect in map.props:
 		var shade=["99433f","34515c","e8d6b5"][rng.randi_range(0,2)]

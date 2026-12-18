@@ -1,6 +1,7 @@
 extends Node
 ## One-second periodic samples. No external audio files or network access.
 const HZ=22050
+const Voice=preload("res://scripts/voices.gd")
 var engine=AudioStreamPlayer.new()
 var feedback=AudioStreamPlayer.new()
 var click=AudioStreamPlayer.new()
@@ -74,6 +75,11 @@ func vowel(cry):
 	wav.data=raw
 	return wav
 
+func speak(key,variation=0):
+	voice.stream=Voice.LINES[key][1]
+	voice.pitch_scale=[1.,.97,1.04,.94][variation%4]
+	voice.play()
+
 func call_out(cry,variation):
 	voice.stream=shouts[0 if cry else 1]
 	voice.pitch_scale=[.93,1.,1.08,.86][variation%4]
@@ -120,9 +126,9 @@ func wave(base,looping):
 		snd.loop_end=n
 	return snd
 
-func mix(m,driving,stage,sound):
+func mix(m,driving,stage,sound,in_shop=false):
 	enabled=sound
-	if voice.playing and (not sound or not driving):
+	if voice.playing and (not sound or (not driving and not in_shop)):
 		voice.stop()
 	if sound and driving:
 		if not engine.playing:

@@ -28,7 +28,7 @@ $loading = Get-Content tools/loading.html -Raw -Encoding UTF8
 if (!$index.Contains('<div id="status">')) { throw 'Godot Web shell changed' }
 $index = $index.Replace('<div id="status">',$loading.Replace('RELEASE_ID',$tag))
 Set-Content -LiteralPath $indexPath -Value $index -Encoding utf8
-Set-Content -LiteralPath "$folder/web/BUILD.txt" -Value "Mind The Van 0.2.2 $tag" -Encoding utf8
+Set-Content -LiteralPath "$folder/web/BUILD.txt" -Value "Mind The Van 0.2.3 $tag" -Encoding utf8
 Copy-Item -LiteralPath "$folder/NOTICES.txt" -Destination "$folder/web/NOTICES.txt"
 if ($Windows) {
     New-Item -ItemType Directory -Force -Path "$folder/windows" | Out-Null

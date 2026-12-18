@@ -34,6 +34,10 @@ The owner added vehicle damage and motorcycle falls before the modelling decisio
 
 Before any asset overhaul the owner also requested two-way crash damage, movement based on speed and angle, and audible street reactions with occasional verbal arguments. Exercise rear, side, oncoming, queue and wedding impacts, check safe recovery and rerun the 30-minute rendered test.
 
+### 18 December service and pedestrian update
+
+Before detailed models, make the garage and showroom visible from the road and the phone. Require a parked vehicle at the correct location, keep free repairs and in-game sedan purchases, and give the mechanic and sales advisers spoken dialogue with Roman Urdu captions. Distinguish danger, successful evasion and impact. Test a checked fall and recovery, pickup safety, boundaries, ownership, muted play and both exports.
+
 ## 4. Phase Completion Checklist
 
 - [x] 0 Foundation
@@ -189,3 +193,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 2. Check the owner's decision on the vehicle and character sheets. Hold detailed modelling and any large tool installation until approved. Keep BUG-04 under observation. The 30-minute rendered run and the separate controlled focus test passed.
 3. Improve Web cold launch and first-run clarity. Test a complete purchase by browser input, mobile landscape on hardware, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
+
+- 18 Dec 14:57 PKT · Service visits · 0.2.3 candidate. Aligned the garage with its bay, provided street and phone controls, and added staff, recorded synthetic prompts and location checks. 144 service and audio checks, 108 damage checks, 30 career checks, routes and 100 wedding loops passed. Reviewed the 3D counters. Next add advance warning, pedestrian evasion and fall response.

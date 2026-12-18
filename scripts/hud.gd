@@ -146,7 +146,7 @@ func menu():
 	button(239,top+608,176,46,"Settings","settings",4)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.2.2",16,PAPER,true)
+	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.2.3",16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)
@@ -246,6 +246,18 @@ func hud(c):
 	txt(W-320,58,"ONLINE" if c.online else "OFFLINE",16,MINT if c.online else MUTED,true)
 	mini_map(W-216,103,186,1.35,g.m.pos,c)
 	button(W-218,306,191,42,"Map   M","map",4,17)
+	if c.stage=="idle" and not g.practice:
+		for k in range(2):
+			var idx=k*2
+			var near=g.services.present(g,idx)
+			var hint="Enter" if near else "%d m"%roundi(g.m.pos.distance_to(c.STOPS[idx]))
+			var by=361+k*62
+			var shade=MINT if k==0 else AMBER
+			button(W-218,by,191,54,"","garage_nav" if k==0 else "shop_nav",4)
+			var title="Garage" if k==0 else "Showroom"
+			txt(W-205,by+23,title+("" if touch else ("   G" if k==0 else "   B")),17,shade,true)
+			txt(W-205,by+43,"Repair & switch" if k==0 else "Buy cars",14,PAPER)
+			txt(W-101,by+43,hint,14,shade,true,62,HORIZONTAL_ALIGNMENT_RIGHT)
 	var y=H-116 if not touch else 148
 	panel(25,y,210,88,CARD,18)
 	txt(43,y+59,"%02d"%roundi(absf(g.m.speed)*3.6),45,PAPER,true)
@@ -292,7 +304,7 @@ func phone(c):
 	if wide:
 		mini_map(left+242-169,t+89,492,1.28,Vector2(0,-11),c)
 		button(x,t+601,287,47,"GPS   •   Garage","garage_nav",0)
-		button(x+299,t+601,287,47,"GPS   •   Dealership","shop_nav",1)
+		button(x+299,t+601,287,47,"GPS   •   Showroom","shop_nav",1)
 		return
 	if g.page=="phone":
 		panel(x,t+83,412,80,SLATE)
@@ -310,8 +322,10 @@ func phone(c):
 			txt(x,t+237,"Ready when you are.",25,AMBER,true)
 			txt(x,t+282,"Go online to see offers, negotiate",20)
 			txt(x,t+311,"a fare and pick up a passenger.",20)
-			txt(x,t+386,"Save 1,050 Cr for the touring sedan.",19,MINT)
-			txt(x,t+419,"Drive to Clifton cars to buy it.",19,MINT)
+			txt(x,t+368,"CAR SERVICES    /    GPS",16,MINT,true)
+			button(x,t+389,412,64,"Gul Garage    •    Repair & switch","garage_nav",2,19)
+			button(x,t+466,412,64,"Clifton showroom    •    Buy a car","shop_nav",1,19)
+			txt(x,t+569,"Park in the marked bay to meet the staff.",17,MUTED)
 		else:
 			txt(x,t+196,"NEARBY REQUESTS",15,MUTED,true)
 			button(x+293,t+170,119,33,"Refresh","refresh",3,16)
@@ -352,7 +366,7 @@ func phone(c):
 			var r=c.ledger[-1-i]
 			txt(x,t+279+i*44,r.label,19)
 			txt(x+248,t+279+i*44,"%+d Cr"%int(r.amount),19,MINT if r.amount>0 else RED,true,154,HORIZONTAL_ALIGNMENT_RIGHT)
-		button(x,t+531,412,50,"Find dealership","shop_nav",1)
+		button(x,t+531,412,50,"Find showroom","shop_nav",1)
 		button(x,t+595,412,50,"Find my garage","garage_nav",0)
 
 func layouts(x,y,parked,van,route,title):
@@ -369,6 +383,70 @@ func layouts(x,y,parked,van,route,title):
 			draw_colored_polygon(pts,AMBER if pos==parked else PAPER)
 	for point in route:
 		dot(center+(point-offset)*4.5,2,MINT)
+
+func service_panel(c,page):
+	var shop=page=="shop"
+	var x=62.
+	var y=H*.5-285.
+	var w=505.
+	var right=W*.745
+	var svc=g.services
+	var accent=AMBER if shop else MINT
+	var id=g.exhibit
+	panel(x-29,y-29,w+58,625,CARD,27)
+	txt(x,y+10,"CLIFTON    /    SHOWROOM" if shop else "GUL    /    WORKSHOP",16,accent,true)
+	txt(x,y+53,"Clifton Cars" if shop else "Gul Garage",34,PAPER,true)
+	button(x+w-49,y-4,49,49,"×","close",0,25)
+	panel(x,y+76,w,105,SLATE,16)
+	panel(x+14,y+92,4,72,accent,2)
+	txt(x+32,y+109,svc.NAMES[svc.speaker],18,accent,true)
+	var fs=20
+	while fs>14 and font.get_string_size(svc.line,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>w-45:
+		fs-=1
+	txt(x+32,y+148,svc.line,fs,PAPER,false,w-44)
+	panel(right-207,y-4,414,76,CARD,17)
+	txt(right-207,y+26,g.m.TITLES[id],24,PAPER,true,414,HORIZONTAL_ALIGNMENT_CENTER)
+	txt(right-207,y+54,"%.2f m   /   %d kg   /   %s"%[g.m.SIZE[id].y,g.m.MASS[id],"Comfort" if id==1 else "City"],16,accent,true,414,HORIZONTAL_ALIGNMENT_CENTER)
+	button(right-183,y+476,63,52,"‹","turn_left",4,27)
+	button(right+120,y+476,63,52,"›","turn_right",4,27)
+	if shop:
+		button(right-105,y+476,210,52,"Compare hatch" if id else "Compare sedan","compare",0,17)
+		txt(x,y+223,"Touring sedan",23,PAPER,true)
+		txt(x,y+223,"Owned" if c.owns_sedan else "1,050 Cr",22,AMBER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
+		txt(x,y+258,"Stronger brakes and quicker acceleration.",18,PAPER)
+		txt(x,y+286,"Unlocks higher-paying Comfort requests.",18,MUTED)
+		button(x,y+310,245,48,"Ask about Comfort","specs",0,17)
+		button(x+258,y+310,247,48,"Ask about price","price",0,17)
+		var balance="Wallet   %d Cr"%c.credits
+		if not c.owns_sedan and c.credits<c.PRICE:
+			balance+="     /     %d Cr left to earn"%(c.PRICE-c.credits)
+		txt(x,y+401,balance,19,MINT,true)
+		if c.owns_sedan:
+			button(x,y+424,w,59,"Drive to garage to switch","garage_nav",2)
+		elif id==0:
+			button(x,y+424,w,59,"View touring sedan","compare",1)
+		else:
+			button(x,y+424,w,59,"Buy touring sedan    •    1,050 Cr","buy",1)
+		button(x,y+499,w,52,"Back to the street","close",0,18)
+	else:
+		var health=g.m.condition_percent()
+		txt(x,y+223,g.m.TITLES[id],23,PAPER,true)
+		txt(x,y+223,"%d%% condition"%health,20,MINT if health==100 else AMBER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
+		panel(x,y+243,w,8,SLATE,4)
+		panel(x,y+243,maxf(1,w*health/100.),8,MINT if health==100 else AMBER,4)
+		var damage=[]
+		for k in range(4):
+			if g.m.damage[k]>0:
+				damage.append(["Front","Right","Rear","Left"][k])
+		txt(x,y+285,"No panel damage" if damage.is_empty() else "Damage    /    "+"  •  ".join(damage),17,MUTED)
+		button(x,y+308,w,46,"Ask Ustad to check the car","diagnose",0,18)
+		txt(x,y+397,"MY CARS",16,MINT,true)
+		txt(x,y+397,"Wallet   %d Cr"%c.credits,17,PAPER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
+		button(x,y+412,243,57,"Hatch  •  Active" if c.active==0 else "Drive hatch","hatch",2 if c.active==0 else 0,17)
+		var label="Visit showroom" if not c.owns_sedan else ("Sedan  •  Active" if c.active==1 else "Drive sedan")
+		button(x+255,y+412,250,57,label,"sedan" if c.owns_sedan else "shop_nav",2 if c.active==1 else 0,17)
+		button(x,y+495,266,56,"Repair car    •    Free" if health<100 else "No repairs needed","repair" if health<100 else "diagnose",1 if health<100 else 3,18)
+		button(x+278,y+495,227,56,"Back to street","close",0,18)
 
 func modal(c):
 	var x=W/2-277
@@ -390,22 +468,19 @@ func modal(c):
 		txt(74,y+386,"Engine power   %d%%"%roundi(g.m.power()*100),20,MINT,true)
 		var hint="Retry the van to replace it." if id==2 else ("Practice only. Your cars are safe." if g.practice else "Free repairs at Gul garage when off duty.")
 		txt(74,y+429,hint,18,MUTED)
-		button(74,y+476,462,57,"Back to the street","close",1)
+		if c.stage=="idle" and not g.practice:
+			button(74,y+476,222,57,"Garage & repairs","garage_nav",2,18)
+			button(308,y+476,228,57,"Back to street","close",0,18)
+		else:
+			button(74,y+476,462,57,"Back to the street","close",1)
 		button(center-124,y+492,106,57,"<","turn_left",4,24)
 		button(center+18,y+492,106,57,">","turn_right",4,24)
 		return
 	if page=="blocked":
 		x=50
 	if page in ["shop","garage"]:
-		x=66
-		var center=W*0.755
-		var id=g.exhibit
-		panel(center-244,y,488,82,CARD,18)
-		txt(center-239,y+35,g.m.TITLES[id],27,PAPER,true,478,HORIZONTAL_ALIGNMENT_CENTER)
-		txt(center-239,y+65,"%.2f m long   /   %.2f m wide   /   %d kg"%[g.m.SIZE[id].y,g.m.SIZE[id].x,g.m.MASS[id]],17,MINT,true,478,HORIZONTAL_ALIGNMENT_CENTER)
-		button(center-219,y+490,75,58,"<","turn_left",4,25)
-		button(center-130,y+490,260,58,"Compare sedan" if id==0 else "Compare hatch","compare",4)
-		button(center+144,y+490,75,58,">","turn_right",4,25)
+		service_panel(c,page)
+		return
 	var names={"pause":"Paused","settings":"Settings","help":"How to play","handoff":"Pass the controls","shop":"Clifton cars","garage":"Gul garage","result":"Ride complete","blocked":"Check the clearance","abandon":"Leave this booking?"}
 	panel(x-32,y-24,618,615,CARD,29)
 	txt(x,y+39,names.get(page,"Mind The Van"),36,PAPER,true)
@@ -420,7 +495,7 @@ func modal(c):
 		for i in range(list.size()):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else 0)
 	elif page=="help":
-		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","E    Interact when stopped     Esc    Pause","","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","Buy a sedan at Clifton cars for 1,050 Cr.","Use the garage to switch owned cars.","At the marquee, leave room for both rear","doors and the trolley. Retry via Pause."]
+		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","E    Interact when stopped     Esc    Pause","","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G   •   Garage GPS, repairs and car switch","At the marquee, leave room for both rear","doors and the trolley. Retry via Pause."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)
@@ -432,28 +507,6 @@ func modal(c):
 			button(x,y+86+j*78,553,60,{"sound":"Sound","assist":"Parking guides","touch":"Show touch controls","motion":"Camera smoothing","quality":"Graphics"}[key]+"     /     "+value,"set_"+key)
 			j+=1
 		button(x,y+504,553,57,"Save settings","close",1)
-	elif page in ["garage","shop"]:
-		var shop=page=="shop"
-		txt(x,y+98,str(c.credits)+" Cr available",25,AMBER,true)
-		txt(x,y+148,"CITY HATCH",17,MINT,true)
-		txt(x,y+186,"Light steering   /   Compact turning circle",20)
-		txt(x,y+227,"Standard & wedding bookings",18,MUTED)
-		txt(x,y+286,"TOURING SEDAN     •     "+("OWNED" if c.owns_sedan else "1,050 CR"),17,AMBER,true)
-		txt(x,y+325,"Quicker acceleration   /   Stronger brakes",20)
-		txt(x,y+365,"Comfort bonus   /   Higher-paying bookings",18,MUTED)
-		if shop:
-			if g.exhibit==0 and not c.owns_sedan:
-				button(x,y+410,553,61,"View touring sedan","compare",1)
-			else:
-				button(x,y+410,553,61,"Find garage" if c.owns_sedan else "Buy touring sedan   •   1,050 Cr","garage_nav" if c.owns_sedan else "buy",1)
-		else:
-			button(x,y+410,264,61,"Hatch  "+("•" if c.active==0 else ""),"hatch",2 if c.active==0 else 0)
-			button(x+277,y+410,276,61,"Sedan  "+("•" if c.active==1 else "") if c.owns_sedan else "Find dealership","sedan" if c.owns_sedan else "shop_nav",2 if c.active==1 else 0)
-		if not shop and g.m.condition_percent()<100:
-			button(x,y+497,292,55,"Repair active car   •   Free","repair",2,18)
-			button(x+302,y+497,251,55,"Back to the street","close",0,18)
-		else:
-			button(x,y+497,553,55,"Back to the street","close")
 	elif page=="handoff":
 		txt(x,y+102,"Photographer's turn",26,MINT,true)
 		txt(x,y+154,"That first car stays exactly where you left it.",21)
