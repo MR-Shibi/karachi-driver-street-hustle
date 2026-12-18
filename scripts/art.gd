@@ -508,7 +508,14 @@ func car(i):
 		[0.916,w-0.105,-l/2+0.33,l/2-0.13,0.20],
 		[0.974,w-0.12,front-0.28,rear+0.12,0.165]
 	],paint)
-	coachwork(roof,[[0.94,w-0.117,front-0.31,rear+0.12,0.115],[tall,w-0.314,front+0.08,rear-0.1,0.102]],GLASS)
+	var glazing=coachwork(roof,[[0.94,w-0.117,front-0.31,rear+0.12,0.115],[tall,w-0.314,front+0.08,rear-0.1,0.102]],GLASS)
+	if i==1:
+		var tint=StandardMaterial3D.new()
+		tint.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		tint.albedo_color=Color("49617680")
+		tint.roughness=.17
+		glazing.material_override=tint
+		piece(roof,Vector3(0,.66,1.037),Vector3(w-.19,.82,.19),"433c39",Vector3(-.14,0,0))
 	coachwork(roof,[[tall-0.03,w-0.25,front+0.016,rear-0.042,0.129],[tall+0.054,w-0.38,front+0.124,rear-0.108,0.15]],paint)
 	for side in [-1,1]:
 		piece(roof,Vector3(0,0.35,side*(l/2-0.031)),Vector3(w-0.2,0.149,0.084),INK)
@@ -570,8 +577,8 @@ func car(i):
 	for j in range(7):
 		piece(interior,Vector3(-0.16+0.04*j,0.937+dy,front+0.33),Vector3(0.016,0.068,0.021),"4f666a")
 	for s in [-1,1]:
-		piece(interior,Vector3(0.405*s,0.69,front+1.1),Vector3(0.55,0.85,0.25),"684639")
-		piece(interior,Vector3(0.405*s,1.15,front+1.1),Vector3(0.32,0.26,0.16),INK)
+		piece(interior,Vector3(0.405*s,0.69,front+(1.31 if i==1 else 1.1)),Vector3(0.55,0.85,0.25),"684639")
+		piece(interior,Vector3(0.405*s,1.15,front+(1.31 if i==1 else 1.1)),Vector3(0.32,0.26,0.16),INK)
 	var wheel = part(interior,Vector3(0.374,0.927+dy,front+0.45))
 	var ring=TorusMesh.new()
 	ring.inner_radius=0.15

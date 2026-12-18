@@ -32,8 +32,10 @@ func run():
 		g.m.pos=g.c.STOPS[1]
 		g.action("use")
 		check(g.c.stage=="drive" and g.goal==4,"board")
+		g.walk_guest(g.walk_duration+.01)
 		g.m.pos=g.c.STOPS[4]
 		g.action("use")
+		g.walk_guest(g.walk_duration+.01)
 		g.m.pos=Vector2(-3,-164)
 		g.m.yaw=0.001*i
 		g.action("use")

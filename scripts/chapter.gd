@@ -152,11 +152,12 @@ func tick(g,dt):
 	walk.tick(g,minf(.12,dt))
 
 func driver(g,dt):
-	if g.m.model==0 and g.camera_mode!=1 and g.page not in ["menu","settings","help","inspect","shop","garage"]:
+	if g.m.model in [0,1] and g.camera_mode!=1 and g.page not in ["menu","settings","help","inspect","shop","garage"]:
 		prepare(g)
 		actor.body.visible=true
-		var shell=g.cars[0].shell
-		actor.body.global_transform=shell.global_transform*Transform3D(Basis(Vector3.UP,PI),Vector3(.36,-.255,.21))
+		var shell=g.cars[g.m.model].shell
+		var hip=Vector3(.36,-.255,.21) if g.m.model==0 else Vector3(.387,-.295,-.06)
+		actor.body.global_transform=shell.global_transform*Transform3D(Basis(Vector3.UP,PI),hip)
 		actor.animate("drive",dt,g.home.options.motion)
 	elif actor.body:
 		actor.body.visible=false

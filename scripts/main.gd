@@ -27,6 +27,7 @@ var exhibit=0
 var rotation_view=0.
 var marker
 var cross
+var party=preload("res://scripts/passengers.gd").new()
 var guest
 var trolley
 var dots=[]
@@ -95,7 +96,8 @@ func _ready():
 		exhibits.append(display)
 	services.build(self)
 	showroom.visible=false
-	guest=world.human("9e4064")
+	party.build(self)
+	guest=party.people[0]
 	guest.visible=false
 	trolley=world.part(world)
 	world.piece(trolley,Vector3(0,0.39,0),Vector3(0.76,0.47,0.83),"243347")
@@ -173,6 +175,7 @@ func clear_gps():
 		obj.visible=false
 
 func reset_doors():
+	party.clear(self)
 	chapter.door.reset(self)
 	trolley.visible=false
 	cross.visible=false
@@ -216,6 +219,9 @@ func spawn(id,p,angle=0.0):
 	traffic.reset(m)
 	crashes.reset(self)
 	world.pose(cars[id],m,false)
+	if c.stage=="drive" and not practice:
+		party.count=c.ride.get("seats",1)
+		party.pose(self)
 	page=""
 	update_camera(1,true)
 	refresh()
@@ -401,7 +407,7 @@ func action(a):
 				exhibit=m.model
 				rotation_view=PI+.28+PI*.5*m.damage.find(m.damage.max())
 		"finish","deal_after":
-			guest.visible=false
+			party.clear(self)
 			walking=0.
 			if practice:
 				start()
@@ -467,7 +473,7 @@ func objective():
 	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
 
 func context():
-	if absf(m.speed)>0.25 or crashes.player!=null or safety.down(self,guest) or (c.stage=="van" and not map.fallen.is_empty()):
+	if absf(m.speed)>0.25 or crashes.player!=null or party.blocked(self) or (c.stage=="van" and not map.fallen.is_empty()):
 		return ""
 	match c.stage:
 		"pickup","drive":
@@ -500,6 +506,9 @@ func use():
 				services.enter(self,act=="Visit showroom")
 		"pickup","drive":
 			var pickup=c.stage=="pickup"
+			if walking>0. and party.count>1:
+				notify("Give everyone time to board or get out.")
+				return
 			if pickup and not guest.visible:
 				refresh()
 				if not guest.visible:
@@ -516,10 +525,7 @@ func use():
 				for point in route.points:
 					footsteps.add_point(point)
 				reserved=route.reserved
-				guest.visible=true
-				walk_duration=clampf(footsteps.get_baked_length()/2.4,.75,3.8)
-				walking=walk_duration
-				walk_guest(0.)
+				party.start(self,pickup,route)
 				if c.stage=="result":
 					page="result"
 				if c.stage=="park":
@@ -607,8 +613,8 @@ func refresh():
 					if not map.blocked(map.box(p,0,Vector2.ONE*.94),p,extra):
 						guest.position=Vector3(p.x,0,p.y)
 						guest.rotation.y=(-side*lateral).angle()*-1+PI/2
-						guest.visible=true
-						break
+						if party.assemble(self,p,side.orthogonal(),extra):
+							break
 				if guest.visible:
 					break
 	var j=0
@@ -660,12 +666,13 @@ func _physics_process(dt):
 	if guest.visible:
 		var person=Vector2(guest.position.x,guest.position.z)
 		person_box=map.box(person,0,Vector2.ONE*.88)
-	reactions.update(self,dt,person_box,reserved if walking>0 else [])
-	safety.update(self,dt,person_box,reserved if walking>0 else [])
-	var extra=traffic.advance(dt,m,person_box,reserved if walking>0 else [])
+	reactions.update(self,dt,person_box,reserved if walking>0 else party.extra)
+	safety.update(self,dt,person_box,reserved if walking>0 else party.extra)
+	var extra=traffic.advance(dt,m,person_box,reserved if walking>0 else party.extra)
 	if c.stage=="van":
 		extra.append(parked)
 	if guest.visible and walking<=0:
+		extra.append_array(party.extra)
 		extra.append(person_box)
 	var old_speed=m.speed
 	m.impact=false
@@ -684,7 +691,7 @@ func _physics_process(dt):
 			if target!=null and not target.bike:
 				vehicle_hit=crashes.strike(self,target,m.normal,m.incoming,null,true)
 	var driving_impact=m.impact and not vehicle_hit
-	crashes.advance(self,dt,person_box,reserved if walking>0 else [],brake_light or hand)
+	crashes.advance(self,dt,person_box,reserved if walking>0 else party.extra,brake_light or hand)
 	m.follow_road(map.pavement,dt)
 	if traffic.landed and home.options.sound:
 		sound.clatter.play()
@@ -709,7 +716,7 @@ func _physics_process(dt):
 			impact_text=traffic.labels[m.struck] if m.struck<traffic.labels.size() else "Traffic"
 			if body==parked:
 				impact_text="Parked car"
-			elif guest.visible and body==extra.back():
+			elif guest.visible and (body==extra.back() or body in party.extra):
 				impact_text="Passenger"
 		var agent=traffic.near_agents[m.struck] if m.struck>=0 and m.struck<traffic.near_agents.size() else null
 		var velocity=m.incoming
@@ -722,13 +729,13 @@ func _physics_process(dt):
 					if event.node==agent.node:
 						velocity=event.relative
 						m.normal=event.axis
-				traffic.topple(agent,m.normal,velocity,m.MASS[m.model])
+				traffic.topple(agent,m.normal,velocity,m.mass())
 		elif impact_text in ["Guest","Pedestrian","Passenger"]:
 			mass=75.
 		elif impact_text in ["Parked vehicle","Parked car"]:
 			mass=1280.
 		if impact_text in ["Guest","Pedestrian","Passenger"]:
-			safety.impact(self,impact_text,m.rejected,velocity,person_box,reserved if walking>0 else [])
+			safety.impact(self,impact_text,m.rejected,velocity,person_box,reserved if walking>0 else party.extra)
 		elif impact_text!="Person down":
 			reactions.notice(self,impact_text,velocity.length())
 		var panel=m.dent(m.normal,velocity,mass)
@@ -829,13 +836,7 @@ func update_camera(dt,snap=false):
 
 func walk_guest(dt):
 	walking=maxf(0.,walking-dt)
-	var distance_walked=footsteps.get_baked_length()*(1.-walking/walk_duration)
-	var p=footsteps.sample_baked(distance_walked)
-	var delta=footsteps.sample_baked(distance_walked+.1)-p
-	guest.position=Vector3(p.x,absf(sin(distance_walked*4))*.035,p.y)
-	guest.rotation.y=-delta.angle()+PI/2
-	if walking<=0:
-		guest.visible=false
+	party.advance(self)
 
 func _process(dt):
 	if boot_frames < 3:
@@ -871,6 +872,8 @@ func _process(dt):
 		update_camera(dt,was_preview)
 		if walking>0 and page in ["","result"]:
 			walk_guest(dt)
+	if page!="menu":
+		party.pose(self)
 	if page!="chapter":
 		chapter.driver(self,dt)
 	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound,page in ["shop","garage","chapter","call"])

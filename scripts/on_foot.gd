@@ -50,8 +50,9 @@ func clear_at(g,q,eye=false):
 	var box=g.map.box(q,0,FEET)
 	if g.map.overlap(box,g.m.footprint()) or (q.distance_squared_to(work.at)<.35 and q.distance_squared_to(work.at)<=p.distance_squared_to(work.at)):
 		return false
-	if g.guest.visible and q.distance_squared_to(Vector2(g.guest.position.x,g.guest.position.z))<.48:
-		return false
+	for rider in g.party.people:
+		if rider.visible and q.distance_squared_to(g.party.location(rider))<.48:
+			return false
 	for other in g.traffic.physical_boxes(q,5.):
 		if g.map.overlap(box,other):
 			return false
@@ -171,6 +172,7 @@ func tick(g,dt):
 	ch.progress=.58-p.y if inside else p.distance_to(g.m.pos)
 	if not inside and dt>0:
 		var reserve=[g.map.box(g.services.work.at,0,FEET)]
+		reserve.append_array(g.party.extra)
 		if g.guest.visible:
 			reserve.append(g.map.box(Vector2(g.guest.position.x,g.guest.position.z),0,Vector2.ONE*.84))
 		for i in ceili(dt/.025):

@@ -81,7 +81,7 @@ func predict(g):
 			best=p.node
 			walker=p
 	if m.pos.y< -134. or g.guest.visible:
-		for node in g.world.venue_people+[g.guest]:
+		for node in g.world.venue_people+g.party.people:
 			if not node.visible or down(g,node):
 				continue
 			var gap=location(node)-m.pos
@@ -177,6 +177,9 @@ func space(g,body,area,guest,reserved):
 
 func victim(g,kind,box):
 	if kind=="Passenger" and g.guest.visible:
+		for node in g.party.people:
+			if node.visible and Map.overlap(box,Map.box(location(node),0,Vector2.ONE*.88)):
+				return [node,null]
 		return [g.guest,null]
 	if kind=="Pedestrian":
 		for p in g.traffic.street.people:

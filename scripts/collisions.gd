@@ -47,7 +47,7 @@ func vehicle(g,a,velocity=null):
 	if a==null:
 		var m=g.m
 		var v=velocity if velocity!=null else Vector2.UP.rotated(m.yaw)*m.speed
-		return Body.new(m.pos,m.yaw,m.SIZE[m.model],m.MASS[m.model],v,m.damage)
+		return Body.new(m.pos,m.yaw,m.SIZE[m.model],m.mass(),v,m.damage)
 	return Body.new(a.p,a.forward.angle()+PI*.5,a.size,a.mass,velocity if velocity!=null else a.forward*a.v,a.damage,a)
 
 func engage(b):

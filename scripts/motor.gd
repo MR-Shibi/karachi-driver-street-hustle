@@ -8,6 +8,11 @@ const ENGINE = [3100,5260,5700]
 const BRAKE = [6.2,7.6,5.4]
 const LOCK = [0.61,0.59,0.63]
 const SPEED = [13.9,16.7,12.5]
+var load_kg=0.
+
+func mass():
+	return float(MASS[model])+load_kg
+
 var model = 0
 var pos = Vector2(-3,75)
 var yaw = 0.0
@@ -41,7 +46,7 @@ func dent(axis,velocity,other_mass):
 	# couples only a fraction of tangential speed. A wall has infinite mass.
 	var closing=maxf(0.,velocity.dot(axis))
 	var tangent=velocity.cross(axis)
-	var share=1. if other_mass==INF else other_mass/(MASS[model]+other_mass)
+	var share=1. if other_mass==INF else other_mass/(mass()+other_mass)
 	var energy=.5*(closing*closing+.075*tangent*tangent)*share
 	if energy<.65:
 		return -1
@@ -57,6 +62,7 @@ var rough_hit=false
 
 func set_pose(i,p,angle=0.0):
 	model=i
+	load_kg=0.
 	damage=[0,0,0,0]
 	normal=Vector2.ZERO
 	incoming=Vector2.ZERO
@@ -113,10 +119,10 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	var rate = 0.42+speed*speed*0.004
 	wait = maxf(0,wait-dt)
 	if hand or brake:
-		rate = BRAKE[model] * (1.28 if hand else 1.0)
+		rate = BRAKE[model] * sqrt(MASS[model]/mass()) * (1.28 if hand else 1.0)
 	elif gas and wait == 0 and stopped_gear==0:
 		target = SPEED[model]*(.7+.3*condition_percent()*.01) if gear>0 else -3.6
-		rate = power()*ENGINE[model]/float(MASS[model]) * (1.0-0.55*clampf(absf(speed/target),0,1))
+		rate = power()*ENGINE[model]/mass() * (1.0-0.55*clampf(absf(speed/target),0,1))
 		if gear<0:
 			rate *= 0.72
 	speed = move_toward(speed,target,dt*rate)

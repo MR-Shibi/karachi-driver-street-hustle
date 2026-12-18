@@ -299,6 +299,8 @@ func hud(c):
 			panel(41,by+34,1.78*health,6,tint,3)
 	if not g.practice and c.stage in ["idle","drive","pickup"]:
 		button(25,399 if touch else y-201,210,50,"Exit car    X","exit_car",4,18)
+	if g.walking>0. and g.party.count>1:
+		txt(260,H-127,"Family    •    %d / %d seated"%[int(g.m.load_kg/68),g.party.count],19,MINT,true)
 	var act=g.context()
 	if act!="":
 		button(W/2-185,H-98,370,58,act+("" if touch else "   E"),"use",1,22)
@@ -359,7 +361,7 @@ func phone(c):
 			for job in c.offers():
 				var id="select"+str(index)
 				panel(x,row,412,88,SLATE if hover!=id else Color("3a5658"))
-				txt(x+13,row+28,job.name+"   /   "+job.kind,18,AMBER if job.kind=="Wedding" else PAPER,true)
+				txt(x+13,row+28,(job.name+"   /   "+job.kind if job.seats==1 else "Ali family   •   %d riders"%job.seats),18,AMBER if job.kind=="Wedding" else PAPER,true)
 				txt(x+273,row+28,str(job.price)+" Cr  ›",18,MINT,true,123,HORIZONTAL_ALIGNMENT_RIGHT)
 				txt(x+13,row+63,c.NAMES[job.from]+"  to  "+c.NAMES[job.to],17,PAPER,false,314)
 				var trip_m=g.map.metres(c.STOPS[job.from],c.STOPS[job.to])
@@ -382,7 +384,7 @@ func phone(c):
 		button(x+212,t+461,200,58,"Ask +100 Cr","ask100")
 		button(x,t+541,412,51,"Decline","decline",3)
 		var trip_m=g.map.metres(c.STOPS[job.from],c.STOPS[job.to])
-		txt(x,t+630,"Passenger trip   •   %d m by road"%trip_m,18,MUTED)
+		txt(x,t+630,"%d rider%s   •   %d m by road"%[job.seats,"s" if job.seats>1 else "",trip_m],18,MUTED)
 	else:
 		txt(x,t+137,str(c.credits)+" Cr",42,AMBER,true)
 		txt(x,t+187,str(c.rides)+" rides completed",22)

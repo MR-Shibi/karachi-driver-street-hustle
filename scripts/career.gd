@@ -44,7 +44,7 @@ func offers():
 	return result
 
 func request(who, start, finish, price, kind):
-	return {"name":who,"from":start,"to":finish,"price":price,"kind":kind,
+	return {"seats":(3+active if kind=="Wedding" else 1),"name":who,"from":start,"to":finish,"price":price,"kind":kind,
 		"cap":price+50+25*((start+rides)%3),"rounds":0,"id":rides+1}
 
 func select(index):

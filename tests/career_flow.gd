@@ -91,8 +91,10 @@ func run():
 	g.action("accept")
 	g.m.pos=g.c.STOPS[1]
 	g.action("use")
+	g.walk_guest(g.walk_duration+.01)
 	g.m.pos=g.c.STOPS[4]
 	g.action("use")
+	g.walk_guest(g.walk_duration+.01)
 	g.m.pos=Vector2(-6,-167)
 	g.action("use")
 	g.action("retry")

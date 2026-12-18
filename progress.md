@@ -257,3 +257,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 - 19 Dec 02:52 PKT · Replaced overlapping lamps and continuous hatch sides with fitted glazing, hinged doors, sill and trim. Checked driver hand targets and side-dependent door clearance in local renders. Fixed the return-home test to wait for the physical exit. Free walking 6295, chapter 724, services 163, damage 112, career 34 checks and all departures passed. The sedan still uses the original entry.
 
 - 19 Dec 02:55 PKT · Added local synthetic voice notes, road lines and an answerable call between rides. Deliver milk without spending credits or changing bookings. Rendered the room, phone, call and order. Passed 22 story checks including interruption, legacy loads and practice isolation. All 56 sounds passed service checks. Chapter, walking, career and economy checks passed.
+
+- 19 Dec 03:00 PKT · Three hatch passengers or four sedan passengers queue, board in order and change vehicle mass, acceleration, braking and impact response. Family, career, chapter, encounters, walking, damage and 100 wedding cycles passed.
