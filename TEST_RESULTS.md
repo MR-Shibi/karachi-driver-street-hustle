@@ -1,5 +1,38 @@
 # Mind The Van • local preview test report
 
+## 0.3.0 · Pehla Player · 18–19 December 2026
+
+[Release source ed2e5b7](https://github.com/MR-Shibi/mind-the-van/commit/ed2e5b7a92eb5f2624f6bfac5124cfc82855fdaf) · [Reproduction](DEPLOYMENT.md). The developer’s Web and Windows archives, 15-view gallery and gameplay recordings are local. Later test and documentation changes leave the exported runtime unchanged.
+
+|Local package|Bytes|SHA-256|
+|---|---:|---|
+|Mind The Van Web.zip|20,543,046|9DF9ADD2F13C1F680539EC38EB14F2897B4962495B306E5EC1B94E1EAC53F97B|
+|Mind The Van Windows.zip|49,449,592|D43DD38AF7826BBB2D97289C2941BA46816FE43775D084E8E0A3C0D55AD179C2|
+
+All 11 Web files and four Windows files matched their build folders by SHA-256 after extraction. The packaged executable ran for 90 frames and exited with code 0 on Intel UHD. District construction took 238 ms. The standalone gallery decoded all 15 renders at 1600 × 900 in Edge. Keyboard wrapping and narrow layout passed.
+
+The 30-second Pehla Player clip shows a controlled run in the game at 24 frames per second from the menu to the first online requests. The clip uses a temporary profile. Game dialogue, menu clicks and motor audio were synchronized to recorded input and speed events. Chrome decoded the video and audio locally at 1280 × 720. The WebM SHA-256 is 4DF4624084597962BCC75FB3E9DB8F05E288FB533CEEF07F6D4F2F6438DE7472.
+
+### Chapter and driving
+
+- All 24 deterministic Godot suites passed across the verification runs. A misplaced indentation during the last street pass prevented the career script from loading. The fixed scene was reimported and the affected checks rerun. The remaining tests use that same gameplay code.
+- 722 chapter assertions include the keys and both interactions, interruption, guided walk, right-side approach, street clearances, offline spawn, campus passenger, wedding return, no extra payment, previous saves and five replays. The chapter test injects trip endpoints. The separate departure test drove from the parked position to all four exits using steering and pedals, including reversing down the starting lane. Each stopped within 0.10 m of its target with full condition and zero credits.
+- GPS checked 121 pairs. 1,002 boundary trials, 25,175 economy assertions, 12,000 impulse trials and 100 wedding cycles passed. The mixed test simulated 14 traffic vehicles and 68 people for three minutes with 62,077 checks. The 30-minute district simulation ran 108,000 ticks and 324,061 checks across 10,103 m with zero errors. This test advances physics faster than real time.
+- A first rendered 135-second run reached all three result screens. Its node-count baseline excluded 63 nodes created when the driver first appears. The test now constructs the shared rig before measuring, checks that a second request adds nothing, then compares the exact node count every cycle. The corrected 135-second 1280 × 720 run on the RTX A2000 rendered 7,956 frames, resumed after all three controlled interruptions, finished every delivery and held 4,895 nodes with zero errors. Two samples measured 57.61 and 59.98 FPS with 131 MiB static engine memory. The last 30-minute wall-clock rendered soak was on 0.2.2.
+
+### Browser regression
+
+The extracted Web archive ran over loopback in isolated Chrome profiles on Intel UHD. The keyboard route and an 800 × 450 touch emulation both opened the laptop, walked out, reached the parked hatch, began offline, opened the map, reloaded the career, replayed the opening and skipped to the car. The touch run included held touch contacts. Physical phone performance remains unverified.
+
+|Run|First playable samples|Result|
+|---|---:|---|
+|Chapter, keyboard|57.27 s|Pass|
+|Chapter, emulated touch|41.82 s|Pass|
+|Ownership, concurrent tests|78.58 s|Timed out before the showroom turn. The car was still moving at 13.9 m/s and both payments had survived reload.|
+|Ownership, isolated retry|28.36 s|Pass with the same timeout and controls|
+
+The isolated run earned 467 Cr for the campus trip and 697 Cr for the family booking. It reloaded with 1,164 Cr, bought the sedan for 1,050 Cr at the showroom, retained the active hatch on reload, switched at the garage, then reloaded with 114 Cr, both titles and a 655 Cr Comfort fare. No credits or save data were injected. Fresh browser contexts varied substantially, with overlapping checks on the same machine. The chapter produced roughly 28–30 FPS in sampled windows. Track cold startup as BUG-03. No public host or external account was used for playback.
+
 ## 0.2.3 local preview • 18 December 2026
 
 [Release code f4e6106](https://github.com/MR-Shibi/mind-the-van/commit/f4e61063ed53ce8d44f95f0f740d613fad90c9ab) · [Reproduction](DEPLOYMENT.md) · [Garage](docs/garage-visit.jpg) · [Showroom](docs/showroom.jpg) · [Near miss](docs/sidestep.jpg)

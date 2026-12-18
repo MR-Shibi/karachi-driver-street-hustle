@@ -5,9 +5,9 @@ A browser-first Karachi cab career with a cooperative wedding delivery. Banao Ex
 
 ## 2. Current Status
 
-**Local review • 0.2.3 • f4e6106**. Mind The Van remains provisional. The playable build, footage and concept sheets are local. The owner approved the revised chapter and all nine concept views on 18 December. Detailed modelling is underway. No public playable hosting, submission, video upload or large installation approved.
+**Local review • 0.3.0 • ed2e5b7**. Mind The Van remains provisional. The owner approved the revised chapter and all nine concepts. A playable version of Pehla Player now links the charpai, laptop, hallway, gate, four lanes, white hatchback, cab career and wedding payoff. The build, footage and concept sheets remain local. No public playable hosting, submission, video upload or large installation approved.
 
-At 18:29 PKT on 18 December, 51h 31m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
+At 01:47 PKT on 19 December, 44h 13m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
 
 ## 3. Approved Development Plan
 Estimates in active hours. Each phase depends on the preceding playable milestone. Preserve 12h flexible allowance and 4h final reserve. Protect career and wedding systems before optional polish.
@@ -66,16 +66,17 @@ Before detailed models, make the garage and showroom visible from the road and t
 |CAREER-01, PHONE-01, CAB-01/02/03/04, GPS-01|P0|Request, fare and navigation after WORLD|Pass. Stay offline, receive multiple offers, accept or counter, stop to board, receive one payout|economy.gd, web.cjs career|
 |ECO-01/02, SHOP-01, OWN-01, GAR-01/02, SAVE-01, CAB-05|P0|Persistent wallet and sedan after CAREER|Pass. Buy by third city ride, prevent double spending, reload both titles, switch and unlock Comfort|economy.gd, career_flow.gd|
 |WED-01/02|P0|Family request, parking and handoff after CAB and CAR|Pass baseline. Preserve real pose, check doors and trolley, retry and pay once|clearance.gd, loops.gd, web.cjs family|
-|ENV-01|P1|Characters and traffic after WORLD|Street gameplay implemented. 14 vehicles, 64 people on the shoulders, waiting passenger, checked boarding paths. Temporary models remain|mixed.gd, encounters.gd and [render](docs/roads.png)|
+|ENV-01|P1|Characters and traffic after WORLD|Street gameplay implemented. 14 moving vehicles, 68 people on the shoulders, waiting passenger, checked boarding paths. Temporary models remain|mixed.gd, encounters.gd and [render](docs/roads.png)|
 |ROAD-01|P1|Street conditions and longer trips after GPS|61 depressions and 574 crack traces. 147–495 m city routes. Tyre and stop-pair checks pass|pavement.gd and routes.gd|
 |WALL-01|P0|Stop and recover at end walls, corners, people and vehicles|1,002 crash trials and 1,248 camera and escape checks pass. Forward post and reverse wall stops in exported Chrome build|bounds.gd, impact.gd, web.cjs boundary|
 |CRASH-01|P1|Crash consequences after WALL|Per-panel deformation, independent saves, power loss, garage repair and bike falls implemented. Rider motion remains simplified.|[Damaged car](docs/condition.png), [fallen bike](docs/motorcycle.jpg), damage.gd and falls.gd|
 |CRASH-02|P1|Traffic impact and reaction after CRASH-01|Two-body impulse and spin, chain impacts, traffic and lot dents, blocked recovery and handoff tests passed|impulses.gd, pileup.gd, [oncoming car](docs/traffic-impact.png)|
 |CROWD-01|P1|Witnesses and street dialogue|Temporary gestures, synthesized cries and Roman Urdu captions. Simulated and browser checks passed|reactions.gd, web.cjs witness and [street response](docs/exchange.jpg)|
 |SHOP-02|P0|Physical service bays, navigation and sales staff|Pass. Parked-only actions, repairs, purchase and vehicle selection at the right counter|services.gd, [mechanic](docs/garage-visit.jpg) and [advisers](docs/showroom.jpg)|
-|CROWD-02|P1|Warnings, spoken responses and safe movement|Pass. 36 synthetic lines across shops and street, 12 direct impact tests and three dodges|people.gd, [escape](docs/sidestep.jpg) and web.cjs witness|
+|CROWD-02|P1|Warnings, spoken responses and safe movement|Pass. 40 synthetic lines across shops, street and story, 12 direct impact tests and three dodges|people.gd, [escape](docs/sidestep.jpg) and web.cjs witness|
 |UI-01|P1|Controls and feedback after WED|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
-|QA-01|P0|QA after playable integration|22 deterministic suites, ten browser routes and 135 s rendered interruption test on 0.2.3. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
+|3A–D|P1|Pehla Player|Playable. Four drivable exits, right-hand-drive starter, student and laptop, on-foot route, home GPS, first passenger and post-wedding demo. Further realism pending.|chapter.gd, departure.gd, routes.gd, Web chapter and walktouch|
+|QA-01|P0|QA after playable integration|24 deterministic suites, three exported Chrome routes and a 135 s rendered interruption test on 0.3.0. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|Local preview verified. Public deployment on hold by owner|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
@@ -180,15 +181,15 @@ Each linked change includes its technical diff. All times are PKT. Earlier statu
 
 ## 8. Performance Measurements
 
-Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. [Measurements by revision, platform and preset](TEST_RESULTS.md). The 0.2.3 controlled interruption test on f4e6106 held 4,127 nodes with 113–117 MiB engine static memory. GPU choice and shader caches matter. Headless endurance, accelerated game time and WebGL frame measurements are reported separately.
+Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. [Measurements by revision, platform and preset](TEST_RESULTS.md). The 0.3.0 controlled interruption test on ed2e5b7 held 4,895 nodes with 131 MiB engine static memory. Fresh Chrome profiles took 28.36–78.58 s for first playable samples on Intel UHD. The slowest run overlapped other tests. GPU choice and shader caches matter. Headless endurance, accelerated game time and WebGL frame measurements are reported separately.
 
 ## 9. Testing Results
 
-All 22 deterministic suites passed. Chrome confirmed a two-ride sedan purchase, a separate garage switch, four reloads, a 655 Cr Comfort offer, a declined sale, repair and voice playback. The 30-minute simulated drive covered 108,000 physics steps. The 135-second rendered test on f4e6106 completed three interrupted cycles. The most recent full 30-minute rendered run was on 0.2.2. Physical mobile UNTESTED. Live browser verification pending approval.
+All 24 deterministic Godot suites passed across the verification runs. Chrome checked the chapter using keyboard and held touch input. An ownership test timed out during concurrent tests. The same inputs and limits passed alone through two paid jobs, four reloads, sedan purchase, garage switch and a 655 Cr Comfort fare. The 30-minute simulated drive covered 108,000 physics steps. The 135-second rendered test counted the reusable driver before taking its baseline and passed three interrupted cycles. The most recent full 30-minute rendered run was on 0.2.2. Physical mobile UNTESTED. Live browser verification pending approval.
 
 ## 10. Asset Progress
 
-[Register and license sources](ASSET_LICENSES.md). Original temporary vehicle models, cockpit, passengers, Urdu signs and synthesized sounds are in the project. Environment props use instance batches. Bundled synthetic dialogue uses the 36 original lines in tools/render_dialogue.py. Characters, vehicle details and sounds are provisional. More pedestrian animation and an interior pass remain. OFL and engine notices travel with the packages.
+[Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled synthetic dialogue uses 40 original lines in tools/render_dialogue.py. The walk is guided. The sedan, van, traffic and other people are more stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
 
 ## 11. Technical Decisions
 
@@ -200,7 +201,7 @@ All 22 deterministic suites passed. Chrome confirmed a two-ride sedan purchase, 
 
 ## 12. Deployment Information
 
-Version 0.2.3, commit f4e61063ed53ce8d44f95f0f740d613fad90c9ab. Local build/f4e6106 holds both packages. Previous 0.2.2, 0.2.1, 0.2.0 and 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
+Version 0.3.0, commit ed2e5b7a92eb5f2624f6bfac5124cfc82855fdaf. Local build/ed2e5b7 holds both packages. Previous 0.2.3, 0.2.2, 0.2.1, 0.2.0 and 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
 
 ## 13. Known Limitations
 
@@ -209,7 +210,7 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 ## 14. Next Session Instructions
 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
-2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.2.3 controlled focus test passed.
+2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.3.0 controlled focus test passed.
 3. Improve Web cold launch and first-run clarity. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
 
@@ -232,3 +233,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 - 18 Dec 20:29 PKT · Added a miniature two-bay scene to the screen, soft tyre shadows, shaped reflector trim, roof tanks, wiring, curb weathering and litter. Corrected a street mesh indentation error found during capture and reran chapter and career successfully. Chapter checks now include all four resident paths and lighting settings, 716 passed. Starting release verification.
 
 - 19 Dec 01:44 PKT · Each of three timed tests reached the result with 4,895 nodes. The old baseline of 4,832 was recorded before constructing the driver. Prepare once before measuring, verify a second request reuses him, and keep exact per-cycle equality. 722 chapter checks passed including five replays without node growth. Repeating timed runs and the browser purchase route separately. No changes to packaged code.
+
+- 19 Dec 01:48 PKT · Delivered local Web and Windows ed2e5b7. Live steering inputs cleared four lanes with no damage. All 24 deterministic suites, the isolated ownership route and both browser intro routes passed. 135 s controlled focus run finished 7,956 frames without errors. The earlier concurrent timeout and variable startup are recorded in TEST_RESULTS.md. Checked playback of the 30 s local opening clip and all 15 gallery views. The title remains provisional.
