@@ -7,6 +7,7 @@ const BRASS = "ffaf39"
 const WHITE = "fff1d1"
 const TEAL = "0a726d"
 const PAINT = ["e76823","277f8a","cee2db"]
+var venue_people=[]
 var cube = BoxMesh.new()
 var tube = CylinderMesh.new()
 var ball = SphereMesh.new()
@@ -311,6 +312,7 @@ func district(map):
 	for i in range(map.guests.size()):
 		var pos=Vector3(map.guests[i].x,0,map.guests[i].y)
 		var guest=human(["b44449","166c65","a14c76","d89240"][i%4])
+		venue_people.append(guest)
 		guest.position=pos
 		guest.rotation.y=-signf(pos.x)*1.57
 

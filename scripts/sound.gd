@@ -7,12 +7,16 @@ var click=AudioStreamPlayer.new()
 var thud=AudioStreamPlayer.new()
 var rumble=AudioStreamPlayer.new()
 var clatter=AudioStreamPlayer.new()
+var voice=AudioStreamPlayer.new()
+var shouts=[]
 var last_stage=""
 var enabled=true
 
 func _ready():
-	for player in [engine,feedback,click,thud,rumble,clatter]:
+	for player in [engine,feedback,click,thud,rumble,clatter,voice]:
 		add_child(player)
+	shouts=[vowel(true),vowel(false)]
+	voice.volume_db=-6
 	engine.stream=wave(49,true)
 	feedback.stream=wave(660,false)
 	click.stream=wave(385,false)
@@ -25,6 +29,55 @@ func _ready():
 	engine.volume_db=-30
 	feedback.volume_db=-14
 	click.volume_db=-20
+
+# A voiced pulse train, breath and three moving vocal resonances.
+# A startled open vowel and a lower two-vowel call share no recordings.
+func vowel(cry):
+	var length=.69 if cry else .72
+	var rng=RandomNumberGenerator.new()
+	rng.seed=712 if cry else 313
+	var frames=int(length*HZ)
+	var pcm=PackedFloat32Array()
+	pcm.resize(frames)
+	var peak=.001
+	var phase=0.
+	var prev=Vector3.ZERO
+	var prev2=Vector3.ZERO
+	var radius=Vector3(.985,.979,.963)
+	for i in range(frames):
+		var t=i/float(HZ)
+		var u=t/length
+		var pitch=260.+225.*sin(pow(u,.66)*PI)+13.*sin(55*t) if cry else 157.+108.*sin(PI*u)+20.*sin(13*t)
+		phase=fposmod(phase+pitch/HZ,1.)
+		var breath=rng.randf_range(-1.,1.)
+		var source=sin(phase*TAU)*(.4+.6*cos(TAU*phase))+.44*(2.*phase-1.)+.065*breath
+		var slide=smoothstep(.24,.55,u)
+		var formants=Vector3(883.,1340.,2850.) if cry else Vector3(505.,865.,2580.).lerp(Vector3(480.,2040.,2670.),slide)
+		var now=Vector3.ZERO
+		for band in range(3):
+			var r=radius[band]
+			now[band]=2*r*cos(TAU*formants[band]/HZ)*prev[band]-r*r*prev2[band]+(1.-r)*source
+		prev2=prev
+		prev=now
+		var envelope=smoothstep(0.,.055,u)*(1.-smoothstep(.66,1.,u))
+		if not cry:
+			envelope*=1.-.64*exp(-pow((u-.42)*12.,2))
+		pcm[i]=envelope*(now.dot(Vector3(1.,.94,.62))+.34*source)
+		peak=maxf(peak,absf(pcm[i]))
+	var raw=PackedByteArray()
+	raw.resize(frames*2)
+	for i in range(frames):
+		raw.encode_s16(2*i,int(pcm[i]*30000./peak))
+	var wav=AudioStreamWAV.new()
+	wav.mix_rate=HZ
+	wav.format=AudioStreamWAV.FORMAT_16_BITS
+	wav.data=raw
+	return wav
+
+func call_out(cry,variation):
+	voice.stream=shouts[0 if cry else 1]
+	voice.pitch_scale=[.93,1.,1.08,.86][variation%4]
+	voice.play()
 
 func clank():
 	var sample=AudioStreamWAV.new()
@@ -69,6 +122,8 @@ func wave(base,looping):
 
 func mix(m,driving,stage,sound):
 	enabled=sound
+	if voice.playing and (not sound or not driving):
+		voice.stop()
 	if sound and driving:
 		if not engine.playing:
 			engine.play()

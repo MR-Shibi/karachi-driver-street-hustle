@@ -27,6 +27,7 @@ func add(world,spot,unit,facing,waiting):
 	var person={"node":node,"anchor":spot,"axis":unit,"face":facing,"still":waiting,
 		"step":float((id*29)%24)-12,"dir":1 if id%3==1 else -1,"pause":0.,
 		"pace":1.0+(id%5)*.095,"stride":0.,"limbs":limbs}
+	person.responding=false
 	people.append(person)
 	if waiting:
 		person.step=0.
@@ -42,7 +43,7 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 		var gap=person.p.distance_squared_to(m.pos)
 		var active=gap<8100
 		person.node.visible=active
-		if person.still:
+		if person.still or person.responding:
 			continue
 		var walking=false
 		if person.pause>0:
@@ -55,6 +56,11 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 			if gap<324:
 				for section in reserved:
 					if District.overlap(body,section):
+						occupied=true
+						break
+			if has_visitors:
+				for other in people:
+					if other.responding and p.distance_squared_to(other.p)<2 and District.overlap(body,other.box):
 						occupied=true
 						break
 			for vehicle in agents:

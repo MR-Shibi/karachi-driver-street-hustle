@@ -104,6 +104,7 @@ func collide(g,a,b,normal,driver_caused=true):
 			g.m.hit_speed=absf(closing)
 			g.bump_flash=clampf(.12+closing*.034,.15,.55)
 			if closing>.8:
+				g.reactions.notice(g,g.impact_text,closing)
 				if driver_caused:
 					g.c.bumps+=1
 				if g.home.options.sound:

@@ -72,6 +72,29 @@ func _input(ev):
 func dot(p,r,col):
 	draw_circle(p,r,col,true,-1,true)
 
+func witness_line():
+	var talk=g.reactions
+	if talk.ttl<=0 or not is_instance_valid(talk.speaker):
+		return
+	var point=talk.speaker.global_position+Vector3.UP*2.14
+	var projected=Vector2(W*.5,202)
+	var nearby=not g.camera.is_position_behind(point) and talk.speaker.visible
+	if nearby:
+		var at=g.camera.unproject_position(point)/scale_ui
+		nearby=Rect2(6,120,W-12,H-268).has_point(at)
+		if nearby:
+			projected=at
+	var w=bold.get_string_size(talk.line,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+42
+	var x=clampf(projected.x-w*.5,245,W-w-242)
+	var y=clampf(projected.y-67,134,H-288)
+	var color=AMBER if talk.argued else PAPER
+	panel(x+2,y+4,w,48,Color("0b141f98"),16)
+	panel(x,y,w,48,color,16)
+	txt(x,y+31,talk.line,21,OIL,true,w,HORIZONTAL_ALIGNMENT_CENTER)
+	if nearby and absf(projected.x-(x+w*.5))<w*.5 and projected.y>y+50:
+		var tip=clampf(projected.x,x+20,x+w-20)
+		draw_colored_polygon(PackedVector2Array([Vector2(tip-11,y+47),Vector2(tip+11,y+47),Vector2(tip,y+60)]),color)
+
 func _draw():
 	if not g:
 		return
@@ -89,6 +112,7 @@ func _draw():
 	else:
 		if g.page=="":
 			hud(c)
+			witness_line()
 		else:
 			if g.page not in ["garage","shop","inspect"]:
 				panel(0,0,W,H,Color("07161d83"),0)
@@ -122,7 +146,7 @@ func menu():
 	button(239,top+608,176,46,"Settings","settings",4)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.2.1",16,PAPER,true)
+	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.2.2",16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)

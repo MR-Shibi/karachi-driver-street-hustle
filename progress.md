@@ -176,3 +176,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
 
 - 18 Dec 13:33 PKT · Impact exchange · Implemented two-body planar impacts for traffic, rickshaws and movable parked cars. Added panel deformation, spin, braking and secondary hits. Passed 12,000 impulse trials, 37 actor encounters and 6,721 pileup checks including wedding handoff. Initial 108,000-tick street run passed before final steering transfer, scheduled for repeat. Next up are street reactions.
+
+- 18 Dec 13:38 PKT · Street reactions · 0.2.2. Added audible synthesized cries, gestures and short Roman Urdu arguments by nearby residents. Passed 12,497 witness checks and all 20 headless suites including 30 simulated minutes. One shutdown warning on the 100 wedding loop run was absent on verbose retry. Gameplay review identified early traffic lane recovery to address. Physics commit b974cb9 verified on GitHub.

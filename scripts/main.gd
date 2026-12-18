@@ -15,6 +15,7 @@ var camera=Camera3D.new()
 var camera_mode=0
 var cars=[]
 var traffic
+var reactions=preload("res://scripts/reactions.gd").new()
 var crashes=preload("res://scripts/collisions.gd").new()
 var showroom
 var exhibits=[]
@@ -121,7 +122,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.2.1 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.2.2 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -183,6 +184,8 @@ func spawn(id,p,angle=0.0):
 	for i in range(3):
 		cars[i].node.visible=i==id or (id==2 and i==c.active)
 	reset_doors()
+	reactions.reset(traffic.street.people)
+	traffic.street.has_visitors=false
 	traffic.reset(m)
 	crashes.reset(self)
 	world.pose(cars[id],m,false)
@@ -575,6 +578,7 @@ func _physics_process(dt):
 	if guest.visible:
 		var person=Vector2(guest.position.x,guest.position.z)
 		person_box=map.box(person,0,Vector2.ONE*.88)
+	reactions.update(self,dt,person_box,reserved if walking>0 else [])
 	var extra=traffic.advance(dt,m,person_box,reserved if walking>0 else [])
 	if c.stage=="van":
 		extra.append(parked)
@@ -609,6 +613,7 @@ func _physics_process(dt):
 			c.save()
 		bike_view=4.3
 		bump_flash=.45
+		reactions.notice(self,"Motorcycle",contact.relative.length())
 		notify("Motorcycle down   •   Give the rider space.")
 		if home.options.sound:
 			sound.thud.play()
@@ -639,6 +644,7 @@ func _physics_process(dt):
 			mass=75.
 		elif impact_text in ["Parked vehicle","Parked car"]:
 			mass=1280.
+		reactions.notice(self,impact_text,velocity.length())
 		var panel=m.dent(m.normal,velocity,mass)
 		if panel>=0 and m.model!=2:
 			c.save()
