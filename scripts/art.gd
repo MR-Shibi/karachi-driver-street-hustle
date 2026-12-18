@@ -37,7 +37,7 @@ void vertex() {
 	if (paint.r>0.985 && paint.g>0.83 && paint.b<0.64) {tint=vec3(1.0,0.91,0.61);}
 }
 void fragment() {
-	ALBEDO=mix(tint,vec3(0.94,0.77,0.63),smoothstep(6.0,172.0,-VERTEX.z)*0.87);
+	ALBEDO=mix(tint,vec3(0.56,0.57,0.69),smoothstep(6.0,172.0,-VERTEX.z)*0.87);
 }""".replace("PIGMENT","COLOR.rgb" if instanced else "pigment.rgb")
 	var out=ShaderMaterial.new()
 	out.shader=shader
@@ -212,23 +212,23 @@ func district(map):
 	e.background_mode=Environment.BG_SKY
 	e.sky=Sky.new()
 	var sky=ProceduralSkyMaterial.new()
-	sky.sky_top_color=Color("3781a9")
-	sky.sky_horizon_color=Color("f4c599")
-	sky.ground_horizon_color=Color("f9c195")
+	sky.sky_top_color=Color("354c86")
+	sky.sky_horizon_color=Color("999abd")
+	sky.ground_horizon_color=Color("87819b")
 	sky.ground_bottom_color=Color("857084")
 	e.sky.sky_material=sky
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color=Color("d3e0f5")
-	e.ambient_light_energy=0.61
+	e.ambient_light_color=Color("bdc9ed")
+	e.ambient_light_energy=0.42
 	e.fog_enabled=true
-	e.fog_light_color=Color("eac6b0")
+	e.fog_light_color=Color("9b9cb0")
 	e.fog_density=0.0042
 	add_child(env)
 	var sun=DirectionalLight3D.new()
 	sun.name="Evening"
 	sun.rotation_degrees=Vector3(-36,-42,0)
 	sun.light_color=Color("ffdeb2")
-	sun.light_energy=0.72
+	sun.light_energy=0.31
 	sun.shadow_enabled=not OS.has_feature("web")
 	sun.directional_shadow_max_distance=55
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

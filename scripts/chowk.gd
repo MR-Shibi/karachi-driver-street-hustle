@@ -20,6 +20,7 @@ func build(w,d):
 	# A grey lane, B peach return, C tiled flank and D stair entrance.
 	for sx in [-1,1]:
 		for sz in [-1,1]:
+			k.place(Vector3.ZERO)
 			var mid=Vector3(15.5*sx,0,15.5*sz)
 			k.put(mid+Vector3.UP*.055,Vector3(23,.14,23),"857868")
 			var side=1 if sx==sz else -1
@@ -37,9 +38,9 @@ func build(w,d):
 					k.place(at,angle)
 					if j==0 and is_home:
 						k.place(origin+along*(11. if flip<0 else 0.),angle)
-						residence(face)
+						residence(face) # The return shares the main shell.
 					else:
-						neighbour(wide,is_peach and j==0,(sx*4+sz*2+face*3+j+8)%6,j==0)
+						neighbour(wide,is_peach and j==0,(sx*4+sz*2+(face*3 if j!=0 else 0)+j+8)%6,j==0,j!=0 or face==0)
 				# Finish the outer faces toward the big streets.
 				k.place(mid-out*11.42,angle+PI)
 				for j in [-1,0,1]:
@@ -84,6 +85,15 @@ func build(w,d):
 	k.place(Vector3(4.62,0,4),-PI*.5)
 	k.put(Vector3(6,.076,.38),Vector3(3.46,.055,.94),METAL,k.box,Vector3(.164,0,0))
 	k.put(Vector3(6,.002,1.56),Vector3(2.74,.012,.67),k.material("53473e",.14,.27),k.rod)
+	for j in range(2):
+		k.place(Vector3(-154,0,108)-base.position,PI*.5)
+		if j:
+			k.place(Vector3(-108,0,154)-base.position,PI)
+		for n in range(-3,4):
+			var col=["807869","6f6966","626571"][posmod(n,3)]
+			k.put(Vector3(n*7,4.,-2.),Vector3(6.97,8.+(n%3),3.95),col)
+			for s in [-1,1]:
+				window(n*7+s*1.53,4.8,0,1.5,1.1,n%2==0)
 	k.flush()
 	park(w,d,Vector2(2.73,14.2),0.,true)
 	park(w,d,Vector2(-22,-2.73),PI/2.,false)
@@ -127,8 +137,9 @@ func gate(x,width,col,ornate):
 		k.line(Vector3(x+s*.145,1.11,.175),Vector3(x+s*.145,1.72,.185),.041,"c4b7a6")
 
 func residence(face):
-	k.put(Vector3(5.5,1.57,-5.46),Vector3(10.99,3.13,10.92),stone)
-	k.put(Vector3(5.5,6.21,-5.06),Vector3(11.94,6.21,11.02),"686970")
+	if face==0:
+		k.put(Vector3(5.81,1.57,-5.19),Vector3(10.38,3.13,10.38),stone)
+		k.put(Vector3(5.58,6.21,-5.0),Vector3(10.92,6.21,10.9),"686970")
 	k.put(Vector3(5.5,3.14,.24),Vector3(11.93,.22,.74),SILL)
 	for j in range(3):
 		var x=1.52+j*3.92
@@ -158,13 +169,14 @@ func residence(face):
 			k.put(Vector3(3.+j*1.46,10.,-2.),Vector3(1.422,.067,3.),"253146",k.box,Vector3(.39,0,0))
 			k.line(Vector3(3.+j*1.46,9.,-3.),Vector3(3.+j*1.46,10.4,-3.),.071,METAL)
 
-func neighbour(width,peach,id,corner):
+func neighbour(width,peach,id,corner,solid):
 	var wall="f6bb92" if peach else ["747476","837e76","8d9098","a2907a","93938e","7d7d7d"][id]
 	var tint="ab4253" if peach else ["694744","4c3c39","684038","3c464a","365974","655850"][id]
 	var h=6.33 if peach else 6.1+(id%2)*2.8
-	var dep=9.9 if corner else 7.
-	k.put(Vector3(0,1.48,-dep*.5),Vector3(width-.02,3,dep),wall)
-	k.put(Vector3(0,(h+3.)*.5,.53-dep*.5),Vector3(width-.02,h-3.,dep),wall)
+	if solid:
+		var dep=10.38 if corner else 7.
+		k.put(Vector3(0,1.48,-dep*.5),Vector3(9.77 if corner else width-.02,3,dep),wall)
+		k.put(Vector3(0,(h+3.)*.5,.53-dep*.5),Vector3(10.82 if corner else width-.02,h-3.,dep),wall)
 	k.put(Vector3(0,3.12,.54),Vector3(width,.25,.14),tint)
 	k.put(Vector3(0,h,.27),Vector3(width,.16,.86),SILL)
 	if peach:
