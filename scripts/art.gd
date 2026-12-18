@@ -405,6 +405,7 @@ func coachwork(parent,profiles,paint):
 	body.mesh=builder.commit()
 	body.material_override=mat(paint)
 	parent.add_child(body)
+	return body
 
 func car(i):
 	var root=part(self)
@@ -421,7 +422,8 @@ func car(i):
 	var wheels=[]
 	var lamps=[]
 	var doors=[]
-	coachwork(roof,[
+	var headlights=[]
+	var panel=coachwork(roof,[
 		[0.23,w-0.16,-l/2+0.08,l/2-0.08,0.18],
 		[0.35,w-0.02,-l/2,l/2,0.14],
 		[0.65,w,-l/2+0.03,l/2-0.026,0.14],
@@ -456,6 +458,8 @@ func car(i):
 			var lamp=piece(roof,Vector3(s*(w/2-0.298),0.69,side*(l/2-0.032)),Vector3(0.421,0.182,0.072),"ffe497" if side<0 else "bb2736")
 			if side>0:
 				lamps.append(lamp)
+			else:
+				headlights.append(lamp)
 			piece(roof,Vector3(s*(w/2-0.158),0.707,side*(l/2-0.021)),Vector3(0.094,0.139,0.047),BRASS)
 		piece(roof,Vector3(0,0.55,side*(l/2-0.054)),Vector3(0.51,0.15,0.081),"ffd57c")
 		label3(roof,["KA • 802","KHI • 49","ST • 521"][i],Vector3(0,0.554,side*(l/2+0.006)),0 if side>0 else PI,0.088,INK)
@@ -498,13 +502,15 @@ func car(i):
 	piece(wheel,Vector3.ZERO,Vector3.ONE,INK,Vector3(PI/2,0,0),ring)
 	piece(wheel,Vector3.ZERO,Vector3(0.34,0.064,0.06),"464552")
 	piece(wheel,Vector3.ZERO,Vector3(0.107,0.091,0.08),INK)
-	return {"node":root,"shell":roof,"wheels":wheels,"tail":lamps,"doors":doors,"gauge":gauge,"steering":wheel,"eye":Vector3(0.374,1.30 if i!=2 else 1.63,front+0.98)}
+	var finish=preload("res://scripts/bodywork.gd").new(self,roof,panel,Motor.SIZE[i],headlights)
+	return {"node":root,"finish":finish,"shell":roof,"wheels":wheels,"tail":lamps,"doors":doors,"gauge":gauge,"steering":wheel,"eye":Vector3(0.374,1.30 if i!=2 else 1.63,front+0.98)}
 
 func shadowless(obj):
 	obj.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func pose(car_model,m,braking,cockpit=false):
 	var root=car_model.node
+	car_model.finish.apply_damage(m.damage,self)
 	root.position=Vector3(m.pos.x,0,m.pos.y)
 	root.rotation.y=-m.yaw
 	car_model.shell.visible=not cockpit
@@ -522,4 +528,4 @@ func pose(car_model,m,braking,cockpit=false):
 		if k<2:
 			tire.get_parent().rotation.y=-m.steer
 	for lamp in car_model.tail:
-		lamp.material_override=mat("ff1735" if braking else ("ffe497" if m.gear<0 else "a72536"))
+		lamp.material_override=mat("472728" if m.damage[2]>22 else "ff1735" if braking else ("ffe497" if m.gear<0 else "a72536"))

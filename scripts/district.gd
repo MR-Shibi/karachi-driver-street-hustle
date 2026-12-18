@@ -178,6 +178,38 @@ func blocked(poly, center, extra=[]):
 			return true
 	return false
 
+# Direction from our body into the obstacle, using the shallowest contact axis.
+static func contact_axis(car,other):
+	var depth=INF
+	var normal=Vector2.ZERO
+	for rect in [car,other]:
+		for k in range(2):
+			var axis=(rect[k+1]-rect[k]).normalized()
+			var a=INF
+			var b=-INF
+			var c=INF
+			var d=-INF
+			for j in range(4):
+				var one=car[j].dot(axis)
+				var two=other[j].dot(axis)
+				a=minf(a,one)
+				b=maxf(b,one)
+				c=minf(c,two)
+				d=maxf(d,two)
+			if minf(b-c,d-a)<depth:
+				depth=minf(b-c,d-a)
+				normal=axis if b-c<d-a else -axis
+	return normal
+
+func surface_normal(poly,center):
+	for group in [blocks,edges,props,fixtures]:
+		for r in group:
+			if r.grow(4).has_point(center):
+				var body=box(r.get_center(),0,r.size)
+				if overlap(poly,body):
+					return contact_axis(poly,body)
+	return Vector2.ZERO
+
 func describe(poly,center):
 	if outside(poly):
 		return "Boundary wall"

@@ -21,6 +21,8 @@ var file = ""
 var serial = 0
 var roughness = 0.0
 var bumps = 0
+# Front, right, rear and left. The studio van belongs to the job.
+var panels=[[0,0,0,0],[0,0,0,0],[0,0,0,0]]
 var last_place = 0
 var options = {"sound":true, "assist":true, "quality":1, "motion":true, "touch":false}
 
@@ -133,7 +135,7 @@ func switch_car(which):
 	return true
 
 func snapshot():
-	return {"version":1,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"settings":options.duplicate()}
+	return {"version":1,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"settings":options.duplicate(),"panels":panels.slice(0,2,true)}
 
 func restore(data):
 	if typeof(data) != TYPE_DICTIONARY or data.get("version") != 1 or typeof(data.get("transactions")) != TYPE_ARRAY:
@@ -162,6 +164,18 @@ func restore(data):
 		return false
 	if typeof(data.get("serial")) not in [TYPE_FLOAT,TYPE_INT] or data.serial < 0:
 		return false
+	var condition=data.get("panels",[[0,0,0,0],[0,0,0,0]])
+	if typeof(condition)!=TYPE_ARRAY or condition.size()!=2:
+		return false
+	for car in condition:
+		if typeof(car)!=TYPE_ARRAY or car.size()!=4:
+			return false
+		for value in car:
+			if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or value!=int(value) or value<0 or value>100:
+				return false
+	for id in range(2):
+		panels[id]=condition[id].map(func(v):return int(v))
+	panels[2]=[0,0,0,0]
 	serial = int(data.serial)
 	active = int(data.active)
 	last_place = int(data.place)

@@ -228,6 +228,15 @@ func hud(c):
 	txt(114,y+56,"km/h",16,MUTED)
 	button(167,y+18,52,53,"D" if g.m.gear==1 else "R","gear",2 if g.m.gear==1 else 1,24)
 	button(25,y-57 if not touch else y+100,210,47,["Chase","Cockpit","Overhead","Rear"][g.camera_mode]+"    C","camera",4,17)
+	if g.m.condition_percent()<100:
+		var health=g.m.condition_percent()
+		var by=312 if touch else y-119
+		var tint=AMBER if health>50 else RED
+		panel(25,by,210,53,CARD,13)
+		txt(41,by+25,"Condition   %d%%"%health,17,tint,true)
+		panel(41,by+34,178,6,SLATE,3)
+		if health>0:
+			panel(41,by+34,1.78*health,6,tint,3)
 	var act=g.context()
 	if act!="":
 		button(W/2-185,H-98,370,58,act+("" if touch else "   E"),"use",1,22)
@@ -394,7 +403,11 @@ func modal(c):
 		else:
 			button(x,y+410,264,61,"Hatch  "+("•" if c.active==0 else ""),"hatch",2 if c.active==0 else 0)
 			button(x+277,y+410,276,61,"Sedan  "+("•" if c.active==1 else "") if c.owns_sedan else "Find dealership","sedan" if c.owns_sedan else "shop_nav",2 if c.active==1 else 0)
-		button(x,y+497,553,55,"Back to the street","close")
+		if not shop and g.m.condition_percent()<100:
+			button(x,y+497,292,55,"Repair active car   •   Free","repair",2,18)
+			button(x+302,y+497,251,55,"Back to the street","close",0,18)
+		else:
+			button(x,y+497,553,55,"Back to the street","close")
 	elif page=="handoff":
 		txt(x,y+102,"Photographer's turn",26,MINT,true)
 		txt(x,y+154,"That first car stays exactly where you left it.",21)

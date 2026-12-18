@@ -171,6 +171,7 @@ func spawn(id,p,angle=0.0):
 	guest.visible=false
 	walking=0.
 	m.set_pose(id,p,angle)
+	m.damage=c.panels[id]
 	bump_flash=0
 	impact_text=""
 	safe_pos=p
@@ -315,6 +316,11 @@ func action(a):
 				notify("Sedan purchased. Switch cars at Gul garage.")
 			else:
 				notify("You need %d more credits."%maxi(0,c.PRICE-c.credits))
+		"repair":
+			if page=="garage" and c.stage=="idle" and m.pos.distance_to(c.STOPS[0])<5.5:
+				m.damage.fill(0)
+				c.save()
+				notify("Repaired at Gul garage   •   No charge")
 		"hatch","sedan":
 			if c.switch_car(0 if a=="hatch" else 1):
 				spawn(c.active,c.STOPS[0])
@@ -340,6 +346,7 @@ func action(a):
 					custom=2
 				refresh()
 		"retry":
+			c.panels[2].fill(0)
 			c.stage="van"
 			spawn(2,Vector2(3,-145))
 		"repark":
@@ -572,6 +579,19 @@ func _physics_process(dt):
 				impact_text="Parked car"
 			elif guest.visible and body==extra.back():
 				impact_text="Passenger"
+		var agent=traffic.near_agents[m.struck] if m.struck>=0 and m.struck<traffic.near_agents.size() else null
+		var velocity=m.incoming
+		var mass=INF
+		if agent!=null:
+			velocity-=agent.forward*agent.v
+			mass=195. if agent.bike else (440. if agent.rick else 1230.)
+		elif impact_text in ["Guest","Pedestrian","Passenger"]:
+			mass=75.
+		elif impact_text in ["Parked vehicle","Parked car"]:
+			mass=1280.
+		var panel=m.dent(m.normal,velocity,mass)
+		if panel>=0 and m.model!=2:
+			c.save()
 		if m.hit_speed>0.8:
 			c.bumps+=1
 			if home.options.sound:
@@ -682,6 +702,7 @@ func _process(dt):
 		if home.options.motion:
 			rotation_view+=dt*0.105
 		for i in range(2):
+			exhibits[i].finish.apply_damage(c.panels[i] if page=="garage" else [0,0,0,0],world)
 			exhibits[i].node.visible=exhibit==i
 			exhibits[i].node.rotation.y=rotation_view
 		var shift=3.1*maxf(1.0,get_viewport().get_visible_rect().size.aspect()/(16.0/9.0))

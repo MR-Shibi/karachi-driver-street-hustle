@@ -6,6 +6,7 @@ var circuits=[]
 var bodies=[]
 var world
 var labels=[]
+var near_agents=[]
 var street
 const Bikes=preload("res://scripts/bikes.gd")
 
@@ -172,6 +173,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	# Existing circuit vehicles have priority at crossing points. Bikes brake later.
 	bodies.clear()
 	labels.clear()
+	near_agents.clear()
 	street.advance(dt,m,guest,reserved,agents)
 	var player=m.footprint()
 	for i in range(agents.size()):
@@ -232,6 +234,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 			a.remaining=maxf(0.,a.remaining-a.v*dt)
 		a.waiting=a.waiting+dt if a.v<.25 else 0.
 		if m.pos.distance_squared_to(a.p)<100:
+			near_agents.append(a)
 			bodies.append(a.box)
 			labels.append("Motorcycle" if a.bike else ("Rickshaw" if a.rick else "Car"))
 	for person in street.people:

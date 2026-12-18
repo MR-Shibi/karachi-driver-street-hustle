@@ -23,6 +23,28 @@ var contact = ""
 var struck = -1
 var hit_speed = 0.0
 var stopped_gear = 0
+var normal=Vector2.ZERO
+var incoming=Vector2.ZERO
+var damage=[0,0,0,0]
+
+func condition_percent():
+	return 100-mini(100,damage[0]+damage[1]+damage[2]+damage[3])
+
+func power():
+	return .52+.48*condition_percent()*.01
+
+func dent(axis,velocity,other_mass):
+	# Approximate dissipated energy per unit of vehicle mass. A glancing scrape
+	# couples only a fraction of tangential speed. A wall has infinite mass.
+	var closing=maxf(0.,velocity.dot(axis))
+	var tangent=velocity.cross(axis)
+	var share=1. if other_mass==INF else other_mass/(MASS[model]+other_mass)
+	var energy=.5*(closing*closing+.075*tangent*tangent)*share
+	if energy<.65:
+		return -1
+	var side=posmod(roundi(Vector2.UP.rotated(yaw).angle_to(axis)/(PI*.5)),4)
+	damage[side]=mini(100,damage[side]+maxi(1,roundi(energy*.48)))
+	return side
 var dips=[0.,0.,0.,0.]
 var drop=0.
 var pitch=0.
@@ -32,6 +54,9 @@ var rough_hit=false
 
 func set_pose(i,p,angle=0.0):
 	model=i
+	damage=[0,0,0,0]
+	normal=Vector2.ZERO
+	incoming=Vector2.ZERO
 	pos=p
 	yaw=angle
 	speed=0
@@ -87,8 +112,8 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	if hand or brake:
 		rate = BRAKE[model] * (1.28 if hand else 1.0)
 	elif gas and wait == 0 and stopped_gear==0:
-		target = SPEED[model] if gear>0 else -3.6
-		rate = ENGINE[model]/float(MASS[model]) * (1.0-0.55*clampf(absf(speed/target),0,1))
+		target = SPEED[model]*(.7+.3*condition_percent()*.01) if gear>0 else -3.6
+		rate = power()*ENGINE[model]/float(MASS[model]) * (1.0-0.55*clampf(absf(speed/target),0,1))
 		if gear<0:
 			rate *= 0.72
 	speed = move_toward(speed,target,dt*rate)
@@ -116,6 +141,10 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 				if District.overlap(corners,others[j]):
 					struck=j
 					break
+			normal=District.contact_axis(corners,others[struck]) if struck>=0 else map.surface_normal(corners,next)
+			incoming=(next-pos)/ (dt/steps)
+			if normal.is_zero_approx():
+				normal=incoming.normalized()
 			stopped_gear=gear
 			speed=0
 			accel=0
