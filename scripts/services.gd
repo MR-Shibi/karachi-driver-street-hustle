@@ -7,6 +7,7 @@ const RADIUS=5.5
 const NAMES=["Ustad Rashid","Imran  •  Sales","Hina  •  Sales"]
 const JADE="51e3be"
 const GOLD="ffbe51"
+var work=preload("res://scripts/workshop.gd").new()
 var staff=[]
 var rooms=[]
 var speaker=0
@@ -18,7 +19,7 @@ func present(g,stop):
 	return not g.practice and g.c.stage=="idle" and g.m.model==g.c.active and g.walking<=0 and g.crashes.player==null and absf(g.m.speed)<.05 and g.m.pos.distance_to(g.c.STOPS[stop])<=RADIUS
 
 func at_counter(g,stop):
-	return g.page==("shop" if stop==SHOP else "garage") and present(g,stop)
+	return g.page==("shop" if stop==SHOP else "garage") and present(g,stop) and (stop==SHOP or (work.duty=="report" and work.valid(g)))
 
 func say(g,id,key):
 	speaker=id
@@ -42,13 +43,17 @@ func diagnosis(g):
 func enter(g,shop):
 	if not present(g,SHOP if shop else GARAGE):
 		return
+	if not shop and (work.duty!="report" or not work.valid(g) or g.page!="chapter" or not work.nearby(g,g.chapter.walk.p)):
+		return
+	if not shop:
+		g.chapter.hide(g)
 	g.page="shop" if shop else "garage"
 	g.exhibit=1 if shop else g.c.active
 	g.rotation_view=-2.42
 	g.custom=-1
 	g.refresh()
 	check_count=0
-	say(g,1,"owned" if g.c.owns_sedan else "welcome") if shop else say(g,0,diagnosis(g))
+	say(g,1,"owned" if g.c.owns_sedan else "welcome") if shop else say(g,0,"check" if g.m.condition_percent()==100 else diagnosis(g))
 
 func handle(g,a):
 	var shop=at_counter(g,SHOP)
@@ -71,6 +76,7 @@ func handle(g,a):
 					g.sound.clatter.play()
 		"hatch","sedan":
 			if garage and g.c.switch_car(0 if a=="hatch" else 1):
+				work.reset_job()
 				g.spawn(g.c.active,g.c.STOPS[GARAGE])
 				g.notify("Now driving the "+g.m.TITLES[g.c.active])
 		"compare":
@@ -90,7 +96,8 @@ func handle(g,a):
 
 func person(world,parent,id,p,yaw):
 	var node=world.human(["235c6e","263346","9e4064"][id])
-	node.reparent(parent,false)
+	if node.get_parent()!=parent:
+		node.reparent(parent,false)
 	node.position=p
 	node.rotation.y=yaw
 	if id==0:
@@ -130,18 +137,14 @@ func street(g,shop):
 		w.piece(stand,Vector3(i*4.83,1.29,-.03),Vector3(.17,2.42,.16),trim)
 		w.piece(stand,Vector3(i*4.83,1.74,.06),Vector3(.07,1.43,.02),color)
 	# Both workers stand on the protected pavement behind the kerb.
-	person(w,stand,1 if shop else 0,Vector3(-1.42,.17,-.55),.17)
 	if shop:
+		person(w,stand,1,Vector3(-1.42,.17,-.55),.17)
 		person(w,stand,2,Vector3(1.42,.17,-.55),-.17)
 		w.piece(stand,Vector3(0,.65,-.63),Vector3(1.5,1,.62),"253748")
 		w.piece(stand,Vector3(0,1.17,-.63),Vector3(1.63,.08,.7),GOLD)
 	else:
-		for i in range(3):
-			w.piece(stand,Vector3(.8,.33+i*.26,-.57),Vector3(.84,.24,.84),"20252b",Vector3.ZERO,w.tube)
-		w.piece(stand,Vector3(2.15,.68,-.55),Vector3(1.38,1.,.76),"ae5337")
-		for i in range(3):
-			w.piece(stand,Vector3(2.15,.51+i*.22,-.153),Vector3(1.12,.046,.025),"f1bc77")
-	var locator=w.label3(bay,"SHOWROOM  •  BUY" if shop else "GARAGE  •  REPAIR",Vector3(0,3.1,0),0,.66,color)
+		work.build(g)
+	var locator=w.label3(bay,"SHOWROOM  •  BUY" if shop else "GARAGE  •  PARK",Vector3(0,3.1,0),0,.66,color)
 	locator.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	locator.visibility_range_begin=8.
 	locator.visibility_range_end=48.

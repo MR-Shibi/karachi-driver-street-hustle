@@ -76,6 +76,32 @@ server.listen(0,'127.0.0.1',async()=>{
    console.log('stopped at',v[3],'target',z);
    if(Math.abs(v[3]-z)>5.45)throw Error('missed target');
  };
+ const inspectCar=async()=>{
+   await key('x');await state('chapter','idle');
+   await wait(()=>v[14]==='street','on foot');
+   const parked=v.slice(2,4);
+   const walkAxis=async(axis,goal)=>{
+     const direction=Math.sign(goal-v[axis]);
+     if(Math.abs(goal-v[axis])<.28)return;
+     const k=axis===16?(direction<0?'w':'s'):(direction<0?'d':'a');
+     await page.keyboard.down(k);
+     try{await wait(()=>direction*(goal-v[axis])<=.24,'walk to '+axis+' '+goal,18000)}
+     finally{await page.keyboard.up(k)}
+   };
+   await walkAxis(17,91.12);
+   await walkAxis(16,-11.8);
+   await wait(()=>v[21]==='Hand over keys','Rashid available',40000);
+   await shot('workshop');
+   await key('e');await wait(()=>v[18]==='going'||v[18]==='checking','Ustad took keys');
+   await wait(()=>v[18]==='checking','inspection');
+   await shot('inspection');
+   await wait(()=>v[18]==='report','report');
+   await walkAxis(17,v[20]);
+   await walkAxis(16,v[19]-.94);
+   await wait(()=>v[21]==='Collect keys','beside Rashid',8000);
+   if(v[2]!==parked[0]||v[3]!==parked[1])throw Error('car moved while parked');
+   await key('e');await state('garage');
+ };
  const t=Date.now();
  await page.goto('http://127.0.0.1:'+server.address().port+'/#qa');
  await state('menu','idle');
@@ -97,15 +123,17 @@ server.listen(0,'127.0.0.1',async()=>{
    await stage('room');await shot('room');await use();await stage('laptop');await shot('laptop');
    await use();await stage('stairs');
    const heldTouch=mobile?await page.context().newCDPSession(page):null;
-   const walk=async(distance)=>{
+   const walk=async(k,fn,x,y)=>{
      if(mobile){
-       await heldTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:1150*factor,y:641*factor}]})
-     }else await page.keyboard.down('w');
-     await wait(()=>v[15]>=distance,'reached destination');
-     if(mobile)await heldTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.keyboard.up('w');
+       await heldTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x*factor,y:y*factor}]})
+     }else await page.keyboard.down(k);
+     await wait(fn,'walk '+k,32000);
+     if(mobile)await heldTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.keyboard.up(k);
    };
-   await walk(12.56);await use();await stage('street');await shot('gate');
-   await walk(18.24);await shot('hatch');await use();await state('','idle');
+   await walk('w',()=>v[21]==='Step outside',144,576);await use();await stage('street');await shot('gate');
+   await walk('w',()=>v[17]<111.64,144,576);
+   await walk('a',()=>v[16]<-116.34,65,653);
+   await wait(()=>v[21]==='Get in','next to car',5000);await shot('hatch');await use();await state('','idle');
    if(v[6]||v[7]||v[10]||Math.abs(v[2]+117)>.1)throw Error('career start');
    await shot('first-drive');
    if(mobile)await click(1177,320);else await key('m');
@@ -130,7 +158,7 @@ server.listen(0,'127.0.0.1',async()=>{
      if(peak<.05)throw Error('Missing speech from '+who);
    };
    await key('q');await state('','idle');
-   await key('g');await state('garage');await checkSpeech('Rashid');await shot('garage');
+   await key('g');await state('','idle');await inspectCar();await checkSpeech('Rashid');await shot('garage');
    await click(170,407);await checkSpeech('inspection');
    await click(436,518);await state('','idle');await shot('showroom-route');
    // Give the car on the cross street space to clear the bay.
@@ -217,8 +245,9 @@ server.listen(0,'127.0.0.1',async()=>{
    await key('Escape');await state('pause');await click(500,305);await state('settings');
    await click(550,189);await click(550,313);await click(655,608);await state('pause');
    await key('Escape');await state('','idle');
-   await key('e');await state('garage');await shot('garage');
-   await key('Escape');await state('','idle');
+   await inspectCar();await shot('garage');
+   await key('Escape');await state('chapter','idle');
+   await page.keyboard.down('s');await wait(()=>v[21]==='Get in','reach door',10000);await page.keyboard.up('s');await key('e');await state('','idle');
    await key('r');await page.keyboard.down('w');
    await wait(()=>v[4]<-1.2,'reverse');await page.keyboard.up('w');await page.keyboard.down('Space');
    await wait(()=>Math.abs(v[4])<0.05,'handbrake');await page.keyboard.up('Space');
@@ -273,7 +302,7 @@ server.listen(0,'127.0.0.1',async()=>{
    if(v[13]!==damaged||v[6]!==0)throw Error('damage save failed');
    await click(103,495);await state('inspect');await shot('saved-dents');
    await key('Escape');await state('','idle');
-   await key('e');await state('garage');await shot('repair');
+   await inspectCar();await shot('repair');
    await click(151,596);await wait(()=>v[13]===100,'garage repair');
    v=[];await page.reload();await state('menu');await key('q');await state('','idle');
    if(v[13]!==100||v[6]!==0)throw Error('repair save failed');
@@ -344,7 +373,7 @@ server.listen(0,'127.0.0.1',async()=>{
      await wait(()=>91-v[3]<v[4]*v[4]/12.4+.16*v[4],'reach garage',50000);
      await page.keyboard.up('w');await page.keyboard.down('s');
      await wait(()=>v[4]===0,'garage stop');await page.keyboard.up('s');
-     await key('e');await state('garage');await shot('both-cars');
+     await inspectCar();await shot('both-cars');
      await click(436,518);await wait(()=>v[7]===1,'switch to sedan',5000);
      await resume();
      if(v[7]!==1||v[6]!==paid-1050||!v[9])throw Error('active sedan not saved');

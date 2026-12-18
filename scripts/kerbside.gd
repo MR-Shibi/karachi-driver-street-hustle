@@ -49,7 +49,7 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 	elapsed+=dt
 	for person in people:
 		var gap=person.p.distance_squared_to(m.pos)
-		var active=gap<8100
+		var active=gap<8100 or (not guest.is_empty() and guest[0].distance_squared_to(person.p)<5625)
 		person.node.visible=active
 		if person.still or person.responding:
 			continue
@@ -61,7 +61,7 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 			var p=person.anchor+person.axis*step
 			var body=District.box(p,0,Vector2.ONE*.84)
 			var occupied=(gap<30 and District.overlap(body,m.footprint())) or (layout!=null and layout.person_down(body,p))
-			if gap<324:
+			if gap<324 or not guest.is_empty():
 				for section in reserved:
 					if District.overlap(body,section):
 						occupied=true

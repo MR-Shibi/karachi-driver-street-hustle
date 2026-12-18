@@ -1,0 +1,22 @@
+extends RefCounted
+## Traverse the real inspection state machine. Test driver can place Shoaib beside each objective.
+static func inspect_car(g):
+	if g.page!="chapter":
+		g.action("exit_car")
+	var w=g.services.work
+	var ch=g.chapter
+	if g.page!="chapter" or ch.step!="street":
+		return false
+	ch.walk.p=w.at+Vector2.RIGHT*.87
+	for i in 130:
+		if w.duty!="busy":
+			break
+		w.tick(g,.1)
+	g.action("use")
+	for i in 180:
+		if w.duty=="report":
+			break
+		w.tick(g,.1)
+	ch.walk.p=w.at+w.at.direction_to(g.m.pos)*(-.87)
+	g.action("use")
+	return g.page=="garage"

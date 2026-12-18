@@ -140,6 +140,7 @@ func touch():
 
 func title():
 	chapter.hide(self)
+	services.work.reset_job()
 	safety.reset(self)
 	reactions.reset(traffic.street.people)
 	page="menu"
@@ -268,7 +269,7 @@ func _unhandled_input(ev):
 			if page!="menu":
 				action("pause" if page=="" else "close")
 		elif page=="":
-			var key={KEY_H:"home_nav",KEY_G:"garage_nav",KEY_B:"shop_nav",KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
+			var key={KEY_X:"exit_car",KEY_H:"home_nav",KEY_G:"garage_nav",KEY_B:"shop_nav",KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
 			if key!="":
 				action(key)
 		elif ev.keycode in [KEY_P,KEY_M,KEY_TAB] and page in ["pause","map","phone","wallet"]:
@@ -277,6 +278,17 @@ func _unhandled_input(ev):
 func action(a):
 	if a in ["close","menu","shop_nav","garage_nav","hatch","sedan"] and page in ["shop","garage"]:
 		sound.voice.stop()
+		if page=="garage" and a in ["close","shop_nav","garage_nav"]:
+			services.work.reset_job()
+			if a=="close":
+				world.pose(cars[m.model],m,false,false)
+				chapter.step="street"
+				chapter.walk.opening=false
+				chapter.line="Keys returned. Walk up to either front door to drive."
+				chapter.remaining=3.
+				page="chapter"
+				chapter.tick(self,0.)
+				return
 	if home.options.sound:
 		sound.click.play()
 	note_life=0
@@ -296,6 +308,7 @@ func action(a):
 	match a:
 		"menu": title()
 		"chapter": chapter.begin(self)
+		"exit_car": chapter.walk.leave(self)
 		"career":
 			home.intro_seen=true
 			start()
@@ -362,7 +375,7 @@ func action(a):
 			var stop=2 if a=="shop_nav" else 0
 			if practice or c.stage!="idle":
 				notify("Finish your current ride first.")
-			elif services.present(self,stop):
+			elif stop==2 and services.present(self,stop):
 				services.enter(self,stop==2)
 			else:
 				custom=stop
@@ -436,9 +449,11 @@ func objective():
 		"doors": return ["Doors open","Press E to unload the photography trolley."]
 		"trolley": return ["Deliver equipment","Hold W or Go to push the trolley along the path."]
 	if custom==10:
-		return ["Head home   /   Pehla Player",d+("Stop at the crossing and enter home" if distance<=18 else instruction)]
+		return ["Head home   /   Pehla Player",d+("Park, exit and walk to the brown door" if distance<=18 else instruction)]
 	if custom>=0:
 		var service="Stop in the bay and tap the gold button" if touch() else "Park in the marked bay and press E"
+		if custom==0:
+			service="Park, exit and find Ustad inside"
 		return [c.NAMES[custom]+("   /   Repair & switch" if custom==0 else "   /   Buy a car"),d+(service if distance<=18 else instruction)]
 	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
 
@@ -453,10 +468,10 @@ func context():
 		"doors": return "Unload equipment"
 		"idle":
 			if not practice and m.pos.distance_to(map.CHOWK)<=5.5:
-				return "Enter home"
+				return "Walk home"
 			for i in [0,2]:
 				if services.present(self,i):
-					return "Garage & repairs" if i==0 else "Visit showroom"
+					return "Exit to find Ustad" if i==0 else "Visit showroom"
 	return ""
 
 func use():
@@ -466,8 +481,8 @@ func use():
 		return
 	match c.stage:
 		"idle":
-			if act=="Enter home":
-				chapter.begin(self,true)
+			if act in ["Walk home","Exit to find Ustad"]:
+				chapter.walk.leave(self)
 			else:
 				services.enter(self,act=="Visit showroom")
 		"pickup","drive":
@@ -817,6 +832,7 @@ func _process(dt):
 	note_life-=dt
 	bump_flash=maxf(0,bump_flash-dt)
 	if page=="":
+		services.work.phase+=dt
 		bike_view=maxf(0,bike_view-dt)
 	if page!="menu" and last=="menu" and page=="":
 		last=""
@@ -854,7 +870,7 @@ func trace(dt):
 	trace_time-=dt
 	frame_ms.append(dt*1000)
 	if trace_time<=0:
-		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress]))
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else ""]))
 		trace_time=0.11
 	if run_time>=report_due:
 		frame_ms.sort()

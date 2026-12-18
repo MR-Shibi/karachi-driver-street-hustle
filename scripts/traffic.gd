@@ -387,7 +387,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		var stop=touches_car or occupied(i,agents.size())
 		if not stop and not guest.is_empty() and District.overlap(a.box,guest):
 			stop=true
-		if not stop and gap.length_squared()<324:
+		if not stop and (gap.length_squared()<324 or not guest.is_empty()):
 			for step in reserved:
 				if District.overlap(a.box,step):
 					stop=true

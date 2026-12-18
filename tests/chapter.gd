@@ -66,6 +66,13 @@ func run():
 	for stage in ["stairs","street"]:
 		g.hud.held[0]="gas"
 		for i in 120:
+			if stage=="street":
+				if ch.walk.p.y>g.m.pos.y+1.52:
+					g.hud.held[0]="gas"
+				elif ch.walk.p.x>g.m.pos.x+.22:
+					g.hud.held[0]="left"
+				else:
+					g.hud.held.clear()
 			ch.tick(g,.1)
 			g._physics_process(.016)
 			verify(ch.step==stage and g.m.pos==p and g.c.credits==0 and g.camera.position.is_finite(),"walking freezes the vehicle")
@@ -99,8 +106,12 @@ func run():
 	verify(g.goal==10 and g.path.size()>1,"GPS to chowk")
 	g.spawn(0,g.map.CHOWK)
 	g.action("use")
+	verify(ch.step=="street","exit at chowk")
+	ch.walk.p=g.map.LANDING
+	g.action("use")
 	verify(ch.step=="home","no early finale")
-	g.action("skip")
+	g.action("menu")
+	g.start()
 	g.c.ride=g.c.request("Family",1,4,600,"Wedding")
 	g.c.stage="trolley"
 	verify(g.c.settle(g.c.ride.id,true),"complete family trip")
@@ -111,10 +122,13 @@ func run():
 	verify(g.goal==10 and g.c.has_wedding(),"new demo route")
 	g.spawn(0,g.map.CHOWK)
 	g.action("use")
+	verify(ch.step=="street","exit at chowk")
+	ch.walk.p=g.map.LANDING
+	g.action("use")
 	verify(ch.step=="test","test unlock")
 	g.action("use")
 	verify(ch.step=="again" and g.c.demo_played and "ek aur" in ch.line,"first player asks again")
-	g.action("skip")
+	g.action("menu")
 	var saved=Game.Career.new()
 	var data=g.c.snapshot()
 	verify(saved.restore(JSON.parse_string(JSON.stringify(data))) and saved.intro_seen and saved.demo_played and saved.credits==balance,"persist story without rewards")

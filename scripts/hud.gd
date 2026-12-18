@@ -57,6 +57,11 @@ func pressed(key):
 func _input(ev):
 	if ev is InputEventMouseMotion:
 		hover=hit(ev.position)
+		if ev.device!=-1 and held.get(-2)=="":
+			pan_view(ev.relative)
+	elif ev is InputEventScreenDrag:
+		if held.get(ev.index)=="":
+			pan_view(ev.relative)
 	elif ev is InputEventMouseButton or ev is InputEventScreenTouch:
 		if ev is InputEventMouseButton and (ev.button_index!=MOUSE_BUTTON_LEFT or ev.device==-1):
 			return
@@ -68,6 +73,10 @@ func _input(ev):
 				g.action(act)
 		else:
 			held.erase(index)
+
+func pan_view(delta):
+	if g.page=="chapter" and not g.chapter.paused and g.chapter.step in ["stairs","street"]:
+		g.chapter.walk.look(delta/scale_ui)
 
 func dot(p,r,col):
 	draw_circle(p,r,col,true,-1,true)
@@ -260,7 +269,7 @@ func hud(c):
 		for k in range(2):
 			var idx=k*2
 			var near=g.services.present(g,idx)
-			var hint="Enter" if near else "%d m"%roundi(g.m.pos.distance_to(c.STOPS[idx]))
+			var hint=("Parked" if k==0 else "Enter") if near else "%d m"%roundi(g.m.pos.distance_to(c.STOPS[idx]))
 			var by=361+k*62
 			var shade=MINT if k==0 else AMBER
 			button(W-218,by,191,54,"","garage_nav" if k==0 else "shop_nav",4)
@@ -285,6 +294,8 @@ func hud(c):
 		panel(41,by+34,178,6,SLATE,3)
 		if health>0:
 			panel(41,by+34,1.78*health,6,tint,3)
+	if not g.practice and c.stage in ["idle","drive","pickup"]:
+		button(25,399 if touch else y-201,210,50,"Exit car    X","exit_car",4,18)
 	var act=g.context()
 	if act!="":
 		button(W/2-185,H-98,370,58,act+("" if touch else "   E"),"use",1,22)
@@ -450,7 +461,7 @@ func service_panel(c,page):
 			if g.m.damage[k]>0:
 				damage.append(["Front","Right","Rear","Left"][k])
 		txt(x,y+285,"No panel damage" if damage.is_empty() else "Damage    /    "+"  •  ".join(damage),17,MUTED)
-		button(x,y+308,w,46,"Ask Ustad to check the car","diagnose",0,18)
+		button(x,y+308,w,46,"Ask about the inspection","diagnose",0,18)
 		txt(x,y+397,"MY CARS",16,MINT,true)
 		txt(x,y+397,"Wallet   %d Cr"%c.credits,17,PAPER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
 		button(x,y+412,243,57,"Hatch  •  Active" if c.active==0 else "Drive hatch","hatch",2 if c.active==0 else 0,17)
@@ -506,7 +517,7 @@ func modal(c):
 		for i in range(list.size()):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else 0)
 	elif page=="help":
-		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","E    Interact when stopped     Esc    Pause","H    Home GPS      Space    Skip opening","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G   •   Garage GPS, repairs and car switch","At the marquee, leave room for both rear","doors and the trolley. Retry via Pause."]
+		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","At the marquee, leave room for both rear","doors and the trolley. Retry via Pause."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)

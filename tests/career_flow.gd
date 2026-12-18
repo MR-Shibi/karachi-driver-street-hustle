@@ -23,7 +23,7 @@ func run():
 	g.home=first
 	g.action("career")
 	check(not g.c.online and g.c.credits==0 and g.m.model==0,"new career")
-	g.action("use")
+	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
 	check(g.page=="garage","starter garage")
 	g.action("shop_nav")
 	check(g.goal==2,"dealership directions")
@@ -70,7 +70,7 @@ func run():
 	check(first.credits==old-1050 and first.owns_sedan,"one purchase")
 	g.action("garage_nav")
 	g.m.pos=g.c.STOPS[0]
-	g.action("use")
+	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
 	g.action("sedan")
 	check(g.m.model==1 and first.active==1 and first.offers()[2].kind=="Comfort","upgrade")
 	g.action("menu")
@@ -79,10 +79,10 @@ func run():
 	g.home=reload
 	g.action("career")
 	check(g.c.owns_sedan and g.m.model==1,"reload and drive")
-	g.action("use")
+	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
 	g.action("hatch")
 	check(g.m.model==0 and g.c.active==0,"switch")
-	g.action("use")
+	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
 	g.action("sedan")
 	g.action("phone")
 	g.action("online")

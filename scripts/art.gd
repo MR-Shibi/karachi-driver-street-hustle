@@ -207,7 +207,15 @@ func block(r):
 			var wall=["deb287","c38261","e4bd92","c99985","edd0a1","91b5a6"][rng.randi_range(0,5)]
 			var accent=[TEAL,"aa593c","266376","853d41","38536c"][rng.randi_range(0,4)]
 			var rot=Vector3(0,a,0)
-			piece(self,p-f*7+Vector3.UP*height/2,Vector3(10.93,height,8),wall,rot)
+			if p.distance_to(Vector3(-9,0,91.5))<.1:
+				# Leave the street-facing ground floor open for Gul Garage.
+				piece(self,p-f*7+Vector3.UP*5.58,Vector3(10.93,3.2,8),wall,rot)
+				continue
+			# The neighbouring storefront shares the back wall of the workshop.
+			if p.distance_to(Vector3(-19.5,0,81))<.1:
+				piece(self,p-f*5.2+Vector3.UP*height/2,Vector3(10.93,height,4.4),wall,rot)
+			else:
+				piece(self,p-f*7+Vector3.UP*height/2,Vector3(10.93,height,8),wall,rot)
 			piece(self,p-f*7+Vector3.UP*height,Vector3(11.1,0.3,8.6),WHITE,rot)
 			piece(self,p-f*2.94+Vector3.UP*1.5,Vector3(8.3,2.7,0.2),accent,rot)
 			for w in [-1,0,1]:

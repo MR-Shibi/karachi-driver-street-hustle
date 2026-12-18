@@ -1,0 +1,251 @@
+extends RefCounted
+## World X/Z in the district, local X/Z upstairs. View heading is independent of the body.
+const Flat=preload("res://scripts/apartment.gd")
+const FEET=Vector2(.46,.46)
+var p=Vector2.ZERO
+var yaw=0.
+var pitch=.17
+var face=PI
+var inside=false
+var moving=false
+var opening=false
+var target=Vector2.ZERO
+
+func place(at,heading,indoors):
+	p=at
+	yaw=heading
+	face=PI-heading
+	pitch=.17
+	inside=indoors
+	moving=false
+
+func room_clear(q,r):
+	if q.y>2.39-r or q.y< -12.71+r:
+		return false
+	if q.y> -2.1:
+		if absf(q.x)>2.05-r:
+			return false
+		for item in [Rect2(-1.77,-1.87,1.26,2.95),Rect2(.55,-2.11,.10,1.08),Rect2(-2.1,-1.,.29,2.22)]:
+			if item.grow(r).has_point(q):
+				return false
+	elif absf(q.x)>1.16-r or Rect2(.58,-4.88,.57,.58).grow(r).has_point(q) or (q.y> -3.84-r and q.x< -.98+r):
+		return false
+	if absf(q.y+2.1)<r+.081 and absf(q.x)>.59-r:
+		return false
+	if absf(q.y+6.68)<r+.06 and absf(q.x)>.6-r:
+		return false
+	return q.y> -6.95+r or (q.x>=-.651+r and q.x<=.91-r)
+
+func clear_at(g,q,eye=false):
+	if inside:
+		return room_clear(q,.08 if eye else .235)
+	var work=g.services.work
+	if work.in_bay(q):
+		if not work.clear_at(q,.10 if eye else .235):
+			return false
+	elif g.map.blocked(g.map.box(q,0,Vector2.ONE*.19 if eye else FEET),q):
+		return false
+	if eye:
+		return true
+	var box=g.map.box(q,0,FEET)
+	if g.map.overlap(box,g.m.footprint()) or (q.distance_squared_to(work.at)<.35 and q.distance_squared_to(work.at)<=p.distance_squared_to(work.at)):
+		return false
+	if g.guest.visible and q.distance_squared_to(Vector2(g.guest.position.x,g.guest.position.z))<.48:
+		return false
+	for other in g.traffic.physical_boxes(q,5.):
+		if g.map.overlap(box,other):
+			return false
+	return true
+
+func can_exit(g):
+	return g.page=="" and not g.practice and g.m.model==g.c.active and g.c.stage in ["idle","pickup","drive"] and absf(g.m.speed)<.05 and g.walking<=0 and g.crashes.player==null and g.crashes.active.is_empty()
+
+func leave(g):
+	if not can_exit(g):
+		g.notify("Stop safely and finish boarding before getting out.")
+		return
+	inside=false
+	var garage=g.services.present(g,0)
+	var across=Vector2.RIGHT.rotated(g.m.yaw)
+	var forward=Vector2.UP.rotated(g.m.yaw)
+	var edge=g.m.SIZE[g.m.model].x*.5
+	var side=-1 if garage and across.x>0 else 1
+	for sign_side in [side,-side]:
+		for off in [.24,-.65,.82]:
+			var door=g.m.pos+forward*off+across*sign_side*(edge+.54)
+			if not clear_at(g,door) or not clear_at(g,door-across*sign_side*.18):
+				continue
+			g.m.speed=0.
+			g.brake_light=false
+			g.world.pose(g.cars[g.m.model],g.m,false,false)
+			g.chapter.prepare(g)
+			g.chapter.actor.body.visible=true
+			g.chapter.step="street"
+			g.chapter.remaining=0.
+			g.page="chapter"
+			g.hud.held.clear()
+			opening=false
+			place(door,-PI*.5 if garage else g.m.yaw,false)
+			if garage:
+				g.services.work.arrive(g)
+			g.chapter.tick(g,0.)
+			return
+	g.notify("Both doors are blocked. Move a little and try again.")
+
+func by_door(g):
+	var local=(p-g.m.pos).rotated(-g.m.yaw)
+	var w=g.m.SIZE[g.m.model].x*.5
+	return absf(local.y)<=1.18 and absf(local.x)>=w and absf(local.x)<w+1.36
+
+func at_home(g):
+	return g.c.stage=="idle" and p.distance_to(g.map.LANDING)<1.26 and not g.services.work.holds_keys()
+
+func verb(g):
+	if inside:
+		return "Step outside" if p.y<=-11.86 else ""
+	var work=g.services.work
+	if work.nearby(g,p):
+		return work.verb()
+	if by_door(g) and not work.holds_keys():
+		return "Get in"
+	if at_home(g):
+		return "Go upstairs"
+	return ""
+
+func use(g):
+	var ch=g.chapter
+	var action=verb(g)
+	match action:
+		"Step outside":
+			# Avoid materialising in a car, parked across the gate.
+			for d in [0.,.69,-.69,1.35,-1.35,2.,-2.,3.,-3.]:
+				var pos=g.map.LANDING+Vector2(0,d)
+				inside=false
+				if clear_at(g,pos):
+					place(pos,0.,false)
+					ch.flat.room.visible=false
+					ch.step="street"
+					ch.speak(g,"chai")
+					g.hud.held.clear()
+					return
+				inside=true
+			ch.line="The lane is blocked. Try the gate again."
+			ch.remaining=2.
+		"Get in": ch.depart(g)
+		"Go upstairs": ch.begin(g,true)
+		"":
+			ch.line="Move closer to the gate." if inside else "Walk alongside the car or approach Ustad at the garage."
+			ch.remaining=2.
+		_: g.services.work.talk(g)
+
+func look(delta):
+	yaw=wrapf(yaw+delta.x*.005,-PI,PI)
+	pitch=clampf(pitch+delta.y*.003,-.34,.67)
+
+func advance(g,dir,dt):
+	var before=p
+	var displacement=dir.limit_length()*dt*((1.63 if p.y< -6.65 else 2.05) if inside else 2.55)
+	var count=maxi(1,ceili(displacement.length()/.072))
+	for i in count:
+		for offset in [Vector2(displacement.x/count,0),Vector2(0,displacement.y/count)]:
+			if offset!=Vector2.ZERO and clear_at(g,p+offset):
+				p+=offset
+	var distance=p.distance_to(before)
+	moving=distance>.00001
+	if moving:
+		face=lerp_angle(face,atan2(p.x-before.x,p.y-before.y),minf(1.,dt*15.))
+	return distance
+
+func tick(g,dt):
+	var ch=g.chapter
+	var hud=g.hud
+	var left=Input.is_key_pressed(KEY_A) or hud.pressed("left")
+	var right=Input.is_key_pressed(KEY_D) or hud.pressed("right")
+	var back=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or hud.pressed("brake")
+	yaw+=dt*2.2*(int(Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_LEFT)))
+	var dir=Vector2(int(right)-int(left),int(back)-int(g.gas())).rotated(yaw)
+	var distance=advance(g,dir,dt)
+	ch.progress=.58-p.y if inside else p.distance_to(g.m.pos)
+	if not inside and dt>0:
+		var reserve=[g.map.box(g.services.work.at,0,FEET)]
+		if g.guest.visible:
+			reserve.append(g.map.box(Vector2(g.guest.position.x,g.guest.position.z),0,Vector2.ONE*.84))
+		for i in ceili(dt/.025):
+			g.traffic.advance(dt/ceili(dt/.025),g.m,g.map.box(p,0,FEET),reserve)
+		g.services.work.tick(g,dt)
+	var base=ch.flat.room.position if inside else Vector3.ZERO
+	var height=Flat.floor_height(p.y) if inside else g.services.work.floor_at(p)
+	var at=base+Vector3(p.x,height,p.y)
+	ch.actor.body.position=at
+	ch.actor.body.rotation=Vector3(0,face,0)
+	ch.actor.animate("walk" if moving else "idle",distance*.54 if moving else dt,g.home.options.motion)
+	var forward=Vector2.UP.rotated(yaw)
+	var boom=1.85 if inside else 3.38
+	var reach=.0
+	while reach<boom and clear_at(g,p-forward*(reach+.135),true):
+		reach+=.135
+	var direction=Vector3(forward.x,0,forward.y)
+	var down=pitch+(.45 if inside and p.y< -6.5 and p.y> -11.66 and forward.y<-.35 else 0.)
+	var eye=at-direction*reach+Vector3.UP*(1.61+reach*.162)
+	if not inside and p.distance_squared_to(g.m.pos)<15.:
+		var lift=clampf((g.m.pos-p).dot(-forward),0.,1.)*smoothstep(4.,1.8,p.distance_to(g.m.pos))
+		eye.y+=1.48*lift
+		down+=.407*lift
+	if inside:
+		eye.y=base.y+Flat.floor_height(p.y-forward.y*reach)+1.67
+	ch.actor.body.visible=reach>.78
+	if not ch.actor.body.visible:
+		eye=at+Vector3.UP*1.61
+	ch.lens(g,eye,eye+direction-Vector3.UP*down,69 if inside else 64)
+
+func draw(ui):
+	var g=ui.g
+	var ch=g.chapter
+	var work=g.services.work
+	var w=ui.W
+	var h=ui.H
+	var command=verb(g)
+	var title="Shoaib   /   On foot"
+	var help="WASD   Walk     •     Drag to look     •     E   Interact"
+	target=g.m.pos
+	if inside:
+		title="Walk downstairs" if p.y> -6.65 else "Head to the gate"
+		help="Walk with WASD or the buttons below. Drag to look."
+	elif work.holds_keys() or (g.services.present(g,0) and not opening):
+		title=work.title()
+		help=work.hint(p)
+		target=work.at
+	elif work.in_bay(p):
+		title="Gul Garage    /    Park your car outside"
+		help="Return to your car. Use G for directions when off duty."
+	elif g.custom==10 and p.distance_to(g.map.LANDING)<30. and p.distance_to(g.map.LANDING)>1.25:
+		title="Walk to the small brown door"
+		target=g.map.LANDING
+	elif opening:
+		title="Your car is around the corner"
+	if command=="Get in" and not g.services.present(g,0):
+		title="Parked    /    "+g.m.TITLES[g.m.model]
+	ui.panel(25,22,563,86,ui.CARD,16)
+	ui.txt(46,58,title,23,ui.PAPER,true,528)
+	ui.txt(46,88,help,17,ui.MUTED,false,527)
+	if not inside and target.distance_to(p)>.01:
+		var delta=(target-p).rotated(-yaw)
+		var center=Vector2(64,148)
+		ui.panel(26,119,171,58,ui.CARD,18)
+		var n=delta.normalized()
+		ui.draw_colored_polygon(PackedVector2Array([center+n*17,center+n.rotated(2.43)*14,center-n*5,center+n.rotated(-2.43)*14]),ui.MINT)
+		ui.txt(94,155,"%d m"%ceili(delta.length()),20,ui.PAPER,true)
+	if opening:
+		ui.button(w-326,24,186,50,"Skip to car    Space","skip",4,16)
+	ui.button(w-130,24,102,50,"Pause","pause",4,17)
+	if ch.remaining>0:
+		var width=clampf(ui.font.get_string_size(ch.line,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+54,300.,w-100)
+		ui.panel((w-width)/2,h-226,width,48,ui.OIL,18)
+		ui.txt((w-width)/2,h-195,ch.line,19,ui.PAPER,false,width,HORIZONTAL_ALIGNMENT_CENTER)
+	for b in [[0,-1,"W","gas"],[-1,0,"A","left"],[0,0,"S","brake"],[1,0,"D","right"]]:
+		ui.button(109+b[0]*82,h-99+b[1]*79,76,72,b[2],b[3],4,23)
+	if command != "":
+		ui.button(w-326,h-109,298,73,command+"     E","use",1,21)
+	elif not g.touch():
+		ui.panel(w-316,h-82,290,49,ui.CARD,15)
+		ui.txt(w-295,h-51,"Drag or use ← → to look around",16,ui.PAPER,true)

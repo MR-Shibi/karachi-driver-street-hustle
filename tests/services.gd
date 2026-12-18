@@ -40,13 +40,17 @@ func run():
 		g.m.damage.fill(0)
 		g.m.damage[j]=31
 		g.action("garage_nav")
+		check(g.page=="","no remote menu")
+		check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
 		check(g.page=="garage" and s.line==Voice.LINES[["bonnet","boss","bumper","boss"][j]][0],"diagnosis")
 		g.action("diagnose")
 		g.action("repair")
 		check(g.m.condition_percent()==100 and c.credits==cash and s.line==Voice.LINES.fixed[0],"free physical repair")
 		g.action("close")
+		g.action("menu")
+		g.spawn(0,c.STOPS[0])
 	g.m.damage[0]=8
-	g.action("use")
+	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
 	check(s.line==Voice.LINES.plug[0],"plug line")
 	g.action("shop_nav")
 	check(g.goal==2 and not g.path.is_empty() and g.page=="","showroom route")
@@ -79,10 +83,11 @@ func run():
 	g.action("sedan")
 	check(c.active==0,"no remote switch")
 	g.spawn(0,c.STOPS[0])
-	g.action("use")
+	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
 	g.action("sedan")
 	check(c.active==1 and g.m.model==1 and c.panels[0][0]==8,"switch after travelling")
-	c.select(0)
+	c.online=true
+	check(c.select(0),"online passenger selected")
 	c.accept()
 	g.refresh()
 	var prior=g.goal
