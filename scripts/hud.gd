@@ -163,7 +163,7 @@ func menu():
 	button(239,top+608,176,46,"Settings","settings",4)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.4.0",16,PAPER,true)
+	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.5.0",16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)

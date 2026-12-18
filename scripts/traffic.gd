@@ -10,6 +10,7 @@ var near_agents=[]
 const Fall=preload("res://scripts/bike_fall.gd")
 var landed=false
 var bike_contacts=[]
+var remarks=[]
 var car_contacts=[]
 var street
 const Bikes=preload("res://scripts/bikes.gd")
@@ -58,26 +59,28 @@ func _init(art,layout=null):
 			agents.append({"node":Bikes.rig(world,id),"curve":circuit,"s":s,"home":s,
 				"bike":true,"rick":false,"size":Vector2(.80,1.94),"next":8+lane*3+(j+1)%3,
 				"v":0.,"cruise":[14.6,12.8,15.6,15.4,13.2,14.1][id]})
+	# Fill the gaps in the two circuits, preserving the leader chain.
+	for i in [0,1,2,3,4,6]:
+		var original=agents[i]
+		var a=original.duplicate()
+		a.node=build_vehicle(5 if i%2==0 else 7)
+		a.rick=false
+		a.mass=1230.
+		a.size=Vector2(1.82,4.22)
+		a.damage=[0,0,0,0]
+		a.finish=a.node.get_meta("finish")
+		a.home=fposmod(a.home+a.curve.get_baked_length()*.125,a.curve.get_baked_length())
+		original.next=agents.size()
+		agents.append(a)
 	reset()
 
 func build_vehicle(index):
 	var auto=world.part(world)
 	var rick=index%2==0
-	var paint=["18a481","ba4c37","f89a20","9abdd0"][index]
+	var paint=["18a481","ba4c37","f89a20","9abdd0","cf6948","eceddf","b64b24","465275"][index]
 	var length=2.54 if rick else 4.18
 	var w=1.37 if rick else 1.73
-	var skin=world.traffic_skin(auto,Vector2(w,length),paint)
-	world.piece(auto,Vector3(0,1.15,0.12),Vector3(w-0.14,0.79,length-0.88),"30414a")
-	world.piece(auto,Vector3(0,1.57,0.12),Vector3(w-0.06,0.12,length-0.79),"f8c264" if rick else paint)
-	for side in [-1,1]:
-		world.piece(auto,Vector3(side*w/2,1.14,0.18),Vector3(0.08,0.81,0.09),paint)
-		for end in [-1,1]:
-			world.piece(auto,Vector3(side*(w/2-0.195),0.64,end*length/2),Vector3(0.27,0.134,0.04),"ffe497" if end==-1 else "ba3728")
-			if rick and end==-1 and side<0:
-				continue
-			world.piece(auto,Vector3(side*(w/2-0.04) if end>0 or not rick else 0,0.32,end*(length/2-0.46)),Vector3(0.63,0.22,0.63),"162635",Vector3(0,0,PI/2),world.tube)
-	if rick:
-		world.piece(auto,Vector3(0,1.19,0.97),Vector3(w,0.83,0.08),"e7b356")
+	var skin=preload("res://scripts/fleet.gd").fit(auto,Vector2(w,length),paint,rick)
 	auto.set_meta("finish",world.traffic_finish(auto,skin,Vector2(w,length)))
 	return auto
 
@@ -98,6 +101,11 @@ func reset(m=null):
 		if agent.bike:
 			Fall.reset_pose(agent)
 		agent.hit=false
+		agent.trailing=false
+		agent.pause_line=0.
+		agent.slow=0.
+		agent.evade_time=0.
+		agent.escape=0.
 		agent.rest=0.
 		agent.caution=0.
 		agent.merge=null
@@ -148,8 +156,16 @@ func set_pass(a,m,player):
 	# Try a short, low-speed path around a parked car. Either side may be obstructed.
 	var gap=m.pos-a.p
 	var along=gap.dot(a.forward)
-	if absf(m.speed)>.45 or along<=.3 or along>8. or absf(gap.cross(a.forward))>3.95:
+	if absf(m.speed)>.45 or along<=.3 or along>(8. if a.bike else 11.) or absf(gap.cross(a.forward))>3.95:
 		return
+	# Before committing to a slow pass, let cross traffic clear the junction.
+	if not a.bike:
+		for other in agents:
+			if not other.bike:
+				continue
+			var delta=a.p-other.p
+			if absf(delta.cross(other.forward))<11. and delta.dot(other.forward)>-3. and delta.dot(other.forward)<21.:
+				return
 	var normal=a.forward.orthogonal()
 	var offset=gap.dot(normal)
 	var half_width=0.
@@ -157,6 +173,11 @@ func set_pass(a,m,player):
 		half_width=maxf(half_width,absf((corner-m.pos).dot(normal)))
 	var margin=half_width+a.size.x*.5+.56
 	var preferred=1 if offset<.15 else -1
+	# In the middle of a crossroad prefer the road centre over the kerb.
+	# That leaves space for the oncoming cycle lane behind a stopped driver.
+	if not a.bike and absf(offset)<.15:
+		var centre=Vector2(roundf(a.p.x/72.),roundf(a.p.y/72.))*72.
+		preferred=1 if (centre-a.p).dot(normal)>0 else -1
 	for dir in [preferred,-preferred]:
 		var amount=offset+margin*dir
 		if absf(amount)>4.25:
@@ -319,9 +340,63 @@ func add_near(a,m):
 		bodies.append(a.box)
 		labels.append("Motorcycle" if a.bike else ("Rickshaw" if a.rick else "Car"))
 
+func anticipate(a,m,dt,guest,reserved):
+	var gap=m.pos-a.p
+	var speed=Vector2.UP.rotated(m.yaw)*m.speed
+	var along=gap.dot(a.forward)
+	var lateral=absf(gap.cross(a.forward))
+	a.pause_line=maxf(0.,a.pause_line-dt)
+	a.evade_time=maxf(0.,a.evade_time-dt)
+	if gap.length_squared()>32.*32. or m.speed<1.:
+		a.trailing=false
+		return
+	# An overtake has a trailing phase, a shared direction and a completed pass.
+	var lead=(m.SIZE[m.model].y+a.size.y)*.5
+	if speed.normalized().dot(a.forward)>.78 and speed.dot(a.forward)>a.v+.3 and lateral<5.8:
+		if along< -lead:
+			a.trailing=true
+		elif a.trailing and along>lead:
+			if a.pause_line<=0.:
+				remarks.append([a.node,"pass"])
+				a.pause_line=7.
+			a.trailing=false
+	else:
+		a.trailing=false
+	if not a.bike or a.evade_time>0 or a.remaining>0. or a.v<1.5:
+		return
+	var relative=speed-a.forward*a.v
+	var t=-gap.dot(relative)/maxf(.01,relative.length_squared())
+	if t<.34 or t>1.65:
+		return
+	var near=gap+relative*t
+	if near.length()>1.75:
+		return
+	# Test a lateral escape on the actual curved road, including the recovery margin.
+	var side=a.forward.orthogonal()
+	var first=-1. if near.dot(side)>0 else 1.
+	for direction in [first,-first]:
+		var aim=direction*2.24
+		var free=true
+		for j in range(1,6):
+			var when=t*j/5.
+			var point=a.curve.sample_baked(fposmod(a.s+a.v*when,a.curve.get_baked_length()))
+			point+=side*move_toward(a.shift,aim,2.85*when)
+			var box=District.box(point,a.forward.angle()+PI/2,Vector2(1.06,2.1))
+			if not fall_clear(a,point,box,District.box(m.pos+speed*when,m.yaw,m.SIZE[m.model]),guest,reserved):
+				free=false
+				break
+		if free:
+			a.evade_time=t+.57
+			a.escape=aim
+			return
+	# No shoulder available. Brake if the conflict is in front of the rider.
+	if along>0:
+		a.slow=.54
+
 func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	# Existing circuit vehicles have priority at crossing points. Bikes brake later.
 	landed=false
+	remarks.clear()
 	bike_contacts.clear()
 	car_contacts.clear()
 	bodies.clear()
@@ -344,6 +419,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 				rejoin(a,dt,player,guest,reserved)
 			add_near(a,m)
 			continue
+		anticipate(a,m,dt,guest,reserved)
 		var next=agents[a.next]
 		var length=a.curve.get_baked_length()
 		var ahead=fposmod(next.s-a.s,length)
@@ -354,7 +430,8 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 			set_pass(a,m,player)
 			a.waiting=0.
 		if a.remaining<=0 and gap.length_squared()<324 and range_to_car>=0 and absf(gap.cross(a.forward))<width:
-			ahead=minf(ahead,range_to_car)
+			var stand_off=3.7 if not a.bike and absf(m.speed)<.45 else 0.
+			ahead=minf(ahead,range_to_car-stand_off)
 		var desired=clampf((ahead-(4. if a.bike else 6.))*(1.5 if a.bike else .9),0,a.cruise)
 		if not a.bike:
 			desired*=1.-.003*minf(100.,a.damage.max())
@@ -369,14 +446,23 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 				var other=agents[j]
 				var delta=other.p-a.p
 				var distance=delta.dot(a.forward)
+				if not other.bike and other.remaining>0. and absf(other.forward.dot(a.forward))<.5:
+					if distance>0. and distance<21. and absf(delta.cross(a.forward))<8. and delta.dot(other.forward)<3.:
+						desired=minf(desired,maxf(0.,(distance-9.)*1.3))
 				if delta.length_squared()>225 or distance<=0:
 					continue
 				if absf(delta.cross(a.forward))<(1.44 if not other.bike else .93):
 					if i>j or other.forward.dot(a.forward)>.5:
 						desired=minf(desired,maxf(0.,(distance-3.8)*1.4))
 		var target=a.detour if a.remaining>0 else 0.
+		if a.slow>0:
+			desired=0.
+			a.slow-=dt
+		var evading=a.evade_time>0.
+		if evading:
+			target=a.escape
 		var prev_shift=a.shift
-		a.shift=move_toward(a.shift,target,dt*1.37)
+		a.shift=move_toward(a.shift,target,dt*(2.85 if evading else 1.37))
 		if a.remaining>0:
 			desired=minf(desired,1.3 if absf(a.shift-target)>.12 else 4.8)
 		a.v=move_toward(a.v,desired,dt*((8.4 if a.bike else 4.9) if desired<a.v else (4.4 if a.bike else 1.8)))
@@ -400,7 +486,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 			if touches_car and a.bike:
 				var axis=District.contact_axis(player,a.box)
 				var relative=Vector2.UP.rotated(m.yaw)*m.speed-a.forward*a.v
-				if topple(a,axis,relative,m.MASS[m.model]):
+				if topple(a,axis,relative,m.mass()):
 					bike_contacts.append({"axis":axis,"relative":relative,"node":a.node})
 			a.shift=prev_shift
 			a.s=start
@@ -408,6 +494,14 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 			place(a)
 		elif a.remaining>0:
 			a.remaining=maxf(0.,a.remaining-a.v*dt)
+		if a.bike:
+			if not stop and evading and absf(a.shift)>.96 and a.pause_line<=0.:
+				remarks.append([a.node,"swerve"])
+				a.pause_line=4.
+			if a.fall==null:
+				var lean=clampf((prev_shift-a.shift)*3.5,-.19,.19)
+				for child in a.node.get_children():
+					child.rotation.z=lerpf(child.rotation.z,lean,minf(1.,dt*9))
 		a.waiting=a.waiting+dt if a.v<.25 else 0.
 		add_near(a,m)
 	for person in street.people:

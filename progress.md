@@ -259,3 +259,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 - 19 Dec 02:55 PKT · Added local synthetic voice notes, road lines and an answerable call between rides. Deliver milk without spending credits or changing bookings. Rendered the room, phone, call and order. Passed 22 story checks including interruption, legacy loads and practice isolation. All 56 sounds passed service checks. Chapter, walking, career and economy checks passed.
 
 - 19 Dec 03:00 PKT · Three hatch passengers or four sedan passengers queue, board in order and change vehicle mass, acceleration, braking and impact response. Family, career, chapter, encounters, walking, damage and 100 wedding cycles passed.
+
+- 19 Dec 03:07 PKT · 0.5.0 candidate. Twenty moving vehicles and 84 residents. Refined hatch pillars, curved traffic bodies, clothed passengers, rider geometry, brake and swerve prediction, and rider and passing lines. Fixed a crossing deadlock by leaving space before passing a stopped car. The 180 s simulation finished with 1.93 s maximum wait, no overlaps. The 300 s district stress run and targeted render retests passed.

@@ -20,14 +20,16 @@ func _init(world):
 					add(world,spot,unit,-side*across,false)
 					if road==0 or (side>0 and axis==1):
 						add(world,spot+unit*18,unit,-side*across,true)
+					if road!=0 and side<0:
+						add(world,spot-unit*18,unit,-side*across,false,1.7)
 	# Keep foot traffic on the shoulders, clear of the utility poles and parked cars.
 	for route in [[Vector2(-12,-2.89),Vector2.LEFT,Vector2.DOWN,6.0],
 			[Vector2(2.79,-10.5),Vector2.UP,Vector2.LEFT,5.5],
 			[Vector2(13,2.92),Vector2.RIGHT,Vector2.UP,7.0],
 			[Vector2(-2.88,11.5),Vector2.DOWN,Vector2.RIGHT,6.5]]:
-		add(world,District.CHOWK+route[0],route[1],route[2],false,route[3])
+		add(world,District.CHOWK+route[0],route[1],route[2],false,route[3],true)
 
-func add(world,spot,unit,facing,waiting,span=14.5):
+func add(world,spot,unit,facing,waiting,span=14.5,alley=false):
 	var id=people.size()
 	var node=world.human(palettes[(id*3+id/4)%palettes.size()])
 	var limbs=world.joints(node)
@@ -35,6 +37,7 @@ func add(world,spot,unit,facing,waiting,span=14.5):
 		"step":float((id*29)%24)-12,"dir":1 if id%3==1 else -1,"pause":0.,
 		"pace":1.0+(id%5)*.095,"stride":0.,"limbs":limbs}
 	person.span=span
+	person.alley=alley
 	person.responding=false
 	people.append(person)
 	if waiting or span<14.5:
@@ -88,7 +91,7 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 			var face=person.axis*person.dir if walking else person.face
 			var target=-face.angle()+PI/2
 			person.node.rotation.y=lerp_angle(person.node.rotation.y,target,minf(1,dt*9))
-			person.node.position=Vector3(person.p.x,.01,person.p.y)
+			person.node.position=Vector3(person.p.x,.01+(.024*absf(sin(person.stride)) if walking else 0.),person.p.y)
 			var swing=sin(person.stride)*.44 if walking else 0.
 			for k in range(4):
 				person.limbs[k].rotation.x=swing*(1 if k==0 or k==3 else -1)

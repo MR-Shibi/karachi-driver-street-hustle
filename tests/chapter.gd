@@ -24,7 +24,8 @@ func run():
 	for person in g.traffic.street.people:
 		if person.span>=14.5:
 			continue
-		alleys+=1
+		if person.alley:
+			alleys+=1
 		for offset in 81:
 			var point=person.anchor+person.axis*person.span*(offset/40.-1.)
 			var box=g.map.box(point,0,Vector2.ONE*.84)

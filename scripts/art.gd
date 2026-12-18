@@ -342,11 +342,7 @@ func district(map):
 		var n=part(self,Vector3(pos.x,0,pos.y))
 		n.rotation.y=-PI/2.
 		var size=Vector2(2.04,4.7)
-		var panel=traffic_skin(n,size,shade)
-		piece(n,Vector3(0,1.13,0),Vector3(1.83,.69,2.86),GLASS)
-		piece(n,Vector3(0,1.48,0),Vector3(1.87,.08,2.8),shade)
-		for side in [-1,1]:
-			piece(n,Vector3(0,.33,side*1.5),Vector3(.66,2.08,.66),INK,Vector3(0,0,PI/2),tube)
+		var panel=preload("res://scripts/fleet.gd").fit(n,size,shade,false,false)
 		map.lot.append({"node":n,"p":pos,"home_pos":pos,"size":size,"forward":Vector2.RIGHT,
 			"box":map.box(pos,PI*.5,size),"stationary":true,"bike":false,"rick":false,
 			"v":0.,"mass":1280.,"damage":[0,0,0,0],"finish":traffic_finish(n,panel,size),"hit":false})
@@ -411,28 +407,54 @@ func human(col):
 		clothes.tunic=Tailor.loft([[.49,.486,-.172,.179],[.527,.49,-.175,.18],[.74,.425,-.134,.147],[.91,.393,-.138,.161],[1.18,.422,-.153,.159],[1.262,.487,-.132,.15],[1.331,.412,-.109,.115],[1.375,.176,-.086,.069]],.83,14)
 		clothes.sleeve=Tailor.loft([[-.567,.119,-.067,.066],[-.54,.128,-.068,.068],[-.304,.154,-.088,.077],[-.059,.163,-.091,.1],[.017,.163,-.083,.086],[.063,.075,-.035,.039]],.9,10)
 		clothes.trouser=Tailor.loft([[-.48,.115,-.06,.076],[-.40,.164,-.069,.086],[-.33,.198,-.11,.094],[-.07,.201,-.124,.127],[.045,.157,-.096,.093]],.9,10)
-		clothes.face=Tailor.loft([[1.359,.104,.01,.126],[1.398,.218,-.035,.159],[1.485,.295,-.114,.179],[1.572,.316,-.145,.166],[1.666,.284,-.137,.143],[1.717,.149,-.084,.08]],.93,14)
+		clothes.face=Tailor.loft([[1.374,.089,.023,.131],[1.404,.163,-.039,.157],[1.45,.217,-.091,.162],[1.502,.244,-.106,.167],[1.544,.251,-.12,.149],[1.605,.253,-.124,.151],[1.681,.212,-.089,.117],[1.702,.124,-.067,.079]],.875,20,true,true,true)
+		clothes.hair=Tailor.loft([[1.518,.21,-.13,-.049],[1.563,.266,-.139,.065],[1.608,.268,-.136,.163],[1.661,.276,-.139,.156],[1.702,.23,-.101,.137],[1.738,.14,-.055,.081],[1.747,.036,.004,.036]],.91,18,true,true,true)
 	var body=part(self)
 	var limbs=[]
 	var complexion=["ad6843","be7752","955538","bc8157"][col.hex_to_int()%4]
 	piece(body,Vector3.ZERO,Vector3.ONE,col,Vector3.ZERO,clothes.tunic)
 	piece(body,Vector3(0,1.35,0),Vector3(.16,.166,.159),complexion,Vector3.ZERO,tube)
 	piece(body,Vector3.ZERO,Vector3.ONE,complexion,Vector3.ZERO,clothes.face)
-	piece(body,Vector3(0,1.655,-.028),Vector3(.353,.205,.364),"2a2025",Vector3(-.21,0,.12),ball)
-	piece(body,Vector3(0,1.495,.167),Vector3(.056,.089,.051),complexion,Vector3.ZERO,ball)
+	var style=col.hex_to_int()%5
+	var scarf=col in ["9e4064","ab4974","784a87","a14c76","d2bd8c"]
+	var trim=["ddbd96","b7d9d7","ecbd7a","a8b8ce","f4dcca"][style]
+	var hair=["261d18","282021","4f413b","241c1c","20191b"][style]
+	var detail=Tailor.new(body,29.)
+	var casual=style in [1,3] and not scarf
+	var lower="273444" if casual else ("ded1bc" if style!=0 else col)
+	piece(body,Vector3.ZERO,Vector3.ONE,trim if scarf else hair,Vector3(.02,0,0),clothes.hair)
+	if scarf:
+		piece(body,Vector3(0,1.491,-.079),Vector3(.353,.571,.318),trim,Vector3(-.142,0,0),ball)
+		piece(body,Vector3(0,1.289,.046),Vector3(.518,.185,.335),trim,Vector3(.28,0,0),ball)
+		piece(body,Vector3(.135,1.022,.138),Vector3(.127,.638,.057),trim,Vector3(.02,0,.069),detail.rounded)
+	elif style in [0,2,4]:
+		detail.put(Vector3(0,1.41,.118),Vector3(.173,.102,.128),hair,detail.egg)
+		for side in [-1,1]:
+			detail.line(Vector3(.116*side,1.506,.042),Vector3(.068*side,1.407,.14),.037,hair)
+			detail.put(Vector3(side*.032,1.46,.161),Vector3(.076,.026,.024),hair,detail.egg,Vector3(0,0,-.23*side))
+	detail.put(Vector3(0,1.507,.164),Vector3(.042,.077,.048),complexion,detail.egg)
+	detail.put(Vector3(0,1.443,.173),Vector3(.079,.014,.015),"6a342c",detail.egg)
+	for j in 3:
+		detail.put(Vector3(0,1.237-j*.071,.157),Vector3.ONE*.016,trim,detail.egg)
 	for s in [-1,1]:
 		var leg=part(body,Vector3(s*.115,.55,0))
 		var arm=part(body,Vector3(s*.241,1.256,0))
 		limbs.append(leg)
 		limbs.append(arm)
-		piece(leg,Vector3.ZERO,Vector3.ONE,"dfd3b7",Vector3.ZERO,clothes.trouser)
+		piece(leg,Vector3.ZERO,Vector3.ONE,lower,Vector3.ZERO,clothes.trouser)
 		piece(leg,Vector3(0,-.485,.047),Vector3(.173,.149,.303),INK,Vector3.ZERO,ball)
 		piece(arm,Vector3.ZERO,Vector3.ONE,col,Vector3(0,0,s*.118),clothes.sleeve)
 		piece(arm,Vector3(s*.065,-.603,0),Vector3(.105,.163,.123),complexion,Vector3.ZERO,ball)
-		piece(body,Vector3(s*.062,1.54,.159),Vector3(.046,.028,.023),INK,Vector3.ZERO,ball)
-		piece(body,Vector3(s*.157,1.51,.009),Vector3(.043,.093,.062),complexion,Vector3.ZERO,ball)
-		piece(body,Vector3(s*.05,1.31,.127),Vector3(.131,.026,.039),WHITE,Vector3(0,0,s*.69),ball)
-	piece(body,Vector3(0,1.166,.155),Vector3(.022,.24,.027),BRASS,Vector3.ZERO,tube)
+		detail.put(Vector3(s*.05,1.539,.143),Vector3(.046,.019,.018),"d8c6a9",detail.egg)
+		detail.put(Vector3(s*.049,1.539,.15),Vector3(.019,.019,.013),"27191a",detail.egg)
+		detail.put(Vector3(s*.05,1.562,.141),Vector3(.069,.013,.022),hair,detail.egg,Vector3(0,.24*s,-.056*s))
+		detail.put(Vector3(s*.123,1.502,.017),Vector3(.034,.081,.046),complexion,detail.egg)
+		if scarf:
+			detail.put(Vector3(s*.134,1.515,.039),Vector3(.059,.293,.17),trim,detail.egg,Vector3(-.27,0,0))
+		else:
+			detail.put(Vector3(s*.057,1.312,.111),Vector3(.145,.036,.053),lower if casual else trim,detail.egg,Vector3(0,0,s*.71))
+		piece(arm,Vector3(s*.058,-.532,0),Vector3(.116,.032,.129),trim,Vector3(0,0,s*.118),tube)
+	detail.flush()
 	body.set_meta("joints",limbs)
 	return body
 
@@ -500,6 +522,7 @@ func car(i):
 	var lamps=[]
 	var doors=[]
 	var headlights=[]
+	var soft=Tailor.new(roof).rounded
 	var panel=coachwork(roof,[
 		[0.23,w-0.16,-l/2+0.08,l/2-0.08,0.18],
 		[0.35,w-0.02,-l/2,l/2,0.14],
@@ -529,7 +552,7 @@ func car(i):
 		for s in [-1,1]:
 			var A=Vector3(s*(w/2-0.09),0.92,z+side*(0.31 if side<0 else 0.127))
 			var B=Vector3(s*(w/2-0.158),tall,z-side*0.09)
-			var rod=piece(roof,(A+B)/2,Vector3(0.09,0.09,A.distance_to(B)),paint)
+			var rod=piece(roof,(A+B)/2,Vector3(0.09,0.09,A.distance_to(B)+.052),paint,Vector3.ZERO,soft)
 			rod.look_at_from_position((A+B)/2,B,Vector3.FORWARD)
 			var pivot=part(root,Vector3(s*(w/2-0.055),0.335,side*Motor.BASE[i]/2))
 			var tire=part(pivot)
@@ -537,23 +560,23 @@ func car(i):
 			for r in [0.66,0.421,0.31,0.14]:
 				var tint=INK if r>0.5 or r==0.31 else "b1b5b5"
 				piece(tire,Vector3(s*(0.66-r)*0.055,0,0),Vector3(r,0.224,r),tint,Vector3(0,0,PI/2),tube)
-			for n in range(3):
-				piece(tire,Vector3(0.139*s,0,0),Vector3(0.018,0.053,0.36),"b1b5b5",Vector3(n*PI/3,0,0))
-			var lamp=piece(roof,Vector3(s*(w/2-0.298),0.69,side*(l/2-0.032)),Vector3(0.421,0.182,0.072),"ffe497" if side<0 else "bb2736")
+			for n in range(5):
+				piece(tire,Vector3(0.139*s,0,0),Vector3(0.018,0.033,0.36),"b1b5b5",Vector3(n*PI/5,0,0))
+			var lamp=piece(roof,Vector3(s*(w/2-0.298),0.69,side*(l/2-0.032)),Vector3(0.455,0.158,0.083),"e6e5d6" if side<0 else "bb2736",Vector3(0,side*s*.112,0),soft)
 			if side>0:
 				lamps.append(lamp)
 			else:
 				headlights.append(lamp)
-			piece(roof,Vector3(s*(w/2-0.158),0.707,side*(l/2-0.021)),Vector3(0.094,0.139,0.047),BRASS)
+			piece(roof,Vector3(s*(w/2-0.158),0.707,side*(l/2-0.021)),Vector3(0.07,0.119,0.072),BRASS,Vector3.ZERO,soft)
 		piece(roof,Vector3(0,0.55,side*(l/2-0.054)),Vector3(0.51,0.15,0.081),"ffd57c")
 		label3(roof,["KA • 802","KHI • 49","ST • 521"][i],Vector3(0,0.554,side*(l/2+0.006)),0 if side>0 else PI,0.088,INK)
 		piece(roof,Vector3(side*(w/2-0.078),0.96,(front+rear)*0.5),Vector3(0.049,0.036,rear-front+0.28),INK)
 		piece(roof,Vector3(side*(w/2-0.10),1.21,front+0.93),Vector3(0.051,0.55,0.105),INK,Vector3(0,0,0.175*side))
-		piece(roof,Vector3(side*(w/2+0.045),1.07,front+0.018),Vector3(0.24,0.155,0.15),paint)
-		piece(roof,Vector3(side*(w/2+0.047),1.076,front+0.094),Vector3(0.207,0.12,0.019),"8bb5c4")
+		piece(roof,Vector3(side*(w/2+0.045),1.07,front+0.018),Vector3(0.24,0.155,0.15),paint,Vector3.ZERO,soft)
+		piece(roof,Vector3(side*(w/2+0.047),1.076,front+0.094),Vector3(0.202,0.115,0.019),"8bb5c4",Vector3.ZERO,ball)
 		piece(roof,Vector3(side*w/2,0.439,0),Vector3(0.03,0.07,l*0.51),INK)
 		for j in [0.72,1.5]:
-			piece(roof,Vector3(side*w/2,0.79,front+j),Vector3(0.044,0.052,0.19),INK)
+			piece(roof,Vector3(side*w/2,0.79,front+j),Vector3(0.044,0.052,0.19),INK,Vector3.ZERO,soft)
 		if i==2:
 			piece(roof,Vector3(side*(w/2-0.06),1.54,0.72),Vector3(0.12,1.39,3.46),paint)
 			piece(roof,Vector3(side*(w/2+0.01),1.32,0.72),Vector3(0.026,0.36,3.46),TEAL)

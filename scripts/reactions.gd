@@ -21,6 +21,24 @@ var fixed_limbs=[]
 var elapsed=0.
 var visitor=null
 var incident=0
+var road_delay=0.
+var pass_count=0
+var rider_count=0
+
+func road(g,node,kind):
+	if kind=="crash":
+		if road_delay>1.9 and speaker==node and phrase.begins_with("rider"):
+			return
+		say(g,node,"rider"+str(rider_count%3+1),true)
+		rider_count+=1
+		road_delay=3.
+	elif road_delay<=0 and ttl<=0 and not g.sound.voice.playing:
+		if kind=="pass":
+			say(g,node,"pass"+str(pass_count%4+1),true)
+			pass_count+=1
+		else:
+			say(g,node,"swerve",true)
+		road_delay=2.65
 
 func reset(people):
 	for p in witnesses:
@@ -38,6 +56,7 @@ func reset(people):
 	speaker=null
 	visitor=null
 	ttl=0.
+	road_delay=0.
 	cooldown=0.
 	for p in people:
 		p.responding=false
@@ -138,6 +157,7 @@ func safe(g,p,at,guest,reserved):
 
 func update(g,dt,guest,reserved):
 	ttl=maxf(0.,ttl-dt)
+	road_delay=maxf(0.,road_delay-dt)
 	cooldown=maxf(0.,cooldown-dt)
 	elapsed+=dt
 	if fixed_guest!=null:

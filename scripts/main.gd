@@ -129,7 +129,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.4.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.5.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -669,6 +669,8 @@ func _physics_process(dt):
 	reactions.update(self,dt,person_box,reserved if walking>0 else party.extra)
 	safety.update(self,dt,person_box,reserved if walking>0 else party.extra)
 	var extra=traffic.advance(dt,m,person_box,reserved if walking>0 else party.extra)
+	for remark in traffic.remarks:
+		reactions.road(self,remark[0],remark[1])
 	if c.stage=="van":
 		extra.append(parked)
 	if guest.visible and walking<=0:
@@ -703,7 +705,7 @@ func _physics_process(dt):
 			c.save()
 		bike_view=4.3
 		bump_flash=.45
-		reactions.notice(self,"Motorcycle",contact.relative.length())
+		reactions.road(self,contact.node,"crash")
 		notify("Motorcycle down   •   Give the rider space.")
 		if home.options.sound:
 			sound.thud.play()
@@ -736,6 +738,8 @@ func _physics_process(dt):
 			mass=1280.
 		if impact_text in ["Guest","Pedestrian","Passenger"]:
 			safety.impact(self,impact_text,m.rejected,velocity,person_box,reserved if walking>0 else party.extra)
+		elif agent!=null and agent.bike:
+			reactions.road(self,agent.node,"crash")
 		elif impact_text!="Person down":
 			reactions.notice(self,impact_text,velocity.length())
 		var panel=m.dent(m.normal,velocity,mass)

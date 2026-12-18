@@ -1,5 +1,5 @@
 extends RefCounted
-## Temporary motorcycle rigs. Opposite circuits share the centre street and split at both ends.
+## Articulated motorcycle rigs. Opposite circuits share the centre street and split at both ends.
 static func make_path(side):
 	var line=Curve2D.new()
 	# The centre passes have irregular offsets, abrupt merges and a brief wrong-side cut.
@@ -46,10 +46,25 @@ static func rig(world,id):
 	n=world.part(rig_root)
 	n.name="Rider"
 	var shirt=["396483","b2603f","387965","6c5677","9d6337","42668c"][id]
-	world.piece(n,Vector3(0,1.09,.09),Vector3(.46,.68,.36),shirt,Vector3(-.19,0,0))
+	var k=preload("res://scripts/forms.gd").new(n,65.)
+	k.put(Vector3(0,1.096,.09),Vector3(.485,.693,.362),shirt,k.egg,Vector3(-.235,0,0))
+	k.put(Vector3(0,1.368,.018),Vector3(.178,.167,.199),"a86544",k.rod)
 	world.piece(n,Vector3(0,1.575,-.04),Vector3(.424,.46,.44),rubber,Vector3.ZERO,world.ball)
 	world.piece(n,Vector3(0,1.59,-.18),Vector3(.368,.19,.205),"586a73",Vector3.ZERO,world.ball)
 	for s in [-1,1]:
-		world.piece(n,Vector3(.238*s,1.16,-.236),Vector3(.121,.136,.663),shirt,Vector3(-.55,0,0))
-		world.piece(n,Vector3(.242*s,.54,.03),Vector3(.15,.52,.28),"243954",Vector3(-.12,0,0))
+		var elbow=Vector3(.302*s,1.066,-.136)
+		var hand=Vector3(.292*s,.978,-.491)
+		var knee=Vector3(.213*s,.623,-.208)
+		var shoe=Vector3(.208*s,.32,.052)
+		k.line(Vector3(.174*s,1.298,.043),elbow,.15,shirt)
+		k.put(elbow,Vector3.ONE*.149,shirt,k.egg)
+		k.line(elbow,hand,.109,shirt)
+		k.put(hand,Vector3(.129,.092,.129),"a56445",k.egg)
+		k.line(Vector3(.113*s,.857,.192),knee,.187,"263548")
+		k.put(knee,Vector3.ONE*.187,"263548",k.egg)
+		k.line(knee,shoe,.146,"263548")
+		k.put(shoe+Vector3(0,0,-.049),Vector3(.157,.138,.277),rubber,k.egg)
+		k.line(Vector3(.252*s,.973,-.524),Vector3(.328*s,1.212,-.583),.02,bright)
+		k.put(Vector3(.328*s,1.212,-.583),Vector3(.132,.099,.051),rubber,k.egg)
+	k.flush()
 	return rig_root

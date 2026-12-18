@@ -61,7 +61,7 @@ func build(w):
 	var skin=k.mesh_node(shell,surface.commit(),Vector3.ZERO,Vector3.ONE,paint)
 	pane(k,[Vector3(-.766,.97,-1.052),Vector3(.766,.97,-1.052),Vector3(.678,1.546,-.468),Vector3(-.678,1.546,-.468)],glass)
 	pane(k,[Vector3(-.724,.966,1.754),Vector3(.724,.966,1.754),Vector3(.644,1.541,1.574),Vector3(-.644,1.541,1.574)],glass)
-	k.mesh_node(shell,Forms.loft([[1.524,1.424,-.494,1.599],[1.553,1.456,-.506,1.618],[1.593,1.379,-.45,1.578],[1.618,1.185,-.336,1.489]],.31,40,true,true,true),Vector3.ZERO,Vector3.ONE,paint)
+	k.mesh_node(shell,Forms.loft([[1.516,1.454,-.515,1.613],[1.553,1.458,-.51,1.62],[1.593,1.379,-.45,1.578],[1.618,1.185,-.336,1.489]],.205,56,true,true,true),Vector3.ZERO,Vector3.ONE,paint)
 	k.put(Vector3(0,.217,-.32),Vector3(1.65,.123,1.145),paint,k.rounded)
 	k.put(Vector3(0,.967,-1.006),Vector3(1.53,.036,.258),DASH,k.rounded)
 	# Fade the contact shadow around the sills and tyres.
@@ -82,16 +82,16 @@ func build(w):
 	w.shadowless(shadow)
 	for s in [-1,1]:
 		var x=float(s)
-		var a=Vector3(.764*x,.975,-1.029)
-		var b=Vector3(.674*x,1.544,-.47)
-		var rear_top=Vector3(.671*x,1.533,1.556)
-		var rear_bottom=Vector3(.772*x,.951,1.719)
-		k.line(a,b,.092,paint)
-		k.line(Vector3(.796*x,.906,.268),Vector3(.698*x,1.555,.268),.107,RUBBER)
-		k.line(Vector3(.777*x,.96,1.48),Vector3(.683*x,1.555,1.37),.126,paint)
-		k.line(rear_bottom,rear_top,.146,paint)
+		var a=Vector3(.749*x,.975,-1.016)
+		var b=Vector3(.654*x,1.544,-.45)
+		var rear_top=Vector3(.655*x,1.533,1.556)
+		# Low, radiused pillars meet the roof skin without exposed tube ends.
+		strut(k,a-Vector3.UP*.015,b+Vector3.UP*.008,.095,.084,paint)
+		strut(k,Vector3(.795*x,.969,.268),Vector3(.696*x,1.538,.268),.057,.107,RUBBER)
+		# The rear quarter turns continuously from the side glass to the hatch.
+		var quarter=Forms.loft([[.948,.132,1.425,1.739,.709*x],[.995,.14,1.423,1.732,.704*x],[1.509,.134,1.335,1.592,.627*x],[1.558,.126,1.332,1.579,.621*x]],.376,28,true,true,true)
+		k.mesh_node(shell,quarter,Vector3.ZERO,Vector3.ONE,paint)
 		pane(k,[Vector3(.798*x,.96,.242),Vector3(.763*x,.96,1.51),Vector3(.688*x,1.548,1.393),Vector3(.693*x,1.548,.242)],glass)
-		pane(k,[Vector3(.764*x,.96,1.47),rear_bottom,rear_top,Vector3(.684*x,1.549,1.362)],paint)
 		k.line(Vector3(.803*x,.979,.234),Vector3(.774*x,.979,1.506),.034,RUBBER)
 		k.line(b,rear_top,.038,RUBBER)
 		k.line(Vector3(.816*x,.782,-1.25),Vector3(.825*x,.783,-1.305),.034,"d19847")
@@ -166,6 +166,13 @@ func build(w):
 	var finish=preload("res://scripts/bodywork.gd").new(w,shell,skin,Motor.SIZE[0],heads)
 	return {"beam":beam,"node":root,"finish":finish,"shell":shell,"wheels":tires,"tail":brakes,"doors":[],"hinges":hinges,
 		"gauge":cockpit[0],"steering":cockpit[1],"eye":Vector3(.366,1.33,.145)}
+
+func strut(kit,a,b,width,depth,finish):
+	var delta=b-a
+	var up=delta.normalized()
+	var side=up.cross(Vector3.BACK).normalized()
+	var axes=Basis(side,up,side.cross(up))
+	kit.put((a+b)*.5,Vector3(width,delta.length()+.024,depth),finish,kit.rounded,axes.get_euler())
 
 func pane(kit,vertices,material):
 	var st=SurfaceTool.new()
