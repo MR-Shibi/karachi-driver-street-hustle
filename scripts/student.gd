@@ -40,24 +40,22 @@ func build(parent):
 		cloth.uv1_world_triplanar=false
 		cloth.roughness=.92
 	shadow=k.contact(body,Vector3(.68,1.,.42),.5)
-	k.mesh_node(spine,Kit.loft([[-.08,.372,-.123,.129],[-.038,.396,-.142,.134],[.01,.361,-.126,.127],[.06,.373,-.122,.137],[.14,.352,-.105,.127],[.28,.377,-.12,.131],[.39,.421,-.134,.139],[.47,.457,-.116,.118],[.505,.393,-.094,.099],[.554,.173,-.081,.078]]),Vector3.ZERO,Vector3.ONE,shirt)
-	k.put(Vector3(0,.554,0),Vector3(.148,.194,.142),SKIN,k.rod)
+	k.mesh_node(spine,Kit.loft([[-.08,.372,-.123,.129],[-.038,.39,-.142,.134],[-.012,.379,-.131,.123],[.013,.394,-.127,.137],[.035,.364,-.119,.128],[.06,.373,-.122,.134],[.14,.352,-.105,.127],[.28,.377,-.12,.131],[.39,.421,-.134,.139],[.47,.457,-.116,.118],[.505,.393,-.094,.099],[.554,.173,-.081,.078]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,shirt)
+	k.put(Vector3(0,.554,0),Vector3(.127,.221,.128),SKIN,k.rod)
 	var trim=k.texture(preload("res://assets/surfaces/plaster.png"),.11,"b39e83")
 	trim.uv1_world_triplanar=false
-	k.put(Vector3(0,.548,-.014),Vector3(.196,.074,.189),trim,k.rod)
-	k.put(Vector3(0,.428,.137),Vector3(.044,.152,.011),"36313c",k.rounded,Vector3(-.12,0,0))
+	k.put(Vector3(0,.546,-.012),Vector3(.173,.059,.164),trim,k.rod)
+	k.put(Vector3(0,.424,.132),Vector3(.031,.111,.008),"36313c",k.rounded,Vector3(-.12,0,0))
 	for s in [-1,1]:
 		# Pointed collar leaves, stitched along the outside edge.
-		var flap=Kit.loft([[.436,.006,.148,.152,.122*s],[.481,.085,.124,.142,.108*s],[.513,.122,.092,.127,.089*s],[.563,.06,.046,.079,.068*s]],.56,14)
+		var flap=Kit.loft([[.459,.006,.105,.119,.089*s],[.486,.065,.092,.113,.081*s],[.516,.094,.062,.096,.075*s],[.556,.062,.028,.063,.062*s]],.56,14)
 		k.mesh_node(spine,flap,Vector3.ZERO,Vector3.ONE,trim)
-		k.line(Vector3(s*.073,.564,.061),Vector3(s*.15,.513,.108),.007,EDGE)
-		k.line(Vector3(s*.15,.513,.108),Vector3(s*.123,.438,.15),.006,EDGE)
-		for n in 4:
-			k.put(Vector3(.093*s,.048+n*.028,.102),Vector3(.194,.011,.056),"38363e",k.egg,Vector3(0,s*.18,.14*s))
+		k.line(Vector3(s*.073,.556,.048),Vector3(s*.12,.513,.079),.007,EDGE)
+		k.line(Vector3(s*.12,.513,.079),Vector3(s*.089,.461,.115),.006,EDGE)
 	for j in 3:
-		k.put(Vector3(0,.393+j*.032,.151-j*.004),Vector3(.009,.009,.007),EDGE,k.egg)
+		k.put(Vector3(0,.385+j*.031,.141-j*.003),Vector3(.009,.009,.007),EDGE,k.egg)
 	k.flush()
-	neck=pivot(spine,Vector3(0,.685,.046))
+	neck=pivot(spine,Vector3(0,.701,.027))
 	face()
 	pack=pivot(spine,Vector3.ZERO)
 	k=Kit.new(pack)
@@ -79,8 +77,10 @@ func build(parent):
 		k.put(Vector3(.182*s,.123,-.196),Vector3(.065,.19,.149),"232738",k.rounded)
 		k.put(Vector3(.182*s,.212,-.196),Vector3(.071,.017,.154),"131724",k.rounded)
 		k.line(Vector3(.142*s,.5,-.154),Vector3(.153*s,.533,.048),.049,"222635")
-		k.line(Vector3(.153*s,.533,.048),Vector3(.155*s,.371,.119),.046,"242836")
-		k.line(Vector3(.155*s,.371,.119),Vector3(.201*s,.133,-.022),.04,"242836")
+		k.put(Vector3(.153*s,.533,.048),Vector3(.049,.049,.049),"222635",k.egg)
+		k.put(Vector3(.155*s,.371,.119),Vector3(.045,.045,.045),"242836",k.egg)
+		k.line(Vector3(.153*s,.533,.048),Vector3(.155*s,.371,.119),.044,"242836")
+		k.line(Vector3(.155*s,.371,.119),Vector3(.201*s,.133,-.022),.044,"242836")
 		limbs(s)
 	k.flush()
 	keyring=k.mesh_node(hands[1],k.rounded,Vector3(-.031,-.062,.021),Vector3(.044,.067,.03),"ffb44c")
@@ -100,11 +100,11 @@ func face():
 		for i in COLS+1:
 			var u=float(i)/COLS
 			var angle=asin((u-.5)*1.94)
-			var x=sin(angle)*(.091-.033*jaw)
-			var y=.116-.225*v
+			var x=sin(angle)*(.091-.03*jaw)
+			var y=.116-.227*v+.018*jaw*pow(sin(angle),2)
 			var z=.011+.102*cos(angle)-.014*pow(2.*v-1.,2)+.036*jaw*(1.-cos(angle))
-			z+=.032*exp(-pow(x/.017,2)-pow((v-.606)/.137,2))
-			z-=.009*exp(-pow((absf(x)-.035)/.021,2)-pow((v-.427)/.058,2))
+			z+=.024*exp(-pow(x/.018,2)-pow((v-.622)/.128,2))
+			z-=.005*exp(-pow((absf(x)-.035)/.021,2)-pow((v-.427)/.058,2))
 			z+=.008*exp(-pow((absf(x)-.048)/.025,2)-pow((v-.574)/.105,2))
 			z+=.006*exp(-pow(x/.033,2)-pow((v-.802)/.041,2))
 			st.set_uv(Vector2(u,v))
@@ -115,34 +115,36 @@ func face():
 					st.add_index(n)
 	st.generate_normals()
 	var skin=k.material("fff0df",.67,0.,.035)
+	skin.texture_repeat=false
+	skin.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	skin.albedo_texture=preload("res://assets/surfaces/visage.png")
 	k.mesh_node(neck,st.commit(),Vector3.ZERO,Vector3.ONE,skin)
 	k.put(Vector3(0,.022,-.014),Vector3(.186,.245,.161),SKIN,k.egg)
 	var hair=k.texture(preload("res://assets/surfaces/plaster.png"),.13,"211d21")
 	hair.uv1_world_triplanar=false
-	hair.roughness=.62
-	k.mesh_node(neck,Kit.loft([[-.048,.131,-.091,-.056],[-.006,.181,-.121,.008],[.053,.208,-.136,.065],[.105,.21,-.113,.094],[.143,.184,-.081,.103],[.166,.119,-.042,.085,-.01],[.172,.07,-.018,.051,-.018]],.94,30),Vector3.ZERO,Vector3.ONE,hair)
-	k.put(Vector3(0,.126,.031),Vector3(.205,.102,.158),HAIR,k.egg,Vector3(-.12,0,.113))
+	hair.roughness=.94
+	k.mesh_node(neck,Kit.loft([[-.048,.131,-.091,-.056],[-.006,.181,-.121,.008],[.053,.208,-.136,.065],[.105,.199,-.108,.079],[.143,.166,-.081,.089],[.166,.119,-.042,.085,-.01],[.172,.07,-.018,.051,-.018]],.94,30,true,true,true),Vector3.ZERO,Vector3.ONE,hair)
+	k.put(Vector3(-.007,.123,.023),Vector3(.202,.085,.147),HAIR,k.egg,Vector3(-.18,0,.113))
 	for s in [-1,1]:
 		k.put(Vector3(.093*s,.005,.003),Vector3(.038,.064,.026),SKIN,k.egg)
 		k.put(Vector3(.094*s,.006,.014),Vector3(.02,.037,.01),"864630",k.egg)
-		k.line(Vector3(.082*s,.079,.026),Vector3(.074*s,-.061,.026),.023,HAIR)
-		k.line(Vector3(.076*s,-.05,.034),Vector3(.046*s,-.109,.054),.028,HAIR)
-	k.mesh_node(neck,Kit.loft([[-.144,.054,.041,.082],[-.13,.109,.021,.105],[-.093,.138,-.006,.099],[-.061,.152,-.021,.074]],.96),Vector3.ZERO,Vector3.ONE,HAIR)
-	# Short swept locks, tapered at the brow and temples.
-	for i in 46:
-		var f=i/45.
-		var loc=Vector3(-.092+.167*f,.099+.026*sin(f*PI)+.012*f,.063+.023*sin(f*PI))
-		var hue=["1a171c","2b2529","241f23","352e2c"][i%4]
-		k.put(loc,Vector3(.029,.082,.038),hair,k.egg,Vector3(-.72,.25,-.95))
+		k.put(Vector3(.081*s,.025,.028),Vector3(.02,.111,.034),HAIR,k.egg,Vector3(.03,0,-s*.06))
+	# A short tapered beard follows the lower cheeks and returns under the chin.
+	k.mesh_node(neck,Kit.loft([[-.121,.051,.036,.08],[-.113,.087,.008,.097],[-.10,.117,-.009,.098],[-.081,.129,-.023,.089],[-.057,.147,-.024,.071],[-.023,.163,-.014,.047],[-.006,.166,.012,.041]],.92,32,true,true,true),Vector3.ZERO,Vector3.ONE,hair)
+	# Tapered locks follow the parting. Keep the forehead and hairline visible.
+	for i in 26:
+		var f=i/25.
+		var x=-.094+.179*f
+		var sweep=sin(f*PI)
+		var loc=Vector3(x,.114+.021*sweep+.008*sin(11*f),.042+.041*sweep+.004*sin(31*f))
+		var turn=-.71-.22*sweep+.23*sin(i*15.)
+		k.put(loc,Vector3(.033+.009*sweep,.057+.023*sweep,.026+.007*sweep),hair,k.egg,Vector3(-.41,.31,turn))
+		var curl=Vector3(.024,.021+.009*sweep,-.018)
 		for j in 5:
-			var strand=func(n):return loc+Vector3(-.03+.012*n,-.023+.011*n+.011*sin(n*PI/5.+f),.031-.006*n+.007*sin(n*PI/5.))
-			k.line(strand.call(j),strand.call(j+1),.0025,hue)
-	for i in 36:
-		var t=i/35.*2.-1.
-		var x=.056*t
-		var end=Vector3(x,-.137+.02*t*t+.005*sin(i*65.),.082+.013*(1.-t*t))
-		k.line(end+Vector3(t*.008,.039,.006),end,.006,["1f191d","281f20","2b2528"][i%3])
+			var strand=func(n):
+				var u=.2*n
+				return loc+curl*(2.*u-1.)+Vector3(.008*sin(PI*u),.004*sin(PI*u),.012*sin(PI*u))
+			k.line(strand.call(j),strand.call(j+1),.0012,["20191b","281f20","302625"][i%3])
 	k.flush()
 
 func limbs(s):
@@ -151,25 +153,25 @@ func limbs(s):
 	hips.append(hip)
 	knees.append(knee)
 	var k=Kit.new(hip)
-	k.mesh_node(hip,Kit.loft([[-.477,.113,-.054,.06],[-.411,.144,-.071,.087],[-.31,.148,-.089,.081],[-.12,.181,-.113,.111],[.019,.196,-.123,.105],[.093,.177,-.104,.088]]),Vector3.ZERO,Vector3.ONE,jeans)
-	k.mesh_node(knee,Kit.loft([[-.393,.126,-.077,.052],[-.366,.136,-.072,.071],[-.335,.115,-.058,.065],[-.152,.145,-.097,.075],[.007,.138,-.077,.082],[.044,.116,-.059,.064]]),Vector3.ZERO,Vector3.ONE,jeans)
+	k.mesh_node(hip,Kit.loft([[-.477,.113,-.054,.06],[-.411,.144,-.071,.087],[-.31,.148,-.089,.081],[-.12,.181,-.113,.111],[.019,.196,-.123,.105],[.093,.177,-.104,.088]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,jeans)
+	k.mesh_node(knee,Kit.loft([[-.393,.126,-.077,.052],[-.366,.136,-.072,.071],[-.335,.115,-.058,.065],[-.152,.145,-.097,.075],[.007,.138,-.077,.082],[.044,.116,-.059,.064]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,jeans)
 	var shoe=pivot(knee,Vector3(0,-.391,.047))
 	shoes.append(shoe)
 	k.mesh_node(shoe,k.rounded,Vector3(0,-.046,0),Vector3(.142,.044,.273),"c6bfb2")
 	k.mesh_node(shoe,k.egg,Vector3.ZERO,Vector3(.148,.124,.277),"20212b")
 	for i in 4:
 		k.mesh_node(shoe,k.rounded,Vector3(0,.059,.015+i*.014),Vector3(.081,.008,.009),"706f74")
-	var arm=pivot(spine,Vector3(s*.214,.443,0))
+	var arm=pivot(spine,Vector3(s*.206,.443,0))
 	var elbow=pivot(arm,Vector3(0,-.307,0))
 	shoulders.append(arm)
 	elbows.append(elbow)
-	k.mesh_node(arm,Kit.loft([[-.229,.135,-.071,.074],[-.179,.143,-.083,.085],[-.04,.166,-.086,.089],[.034,.139,-.071,.068],[.071,.066,-.031,.04]]),Vector3.ZERO,Vector3.ONE,shirt)
-	k.mesh_node(arm,k.rod,Vector3(0,-.218,0),Vector3(.149,.031,.166),EDGE)
-	k.mesh_node(arm,k.egg,Vector3(0,-.254,0),Vector3(.111,.217,.112),SKIN)
-	k.mesh_node(elbow,Kit.loft([[-.281,.068,-.031,.035],[-.217,.073,-.032,.038],[-.104,.101,-.048,.053],[-.046,.109,-.053,.054],[.01,.095,-.046,.047]]),Vector3.ZERO,Vector3.ONE,SKIN)
+	k.mesh_node(arm,Kit.loft([[-.225,.13,-.067,.067],[-.179,.143,-.083,.085],[-.04,.166,-.086,.089],[.034,.139,-.071,.068],[.071,.066,-.031,.04]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,shirt)
+	k.mesh_node(arm,k.rod,Vector3(0,-.225,0),Vector3(.138,.016,.148),EDGE)
+	k.mesh_node(arm,Kit.loft([[-.347,.052,-.026,.026],[-.317,.092,-.044,.046],[-.284,.102,-.052,.052],[-.235,.111,-.059,.061],[-.201,.109,-.053,.056]],.96,24,true,true,true),Vector3.ZERO,Vector3.ONE,SKIN)
+	k.mesh_node(elbow,Kit.loft([[-.281,.068,-.031,.035],[-.217,.073,-.032,.038],[-.104,.101,-.048,.053],[-.046,.106,-.052,.054],[.002,.098,-.048,.049],[.043,.062,-.03,.031]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,SKIN)
 	var hand=pivot(elbow,Vector3(0,-.269,0))
 	hands.append(hand)
-	k.mesh_node(hand,k.egg,Vector3(0,-.038,0),Vector3(.084,.107,.054),SKIN)
+	k.mesh_node(hand,k.egg,Vector3(0,-.038,0),Vector3(.078,.107,.061),SKIN)
 	for i in range(4):
 		k.mesh_node(hand,k.egg,Vector3((i-1.5)*.018,-.094,.006),Vector3(.018,.065-.008*absf(i-1.),.021),SKIN)
 	k.mesh_node(hand,k.egg,Vector3(-s*.043,-.044,.011),Vector3(.026,.065,.032),SKIN,Vector3(0,0,-s*.38))
@@ -197,7 +199,7 @@ func animate(mode,dt,motion=true):
 			knees[i].rotation=Vector3(.21,0,-s*2.39)
 		shoes[i].visible=not seated
 		shoes[i].rotation.x=-hips[i].rotation.x-knees[i].rotation.x+.26*maxf(0.,swing) if moving else 0.
-		shoulders[i].rotation=Vector3(-.71 if seated else (-.38 if drive else .33*swing),0,.071*s)
+		shoulders[i].rotation=Vector3(-.71 if seated else (-.38 if drive else .33*swing),0,.049*s)
 		elbows[i].rotation=Vector3(-1.29 if drive else (-.696 if seated else (-.31-.14*swing if moving else -.137)),0,-.37*s if seated or drive else 0.)
 		hands[i].rotation.x=-.23+sin(phase*6+i)*.073 if seated else 0.
 	if handover>0. and not seated and not drive:
