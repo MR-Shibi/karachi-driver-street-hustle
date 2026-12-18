@@ -1,5 +1,77 @@
 # Mind The Van • local preview test report
 
+18 December 2026, Karachi. **0.2.0 • [0e06ee1](https://github.com/MR-Shibi/mind-the-van/commit/0e06ee11249050eb49e1e8ff23fb90bb0be604dd)**. Provisional title. Local review only. [Build and test commands](DEPLOYMENT.md).
+
+## 0.2.0 packages
+
+|Package|Bytes|SHA-256|
+|---|---:|---|
+|Mind The Van Web.zip|10,338,686|260BE95587599EE6BAC3B335E3752A5A8F4EAB2954B3F3D8576351CF1C11C865|
+|Mind The Van Windows.zip|39,245,448|9F86EF07D9D0A33F84A90AB99FCD5563B1E83B85B58A1C6613CF832BE55330A7|
+
+The build began with a clean checkout. All 11 extracted Web files and all four extracted Windows files matched the export folders by SHA-256. Both have BUILD.txt and NOTICES.txt. Windows x64 ran 90 frames at 1280 × 720 on the RTX A2000 and exited 0, with the district constructed in 156 ms. This is a startup check. Local review footage was captured from the same gameplay code in Godot with controlled inputs at a fixed 24 frames per second. Chrome verified the 28-second silent VP9 WebM at 1280 × 720.
+
+## Exported Web playthroughs
+
+Playwright used isolated profiles, ordinary inputs and the local #qa read-only state log. The browser test serves the extracted archive over loopback. Intel UHD, ANGLE, WebGL 2, Eco. Sample time includes browser page navigation, compilation and first frames. Frame windows vary with concurrent tests and caching.
+
+|Browser and route|First frames|Observed result|
+|---|---:|---|
+|Chrome • boundary|9.217 s|North post stop Z −176.23 m, reversed to −171.13 m. Rear wall stop Z 151.09 m, drove out to 144.81 m. No creep under held power.|
+|Chrome • career|8.501 s|370 Cr negotiated to 420. Pickup near Z 35 and drop near −112. 467 Cr including bonus, one ride after extra input and reload. Wallet, GPS and cockpit checked.|
+|Chrome • family|8.574 s|Paid wedding. Drove both vehicles, door and trolley steps, 647 Cr after replay and return to career.|
+|Chrome • wedding|8.800 s|Practice, park, pass controls, unload. Career balance stayed at zero.|
+|Edge • controls|18.297 s|Sound signal peak 0.01996, settings, keyboard, garage, reverse, steering, brakes, overhead view, fullscreen and help.|
+|Edge • touch|26.447 s|800 × 450 emulation, touch menus, online request, counteroffer, pickup state and map.|
+
+Across 34 logged five-second windows the game reported 30.6–60.0 FPS. The highest reported window p95 was 78.61 ms. These are engine samples from these local runs. No application errors, failed requests or unexpected page errors were reported by the six scripts.
+
+The [north post](docs/boundary.png) and [south boundary](docs/south-wall.png) checks drive from the garage in free roam. The north test hits a post before the outer wall. The south test reverses into the wall. Neither uses a teleport. The same six routes passed on ebde528, but visual inspection found the elevated rear lens looked over the wall. That prompted the camera revision and repeat.
+
+## Roads, collision and recovery
+
+All 15 deterministic Godot suites returned 0 on the reviewed gameplay code. The first pass on ebde528 prompted a change to the rear camera fallback. We repeated all suites, including the expanded camera tests, on that revised code.
+
+|Suite|Observation|
+|---|---|
+|bounds|1,002 impacts across vehicle types, headings, direction, boundaries, fixtures, narrow and actor-sized obstacles. No penetration in the tested cases.|
+|impact|1,248 checks on repeat, including 24 new rear-view visibility assertions. Feedback, no held-pedal creep, one penalty, camera clearance and escape.|
+|encounters|5,484 checks. Six rickshaw cases, six car cases, 12 motorcycle cases, 12 walker or waiting-person cases and a waiting passenger. Tests recovery and passenger paths in 5° increments for hatch and sedan.|
+|mixed and traffic|180 simulated seconds, 59,197 checks with 14 vehicles and 64 roadside people. Fastest bike 56.16 km/h. Longest measured stop 1.23 s in the garage fixture. Separate 90 s test with 462 stopped-agent ticks and no reported faults.|
+|pavement|61 depressions, 574 crack traces and 183 fast wheel crossings. Slow-drive checks also passed.|
+|routes|100 ordered pairs of stops. Nine city legs measure 147, 232, 156, 275, 495, 352, 214, 175 and 325 m. Wedding 186 m. Comfort 220 m. Distances are GPS estimates.|
+|driving, scene and clearance|Steering, braking, reverse, wheel pivots, 1,000 geometric comparisons and 1,260 clearance assertions including door swing and trolley path.|
+|economy and career_flow|25,171 economy checks and 30 integrated career checks. Negotiation, acceptance, pickup, payment, duplicate protection, insufficient funds, purchase, ownership, disk reload, switching and Comfort offers. The integration test positions the car at stops. Browser purchase via driving remains untested.|
+|focus and loops|Ten explicit focus interruptions, input and storage cases. 100 scripted wedding cycles, 1,300 checks using injected arrival positions.|
+|district_stress|108,000 physics ticks at 60 Hz, 1,800 simulated seconds. Covered 15,339 m over 60 segments in the three vehicles. 324,061 checks, zero failures. 76 kerb contacts, 56 wall contacts, 10 car, 15 rickshaw, six motorcycle and six pedestrian contacts. 74 MiB reported static memory at each 300-second sample. Wall time 83.43 s on the latest run.|
+
+## Endurance
+
+The 1,800-second real-time session started with the new street scene before the parked-car passing, passenger and rear camera changes. It ran headless at a 60 FPS cap and carried the earlier version stamp. The shorter runs used the 0.2.0 release code with a deliberately simulated loss of focus at second 37 of each cycle, an explicit resume and a new accelerator press. All use scripted actions and injected poses to reach the trolley, with a result deadline at second 40. They do not simulate a human driver. Static memory is the engine monitor, sampled across different moments in the cycle.
+
+|Duration and mode|Checkpoints|Frames|Reported FPS|Window p95 ms|Static MiB|Nodes|
+|---|---:|---:|---:|---:|---:|---:|
+|1,800 s • headless earlier street scene|40/40|107,569|59.38–59.98|17.13–28.82|93|2588|
+|90 s • headless, two interruptions|2/2|5,392|59.89–59.91|16.97–17.32|93|2588|
+|135 s • rendered off screen at 1280 × 720 on RTX A2000, three interruptions|3/3|8,086|59.81–60|16.8–17.85|101|2588|
+
+The two headless rates measure simulation scheduling only. No missed deadlines on these runs. The earlier 0.1.0 windowed miss remains documented below. Repeating 30 minutes with graphics on the exact final revision is still outstanding.
+
+## New regression records
+
+|ID|Observed and reproduced|Fix and remaining limits|
+|---|---|---|
+|07 · P1|Reported end-wall pass-through. A normal straight approach did stop in the earlier physics check. Missing prop colliders, scenery protrusions and unusually long steps could breach visible boundaries. Holding gas after a stop produced eight creep failures.|Corner bounds, bounded steps, matched props, clipped camera, throttle latch, impact notification and recovery. Tested at the perimeter and in the browser. Exact original input sequence unknown.|
+|08 · P2|With the player at the garage, a vehicle waited about 153 s during a 180 s test.|Short checked detour. The same setup now waits at most 1.23 s. Arbitrary gridlock remains possible.|
+|09 · P2|One pickup overlapped after recovery. A passenger crossed the body in 32 frames when the car faced the opposite direction. A first fix rejected 13 diagonal approaches.|Recompute the waiting position. Choose a clear door and reserve the approach via either bumper if necessary. Shorter sweep segments removed the false rejections.|
+|10 · P2|Rear camera avoided the wall but looked above it at contact, obscuring where the vehicle stopped.|Angle downward near obstacles. Rechecked bumper and car visibility, reviewed the new frame in Chrome and drove out.|
+
+The vehicle and character geometry is temporary. Physics uses oriented footprints with stop-on-contact and approximate tyre movement. No damage deformation or pedestrian injury is simulated. Tests cover specific cases, with no claim of exhaustive coverage. Physical mobile UNTESTED. Touch was emulated in Edge. Human playtesting, public live verification and competition submission remain outstanding. The owner requested local review only.
+
+---
+
+## Historical report for 0.1.0
+
 18 December 2026, Karachi. **0.1.0 • cce4b4a**. First playable, still in development. All eight short Godot suites and five local browser scenarios passed. The half-hour test and two shorter windowed runs each missed one checkpoint. A full endurance pass remains outstanding.
 
 ## Reviewed packages

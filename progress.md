@@ -5,9 +5,9 @@ A browser-first Karachi cab career with a cooperative wedding delivery. Banao Ex
 
 ## 2. Current Status
 
-**First local playable • 0.1.0 • cce4b4a**. The name is provisional. The owner requested local review only. Source history is public. Hosting, recording uploads and dashboard edits are outside the present authorization.
+**Local review • 0.2.0 • 0e06ee1**. Mind The Van remains provisional. The playable build, footage and concept sheets are local. The owner requested a gameplay and stress pass before detailed modelling. Wait for explicit direction on both design sheets before beginning that phase. No public playable hosting, submission, video upload or large installation approved.
 
-At 00:26 PKT on 18 December, 69h 34m remained. Five of nine milestone baselines met (56% by count). This estimate tracks checkpoints, independent of hours worked. Phases 3–6 are open. Current task is release QA and packaging. No blocking local failure has been reproduced. The long-run exception, browser variability and unverified hardware remain open. Repeat the instrumented half-hour test in a controlled session next.
+At 12:41 PKT on 18 December, 57h 19m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
 
 ## 3. Approved Development Plan
 Estimates in active hours. Each phase depends on the preceding playable milestone. Preserve 12h flexible allowance and 4h final reserve. Protect career and wedding systems before optional polish.
@@ -25,6 +25,10 @@ Estimates in active hours. Each phase depends on the preceding playable mileston
 |6 Delivery|6|Reproducible web and desktop packages, evidence, release notes, live signed-out run after authorization|
 
 The first competition build requires all 2A, 2B and 2C features. Keep them when trading off detail or map size. A starter hatch with zero credits, voluntary free roam, a persistent upgrade and paid wedding are required together. No real transaction system.
+
+### 18 December street gameplay update
+
+Before detailed art, improve ride length, show worn roads, add tyre response, fast motorcycles and roadside people. Protect the existing economy and cooperative wedding. Verify end barriers from both directions, corner clearance, actual actor contact, pickup, recovery and stable mixed traffic. Keep temporary models while the owner reviews the proposed characters and cars.
 
 ## 4. Phase Completion Checklist
 
@@ -47,9 +51,11 @@ The first competition build requires all 2A, 2B and 2C features. Keep them when 
 |CAREER-01, PHONE-01, CAB-01/02/03/04, GPS-01|P0|Request, fare and navigation after WORLD|Pass. Stay offline, receive multiple offers, accept or counter, stop to board, receive one payout|economy.gd, web.cjs career|
 |ECO-01/02, SHOP-01, OWN-01, GAR-01/02, SAVE-01, CAB-05|P0|Persistent wallet and sedan after CAREER|Pass. Buy by third city ride, prevent double spending, reload both titles, switch and unlock Comfort|economy.gd, career_flow.gd|
 |WED-01/02|P0|Family request, parking and handoff after CAB and CAR|Pass baseline. Preserve real pose, check doors and trolley, retry and pay once|clearance.gd, loops.gd, web.cjs family|
-|ENV-01|P1|Characters and traffic after WORLD|In progress. Eight agents and guests, improve interactions and walking|traffic.gd and rendered views|
+|ENV-01|P1|Characters and traffic after WORLD|Street gameplay implemented. 14 vehicles, 64 people on the shoulders, waiting passenger, checked boarding paths. Temporary models remain|mixed.gd, encounters.gd and [render](docs/roads.png)|
+|ROAD-01|P1|Street conditions and longer trips after GPS|61 depressions and 574 crack traces. 147–495 m city routes. Tyre and stop-pair checks pass|pavement.gd and routes.gd|
+|WALL-01|P0|Stop and recover at end walls, corners, people and vehicles|1,002 crash trials and 1,248 camera and escape checks pass. Forward post and reverse wall stops in exported Chrome build|bounds.gd, impact.gd, web.cjs boundary|
 |UI-01|P1|Controls and feedback after WED|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
-|QA-01|P0|QA after playable integration|Open. Geometry, economy and repetitions pass. Need reliable 30 min run|[Test log](TEST_RESULTS.md)|
+|QA-01|P0|QA after playable integration|Street checks pass. Windowed endurance remains open|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|Local preview verified. Public deployment on hold by owner|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
@@ -108,52 +114,54 @@ Each linked change includes its technical diff. All times are PKT. Earlier statu
 
 - 18 Dec 00:26 PKT · Phases 3–6 REL-01 · Review package cce4b4a. Updated README, screenshots, test evidence, licensing links, architecture, deployment, limitations and demo plan. Verified local archives against build IDs. Keep the executable and Web ZIP local. Reproduce BUG-04 next.
 
+- 18 Dec 00:59 PKT · [f2c6d5d](https://github.com/MR-Shibi/mind-the-van/commit/f2c6d5d) · 1/5 BUG-07 · Owner reported crossing end walls. Reproduced missed poles, protruding scenery and long-step skips. Added bounded movement, perimeter and prop checks, impact sound and guidance, camera clipping and throttle latch. 1,002 crash trials and 1,224 camera and recovery checks pass. Previous eight creep failures fixed. Native wall screenshot shows one bump, zero speed. Ignored generated screenshot imports. Controlled 30 min headless diagnostic running on the pre-latch snapshot. Next extend rides and stress street traffic. Realism awaits owner review.
+
+- 18 Dec 01:01 PKT · [febffd2](https://github.com/MR-Shibi/mind-the-van/commit/febffd2) · 2A GPS · Extended city routes to 147–495 m, introductory trip 71 to 147 m. Preserve IDs and sedan affordability. Show trip distance before accepting and turning hints when driving. All 100 stop pairs passed GPS sampling in tests/routes.gd. Economy, career, focus and driving passed. Browser drive target updated. Next add broken pavement and road users.
+
+- 18 Dec 01:05 PKT · [a4f601a](https://github.com/MR-Shibi/mind-the-van/commit/a4f601a) · 1/3 Roads · pavement.gd shared seeded geometry and tyre samples. 61 hollows, 574 fracture traces, irregular kerb paint and repairs. Tyre travel, body roll, subtle speed loss and sound on hard crossings. Resolved local variable name conflict and improved surface contrast after overhead review. All 183 fast contacts and slow cases plus impact, focus and 100 loops passed. Next moving bikes and pedestrians, keeping existing provisional designs.
+
+- 18 Dec 12:15 PKT · [d0eab98](https://github.com/MR-Shibi/mind-the-van/commit/d0eab98) · 3/5 Street traffic · Six motorbikes and 64 kerbside characters. Added moving collision bodies and passing checks. BUG-08 garage queue held for 153 s. Mixed test rerun 180 s, 59,197 checks, no overlap, longest stop 1.23 s. Existing traffic, impact, loops, career and focus tests passed during integration. Earlier interrupted soak ended at 1,269 s. Controlled repeat underway on pre-avoidance scene. No detailed modelling before owner review.
+
+- 18 Dec 12:25 PKT · [ebde528](https://github.com/MR-Shibi/mind-the-van/commit/ebde528) · 2A/5 BUG-09 · Real actor checks caught a recovery overlap and a passenger crossing the car. Recompute the waiting position, test and reserve a clear path around either bumper, clarify keyboard and touch escape. Tightened diagonal sampling after 13 false door blocks. 5,484 encounter checks pass. A separate 108,000 tick stress drive covered 15,339 m without overlap or balance drift. Local 0.2.0 export and final regression set next.
+
+- 18 Dec 12:32 PKT · [0e06ee1](https://github.com/MR-Shibi/mind-the-van/commit/0e06ee1) · 1/5 BUG-10 · Chrome south-wall stop at 151.09 m showed empty scenery beyond the wall. Changed the blocked lens to a downward clearance view. 1,248 camera and impact assertions with 24 new visibility checks and 5,484 actor checks passed. All 15 Godot suites passed on ebde528 before the camera change. Documented the extended test set, roads and controls. Local release rebuild next.
+
+- 18 Dec 12:41 PKT · 5/6 QA and local delivery · Checked versioned ZIPs, extracted Windows startup and browser input on 0e06ee1. Verified 28 seconds of locally recorded gameplay. Passed 40/40 checkpoints on the earlier 30-minute headless scene and 3/3 on a 135-second rendered test of this revision. Detailed asset work awaits owner review.
+
 ## 7. Bug Tracker
 
-[Full reproduction notes and regressions](TEST_RESULTS.md). BUG-01 saved number conversion, BUG-02 omitted exports and BUG-05 initial trolley clearance fixed. BUG-03 variable launch time and BUG-04 missed trolley deadlines in windowed tests remain open at P2. No known open P0/P1 on the tested local paths.
+[Full reproduction notes and regressions](TEST_RESULTS.md). BUG-01 saved number conversion, BUG-02 omitted exports and BUG-05 initial trolley clearance fixed. BUG-03 variable launch time and BUG-04 missed trolley deadlines in windowed tests remain open at P2. BUG-07 end boundaries, BUG-08 parked queue, BUG-09 passenger recovery and approach, and BUG-10 reversing visibility have targeted fixes and regressions. No known open P0/P1 on the tested local paths.
 
 ## 8. Performance Measurements
 
-Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. [Measurements by revision, platform and preset](TEST_RESULTS.md). GPU choice and shader caches matter. The 30-minute figure belongs to an earlier native revision.
+Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. [Measurements by revision, platform and preset](TEST_RESULTS.md). GPU choice and shader caches matter. Headless endurance, accelerated game time and WebGL frame measurements are reported separately.
 
 ## 9. Testing Results
 
-Eight Godot suites passed, including 1,000 careers, 1,000 rectangle comparisons, 1,000 rotated clearance fixtures and 100 integrated wedding loops. Extracted browser tests cover career, family, practice, controls and touch emulation. Visual review used rendered frames. No human feedback has been claimed. Physical mobile UNTESTED. Live browser verification pending approval.
+All fifteen deterministic Godot suites passed during 0.2.0 development, including 1,000 careers, 1,000 rectangle comparisons, 1,000 rotated clearance fixtures and 100 integrated wedding loops. Extracted browser tests cover both end stops, career, family, practice, controls and touch emulation. Visual review used rendered frames. No human feedback has been claimed. Physical mobile UNTESTED. Live browser verification pending approval.
 
 ## 10. Asset Progress
 
-[Register and license sources](ASSET_LICENSES.md). Original generated models, cockpit, passengers, Urdu signs and synthesized sounds are in the project. Environment props use instance batches. Characters, vehicle details and sounds are provisional. More pedestrian animation and an interior pass remain. OFL and engine notices travel with the packages.
+[Register and license sources](ASSET_LICENSES.md). Original temporary vehicle models, cockpit, passengers, Urdu signs and synthesized sounds are in the project. Environment props use instance batches. Characters, vehicle details and sounds are provisional. More pedestrian animation and an interior pass remain. OFL and engine notices travel with the packages.
 
 ## 11. Technical Decisions
 
 - Standard GDScript and single-threaded WebGL 2 keep the host requirements small. The trade-off is limited CPU parallelism.
-- A fixed-step bicycle model supports precise parking on flat streets. Detailed tyre and suspension dynamics remain future work.
+- A fixed-step bicycle model supports precise parking with bounded corner motion. Wheels sample a shared road height field. Detailed tyre and suspension dynamics remain future work.
 - Persist receipts in two local snapshots for offline play and fallback after corruption. Each origin has its own storage. Mid-trip state resets on reload.
 - Use shared-device handoff for a second player. Practice has its own disposable wallet. See [architecture](ARCHITECTURE.md).
 
 ## 12. Deployment Information
 
-Version 0.1.0, commit cce4b4a6de0d7b53fca7f9f985bfe87d4120da39. Local build/cce4b4a holds both packages. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
+Version 0.2.0, commit 0e06ee11249050eb49e1e8ff23fb90bb0be604dd. Local build/0e06ee1 holds both packages. Previous 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
 
 ## 13. Known Limitations
 
-See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and wedding. Standalone clip is earlier local footage. Title choice stays with the owner.
+See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and wedding. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
 
 ## 14. Next Session Instructions
 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
-2. Reproduce BUG-04 first. Run the documented 1,800-second command with no simultaneous editor changes or synthetic window switches. Capture checkpoint, held inputs, focus, real time, physics ticks, memory and processor use. Investigate every missed result before signoff.
+2. Check the owner's decision on the vehicle and character sheets. Hold detailed modelling and any large tool installation until approved. Recheck BUG-04 in a focused window without simultaneous UI work. Compare against the 30-minute headless run.
 3. Improve Web cold launch and first-run clarity. Test a complete purchase by browser input, mobile landscape on hardware, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
-
-- 18 Dec 00:59 PKT · 1/5 BUG-07 · Owner reported crossing end walls. Reproduced missed poles, protruding scenery and long-step skips. Added bounded movement, perimeter and prop checks, impact sound and guidance, camera clipping and throttle latch. 1,002 crash trials and 1,224 camera and recovery checks pass. Previous eight creep failures fixed. Native wall screenshot shows one bump, zero speed. Ignored generated screenshot imports. Controlled 30 min headless diagnostic running on the pre-latch snapshot. Next extend rides and stress street traffic. Realism awaits owner review.
-
-- 18 Dec 01:01 PKT · 2A GPS · Extended city routes to 147–495 m, introductory trip 71 to 147 m. Preserve IDs and sedan affordability. Show trip distance before accepting and turning hints when driving. All 100 stop pairs passed GPS sampling in tests/routes.gd. Economy, career, focus and driving passed. Browser drive target updated. Next add broken pavement and road users.
-
-- 18 Dec 01:05 PKT · 1/3 Roads · pavement.gd shared seeded geometry and tyre samples. 61 hollows, 574 fracture traces, irregular kerb paint and repairs. Tyre travel, body roll, subtle speed loss and sound on hard crossings. Resolved local variable name conflict and improved surface contrast after overhead review. All 183 fast contacts and slow cases plus impact, focus and 100 loops passed. Next moving bikes and pedestrians, keeping existing provisional designs.
-
-- 18 Dec 12:15 PKT · 3/5 Street traffic · Six motorbikes and 64 kerbside characters. Added moving collision bodies and passing checks. BUG-08 garage queue held for 153 s. Mixed test rerun 180 s, 59,197 checks, no overlap, longest stop 1.23 s. Existing traffic, impact, loops, career and focus tests passed during integration. Earlier interrupted soak ended at 1,269 s. Controlled repeat underway on pre-avoidance scene. No detailed modelling before owner review.
-
-- 18 Dec 12:25 PKT · 2A/5 BUG-09 · Real actor checks caught a recovery overlap and a passenger crossing the car. Recompute the waiting position, test and reserve a clear path around either bumper, clarify keyboard and touch escape. Tightened diagonal sampling after 13 false door blocks. 5,484 encounter checks pass. A separate 108,000 tick stress drive covered 15,339 m without overlap or balance drift. Local 0.2.0 export and final regression set next.
-
-- 18 Dec 12:32 PKT · 1/5 BUG-10 · Chrome south-wall stop at 151.09 m showed empty scenery beyond the wall. Changed the blocked lens to a downward clearance view. 1,248 camera and impact assertions with 24 new visibility checks and 5,484 actor checks passed. All 15 Godot suites passed on ebde528 before the camera change. Documented the extended test set, roads and controls. Local release rebuild next.
