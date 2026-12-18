@@ -15,6 +15,7 @@ var fan
 var room
 var lamp
 var screen
+var van
 
 func build(parent):
 	room=Node3D.new()
@@ -47,6 +48,7 @@ func build(parent):
 	k.put(Vector3(0,2.598,-2.1),Vector3(1.3,.744,.15),WALL)
 	k.put(Vector3(.592,1.114,-1.572),Vector3(.074,2.228,1.011),WOOD)
 	bed()
+	prototype_screen()
 	passage()
 	k.flush()
 	k.lamp(Vector3(.55,2.27,.78),"ffbd84",4.28,.71,true)
@@ -106,6 +108,39 @@ func bed():
 	k.mesh_node(keys,k.rounded,Vector3.ZERO,Vector3(.05,.026,.068),BLACK)
 	k.mesh_node(keys,k.rod,Vector3(.057,0,0),Vector3(.023,.114,.023),"c6b286",Vector3(0,0,PI*.5))
 	k.place(Vector3.ZERO)
+
+func prototype_screen():
+	# The tiny parking layout is modelled on the laptop, including the two players' bays.
+	var panel=Node3D.new()
+	room.add_child(panel)
+	panel.transform=Transform3D(Basis(Vector3.RIGHT,.225)*Basis(Vector3.UP,PI),Vector3(-1.123,.778,.3615))
+	var pen=Forms.new(panel)
+	var paper=pen.material("ffdfa3",.7,0.,1.18)
+	var mint=pen.material("55cebf",.7,0.,1.)
+	var slate=pen.material("3f5268",.9,0.,.48)
+	var sign_text=Label3D.new()
+	panel.add_child(sign_text)
+	sign_text.position=Vector3(.079,.076,.003)
+	sign_text.text="PEHLA PLAYER"
+	sign_text.font_size=44
+	sign_text.pixel_size=.00051
+	sign_text.outline_size=0
+	sign_text.modulate=Color("ffdb90")
+	for n in 3:
+		pen.put(Vector3(.015+n*.066,-.009,.003),Vector3(.002,.112,.001),slate)
+	pen.put(Vector3(.081,.046,.003),Vector3(.134,.003,.001),slate)
+	pen.put(Vector3(.048,.006,.004),Vector3(.042,.064,.001),mint,pen.rounded)
+	pen.put(Vector3(.048,.025,.005),Vector3(.038,.013,.001),slate)
+	pen.put(Vector3(.048,-.011,.005),Vector3(.035,.008,.001),slate)
+	for i in 6:
+		pen.put(Vector3(.114,-.068+.021*i,.003),Vector3(.003,.01,.001),paper)
+	pen.flush()
+	van=Node3D.new()
+	panel.add_child(van)
+	van.position=Vector3(.114,-.054,.005)
+	pen.mesh_node(van,pen.rounded,Vector3.ZERO,Vector3(.044,.082,.001),paper)
+	pen.mesh_node(van,pen.rounded,Vector3(0,.023,.001),Vector3(.039,.012,.001),slate)
+	pen.mesh_node(van,pen.rounded,Vector3(0,-.031,.001),Vector3(.035,.007,.001),slate)
 
 func passage():
 	# Hallway opens to the stair flight. Walk and camera use the same floor profile.

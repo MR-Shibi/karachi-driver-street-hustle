@@ -149,7 +149,7 @@ func title():
 	c.online=false
 	practice=false
 	var hub=map.CHOWK
-	m.set_pose(0,hub+Vector2(-1.14,1.39),-.92)
+	m.set_pose(0,hub+Vector2(-1.14,1.39),-.555)
 	world.pose(cars[0],m,false)
 	for i in 3:
 		cars[i].node.visible=i==0

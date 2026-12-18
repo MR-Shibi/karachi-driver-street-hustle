@@ -120,6 +120,8 @@ func tick(g,dt):
 	var base=flat.room.position
 	var motion=g.home.options.motion
 	remaining-=dt
+	if flat.room.visible:
+		flat.van.position.y=move_toward(flat.van.position.y,.0,.035*dt) if step=="again" and motion else (0. if step=="again" else -.054)
 	if motion and flat.room.visible:
 		flat.fan.rotation.y+=11.*dt
 	if step not in ["stairs","street"]:
@@ -149,6 +151,8 @@ func tick(g,dt):
 		var aim=base+Vector3(0,Flat.floor_height(z-.87)+1.16,z-.87)
 		lens(g,eye,aim,68)
 	else:
+		# Keep the four neighbours moving while the car is parked.
+		g.traffic.street.advance(minf(.12,dt),g.m,PackedVector2Array())
 		# Follow the front of the house, then turn past the chowk to the driver's door.
 		var corner=g.map.CHOWK+Vector2(1.65,.61)
 		var target=g.map.START+Vector2(0,1.37)

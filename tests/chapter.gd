@@ -20,6 +20,20 @@ func run():
 	g.home.options.sound=false
 	g.home.options.quality=0
 	g.title()
+	var alleys=0
+	for person in g.traffic.street.people:
+		if person.span>=14.5:
+			continue
+		alleys+=1
+		for offset in 81:
+			var point=person.anchor+person.axis*person.span*(offset/40.-1.)
+			var box=g.map.box(point,0,Vector2.ONE*.84)
+			verify(not g.map.blocked(box,point) and g.map.parked_at(box,point)==null,"neighbour must clear walls, poles and parked cars")
+	verify(alleys==4,"one resident route on each lane")
+	g.action("set_night")
+	verify(not g.home.options.night and not g.world.night,"brighter light option")
+	g.action("set_night")
+	verify(g.home.options.night and g.world.night,"night option")
 	var ch=g.chapter
 	var enter=InputEventKey.new()
 	enter.pressed=true

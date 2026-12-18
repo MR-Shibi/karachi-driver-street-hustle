@@ -81,7 +81,19 @@ func build(w,d):
 			for i in 52:
 				var amt=.031+.092*absf(sin(56.6*i))
 				k.put(Vector3(s*(3.5+sin(i*35.47)*.3),.01,4.+i*.44),Vector3(amt,.52*amt,amt*1.3),"776959" if i%3 else "9d8c7c",k.egg)
-	k.lamp(Vector3(1.95,4.83,10.3),"d1dfff",8.4,2.85)
+		k.lamp(Vector3(1.95,4.83,10.3),"d1dfff",8.4,2.85)
+		# Vary the raised edge, roadside rubble and the torn wrappers along each lane.
+		for n in 39:
+			var sign_side=1. if n%2 else -1.
+			var t=5.1+20.85*fposmod(n*.693+face*.152,1.)
+			var side=sign_side*(2.9+.79*cos(n*8.21+face))
+			var pos=Vector3(side,.003,t)
+			var scale=.55+.45*absf(cos(n*.29))
+			if n%4==0:
+				k.put(pos,Vector3(.42,.012,.84)*scale,"685746",k.rod,Vector3(0,n*.47,0))
+				continue
+			k.put(pos,Vector3(.125,.008,.17)*scale,["a49c8c","666784","ded1b8","8f4134","a49879"][n%5],k.box,Vector3(.09,n*.61,.128))
+			k.put(pos+Vector3(.028,.012,.023),Vector3(.091,.011,.06)*scale,"b3a894",k.box,Vector3(.23,n*.61,-.14))
 	# Damp patches by the entrance, and a shallow threshold.
 	k.place(Vector3.ZERO)
 	k.lamp(Vector3(0,5.95,0),"ffe8ce",10.9,5.5)
@@ -198,6 +210,33 @@ func neighbour(width,peach,id,corner,solid):
 		for j in range(1,roundi(h/3.)):
 			for a in [-1,1]:
 				window(a*width*.238,1.56+2.98*j,.59,1.48,1.27,(j+id+a*2)%4==0)
+	# Drain pipe with two bends and wall straps, exterior wiring and rooftop tank.
+	var offset=width*.436
+	var start=Vector3(offset,.14,.143)
+	var ledge=Vector3(offset,2.57,.143)
+	var knee=Vector3(offset,2.94,.73)
+	k.line(start,ledge,.094,"9f9583")
+	k.line(ledge,knee,.097,SILL)
+	k.line(knee,Vector3(offset,h,.73),.1,"938a7e")
+	for y in [.42,2.22,h-.64]:
+		k.put(Vector3(offset,y,.16 if y<2.5 else .737),Vector3(.18,.048,.118),METAL)
+	wire(Vector3(-width*.5,2.917,.16),ledge,.114+.043*id)
+	if not peach:
+		for n in 16:
+			var x=(.0625*n-.46875)*width
+			if (corner and absf(x)>width*.414) or (x<0. and x>-.421*width):
+				continue
+			var stain=.197+.143*sin(26.5*n+id)
+			k.put(Vector3(x,.15+.5*stain,.006),Vector3(width*.061,stain,.009),["64594e","736861","695f55"][(n+id)%3])
+		if id%2==0:
+			var top=Vector3(0,h+.6,-1.12)
+			k.put(top,Vector3(1.34,1.23,1.34),"333440",k.rod)
+			for n in 4:
+				k.put(top+Vector3.UP*(n*.31-.44),Vector3(1.39,.032,1.39),METAL,k.rod)
+			k.put(top+Vector3.UP*.65,Vector3(.63,.163,.63),GRILL,k.rod)
+		else:
+			for j in 3:
+				k.put(Vector3(width*.382,.996+j*.164,.116),Vector3(.344,.109,.198),"625b58",k.rounded)
 	window(width*.198,1.58,.027,1.25,1.09,id%2==1)
 	for s in [-1,1]:
 		k.put(Vector3(s*width*.42,2.78,.19),Vector3(.18,.18,.9),SILL,k.box,Vector3(-.73,0,0))

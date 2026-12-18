@@ -96,12 +96,13 @@ server.listen(0,'127.0.0.1',async()=>{
    if(mobile)await click(224,491);else await key('Enter');
    await stage('room');await shot('room');await use();await stage('laptop');await shot('laptop');
    await use();await stage('stairs');
+   const heldTouch=mobile?await page.context().newCDPSession(page):null;
    const walk=async(distance)=>{
      if(mobile){
-       await page.mouse.move(1150*factor,641*factor);await page.mouse.down()
+       await heldTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:1150*factor,y:641*factor}]})
      }else await page.keyboard.down('w');
      await wait(()=>v[15]>=distance,'reached destination');
-     if(mobile)await page.mouse.up();else await page.keyboard.up('w');
+     if(mobile)await heldTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.keyboard.up('w');
    };
    await walk(12.56);await use();await stage('street');await shot('gate');
    await walk(18.24);await shot('hatch');await use();await state('','idle');
@@ -206,7 +207,7 @@ server.listen(0,'127.0.0.1',async()=>{
    }
  }else if(mode==='controls'){
    await click(315,632);await state('settings');await shot('settings');
-   await click(551,189);await click(551,344);
+   await click(551,189);await click(551,313);
    await wait(()=>v[12]===true,'touch enabled');
    await click(655,608);await state('menu');
    await key('q');await state('','idle');await shot('touch-enabled');
@@ -214,7 +215,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await page.waitForFunction(()=>document.fullscreenElement!==null,null,{timeout:5000});
    await page.evaluate(()=>document.exitFullscreen());
    await key('Escape');await state('pause');await click(500,305);await state('settings');
-   await click(550,189);await click(550,345);await click(655,608);await state('pause');
+   await click(550,189);await click(550,313);await click(655,608);await state('pause');
    await key('Escape');await state('','idle');
    await key('e');await state('garage');await shot('garage');
    await key('Escape');await state('','idle');

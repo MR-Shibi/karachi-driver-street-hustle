@@ -134,7 +134,7 @@ func _draw():
 func menu():
 	for i in range(350):
 		var a=i/350.
-		draw_rect(Rect2(i*2.2,0,2.21,H),Color(0.026,0.078,0.106,0.97*(1-pow(a,2.2))))
+		draw_rect(Rect2(i*2,0,2.04,H),Color(0.026,0.078,0.106,0.97*(1-pow(a,2.2))))
 	var top=H/2-360
 	panel(56,top+65,39,39,AMBER,12)
 	draw_polyline(PackedVector2Array([Vector2(65,top+95),Vector2(65,top+76),Vector2(75,top+86),Vector2(85,top+76),Vector2(85,top+95)]),OIL,4,true)
