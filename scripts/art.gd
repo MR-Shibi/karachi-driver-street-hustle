@@ -253,7 +253,9 @@ func district(map):
 		asphalt_node.material_override=asphalt
 	add_child(asphalt_node)
 	for r in map.blocks:
-		block(r)
+		if r.size.x==54:
+			block(r)
+	preload("res://scripts/chowk.gd").new().build(self,map)
 	for r in map.edges.slice(0,6):
 		var mid=r.get_center()
 		piece(self,Vector3(mid.x,1,mid.y),Vector3(r.size.x,2,r.size.y),"bd9275")

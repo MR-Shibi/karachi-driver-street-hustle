@@ -1,6 +1,10 @@
 extends RefCounted
 ## Metric X/Z plan shared by navigation, collisions and world art.
 const SPACE = 72.0
+const CHOWK = Vector2(-108,108)
+const START = CHOWK + Vector2(-9,2.05)
+const LANES = [Vector2.LEFT,Vector2.UP,Vector2.RIGHT,Vector2.DOWN]
+const LANDING = CHOWK + Vector2(3.16,7.4)
 const GATE = Vector2(0,-177)
 const COURT = Rect2(-19,-179,38,29)
 const SIDE = [-144,-72,0,72,144]
@@ -22,7 +26,16 @@ var distances = {}
 func _init():
 	for x in range(-2,2):
 		for z in range(-2,2):
-			blocks.append(Rect2(x*72+9,z*72+9,54,54))
+			var block=Rect2(x*72+9,z*72+9,54,54)
+			if block.get_center()==CHOWK:
+				for dx in [-27,4]:
+					for dz in [-27,4]:
+						blocks.append(Rect2(CHOWK+Vector2(dx,dz),Vector2(23,23)))
+			else:
+				blocks.append(block)
+	# The entrances to all four alleys stay open.
+	for p in [Vector2(-2.96,-11),Vector2(2.96,-18),Vector2(-17,2.96),Vector2(17,-2.96)]:
+		fixtures.append(Rect2(CHOWK+p-Vector2(.16,.16),Vector2(.32,.32)))
 	# Curbs and outer walls leave an opening to the wedding forecourt.
 	edges = [Rect2(-158,-191,139,38),Rect2(19,-191,139,38),Rect2(-19,-190,38,11),
 		Rect2(-160,-190,7,350),Rect2(153,-190,7,350),Rect2(-153,153,306,7)]
@@ -87,7 +100,44 @@ func next_instruction(path,yaw):
 		travel+=leg.length()
 	return "Follow the mint route"
 
+func local_lane(at):
+	var offset=(at-CHOWK).abs()
+	return maxf(offset.x,offset.y)<30. and minf(offset.x,offset.y)<=4.1
+
 func route(p, dest):
+	if local_lane(p) and local_lane(dest):
+		var u=(p-CHOWK).abs()
+		var v=(dest-CHOWK).abs()
+		return [p,dest] if (u.x>u.y)==(v.x>v.y) else [p,CHOWK,dest]
+	if local_lane(dest):
+		var back=route(dest,p)
+		back.reverse()
+		return back
+	if not local_lane(p):
+		return grid_route(p,dest)
+	# Project to the lane centre before the first turn. Check all four exits.
+	var delta=p-CHOWK
+	var axis=Vector2.RIGHT if absf(delta.x)>absf(delta.y) else Vector2.DOWN
+	var centre=CHOWK+axis*delta.dot(axis)
+	var best=INF
+	var chosen=[]
+	for direction in LANES:
+		var exit_point=CHOWK+direction*36.
+		var trail=[p]
+		if centre.distance_to(p)>.25:
+			trail.append(centre)
+		if direction.dot(delta)<0.01 and centre.distance_to(CHOWK)>.3:
+			trail.append(CHOWK)
+		trail.append_array(grid_route(exit_point,dest))
+		var length=0.
+		for j in range(1,trail.size()):
+			length+=trail[j].distance_to(trail[j-1])
+		if length<best:
+			best=length
+			chosen=trail
+	return chosen
+
+func grid_route(p, dest):
 	var costs = {}
 	var prev = {}
 	var open = near_nodes(p)

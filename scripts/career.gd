@@ -1,9 +1,9 @@
 extends RefCounted
 ## Pure ride state. Persist the ledger, derive both money and titles from receipts.
 const PRICE = 1050
-const NAMES = ["Gul garage", "Chai corner", "Clifton cars", "Garden flats", "Rose marquee", "Saddar bazaar", "Palm court", "Bakery", "Seaview café", "Station road"]
+const NAMES = ["Gul garage", "Chai corner", "Clifton cars", "Campus gate", "Rose marquee", "Saddar bazaar", "Palm court", "Bakery", "Seaview café", "Station road", "Home"]
 # Stable stop IDs preserve save and receipt compatibility with 0.1.0.
-const STOPS = [Vector2(-3,91),Vector2(-3,35),Vector2(36,69),Vector2(-3,-112),Vector2(-3,-151),Vector2(120,-3),Vector2(-141,38),Vector2(-112,-141),Vector2(141,-95),Vector2(-112,141)]
+const STOPS = [Vector2(-3,91),Vector2(-3,35),Vector2(36,69),Vector2(-3,-112),Vector2(-3,-151),Vector2(120,-3),Vector2(-141,38),Vector2(-112,-141),Vector2(141,-95),Vector2(-112,141),Vector2(-108,108)]
 const RIDERS = ["Maha","Hamza","Sana","Azhar","Ali","Rida","Bilal","Iqra"]
 const ROUTES = [[1,3],[3,5],[5,2],[2,8],[8,9],[9,7],[7,6],[6,0],[0,7]]
 

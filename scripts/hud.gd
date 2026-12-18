@@ -159,6 +159,11 @@ func mini_map(x,y,extent,zoom,focus,c):
 			draw_line(Vector2(shift.x,y+6),Vector2(shift.x,end.y),SLATE,zoom*13)
 		if shift.y>=y+7 and shift.y<y+extent-7:
 			draw_line(Vector2(x+6,shift.y),Vector2(end.x,shift.y),SLATE,zoom*13)
+	var hub=center+(g.map.CHOWK-focus)*zoom
+	for d in g.map.LANES:
+		var tip=hub+d*36*zoom
+		if bounds.has_point(hub) or bounds.has_point(tip):
+			draw_line(hub.clamp(bounds.position,end),tip.clamp(bounds.position,end),SLATE,7*zoom)
 	var last = center+(g.m.pos-focus)*zoom
 	for p in g.path:
 		var spot=(p-focus)*zoom+center
@@ -170,7 +175,7 @@ func mini_map(x,y,extent,zoom,focus,c):
 			var sel=g.goal==i
 			dot(point,9 if sel else 4,AMBER if sel else MUTED)
 			if extent>350:
-				var dx=[-96,-55,14,-87,-93,-55,8,4,-94,4][i]
+				var dx=[-96,-55,14,-87,-93,-55,8,4,-94,4,9][i]
 				txt(clampf(point.x+dx,x+2,end.x-104),point.y-10,c.NAMES[i],14,AMBER if sel else PAPER,true)
 	if g.goal>=0:
 		dot(last.clamp(bounds.position,end),8,AMBER)

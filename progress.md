@@ -214,3 +214,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
 
 - 18 Dec 19:58 PKT · 3A • Approved scope recorded and three original material textures imported. All three drivetrains passed the scene test.
+
+- 18 Dec 20:03 PKT · 3A • Replaced one block with the chowk, homes, lights, utilities, collidable vehicles and four exits. Campus retains stop 3, home adds stop 10. GPS 121 pairs plus four lane sweeps, scene and 1002 crash checks passed.

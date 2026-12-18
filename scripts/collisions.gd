@@ -27,10 +27,11 @@ func reset(g):
 func new_session(g):
 	for a in g.map.lot:
 		a.p=a.home_pos
-		a.forward=Vector2.RIGHT
-		a.box=District.box(a.p,PI*.5,a.size)
+		var angle=a.get("home_angle",PI*.5)
+		a.forward=Vector2.UP.rotated(angle)
+		a.box=District.box(a.p,angle,a.size)
 		a.node.position=Vector3(a.p.x,0,a.p.y)
-		a.node.rotation.y=-PI*.5
+		a.node.rotation.y=-angle
 	for a in g.map.lot+g.traffic.agents:
 		if not a.bike:
 			a.damage.fill(0)

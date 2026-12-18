@@ -1,0 +1,139 @@
+extends RefCounted
+## Procedural surfaces and colour batches in metres, local +Z facing the viewer.
+var group
+var frame=Transform3D.IDENTITY
+var batches={}
+var finishes={}
+var box=BoxMesh.new()
+var rod=CylinderMesh.new()
+var egg=SphereMesh.new()
+var rounded
+var limit=0.
+
+func _init(parent,reach=0.):
+	group=parent
+	limit=reach
+	rod.top_radius=.5
+	rod.bottom_radius=.5
+	rod.height=1.
+	rod.radial_segments=16
+	egg.radial_segments=16
+	egg.rings=8
+	rounded=loft([[-.50,.82,-.43,.43],[-.478,.951,-.478,.478],[-.42,1.,-.50,.50],[.42,1.,-.50,.50],[.478,.951,-.478,.478],[.5,.82,-.43,.43]],.29,24)
+
+func place(origin,angle=0.):
+	frame=Transform3D(Basis(Vector3.UP,angle),origin)
+
+func material(col,rough=.84,metal=0.,glow=0.):
+	var key=[col,rough,metal,glow]
+	if finishes.has(key):
+		return finishes[key]
+	var m=StandardMaterial3D.new()
+	m.albedo_color=Color(col)
+	m.roughness=rough
+	m.metallic=metal
+	if glow>0:
+		m.emission_enabled=true
+		m.emission=Color(col)
+		m.emission_energy_multiplier=glow
+	finishes[key]=m
+	return m
+
+func texture(tex,period,col="ffffff"):
+	var m=StandardMaterial3D.new()
+	m.albedo_texture=tex
+	m.albedo_color=Color(col)
+	m.uv1_triplanar=true
+	m.uv1_world_triplanar=true
+	m.uv1_scale=Vector3.ONE/period
+	m.roughness=.91
+	m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+func mesh_node(parent,mesh,p,dim,finish,rot=Vector3.ZERO):
+	var o=MeshInstance3D.new()
+	o.mesh=mesh
+	o.material_override=material(finish) if finish is String else finish
+	parent.add_child(o)
+	o.transform=Transform3D(Basis.from_euler(rot).scaled_local(dim),p)
+	return o
+
+func put(p,dim,tint,shape=null,rot=Vector3.ZERO):
+	var tr=frame*Transform3D(Basis.from_euler(rot).scaled_local(dim),p)
+	var key=[shape if shape else box,null if tint is String else tint]
+	if not batches.has(key):
+		batches[key]=[]
+	batches[key].append([tr,Color(tint) if tint is String else Color.WHITE])
+
+func line(a,b,d,tint):
+	var delta=b-a
+	var n=delta.normalized()
+	var side=n.cross(Vector3.UP if absf(n.y)<.9 else Vector3.FORWARD).normalized()
+	put((a+b)*.5,Vector3(d,delta.length(),d),tint,rod,Basis(side,n,side.cross(n)).get_euler())
+
+func lamp(p,hue,reach,energy,shadows=false):
+	var l=OmniLight3D.new()
+	group.add_child(l)
+	l.position=frame*p
+	l.light_color=Color(hue)
+	l.light_energy=energy
+	l.omni_range=reach
+	l.omni_attenuation=1.4
+	l.shadow_enabled=shadows
+	l.distance_fade_enabled=limit>0
+	l.distance_fade_begin=30
+	l.distance_fade_length=12
+	return l
+
+func flush():
+	var palette=StandardMaterial3D.new()
+	palette.vertex_color_use_as_albedo=true
+	palette.vertex_color_is_srgb=true
+	palette.roughness=.77
+	for key in batches:
+		var mm=MultiMesh.new()
+		mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.use_colors=key[1]==null
+		mm.mesh=key[0]
+		var list=batches[key]
+		mm.instance_count=list.size()
+		for i in list.size():
+			mm.set_instance_transform(i,list[i][0])
+			if mm.use_colors:
+				mm.set_instance_color(i,list[i][1])
+		var obj=MultiMeshInstance3D.new()
+		group.add_child(obj)
+		obj.multimesh=mm
+		obj.material_override=palette if mm.use_colors else key[1]
+		obj.visibility_range_end=limit
+	batches.clear()
+
+static func power(n,e):
+	return signf(n)*pow(absf(n),e)
+
+# Section = elevation, full width, minimum and maximum depth, optional X centre.
+# Separate rings allow the bonnet, brow and jaw to curve independently.
+static func loft(sections,exponent=.8,count=24):
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var prior=[]
+	for s in sections:
+		var ring=[]
+		for i in count:
+			var a=TAU*i/count
+			ring.append(Vector3(power(sin(a),exponent)*s[1]*.5+(s[4] if s.size()>4 else 0.),s[0],lerpf(s[2],s[3],.5+.5*power(cos(a),exponent))))
+		if prior.is_empty():
+			for i in range(1,count-1):
+				for j in [0,i,i+1]:
+					st.add_vertex(ring[j])
+		else:
+			for i in count:
+				var j=(i+1)%count
+				for v in [prior[i],ring[i],ring[j],prior[i],ring[j],prior[j]]:
+					st.add_vertex(v)
+		prior=ring
+	for i in range(1,count-1):
+		for j in [0,i+1,i]:
+			st.add_vertex(prior[j])
+	st.generate_normals()
+	return st.commit()
