@@ -108,6 +108,24 @@ func flush():
 		obj.visibility_range_end=limit
 	batches.clear()
 
+
+func contact(parent,dimensions,alpha):
+	var m=StandardMaterial3D.new()
+	m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo=true
+	m.cull_mode=BaseMaterial3D.CULL_DISABLED
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 24:
+		for v in [0,i+1,i]:
+			st.set_color(Color(.015,.012,.024,alpha if v==0 else 0.))
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3.ZERO if v==0 else Vector3(sin(v*TAU/24),0,cos(v*TAU/24)))
+	var o=mesh_node(parent,st.commit(),Vector3(0,.019,0),dimensions,m)
+	o.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return o
+
 static func power(n,e):
 	return signf(n)*pow(absf(n),e)
 

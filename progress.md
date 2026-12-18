@@ -5,11 +5,13 @@ A browser-first Karachi cab career with a cooperative wedding delivery. Banao Ex
 
 ## 2. Current Status
 
-**Local review • 0.3.0 • ed2e5b7**. Mind The Van remains provisional. The owner approved the revised chapter and all nine concepts. A playable version of Pehla Player now links the charpai, laptop, hallway, gate, four lanes, white hatchback, cab career and wedding payoff. The build, footage and concept sheets remain local. No public playable hosting, submission, video upload or large installation approved.
+**In verification • 0.4.0**. Mind The Van remains provisional. The owner approved the revised chapter and all nine concepts. A playable version of Pehla Player now links the charpai, laptop, hallway, gate, four lanes, white hatchback, cab career and wedding payoff. The build, footage and concept sheets remain local. No public playable hosting, submission, video upload or large installation approved.
 
 At 01:47 PKT on 19 December, 44h 13m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
 
 ## 3. Approved Development Plan
+
+19 December revision for the approved art and walking work. Keep the home chapter and entire cab career. Verify free movement, exits from both owned vehicles, waiting for Rashid, key custody, inspection and repairs before packaging the revised room, student, hatch and four lanes. Ask before expanding feature scope.
 Estimates in active hours. Each phase depends on the preceding playable milestone. Preserve 12h flexible allowance and 4h final reserve. Protect career and wedding systems before optional polish.
 
 |Phase|Hours|Acceptance|
@@ -189,7 +191,7 @@ All 24 deterministic Godot suites passed across the verification runs. Chrome ch
 
 ## 10. Asset Progress
 
-[Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled synthetic dialogue uses 40 original lines in tools/render_dialogue.py. The walk is guided. The sedan, van, traffic and other people are more stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
+[Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled synthetic dialogue uses 40 original lines in tools/render_dialogue.py. Free walking, vehicle exits and on-site garage inspection are implemented. The sedan, van, traffic and other people are more stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
 
 ## 11. Technical Decisions
 
@@ -237,3 +239,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 - 19 Dec 01:48 PKT · Delivered local Web and Windows ed2e5b7. Live steering inputs cleared four lanes with no damage. All 24 deterministic suites, the isolated ownership route and both browser intro routes passed. 135 s controlled focus run finished 7,956 frames without errors. The earlier concurrent timeout and variable startup are recorded in TEST_RESULTS.md. Checked playback of the 30 s local opening clip and all 15 gallery views. The title remains provisional.
 
 - 19 Dec 02:05 PKT · Approved movement and workshop scope. Replaced scripted footsteps with free indoor and outdoor controls and physical car entry. Added an open garage, limited wait, key custody, on-site inspection and guarded repairs. Fixed the home checkpoint and brought the passenger test online after a menu reset. Passed 6288 walking, 724 chapter, 163 service, 112 damage, 34 career checks and four departure drives. Browser and visual review next.
+
+- 19 Dec 02:12 PKT · New bedding folds, fabric and plaster materials, marble stair flight, student appearance and gait, textured facades and lane lighting. Revised white hatch lights, wheel trim and cockpit. Added visible key exchange before Rashid walks out. Gameplay revision fddfca4 passed Chrome keyboard, touch and on-site service routes. This revision passed free walk, chapter, departure, service, damage and career suites. Running the remaining tests and checking packages locally.

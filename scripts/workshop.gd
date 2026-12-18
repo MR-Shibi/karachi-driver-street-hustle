@@ -16,6 +16,7 @@ var model=-1
 var position
 var approach
 var via=false
+var exchange=0.
 
 func in_bay(q):
 	return q.x< -8.65 and q.x> -19 and q.y>86.25 and q.y<96.05
@@ -29,7 +30,7 @@ func clear_at(q,r):
 	return true
 
 func floor_at(q):
-	return .185 if in_bay(q) and q.x< -8.92 else .042
+	return .185 if in_bay(q) and q.x< -8.92 else .004
 
 func holds_keys():
 	return duty in ["going","checking","report"]
@@ -52,6 +53,7 @@ func reset_job():
 	if not holds_keys():
 		return
 	model=-1
+	exchange=0.
 	visits+=1
 	duty="free" if visits%2==0 else "busy"
 	clock=0. if duty=="free" else 12.
@@ -99,6 +101,10 @@ func talk(g):
 		var hit=local.clamp(-half,half)
 		approach=position+(hit+hit.direction_to(local)*.52).rotated(g.m.yaw)
 		duty="going"
+		exchange=1.
+		ch.actor.handover=1.
+		var reach=at-ch.walk.p
+		ch.walk.face=atan2(reach.x,reach.y)
 		via=true
 		g.services.say(g,0,"ustaad")
 		ch.line="Shoaib   •   Ustad, yeh chaabi. Zara gaari dekh lein."
@@ -114,7 +120,24 @@ func tick(g,dt):
 			duty="free"
 	elif duty=="going":
 		var dest=ENTRY if via else approach
-		at=at.move_toward(dest,dt*1.72)
+		if exchange>0.:
+			exchange=maxf(0.,exchange-dt)
+			pose(g,dt)
+			return
+		var next=at.move_toward(dest,dt*1.72)
+		var player=g.chapter.walk.p
+		if next.distance_to(player)<.54 and next.distance_to(player)<at.distance_to(player):
+			var around=at.direction_to(player).orthogonal()
+			if around.dot(dest-at)<0:
+				around=-around
+			var detour=at+around*dt*1.49
+			if (not in_bay(detour) or clear_at(detour,.24)) and not g.map.overlap(g.map.box(detour,0,Vector2.ONE*.48),g.m.footprint()):
+				at=detour
+			if dest.distance_to(player)<.58:
+				g.chapter.line="Rashid   •   Bhai, thori jagah de do."
+				g.chapter.remaining=1.5
+		else:
+			at=next
 		if at==dest:
 			if via:
 				via=false
@@ -131,11 +154,13 @@ func tick(g,dt):
 
 func pose(g,_dt):
 	var direction=Vector2.UP if duty=="busy" else Vector2.RIGHT
-	if duty=="going":
+	if exchange>0.:
+		direction=at.direction_to(g.chapter.walk.p)
+	elif duty=="going":
 		direction=at.direction_to(ENTRY if via else approach)
 	elif duty=="checking":
 		direction=at.direction_to(position)
-	elif g.chapter.step=="street":
+	elif duty!="busy" and g.chapter.step=="street":
 		direction=at.direction_to(g.chapter.walk.p)
 	var working=duty in ["checking","busy"]
 	var swing=sin(phase*8.)
@@ -147,7 +172,9 @@ func pose(g,_dt):
 		var stride=swing*(1 if i==0 else -1)
 		worker.limbs[i*2].rotation.x=.4*stride if duty=="going" else (-.23 if working else 0.)
 		worker.limbs[i*2+1].rotation.x=(-1.29+.2*stride if working else (-.34*stride if duty=="going" else -.17))
-	fob.visible=holds_keys()
+	if exchange>0.:
+		worker.limbs[1].rotation.x=-1.32*sin(PI*exchange)
+	fob.visible=holds_keys() and exchange<=.43
 
 func build(g):
 	var w=g.world
@@ -193,5 +220,7 @@ func build(g):
 	for x in [-15.38,-12.62]:
 		k.put(Vector3(x,.54,88.49),Vector3(.42,.79,1.33),"bf562a")
 		k.put(Vector3(x,.953,88.49),Vector3(.67,.16,2.03),steel)
+	k.lamp(Vector3(-8.87,2.69,91.16),"ffe8ba",7.41,1.89)
+	k.lamp(Vector3(-4.1,3.56,91.1),"d0deff",7.93,2.45)
 	k.lamp(Vector3(-13.5,2.75,88.85),"ffcca1",4.1,1.3)
 	k.flush()

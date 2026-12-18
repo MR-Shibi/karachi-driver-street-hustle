@@ -160,7 +160,7 @@ func menu():
 	button(239,top+608,176,46,"Settings","settings",4)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.3.0",16,PAPER,true)
+	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.4.0",16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)
@@ -468,7 +468,7 @@ func service_panel(c,page):
 		var label="Visit showroom" if not c.owns_sedan else ("Sedan  •  Active" if c.active==1 else "Drive sedan")
 		button(x+255,y+412,250,57,label,"sedan" if c.owns_sedan else "shop_nav",2 if c.active==1 else 0,17)
 		button(x,y+495,266,56,"Repair car    •    Free" if health<100 else "No repairs needed","repair" if health<100 else "diagnose",1 if health<100 else 3,18)
-		button(x+278,y+495,227,56,"Back to street","close",0,18)
+		button(x+278,y+495,227,56,"Back on foot","close",0,18)
 
 func modal(c):
 	var x=W/2-277

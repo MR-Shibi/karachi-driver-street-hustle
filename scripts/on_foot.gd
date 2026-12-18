@@ -180,7 +180,7 @@ func tick(g,dt):
 	ch.actor.body.rotation=Vector3(0,face,0)
 	ch.actor.animate("walk" if moving else "idle",distance*.54 if moving else dt,g.home.options.motion)
 	var forward=Vector2.UP.rotated(yaw)
-	var boom=1.85 if inside else 3.38
+	var boom=1.85 if inside else (2.51 if g.services.work.in_bay(p) else 3.38)
 	var reach=.0
 	while reach<boom and clear_at(g,p-forward*(reach+.135),true):
 		reach+=.135

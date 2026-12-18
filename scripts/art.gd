@@ -21,14 +21,14 @@ var night=true
 
 func lighting(dark):
 	night=dark
-	sky.sky_top_color=Color("091225" if dark else "354c86")
-	sky.sky_horizon_color=Color("292742" if dark else "999abd")
+	sky.sky_top_color=Color("0b1531" if dark else "354c86")
+	sky.sky_horizon_color=Color("475979" if dark else "999abd")
 	sky.ground_horizon_color=sky.sky_horizon_color
 	sky.ground_bottom_color=Color("181527" if dark else "857084")
 	atmosphere.ambient_light_color=Color("adc1ea" if dark else "bdc9ed")
 	atmosphere.ambient_light_energy=.26 if dark else .42
-	atmosphere.fog_light_color=Color("393751" if dark else "9b9cb0")
-	atmosphere.fog_density=.006 if dark else .0042
+	atmosphere.fog_light_color=Color("4e5368" if dark else "9b9cb0")
+	atmosphere.fog_density=.0078 if dark else .0042
 	var key=get_node("Evening")
 	key.light_color=Color("c0d7ff" if dark else "ffdeb2")
 	key.light_energy=.137 if dark else .31

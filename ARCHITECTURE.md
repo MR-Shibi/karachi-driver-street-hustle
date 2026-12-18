@@ -7,7 +7,8 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 |File|Owns|
 |---|---|
 |scenes/main.tscn and scripts/main.gd|Session orchestration, fixed physics steps, mode changes, cameras and passenger transitions|
-|scripts/chapter.gd, scripts/apartment.gd, scripts/student.gd|Intro and return, guided on-foot route, stair heights, joint animation and a reusable driver rig|
+|scripts/on_foot.gd, scripts/workshop.gd|Camera-relative walking with 72 mm maximum movement steps, door tests, workshop clearance, key handoff and inspection|
+|scripts/chapter.gd, scripts/apartment.gd, scripts/student.gd|Intro and return, stair heights, joint animation and a reusable driver rig|
 |scripts/chowk.gd, scripts/forms.gd, scripts/hatch.gd|Four-way home block, cross-section geometry, batched surfaces, compact right-hand-drive hatch and cockpit|
 |scripts/motor.gd|Bicycle geometry at the rear axle, signed speed, steering return, braking, collision rejection, animation inputs|
 |scripts/district.gd|Obstacle rectangles, oriented footprint overlap, passenger exits, routing and unloading|
@@ -57,7 +58,7 @@ The player car checks its projected path in either gear for an imminent threat a
 
 ## Workshop and showroom
 
-Stable stop 0 sits at (−3, 91) beside Gul Garage and stop 2 at (36, 69) beside Clifton Cars. The shared service guard checks career idle state, active model, distance ≤ 5.5 m, speed below 0.05 m/s and completed walking and collision sequences. Each transaction also requires the correct open counter. GPS shortcuts use the same logic. Buying records one debit. Switching activates an owned car at the garage. Repair clears the active car's damage and saves without a debit. Diagnosis uses the damaged panel and severity.
+Stable stop 0 sits at (−3, 91) beside Gul Garage and stop 2 at (36, 69) beside Clifton Cars. The shared service guard checks career idle state, active model, distance ≤ 5.5 m, speed below 0.05 m/s and completed walking and collision sequences. Each transaction also requires the correct open counter. GPS cannot open the workshop. Its report requires an on-foot player next to the mechanic, a completed inspection, and the same parked model and position. The foot-only shop occupies a recess behind the driving boundary. Walking reserves a separate body for street traffic and leaves car and ride state intact. Buying records one debit. Switching activates an owned car at the garage. Repair clears the active car's damage and saves without a debit. Diagnosis uses the damaged panel and severity.
 
 A waiting passenger picks a free shoulder spot. Boarding checks both sides of the car and, when necessary, a route around either bumper. Each leg reserves the sweep of an 88 cm square in segments up to 16 cm long. A blocked path delays the interaction. Recovery recomputes the pickup position. A paid delivery to stop 4 in the ledger unlocks the test scene on the next home visit. The opening and demo flags are optional in version 1 saves. Older profiles with at least one completed trip go straight to Continue. The new stop 10 routes to the centre of the four-way crossing. Its vehicle spawn is offset into the first lane.
 

@@ -13,6 +13,7 @@ static func inspect_car(g):
 			break
 		w.tick(g,.1)
 	g.action("use")
+	ch.walk.p=Vector2(-11.7,92.5)
 	for i in 180:
 		if w.duty=="report":
 			break

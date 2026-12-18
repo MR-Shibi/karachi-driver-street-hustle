@@ -133,7 +133,7 @@ func tick(g,dt):
 		if step in ["laptop","again"]:
 			lens(g,base+Vector3(-1.005,1.139,-.047),base+Vector3(-1.126,.742,.311),51)
 		else:
-			lens(g,base+Vector3(.18,1.17,1.62),base+Vector3(-1.10,.945,-.058),51)
+			lens(g,base+Vector3(.61,1.24,1.12),base+Vector3(-1.14,.918,.028),47)
 		return
 	walk.tick(g,minf(.12,dt))
 

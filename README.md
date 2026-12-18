@@ -2,7 +2,7 @@
 
 Shoaib is a FAST student making a game on a laptop balanced on his charpai. When a classmate asks who’s going to play it, he takes his keys and goes out into a fictional Shah Latif Town. Drive for fares, help a wedding photographer and take an idea back home.
 
-The local 0.3.0 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
+The local 0.4.0 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
 
 ## Play locally
 
@@ -18,13 +18,13 @@ For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside 
 
 ## Pehla Player
 
-The walk follows a fixed route. Hold **S** to step back and **A** or **D** to turn your view. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. **Q** from the menu loads the career directly, starting at the garage on a fresh save.
+Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop the hatch or sedan and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. **Q** from the menu loads the career directly, starting at the garage on a fresh save.
 
-The first offer runs from Chai corner to Campus gate. The Ali family’s paid wedding booking unlocks the final scene. After the handoff and delivery, return to your car and follow Home GPS, or press **H** between fares. Stop in the crossing, press **E** to go upstairs and test the demo on the laptop. Practice leaves the story and wallet untouched.
+The first offer runs from Chai corner to Campus gate. The Ali family’s paid wedding booking unlocks the final scene. After the handoff and delivery, return to your car and follow Home GPS, or press **H** between fares. Park near the crossing, get out and walk to the small brown door. Press **E** there to go upstairs and test the demo on the laptop. Practice leaves the story and wallet untouched.
 
 ## Visiting the garage and showroom
 
-Press **G** or tap **Garage** beside the minimap for directions to **Gul Garage**. Park there and press **E** to meet Ustad Rashid. Use **Ask Ustad to check the car** for another opinion. The line depends on the damaged panels. Heavy front damage can prompt “Ustad, bonnet naya lagega.”
+Press **G** or tap **Garage** beside the minimap for directions to **Gul Garage**. Park in the marked bay. Press **X** or tap **Exit car** and walk into the open workshop. Find Ustad Rashid in the blue cap by the lift or workbench. He may be finishing another job. Approach and press **E** when he’s free to hand him the keys. Give him space and follow him back to your car. When he finishes, approach him again and press **E** for the keys and report. Repair or switch cars there. **Back on foot** returns you to the street. The line depends on the damaged panels. Heavy front damage can prompt “Ustad, bonnet naya lagega.”
 
 Choose **Visit showroom** or press **B** on the street. Follow the route, turn right at the first junction from the garage, and look for the gold bay on your left. Stop inside it and press **E** or tap **Visit showroom**. Imran and Hina explain the sedan's handling, Comfort fares and price. Compare it to the hatch and select **Buy touring sedan** to spend your credits. The new car waits at the garage. Both cars remain yours.
 
@@ -48,7 +48,7 @@ A person in the path of a fast car can shout “Bachao!” before impact. A walk
 
 A hard crash can crush panels, mark paint and darken lamps. The front, right, rear and left take separate damage. A damaged car accelerates more slowly and loses some top speed. Stop and press **I** or tap the condition meter to inspect it. Use the arrows to turn the car. Closing inspection resumes the street.
 
-To repair, finish or leave your current job. Choose **Garage** or press **G**. Stop at Gul Garage, press **E** and choose **Repair car**. Repairs are free. Going offline, recovering a stuck car, switching vehicles or reloading the game preserves damage on each owned car. Practice is separate. Retrying the photography van supplies a fresh van.
+To repair, finish or leave your current job. Choose **Garage** or press **G**. Park at Gul Garage, give Rashid the keys on foot and choose **Repair car** after the inspection. Repairs are free. Going offline, recovering a stuck car, switching vehicles or reloading the game preserves damage on each owned car. Practice is separate. Retrying the photography van supplies a fresh van.
 
 A sufficient hit can tip a motorcycle and its rider. The bike slides and stays on the pavement while the rider recovers. The rider then lifts the bike and rejoins traffic when clear. Give them room. The chase camera rises briefly when camera smoothing is enabled.
 
@@ -65,7 +65,8 @@ After drop-off, park entirely inside the courtyard, clear of the carpet. Press *
 |Action|Control|
 |---|---|
 |Start or continue, bypass the opening|Enter, Q on menu|
-|Walk, step back, look around|W, S, A / D|
+|Walk freely, turn the view|WASD, drag or ← / →|
+|Exit a stopped car, get back in beside a front door|X, E|
 |Interact at home, skip to car|E, Space during the opening|
 |Accelerate or push trolley|W / Up|
 |Brake|S / Down|

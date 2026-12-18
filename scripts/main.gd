@@ -126,7 +126,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.3.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.4.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)

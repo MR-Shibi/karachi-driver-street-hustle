@@ -22,6 +22,7 @@ godot --headless -s tests/traffic.gd
 godot --headless -s tests/scene.gd
 godot --headless -s tests/career_flow.gd
 godot --headless -s tests/chapter.gd
+godot --headless -s tests/free_walk.gd
 godot --headless -s tests/departure.gd
 godot --headless -s tests/clearance.gd
 godot --headless -s tests/focus.gd
@@ -47,7 +48,7 @@ godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800 street
 godot --headless --max-fps 60 -s tests/soak.gd -- 90 interrupt
 ```
 
-The chapter suite exercises the guided walk, four resident paths, old saves, homecoming and replay. The departure test steers a fresh hatch out through each of the four lanes. It uses the same pedals, reverse gear and steering inputs as a player. The endurance test constructs the single reusable driver rig before measuring the scene node count. Every checkpoint must match that count exactly.
+The free walking suite checks walls, two car sizes at 16 angles in each lane, key custody, waits and repair access. The chapter suite exercises the opening walk, four resident paths, old saves, homecoming and replay. The departure test steers a fresh hatch out through each of the four lanes. It uses the same pedals, reverse gear and steering inputs as a player. The endurance test constructs the single reusable driver rig before measuring the scene node count. Every checkpoint must match that count exactly.
 
 The district stress script advances 108,000 physics ticks at 1/60 second across 60 driving segments, with a camera update every 12 ticks. It measures simulated driving time. The soak runs against the wall clock and records stage deadlines, held inputs and memory. Headless runs omit graphics. Keep the windowed test focused. An operating system focus loss intentionally pauses the game and clears held controls. The separate interrupt mode simulates a pause at second 37 of each 45-second cycle, explicitly resumes and presses the accelerator again. Use a whole number of cycles in that mode. Street mode alternates driving fixtures in the hatch and sedan. It places a traffic vehicle in the first block, checks both vehicles for damage and separation, then enters wedding practice. It builds the district again after every eight cycles. All modes require the result by second 40. Run the 30-minute test off screen with --position 32000,32000 on Windows to reduce interruptions.
 

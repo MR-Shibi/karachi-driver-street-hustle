@@ -58,8 +58,8 @@ func run():
 	g.action("use")
 	g.action("repair")
 	check(g.page=="chapter" and g.m.damage[0]==32,"cannot enter or repair with keys away")
-	w.p=Vector2(-11.,91.)
-	for i in 120:
+	w.p=Vector2(-11.,92.5)
+	for i in 145:
 		ch.tick(g,.1)
 	check(work.duty=="report" and work.at.distance_to(car)<2.8,"Ustad reached the parked vehicle")
 	g.action("use")
