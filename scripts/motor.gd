@@ -21,10 +21,12 @@ var impact = false
 var wait = 0.0
 var contact = ""
 var struck = -1
+var parking_hit=null
 var hit_speed = 0.0
 var stopped_gear = 0
 var normal=Vector2.ZERO
 var incoming=Vector2.ZERO
+var incoming_spin=0.
 var damage=[0,0,0,0]
 
 func condition_percent():
@@ -124,6 +126,7 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	# Bound the displacement of the fastest corner, even with an unusually long tick.
 	var steps = maxi(1,ceili((absf(arc)+absf(delta)*(offset+SIZE[model].length()*0.5))/0.14))
 	impact=false
+	parking_hit=null
 	hit_speed=0.
 	if is_zero_approx(arc):
 		return
@@ -141,8 +144,10 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 				if District.overlap(corners,others[j]):
 					struck=j
 					break
+			parking_hit=map.parked_at(corners,next)
 			normal=District.contact_axis(corners,others[struck]) if struck>=0 else map.surface_normal(corners,next)
-			incoming=(next-pos)/ (dt/steps)
+			incoming=(next-pos)/(dt/steps)
+			incoming_spin=delta/dt
 			if normal.is_zero_approx():
 				normal=incoming.normalized()
 			stopped_gear=gear

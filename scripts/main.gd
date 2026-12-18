@@ -15,6 +15,7 @@ var camera=Camera3D.new()
 var camera_mode=0
 var cars=[]
 var traffic
+var crashes=preload("res://scripts/collisions.gd").new()
 var showroom
 var exhibits=[]
 var exhibit=0
@@ -183,12 +184,14 @@ func spawn(id,p,angle=0.0):
 		cars[i].node.visible=i==id or (id==2 and i==c.active)
 	reset_doors()
 	traffic.reset(m)
+	crashes.reset(self)
 	world.pose(cars[id],m,false)
 	page=""
 	update_camera(1,true)
 	refresh()
 
 func start(special=false):
+	crashes.new_session(self)
 	practice=special
 	c=Career.new() if practice else home
 	c.stage="idle"
@@ -370,7 +373,7 @@ func action(a):
 			camera_mode=2 if a=="overhead" else (camera_mode+1)%4
 			update_camera(1,true)
 		"gear","forward":
-			if absf(m.speed)<0.25:
+			if absf(m.speed)<0.25 and crashes.player==null:
 				m.gear=1 if a=="forward" else -m.gear
 			else:
 				notify("Brake to a stop before changing gear.")
@@ -391,7 +394,7 @@ func objective():
 	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
 
 func context():
-	if absf(m.speed)>0.25:
+	if absf(m.speed)>0.25 or crashes.player!=null:
 		return ""
 	match c.stage:
 		"pickup","drive":
@@ -464,6 +467,9 @@ func use():
 				if not map.COURT.has_point(corner):
 					notify("Bring the whole van into the courtyard.")
 					return
+			if not crashes.active.is_empty():
+				notify("Wait until both vehicles stop.")
+				return
 			var result=map.unloading(m.pos,m.yaw,parked)
 			if before_car.is_empty():
 				before_car=parked.duplicate()
@@ -575,7 +581,23 @@ func _physics_process(dt):
 	if guest.visible and walking<=0:
 		extra.append(person_box)
 	var old_speed=m.speed
-	m.tick(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
+	m.impact=false
+	var vehicle_hit=false
+	for arrival in traffic.car_contacts:
+		if walking<=0 and crashes.strike(self,arrival.agent,arrival.axis,Vector2.UP.rotated(m.yaw)*m.speed,arrival.velocity,false):
+			vehicle_hit=true
+	if crashes.player==null:
+		m.tick(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
+		if m.impact:
+			var target=m.parking_hit
+			if m.struck>=0 and m.struck<traffic.near_agents.size():
+				target=traffic.near_agents[m.struck]
+			elif m.struck>=0 and extra[m.struck]==parked:
+				target=crashes.family
+			if target!=null and not target.bike:
+				vehicle_hit=crashes.strike(self,target,m.normal,m.incoming,null,true)
+	var driving_impact=m.impact and not vehicle_hit
+	crashes.advance(self,dt,person_box,reserved if walking>0 else [],brake_light or hand)
 	m.follow_road(map.pavement,dt)
 	if traffic.landed and home.options.sound:
 		sound.clatter.play()
@@ -592,7 +614,7 @@ func _physics_process(dt):
 			sound.thud.play()
 	if m.rough_hit and home.options.sound:
 		sound.rumble.play()
-	if m.impact:
+	if driving_impact:
 		impact_text=m.contact
 		if m.struck>=0:
 			var body=extra[m.struck]
@@ -637,7 +659,7 @@ func _physics_process(dt):
 		c.roughness+=maxf(0,absf(m.accel)-4.8)*dt*10
 		c.roughness+=maxf(0,absf(m.steer*m.speed)-2.1)*dt*4
 	safe_age+=dt
-	if safe_age>3 and absf(m.speed)>2 and not map.blocked(map.box(m.pos,m.yaw,m.SIZE[m.model]+Vector2(1.5,1.5)),m.pos,extra):
+	if crashes.player==null and safe_age>3 and absf(m.speed)>2 and not map.blocked(map.box(m.pos,m.yaw,m.SIZE[m.model]+Vector2(1.5,1.5)),m.pos,extra):
 		safe_pos=m.pos
 		safe_yaw=m.yaw
 		safe_age=0

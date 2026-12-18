@@ -31,11 +31,25 @@ func hit(model,point,heading,reverse,label):
 		check(not g.map.blocked(m.footprint(),m.pos,g.traffic.physical_boxes(m.pos)),"penetration "+label)
 		if m.impact:
 			break
-	check(m.impact and m.speed==0. and g.impact_text==label,"impact "+label)
+	var exchange=label in ["Car","Rickshaw"]
+	check(m.impact and g.impact_text==label,"impact "+label)
 	var stopped=m.pos
-	for k in range(16):
-		g._physics_process(DT)
-	check(m.pos==stopped and g.c.bumps==prior+1,"one penalty "+label)
+	if exchange:
+		var other=g.traffic.near_agents[m.struck]
+		var start=other.p
+		check(g.crashes.player!=null and other.hit,"both bodies engaged")
+		for tick in range(180):
+			g._physics_process(DT)
+			check(not g.map.overlap(m.footprint(),other.box),"post-impact separation")
+		check(m.pos.distance_to(stopped)>.025 and start.distance_to(other.p)>.025,"both bodies move")
+		check(other.damage.max()>0 and m.damage.max()>0,"damage to both")
+		check(g.crashes.player==null and m.speed==0,"tyres bring vehicle to rest")
+	else:
+		check(m.speed==0.,"immediate stop "+label)
+		for k in range(16):
+			g._physics_process(DT)
+		check(m.pos==stopped,"no creep "+label)
+	check(g.c.bumps==prior+1,"one penalty "+label)
 	g.hud.held.clear()
 	counts[label]=counts.get(label,0)+1
 

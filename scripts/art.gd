@@ -294,13 +294,19 @@ func district(map):
 		label3(self,poi[2],poi[0]+Vector3(sin(poi[1]),0,cos(poi[1]))*0.14,poi[1],0.84)
 	venue()
 	for rect in map.props:
-		var center=rect.get_center()
 		var shade=["99433f","34515c","e8d6b5"][rng.randi_range(0,2)]
-		piece(self,Vector3(center.x,0.6,center.y),Vector3(4.7,0.78,2.04),shade)
-		piece(self,Vector3(center.x,1.13,center.y),Vector3(2.86,0.69,1.83),GLASS)
-		piece(self,Vector3(center.x,1.48,center.y),Vector3(2.8,0.08,1.87),shade)
+		var pos=rect.get_center()
+		var n=part(self,Vector3(pos.x,0,pos.y))
+		n.rotation.y=-PI/2.
+		var size=Vector2(2.04,4.7)
+		var panel=traffic_skin(n,size,shade)
+		piece(n,Vector3(0,1.13,0),Vector3(1.83,.69,2.86),GLASS)
+		piece(n,Vector3(0,1.48,0),Vector3(1.87,.08,2.8),shade)
 		for side in [-1,1]:
-			piece(self,Vector3(center.x+side*1.5,0.33,center.y),Vector3(0.66,0.66,2.08),INK,Vector3(PI/2,0,0),tube)
+			piece(n,Vector3(0,.33,side*1.5),Vector3(.66,2.08,.66),INK,Vector3(0,0,PI/2),tube)
+		map.lot.append({"node":n,"p":pos,"home_pos":pos,"size":size,"forward":Vector2.RIGHT,
+			"box":map.box(pos,PI*.5,size),"stationary":true,"bike":false,"rick":false,
+			"v":0.,"mass":1280.,"damage":[0,0,0,0],"finish":traffic_finish(n,panel,size),"hit":false})
 	bake()
 	for i in range(map.guests.size()):
 		var pos=Vector3(map.guests[i].x,0,map.guests[i].y)
@@ -406,6 +412,17 @@ func coachwork(parent,profiles,paint):
 	body.material_override=mat(paint)
 	parent.add_child(body)
 	return body
+
+func traffic_skin(n,sz,paint):
+	var w=sz.x
+	var l=sz.y*.5
+	return coachwork(n,[[.22,w-.13,-l+.08,l-.08,.16],[.36,w,-l,l,.09],
+		[.63,w,-l,l,.09],[.85,w-.04,-l+.07,l-.07,.11],[.94,w-.08,-l+.2,l-.2,.11]],paint)
+
+func traffic_finish(n,panel,sz):
+	for side in [-1,1]:
+		piece(n,Vector3(0,.36,side*sz.y*.5),Vector3(sz.x-.14,.13,.07),INK)
+	return preload("res://scripts/bodywork.gd").new(self,n,panel,sz,[])
 
 func car(i):
 	var root=part(self)

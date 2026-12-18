@@ -4,6 +4,7 @@ const District=preload("res://scripts/district.gd")
 var people=[]
 var palettes=["385974","ab4f41","cc8734","784a87","d2bd8c","217664","ab4974","405464"]
 var elapsed=0.
+var has_visitors=false
 
 func _init(world):
 	for road in [-72,0,72]:
@@ -57,7 +58,7 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 						occupied=true
 						break
 			for vehicle in agents:
-				if (vehicle.shift!=0. or vehicle.fall!=null) and vehicle.p.distance_squared_to(p)<16 and District.overlap(body,vehicle.box):
+				if (vehicle.shift!=0. or vehicle.fall!=null or vehicle.hit or vehicle.joining or vehicle.rest>0) and vehicle.p.distance_squared_to(p)<16 and District.overlap(body,vehicle.box):
 					occupied=true
 					break
 			if absf(step)>14.5 or occupied or (not guest.is_empty() and District.overlap(body,guest)):

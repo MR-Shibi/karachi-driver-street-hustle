@@ -6,6 +6,7 @@ const COURT = Rect2(-19,-179,38,29)
 const SIDE = [-144,-72,0,72,144]
 var blocks = []
 var props = []
+var lot=[]
 var guests = [Vector2(-9.6,-157),Vector2(-9.9,-158.3),Vector2(9.63,-161.7),Vector2(-9.75,-166),Vector2(9.68,-169.6),Vector2(-9.65,-172.8),Vector2(9.44,-174.3),Vector2(9.78,-175.6),Vector2(-9.75,-174.1)]
 var edges = []
 var points = []
@@ -170,8 +171,17 @@ func touches_rect(poly, center, rects):
 			return true
 	return false
 
+func hard_edge(poly,center):
+	return outside(poly) or touches_rect(poly,center,blocks) or touches_rect(poly,center,edges) or touches_rect(poly,center,fixtures)
+
+func parked_at(poly,center):
+	for a in lot:
+		if center.distance_squared_to(a.p)<42 and overlap(poly,a.box):
+			return a
+	return null
+
 func blocked(poly, center, extra=[]):
-	if outside(poly) or touches_rect(poly,center,blocks) or touches_rect(poly,center,edges) or touches_rect(poly,center,props) or touches_rect(poly,center,fixtures):
+	if hard_edge(poly,center) or (touches_rect(poly,center,props) if lot.is_empty() else parked_at(poly,center)!=null):
 		return true
 	for obstacle in extra:
 		if overlap(poly,obstacle):
@@ -202,7 +212,10 @@ static func contact_axis(car,other):
 	return normal
 
 func surface_normal(poly,center):
-	for group in [blocks,edges,props,fixtures]:
+	var car=parked_at(poly,center)
+	if car!=null:
+		return contact_axis(poly,car.box)
+	for group in [blocks,edges,props if lot.is_empty() else [],fixtures]:
 		for r in group:
 			if r.grow(4).has_point(center):
 				var body=box(r.get_center(),0,r.size)
@@ -215,7 +228,7 @@ func describe(poly,center):
 		return "Boundary wall"
 	if touches_rect(poly,center,blocks):
 		return "Kerb"
-	if touches_rect(poly,center,props):
+	if (touches_rect(poly,center,props) if lot.is_empty() else parked_at(poly,center)!=null):
 		return "Parked vehicle"
 	if touches_rect(poly,center,fixtures):
 		return "Post"
