@@ -106,6 +106,9 @@ func _draw():
 	origin=Vector2.ZERO
 	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
 	buttons.clear()
+	if g.page=="chapter":
+		g.chapter.draw(self)
+		return
 	var c=g.c
 	if g.page=="menu":
 		menu()
@@ -140,13 +143,15 @@ func menu():
 	txt(49,top+324,"Van",126,AMBER,true)
 	txt(57,top+375,"Drive the city. Name your fare.",25,PAPER,true)
 	txt(57,top+409,"Leave room for the next driver.",24,PAPER)
-	button(57,top+461,358,63,("Continue career" if g.home.rides>0 else "Start career"),"career",1,24)
+	var seen=g.home.intro_seen
+	button(57,top+461,358,63,"Continue career" if seen else "Start at home","career" if seen else "chapter",1,24)
+	button(429,top+461,204,63,"Replay opening" if seen else "Quick drive    Q","chapter" if seen else "career",4,19)
 	button(57,top+537,358,57,"Wedding challenge","practice",0,21)
 	button(57,top+608,171,46,"How to play","help",4)
 	button(239,top+608,176,46,"Settings","settings",4)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.2.3",16,PAPER,true)
+	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.3.0",16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)
@@ -304,12 +309,13 @@ func phone(c):
 	panel(left-5,t-5,w+10,680,Color("859796"),39)
 	panel(left,t,w,670,OIL,36)
 	panel(left+w/2-42,t+11,84,8,SLATE,4)
-	txt(x,t+58,{"phone":"Driver","fare":"Ride offer","wallet":"Wallet","map":"City map"}[g.page],30,PAPER,true)
+	txt(x,t+58,{"phone":"Shoaib   /   Driver","fare":"Ride offer","wallet":"Wallet","map":"City map"}[g.page],30,PAPER,true)
 	button(left+w-80,t+26,55,44,"×","close",0,28)
 	if wide:
 		mini_map(left+242-169,t+89,492,1.28,Vector2(0,-11),c)
-		button(x,t+601,287,47,"GPS   •   Garage","garage_nav",0)
-		button(x+299,t+601,287,47,"GPS   •   Showroom","shop_nav",1)
+		button(x,t+601,181,47,"Home    H","home_nav",2)
+		button(x+193,t+601,181,47,"Garage    G","garage_nav",0)
+		button(x+386,t+601,200,47,"Showroom    B","shop_nav",1)
 		return
 	if g.page=="phone":
 		panel(x,t+83,412,80,SLATE)
@@ -500,7 +506,7 @@ func modal(c):
 		for i in range(list.size()):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else 0)
 	elif page=="help":
-		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","E    Interact when stopped     Esc    Pause","","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G   •   Garage GPS, repairs and car switch","At the marquee, leave room for both rear","doors and the trolley. Retry via Pause."]
+		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","E    Interact when stopped     Esc    Pause","H    Home GPS      Space    Skip opening","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G   •   Garage GPS, repairs and car switch","At the marquee, leave room for both rear","doors and the trolley. Retry via Pause."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)

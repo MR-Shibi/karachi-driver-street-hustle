@@ -4,6 +4,7 @@ const District=preload("res://scripts/district.gd")
 const Career=preload("res://scripts/career.gd")
 const Art=preload("res://scripts/art.gd")
 const HUD=preload("res://scripts/hud.gd")
+var chapter=preload("res://scripts/chapter.gd").new()
 var sound=preload("res://scripts/sound.gd").new()
 var home=Career.new()
 var c=home
@@ -125,7 +126,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.2.3 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.3.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -137,6 +138,7 @@ func touch():
 	return home.options.touch or DisplayServer.is_touchscreen_available()
 
 func title():
+	chapter.hide(self)
 	safety.reset(self)
 	reactions.reset(traffic.street.people)
 	page="menu"
@@ -235,7 +237,10 @@ func start(special=false):
 		spawn(0,Vector2(-3,-143))
 	else:
 		var p=c.STOPS[c.last_place]
-		spawn(c.active,p,PI if c.last_place==4 else 0)
+		if c.last_place==10:
+			spawn(c.active,map.START,PI*.5)
+		else:
+			spawn(c.active,p,PI if c.last_place==4 else 0)
 		note_life=0
 
 func notify(message):
@@ -247,16 +252,22 @@ func _notification(what):
 		hud.held.clear()
 		if page=="":
 			page="pause"
+		elif page=="chapter" and not chapter.paused:
+			chapter.respond(self,"pause")
 
 func _unhandled_input(ev):
 	if ev is InputEventKey and ev.pressed and not ev.echo:
-		if ev.keycode==KEY_ENTER and page=="menu":
-			action("career")
+		if page=="chapter":
+			var choice={KEY_E:"use",KEY_ENTER:"use",KEY_ESCAPE:"pause",KEY_TAB:"pause",KEY_SPACE:"skip"}.get(ev.keycode,"")
+			if choice!="":
+				action(choice)
+		elif page=="menu" and ev.keycode in [KEY_ENTER,KEY_Q]:
+			action("career" if home.intro_seen or ev.keycode==KEY_Q else "chapter")
 		elif ev.keycode==KEY_ESCAPE:
 			if page!="menu":
 				action("pause" if page=="" else "close")
 		elif page=="":
-			var key={KEY_G:"garage_nav",KEY_B:"shop_nav",KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
+			var key={KEY_H:"home_nav",KEY_G:"garage_nav",KEY_B:"shop_nav",KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
 			if key!="":
 				action(key)
 		elif ev.keycode in [KEY_P,KEY_M,KEY_TAB] and page in ["pause","map","phone","wallet"]:
@@ -268,6 +279,9 @@ func action(a):
 	if home.options.sound:
 		sound.click.play()
 	note_life=0
+	if page=="chapter":
+		chapter.respond(self,a)
+		return
 	if a.begins_with("select"):
 		if c.select(a.right(1).to_int()):
 			page="fare"
@@ -280,6 +294,7 @@ func action(a):
 		return
 	match a:
 		"menu": title()
+		"chapter": chapter.begin(self)
 		"career": start()
 		"practice": start(true)
 		"pause": page="pause"
@@ -332,6 +347,14 @@ func action(a):
 			else:
 				c.cancel()
 				start()
+		"home_nav":
+			if practice or c.stage!="idle":
+				notify("Finish your current ride first.")
+			else:
+				custom=10
+				page=""
+				refresh()
+				notify("Home   •   Stop at the crossing to go upstairs")
 		"shop_nav","garage_nav":
 			var stop=2 if a=="shop_nav" else 0
 			if practice or c.stage!="idle":
@@ -365,6 +388,9 @@ func action(a):
 				parked.clear()
 				if wedding:
 					spawn(c.active,first_pos,first_yaw)
+					if not c.demo_played and a=="finish":
+						custom=10
+						notify("An idea for the demo! Follow GPS home, then press E.")
 				else:
 					page=""
 				before_car=[]
@@ -406,6 +432,8 @@ func objective():
 		"van": return ["Park the photographer’s van","Leave 2.3 m at the rear, then open the doors."]
 		"doors": return ["Doors open","Press E to unload the photography trolley."]
 		"trolley": return ["Deliver equipment","Hold W or Go to push the trolley along the path."]
+	if custom==10:
+		return ["Head home   /   Pehla Player",d+("Stop at the crossing and enter home" if distance<=18 else instruction)]
 	if custom>=0:
 		var service="Stop in the bay and tap the gold button" if touch() else "Park in the marked bay and press E"
 		return [c.NAMES[custom]+("   /   Repair & switch" if custom==0 else "   /   Buy a car"),d+(service if distance<=18 else instruction)]
@@ -421,6 +449,8 @@ func context():
 		"van": return "Open rear doors" if map.COURT.has_point(m.pos) else ""
 		"doors": return "Unload equipment"
 		"idle":
+			if not practice and m.pos.distance_to(map.CHOWK)<=5.5:
+				return "Enter home"
 			for i in [0,2]:
 				if services.present(self,i):
 					return "Garage & repairs" if i==0 else "Visit showroom"
@@ -433,7 +463,10 @@ func use():
 		return
 	match c.stage:
 		"idle":
-			services.enter(self,act=="Visit showroom")
+			if act=="Enter home":
+				chapter.begin(self,true)
+			else:
+				services.enter(self,act=="Visit showroom")
 		"pickup","drive":
 			var pickup=c.stage=="pickup"
 			if pickup and not guest.visible:
@@ -461,7 +494,13 @@ func use():
 				if c.stage=="park":
 					notify("Family dropped off. Drive into the courtyard.")
 				if pickup:
-					notify("Passenger aboard   •   Follow the mint route")
+					if c.ride.to==3 and c.rides==0:
+						notify(preload("res://scripts/voices.gd").LINES["campus"][0])
+						note_life=5.3
+						if home.options.sound:
+							sound.speak("campus")
+					else:
+						notify("Passenger aboard   •   Follow the mint route")
 			refresh()
 		"park":
 			for corner in m.footprint():
@@ -792,12 +831,16 @@ func _process(dt):
 		camera.position=Vector3(390.0-shift,3.13,10.0)
 		camera.look_at(Vector3(390.0-shift,0.8,0))
 		camera.fov=39 if page=="inspect" else 46
+	elif page=="chapter":
+		chapter.tick(self,dt)
 	elif page not in ["menu","settings","help"] and is_node_ready():
 		world.pose(cars[m.model],m,brake_light,camera_mode==1 and page!="handoff")
 		update_camera(dt,was_preview)
 		if walking>0 and page in ["","result"]:
 			walk_guest(dt)
-	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound,page in ["shop","garage"])
+	if page!="chapter":
+		chapter.driver(self,dt)
+	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound,page in ["shop","garage","chapter"])
 	hud.queue_redraw()
 	if inspect_run:
 		trace(dt)
@@ -808,7 +851,7 @@ func trace(dt):
 	trace_time-=dt
 	frame_ms.append(dt*1000)
 	if trace_time<=0:
-		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent()]))
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress]))
 		trace_time=0.11
 	if run_time>=report_due:
 		frame_ms.sort()

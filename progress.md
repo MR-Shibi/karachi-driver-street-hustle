@@ -224,3 +224,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 - 18 Dec 20:14 PKT · Synthesized demo, chai, campus and return-home lines locally with corresponding Roman Urdu text. All 40 lines loaded and 152 service and voice assertions passed.
 
 - 18 Dec 20:17 PKT · Reviewed local Godot frames of the new apartment and the original articulated student. Mapped a fictional character texture onto sculpted head geometry. Kept the laptop and one fan on the charpai, changed bedding and lighting after review. Scene integration follows.
+
+- 18 Dec 20:21 PKT · Added playable intro, keys, guided walk to the right-hand seat, optional skip, Home GPS and wedding-inspired demo with persistent progress. Old saves and quick drive remain available. Standalone chapter 389 checks, career 30, economy 25,175 and focus checks passed. Added browser input cases for release verification.

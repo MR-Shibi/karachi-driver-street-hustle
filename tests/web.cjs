@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
 });
 server.listen(0,'127.0.0.1',async()=>{
  let b,page,errors=[],v=[],old='',frames=0;
- const mobile=mode==='touch';
+ const mobile=mode==='touch'||mode==='walktouch';
  const factor=mobile?0.625:1;
  const shot=async n=>{await page.waitForTimeout(400);await page.screenshot({path:path.resolve(dest,n+'.png'),timeout:90000})};
  try{
@@ -90,7 +90,34 @@ server.listen(0,'127.0.0.1',async()=>{
   return ext?ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Unreported';
  }));
  await shot('title');
- if(mode==='services'){
+ if(mode==='chapter'||mode==='walktouch'){
+   const stage=async s=>wait(()=>v[0]==='chapter'&&v[14]===s,'chapter '+s);
+   const use=async()=>mobile?click(1104,646):key('e');
+   if(mobile)await click(224,491);else await key('Enter');
+   await stage('room');await shot('room');await use();await stage('laptop');await shot('laptop');
+   await use();await stage('stairs');
+   const walk=async(distance)=>{
+     if(mobile){
+       await page.mouse.move(1150*factor,641*factor);await page.mouse.down()
+     }else await page.keyboard.down('w');
+     await wait(()=>v[15]>=distance,'reached destination');
+     if(mobile)await page.mouse.up();else await page.keyboard.up('w');
+   };
+   await walk(12.56);await use();await stage('street');await shot('gate');
+   await walk(18.24);await shot('hatch');await use();await state('','idle');
+   if(v[6]||v[7]||v[10]||Math.abs(v[2]+117)>.1)throw Error('career start');
+   await shot('first-drive');
+   if(mobile)await click(1177,320);else await key('m');
+   await state('map');await shot('home-gps');
+   v=[];await page.reload();await state('menu');
+   if(mobile)await click(224,491);else await key('Enter');
+   await state('','idle');
+   if(v[6]||v[7]||Math.abs(v[2]+117)>.1)throw Error('lost home start');
+   await key('Escape');await state('pause');await click(575,450);await state('menu');
+   await click(513,487);await stage('room');
+   if(mobile)await click(1026,49);else await key('Space');
+   await state('','idle');
+ }else if(mode==='services'){
    // Drive the whole trip with an empty wallet. Nothing can be purchased remotely.
    const checkSpeech=async who=>{
      let peak=0;
@@ -101,7 +128,7 @@ server.listen(0,'127.0.0.1',async()=>{
      console.log('Audio',who,peak);
      if(peak<.05)throw Error('Missing speech from '+who);
    };
-   await key('Enter');await state('','idle');
+   await key('q');await state('','idle');
    await key('g');await state('garage');await checkSpeech('Rashid');await shot('garage');
    await click(170,407);await checkSpeech('inspection');
    await click(436,518);await state('','idle');await shot('showroom-route');
@@ -129,7 +156,7 @@ server.listen(0,'127.0.0.1',async()=>{
    if(v[0]!==''||v[2]<30)throw Error('garage opened remotely');
  }else if(mode==='traffic'){
    // Clear the bike on the straight and turn into the oncoming car at the junction.
-   await key('Enter');await state('','idle');
+   await key('q');await state('','idle');
    await page.keyboard.down('w');
    await wait(()=>v[3]<80.5,'approach junction',10000);
    await page.keyboard.down('d');
@@ -149,7 +176,7 @@ server.listen(0,'127.0.0.1',async()=>{
    // Direct contact can have no other witness within walking range. The second
    // approach hits the kerb near a resident who can walk toward the stopped car.
    for(const turn of [65,54]){
-     await key('Enter');await state('','idle');
+     await key('q');await state('','idle');
      await page.keyboard.down('w');
      await wait(()=>v[3]<turn,'first street');
      await page.keyboard.down('a');
@@ -182,7 +209,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await click(551,189);await click(551,344);
    await wait(()=>v[12]===true,'touch enabled');
    await click(655,608);await state('menu');
-   await key('Enter');await state('','idle');await shot('touch-enabled');
+   await key('q');await state('','idle');await shot('touch-enabled');
    await key('F8');
    await page.waitForFunction(()=>document.fullscreenElement!==null,null,{timeout:5000});
    await page.evaluate(()=>document.exitFullscreen());
@@ -207,7 +234,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await click(130,638);await state('help');await shot('help');await key('Escape');await state('menu');
  }else if(mode==='boundary'){
    // No teleport or save injection. Drive from the garage into the north perimeter.
-   await key('Enter');await state('','idle');
+   await key('q');await state('','idle');
    await page.keyboard.down('w');
    await wait(()=>v[3]<-174&&v[4]===0,'north courtyard wall',65000);
    const impact=v[3];
@@ -227,7 +254,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await shot('escaped');
    // South street ends in a solid wall. Hit it backwards in the rear camera.
    await key('Escape');await state('pause');await click(575,450);await state('menu');
-   await key('Enter');await state('','idle');await key('r');
+   await key('q');await state('','idle');await key('r');
    for(let k=0;k<3;k++)await key('c');
    await page.keyboard.down('w');
    await wait(()=>v[3]>150.8&&v[4]===0,'south end wall',65000);
@@ -241,26 +268,26 @@ server.listen(0,'127.0.0.1',async()=>{
    console.log('South wall stop',rear,'escape',v[3]);
    if(!(v[13]<condition))throw Error('rear bumper unchanged');
    const damaged=v[13];
-   v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+   v=[];await page.reload();await state('menu');await key('q');await state('','idle');
    if(v[13]!==damaged||v[6]!==0)throw Error('damage save failed');
    await click(103,495);await state('inspect');await shot('saved-dents');
    await key('Escape');await state('','idle');
    await key('e');await state('garage');await shot('repair');
    await click(151,596);await wait(()=>v[13]===100,'garage repair');
-   v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+   v=[];await page.reload();await state('menu');await key('q');await state('','idle');
    if(v[13]!==100||v[6]!==0)throw Error('repair save failed');
    console.log('Condition after front, rear and repair',condition,damaged,v[13]);
  }else if(mode==='wedding'||mode==='family'||mode==='upgrade'){
    if(mode==='upgrade'){
      // One negotiated city job followed by a paid wedding. Keep the same save.
-     await key('Enter');await state('','idle');await key('p');await state('phone');
+     await key('q');await state('','idle');await key('p');await state('phone');
      await click(735,150);await wait(()=>v[10],'online');
      await click(626,271);await state('fare','offer');await click(536,515);await state('','pickup');
      await drive(35,6.2);await key('e');await state('','drive');
      await page.waitForTimeout(1400);await drive(-112,6.2);
      await key('e');await state('result');await shot('first-fare');
      if(v[6]<420||v[6]>490||v[8]!==1)throw Error('first settlement');
-     v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+     v=[];await page.reload();await state('menu');await key('q');await state('','idle');
      await key('p');await state('phone');await click(735,150);await wait(()=>v[10],'online');
      await click(626,459);await state('fare','offer');await click(536,515);await state('','pickup');
      if(v[11]!==650)throw Error('family counteroffer');
@@ -271,7 +298,7 @@ server.listen(0,'127.0.0.1',async()=>{
      await wait(()=>v[4]===0,'pickup stop');await page.keyboard.up('s');await key('f');
      await key('e');await state('','drive');await page.waitForTimeout(1400);
    }else if(mode==='family'){
-     await key('Enter');await state('','idle');
+     await key('q');await state('','idle');
      await key('p');await state('phone');
      await click(735,150);await wait(()=>v[10],'online');
      await click(626,459);await state('fare','offer');await shot('wedding-offer');
@@ -293,7 +320,7 @@ server.listen(0,'127.0.0.1',async()=>{
    if(mode==='upgrade'){
      if(paid<1070||paid>1210||v[8]!==2||v[9])throw Error('two receipts');
      const resume=async()=>{
-       v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+       v=[];await page.reload();await state('menu');await key('q');await state('','idle');
      };
      await resume();
      if(v[6]!==paid||v[8]!==2)throw Error('reload before purchase');
@@ -329,13 +356,13 @@ server.listen(0,'127.0.0.1',async()=>{
      await click(750,550);await state('','drive');
      await key('Escape');await state('pause');
      await click(575,450);await state('menu');
-     await key('Enter');await state('','idle');
+     await key('q');await state('','idle');
      if(v[6]!==paid||v[8]!==1)throw Error('replay changed payment');
    }else{
      await click(590,612);await state('','idle');if(v[6]!==0)throw Error('practice credited career');
    }
  }else{
-   await click(226,493);await state('','idle');await shot('streets');
+   await click(529,493);await state('','idle');await shot('streets');
    await click(1130,52);await state('phone');
    await click(735,150);await wait(()=>v[10],'online');
    await shot('requests');
@@ -351,7 +378,7 @@ server.listen(0,'127.0.0.1',async()=>{
      await key('e');await state('result');await shot('payment');
      const credits=v[6]; if(credits<420||credits>490)throw Error('payment');
      await key('e');await page.waitForTimeout(1800);if(v[6]!==credits)throw Error('duplicate');
-     v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+     v=[];await page.reload();await state('menu');await key('q');await state('','idle');
      if(v[6]!==credits||v[8]!==1)throw Error('reload lost payment');
      await key('p');await state('phone');await click(530,646);await state('wallet');await shot('ledger');
      await key('Escape');await key('Escape');await key('m');await state('map');await shot('gps');
