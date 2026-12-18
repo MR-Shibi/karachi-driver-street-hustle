@@ -25,6 +25,15 @@ func load_game():
 	g.home.options.sound=false
 	g.home.options.quality=1
 	g.settings()
+	# The driver is built once on first use. Include the rig in the initial
+	# node count, then require the exact same count at every checkpoint.
+	var initial=get_node_count()
+	g.chapter.prepare(g)
+	var ready_count=get_node_count()
+	g.chapter.prepare(g)
+	if ready_count<=initial or get_node_count()!=ready_count:
+		failures+=1
+	print("Driver nodes ",ready_count-initial)
 	full_loads+=1
 
 func street_scene(index):

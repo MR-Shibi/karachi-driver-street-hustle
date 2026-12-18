@@ -35,6 +35,11 @@ func run():
 	g.action("set_night")
 	verify(g.home.options.night and g.world.night,"night option")
 	var ch=g.chapter
+	var initial=get_node_count()
+	ch.prepare(g)
+	var populated=get_node_count()
+	ch.prepare(g)
+	verify(populated>initial and populated==get_node_count(),"single driver instance")
 	var enter=InputEventKey.new()
 	enter.pressed=true
 	enter.keycode=KEY_ENTER
@@ -121,12 +126,14 @@ func run():
 	g.home=saved
 	g._unhandled_input(enter)
 	verify(g.page=="" and g.m.pos.distance_to(g.map.START)<.02,"continue after intro")
+	var stable=get_node_count()
 	for cycle in 5:
 		g.action("menu")
 		g.action("chapter")
 		g.action("pause")
 		g.action("menu")
 		verify(g.page=="menu" and not ch.flat.room.visible and not ch.actor.body.visible,"clean replay")
+		verify(get_node_count()==stable,"room and rig reused on replay")
 	g.action("practice")
 	verify(g.practice and g.c!=saved and saved.credits==balance,"practice isolated")
 	g.queue_free()

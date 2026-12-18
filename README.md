@@ -1,8 +1,8 @@
 # Mind The Van
 
-Take a fare in Karachi. Get the family to a wedding, leave the car where you choose, then see if the photographer can get the gear through.
+Shoaib is a FAST student making a game on a laptop balanced on his charpai. When a classmate asks who’s going to play it, he takes his keys and goes out into a fictional Shah Latif Town. Drive for fares, help a wedding photographer and take an idea back home.
 
-The local 0.2.3 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
+The local 0.3.0 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
 
 ## Play locally
 
@@ -10,15 +10,21 @@ For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside 
 
 ## First ride
 
-1. Choose **Start career**. You own the city hatch and have 0 Cr. Explore offline for as long as you like.
+1. Choose **Start at home**. Press **E** to check the laptop and again for the keys. Hold **W** to walk downstairs. Press **E** at the gate, walk around the corner and press **E** at the white hatchback. Start offline with 0 Cr. Explore for as long as you like.
 2. Stop, press **P**, go online and select the first request. Accept or make a counteroffer.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
 4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Buy the sedan there, then press **G** and drive to Gul Garage to switch. The sedan opens Comfort requests.
 5. Accept the Ali family booking to play the full wedding trip. The main menu's **Wedding challenge** begins near the venue for a quicker, separate practice run.
 
+## Pehla Player
+
+The walk follows a fixed route. Hold **S** to step back and **A** or **D** to turn your view. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. **Q** from the menu loads the career directly, starting at the garage on a fresh save.
+
+The first offer runs from Chai corner to Campus gate. The Ali family’s paid wedding booking unlocks the final scene. After the handoff and delivery, return to your car and follow Home GPS, or press **H** between fares. Stop in the crossing, press **E** to go upstairs and test the demo on the laptop. Practice leaves the story and wallet untouched.
+
 ## Visiting the garage and showroom
 
-A new career starts at **Gul Garage**. Press **G** or tap **Garage** beside the minimap to meet Ustad Rashid. Use **Ask Ustad to check the car** for another opinion. The line depends on the damaged panels. Heavy front damage can prompt “Ustad, bonnet naya lagega.”
+Press **G** or tap **Garage** beside the minimap for directions to **Gul Garage**. Park there and press **E** to meet Ustad Rashid. Use **Ask Ustad to check the car** for another opinion. The line depends on the damaged panels. Heavy front damage can prompt “Ustad, bonnet naya lagega.”
 
 Choose **Visit showroom** or press **B** on the street. Follow the route, turn right at the first junction from the garage, and look for the gold bay on your left. Stop inside it and press **E** or tap **Visit showroom**. Imran and Hina explain the sedan's handling, Comfort fares and price. Compare it to the hatch and select **Buy touring sedan** to spend your credits. The new car waits at the garage. Both cars remain yours.
 
@@ -58,23 +64,26 @@ After drop-off, park entirely inside the courtyard, clear of the carpet. Press *
 
 |Action|Control|
 |---|---|
+|Start or continue, bypass the opening|Enter, Q on menu|
+|Walk, step back, look around|W, S, A / D|
+|Interact at home, skip to car|E, Space during the opening|
 |Accelerate or push trolley|W / Up|
 |Brake|S / Down|
 |Steer|A D / Left Right|
 |Handbrake|Space|
 |Drive or reverse|R while stopped, or F for drive|
 |Phone, map|P, M while stopped|
-|Garage, showroom|G, B|
+|Garage, showroom, home|G, B, H|
 |Interact|E|
 |Inspect the stopped vehicle|I|
 |Cycle cameras, overhead|C, V|
 |Pause, recover, close|Esc or Tab, or tap the pause button|
 
-Mouse or touch controls operate the interface. Landscape works best on a phone. Gear, camera and interaction buttons are clickable. Settings include sound, steering path guides, touch controls, camera smoothing and three quality levels.
+Mouse or touch controls operate the interface. Landscape works best on a phone. Gear, camera and interaction buttons are clickable. Settings include sound, steering path guides, touch controls, camera smoothing, night lighting and three quality levels.
 
 ## Saves and privacy
 
-Fictional credits only. Completed earnings, car ownership and settings save on the current device. Reloading ends an unfinished job. Web saves belong to the browser and site origin. Use one game tab at a time. The packaged Web build keeps an immediate local backup alongside its usual save files. Clearing site data or blocking storage can remove or prevent saves. Windows and Web use separate profiles. No account, real rides, payments or telemetry service.
+Fictional credits only. Completed earnings, car ownership, story milestones and settings save on the current device. Reloading ends an unfinished job. Web saves belong to the browser and site origin. Use one game tab at a time. The packaged Web build keeps an immediate local backup alongside its usual save files. Clearing site data or blocking storage can remove or prevent saves. Windows and Web use separate profiles. No account, real rides, payments or telemetry service.
 
 ## Build and evidence
 

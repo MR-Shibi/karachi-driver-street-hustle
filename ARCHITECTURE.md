@@ -2,11 +2,13 @@
 
 ## Simulation
 
-One Godot unit represents one metre. The district uses X/Z projected to Vector2, with heading zero along negative Z. Traffic generally keeps left, with motorcycles making offset passes and occasional cuts across the centre. This fictional neighbourhood uses a 5 × 5 junction grid spaced at 72 m, a northern wedding apron, a garage, a dealership and ten named stops. The usable central grid is 288 m across. There is no network dependency for requests or directions.
+One Godot unit represents one metre. The district uses X/Z projected to Vector2, with heading zero along negative Z. Traffic generally keeps left, with motorcycles making offset passes and occasional cuts across the centre. This fictional neighbourhood uses a 5 × 5 junction grid spaced at 72 m, a northern wedding apron, a garage, a dealership and eleven named stops. The usable central grid is 288 m across. There is no network dependency for requests or directions.
 
 |File|Owns|
 |---|---|
 |scenes/main.tscn and scripts/main.gd|Session orchestration, fixed physics steps, mode changes, cameras and passenger transitions|
+|scripts/chapter.gd, scripts/apartment.gd, scripts/student.gd|Intro and return, guided on-foot route, stair heights, joint animation and a reusable driver rig|
+|scripts/chowk.gd, scripts/forms.gd, scripts/hatch.gd|Four-way home block, cross-section geometry, batched surfaces, compact right-hand-drive hatch and cockpit|
 |scripts/motor.gd|Bicycle geometry at the rear axle, signed speed, steering return, braking, collision rejection, animation inputs|
 |scripts/district.gd|Obstacle rectangles, oriented footprint overlap, passenger exits, routing and unloading|
 |scripts/career.gd|Offer lifecycle, counteroffers, settlement, ownership, settings and save slots|
@@ -57,7 +59,7 @@ The player car checks its projected path in either gear for an imminent threat a
 
 Stable stop 0 sits at (−3, 91) beside Gul Garage and stop 2 at (36, 69) beside Clifton Cars. The shared service guard checks career idle state, active model, distance ≤ 5.5 m, speed below 0.05 m/s and completed walking and collision sequences. Each transaction also requires the correct open counter. GPS shortcuts use the same logic. Buying records one debit. Switching activates an owned car at the garage. Repair clears the active car's damage and saves without a debit. Diagnosis uses the damaged panel and severity.
 
-A waiting passenger picks a free shoulder spot. Boarding checks both sides of the car and, when necessary, a route around either bumper. Each leg reserves the sweep of an 88 cm square in segments up to 16 cm long. A blocked path delays the interaction. Recovery recomputes the pickup position. Walking and vehicle meshes remain temporary.
+A waiting passenger picks a free shoulder spot. Boarding checks both sides of the car and, when necessary, a route around either bumper. Each leg reserves the sweep of an 88 cm square in segments up to 16 cm long. A blocked path delays the interaction. Recovery recomputes the pickup position. A paid delivery to stop 4 in the ledger unlocks the test scene on the next home visit. The opening and demo flags are optional in version 1 saves. Older profiles with at least one completed trip go straight to Continue. The new stop 10 routes to the centre of the four-way crossing. Its vehicle spawn is offset into the first lane.
 
 ## Career integrity
 
