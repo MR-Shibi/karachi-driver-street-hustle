@@ -133,6 +133,10 @@ server.listen(0,'127.0.0.1',async()=>{
    await page.keyboard.up('w');await page.keyboard.down('s');
    await wait(()=>v[4]===0,'stop after reversing');await page.keyboard.up('s');
    console.log('North post stop',impact,'escape',v[3]);
+   const condition=v[13];
+   if(!(condition>0&&condition<80))throw Error('no meaningful damage '+condition);
+   await key('i');await state('inspect');await shot('condition');
+   await key('Escape');await state('','idle');
    await shot('escaped');
    // South street ends in a solid wall. Hit it backwards in the rear camera.
    await key('Escape');await state('pause');await click(575,450);await state('menu');
@@ -148,6 +152,17 @@ server.listen(0,'127.0.0.1',async()=>{
    await page.keyboard.up('w');await page.keyboard.down('s');
    await wait(()=>v[4]===0,'stop after escape');await page.keyboard.up('s');
    console.log('South wall stop',rear,'escape',v[3]);
+   if(!(v[13]<condition))throw Error('rear bumper unchanged');
+   const damaged=v[13];
+   v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+   if(v[13]!==damaged||v[6]!==0)throw Error('damage save failed');
+   await click(103,495);await state('inspect');await shot('saved-dents');
+   await key('Escape');await state('','idle');
+   await key('e');await state('garage');await shot('repair');
+   await click(151,596);await wait(()=>v[13]===100,'garage repair');
+   v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+   if(v[13]!==100||v[6]!==0)throw Error('repair save failed');
+   console.log('Condition after front, rear and repair',condition,damaged,v[13]);
  }else if(mode==='wedding'||mode==='family'){
    if(mode==='family'){
      await key('Enter');await state('','idle');

@@ -54,6 +54,7 @@ var walk_duration=1.
 var walking=0.
 var brake_light=false
 var bump_flash=0.
+var bike_view=0.
 var impact_text=""
 var inspect_run=false
 var boot_frames=0
@@ -82,7 +83,7 @@ func _ready():
 	world.piece(showroom,Vector3(-5,5,-6),Vector3(55,12,0.5),"294650")
 	for side in range(-4,6):
 		world.piece(showroom,Vector3(side*1.5,3,-5.6),Vector3(0.045,6,0.1),"e7a84d")
-	for i in range(2):
+	for i in range(3):
 		var display=world.car(i)
 		display.node.reparent(showroom,false)
 		exhibits.append(display)
@@ -119,7 +120,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.2.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.2.1 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -173,6 +174,7 @@ func spawn(id,p,angle=0.0):
 	m.set_pose(id,p,angle)
 	m.damage=c.panels[id]
 	bump_flash=0
+	bike_view=0.
 	impact_text=""
 	safe_pos=p
 	safe_yaw=angle
@@ -227,7 +229,7 @@ func _unhandled_input(ev):
 			if page!="menu":
 				action("pause" if page=="" else "close")
 		elif page=="":
-			var key={KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
+			var key={KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
 			if key!="":
 				action(key)
 		elif ev.keycode in [KEY_P,KEY_M,KEY_TAB] and page in ["pause","map","phone","wallet"]:
@@ -316,6 +318,13 @@ func action(a):
 				notify("Sedan purchased. Switch cars at Gul garage.")
 			else:
 				notify("You need %d more credits."%maxi(0,c.PRICE-c.credits))
+		"inspect":
+			if absf(m.speed)>.05 or walking>0:
+				notify("Stop first to inspect the bodywork.")
+			elif page=="" and c.stage not in ["doors","trolley"]:
+				page="inspect"
+				exhibit=m.model
+				rotation_view=PI+.28+PI*.5*m.damage.find(m.damage.max())
 		"repair":
 			if page=="garage" and c.stage=="idle" and m.pos.distance_to(c.STOPS[0])<5.5:
 				m.damage.fill(0)
@@ -568,6 +577,19 @@ func _physics_process(dt):
 	var old_speed=m.speed
 	m.tick(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
 	m.follow_road(map.pavement,dt)
+	if traffic.landed and home.options.sound:
+		sound.clatter.play()
+	# An incoming motorcycle can reach the player before our own movement step.
+	for contact in traffic.bike_contacts:
+		if m.impact and m.struck>=0 and m.struck<traffic.near_agents.size() and traffic.near_agents[m.struck].node==contact.node:
+			continue
+		if m.dent(contact.axis,contact.relative,195.)>=0 and m.model!=2:
+			c.save()
+		bike_view=4.3
+		bump_flash=.45
+		notify("Motorcycle down   •   Give the rider space.")
+		if home.options.sound:
+			sound.thud.play()
 	if m.rough_hit and home.options.sound:
 		sound.rumble.play()
 	if m.impact:
@@ -585,6 +607,12 @@ func _physics_process(dt):
 		if agent!=null:
 			velocity-=agent.forward*agent.v
 			mass=195. if agent.bike else (440. if agent.rick else 1230.)
+			if agent.bike:
+				for event in traffic.bike_contacts:
+					if event.node==agent.node:
+						velocity=event.relative
+						m.normal=event.axis
+				traffic.topple(agent,m.normal,velocity,m.MASS[m.model])
 		elif impact_text in ["Guest","Pedestrian","Passenger"]:
 			mass=75.
 		elif impact_text in ["Parked vehicle","Parked car"]:
@@ -601,7 +629,10 @@ func _physics_process(dt):
 		var escape="Press R to reverse." if m.gear>0 else "Press F to drive forward."
 		if touch():
 			escape="Tap D to reverse." if m.gear>0 else "Tap R to drive forward."
-		notify(impact_text+"   •   Stopped. "+escape)
+		var label="Motorcycle down" if agent!=null and agent.fall!=null else impact_text
+		if agent!=null and agent.fall!=null:
+			bike_view=4.3
+		notify(label+"   •   Stopped. "+escape)
 	if c.stage=="drive" and absf(old_speed)>2:
 		c.roughness+=maxf(0,absf(m.accel)-4.8)*dt*10
 		c.roughness+=maxf(0,absf(m.steer*m.speed)-2.1)*dt*4
@@ -623,6 +654,9 @@ func update_camera(dt,snap=false):
 		0:
 			var back=7.9 if m.model==2 else 6.45
 			var dest=center-forward*back+Vector3.UP*(4.5 if m.model==2 else 3.24)
+			# Keep a fallen bike visible behind the bonnet. Respect reduced motion.
+			var reveal=smoothstep(0.,1.,bike_view) if home.options.motion else 0.
+			dest=dest.lerp(center-forward*3.6+Vector3.UP*8.2,reveal)
 			var goal_cam=camera.position.lerp(dest,lerp_speed)
 			# Clip the full boom from the car, including smoothing across corners.
 			var delta=Vector2(goal_cam.x-center.x,goal_cam.z-center.z)
@@ -634,7 +668,7 @@ func update_camera(dt,snap=false):
 					goal_cam=Vector3(clipped.x,maxf(3.3,goal_cam.y),clipped.y)
 					break
 			camera.position=goal_cam
-			camera.look_at(center+forward*3.5+Vector3.UP*0.86)
+			camera.look_at(center+forward*lerpf(3.5,2.1*m.gear,reveal)+Vector3.UP*lerpf(.86,0.,reveal))
 		1:
 			camera.position=cars[m.model].node.to_global(cars[m.model].eye)
 			if home.options.motion:
@@ -694,15 +728,17 @@ func _process(dt):
 			JavaScriptBridge.eval("window.mtvReady?.()",true)
 	note_life-=dt
 	bump_flash=maxf(0,bump_flash-dt)
+	if page=="":
+		bike_view=maxf(0,bike_view-dt)
 	if page!="menu" and last=="menu" and page=="":
 		last=""
 	var was_preview=showroom.visible
-	showroom.visible=page in ["shop","garage"]
+	showroom.visible=page in ["shop","garage","inspect"]
 	if showroom.visible:
 		if home.options.motion:
 			rotation_view+=dt*0.105
-		for i in range(2):
-			exhibits[i].finish.apply_damage(c.panels[i] if page=="garage" else [0,0,0,0],world)
+		for i in range(exhibits.size()):
+			exhibits[i].finish.apply_damage([0,0,0,0] if page=="shop" else c.panels[i],world)
 			exhibits[i].node.visible=exhibit==i
 			exhibits[i].node.rotation.y=rotation_view
 		var shift=3.1*maxf(1.0,get_viewport().get_visible_rect().size.aspect()/(16.0/9.0))
@@ -725,7 +761,7 @@ func trace(dt):
 	trace_time-=dt
 	frame_ms.append(dt*1000)
 	if trace_time<=0:
-		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch]))
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent()]))
 		trace_time=0.11
 	if run_time>=report_due:
 		frame_ms.sort()

@@ -7,6 +7,9 @@ var bodies=[]
 var world
 var labels=[]
 var near_agents=[]
+const Fall=preload("res://scripts/bike_fall.gd")
+var landed=false
+var bike_contacts=[]
 var street
 const Bikes=preload("res://scripts/bikes.gd")
 
@@ -85,6 +88,10 @@ func place(agent):
 func reset(m=null):
 	for i in range(agents.size()):
 		var agent=agents[i]
+		if agent.bike:
+			Fall.reset_pose(agent)
+		agent.fall=null
+		agent.joining=false
 		agent.shift=0.
 		agent.detour=0.
 		agent.remaining=0.
@@ -112,7 +119,7 @@ func occupied(id,limit):
 		if id==j:
 			continue
 		var other=agents[j]
-		if a.p.distance_squared_to(other.p)<26 and District.overlap(a.box,other.box):
+		if a.p.distance_squared_to(other.p)<49 and District.overlap(a.box,other.box):
 			return true
 	return false
 
@@ -169,8 +176,102 @@ func clear_lane(a):
 			return false
 	return true
 
+func topple(a,normal,relative,mass):
+	if not a.bike or a.fall!=null:
+		return false
+	var closing=maxf(0.,relative.dot(normal))
+	var transfer=sqrt(closing*closing+.08*pow(relative.cross(normal),2))
+	if transfer<1.45:
+		return false
+	a.fall=Fall.new(a,normal,transfer,mass)
+	a.joining=false
+	a.waiting=0.
+	return true
+
+func fall_clear(a,p,box,player,guest,reserved):
+	if district.blocked(box,p,[player]) or (not guest.is_empty() and District.overlap(box,guest)):
+		return false
+	for step in reserved:
+		if District.overlap(box,step):
+			return false
+	for other in agents:
+		if other.node!=a.node and p.distance_squared_to(other.p)<49 and District.overlap(box,other.box):
+			return false
+	for person in street.people:
+		if p.distance_squared_to(person.p)<16 and District.overlap(box,person.box):
+			return false
+	return true
+
+func tumble(a,dt,player,guest,reserved):
+	var f=a.fall
+	# Prefer the impulse side. If space is crowded, try the free side once.
+	if f.roll==0 and not f.lifting:
+		if not fall_clear(a,a.p,f.bounds(a,a.p,2.05),player,guest,reserved):
+			f.side*=-1
+	var prev=[f.roll,f.rider_roll,f.spin,f.rider_spin,f.settled]
+	f.simulate(dt)
+	var width=f.width_needed()
+	var next=a.p+f.velocity*dt
+	var trial=f.bounds(a,next,width)
+	if not fall_clear(a,next,trial,player,guest,reserved):
+		next=a.p
+		trial=f.bounds(a,next,width)
+		if not fall_clear(a,next,trial,player,guest,reserved):
+			# Don't swing a rider through a car, wall or passing pedestrian.
+			f.roll=prev[0]
+			f.rider_roll=prev[1]
+			f.spin=prev[2]
+			f.rider_spin=prev[3]
+			f.settled=prev[4]
+			f.ground_sound=false
+			width=f.span
+			next=a.p+f.velocity*dt
+			trial=f.bounds(a,next,width)
+			if not fall_clear(a,next,trial,player,guest,reserved):
+				next=a.p
+				trial=a.box
+		if next==a.p:
+			f.velocity=Vector2.ZERO
+	f.span=width
+	f.distance+=next.distance_to(a.p)
+	a.p=next
+	a.box=trial
+	a.node.position=Vector3(next.x,0,next.y)
+	f.pose()
+	landed=landed or f.ground_sound
+	if f.lifting and f.roll==0 and f.rider_roll==0:
+		# Walk the machine back into the lane without teleporting onto another car.
+		a.fall=null
+		a.joining=true
+		a.s=a.curve.get_closest_offset(a.p)
+		a.shift=0.
+		a.remaining=0.
+
+func rejoin(a,dt,player,guest,reserved):
+	var target=a.curve.sample_baked(a.s)
+	var next=a.p.move_toward(target,dt*1.45)
+	var tangent=(a.curve.sample_baked(fposmod(a.s+.33,a.curve.get_baked_length()))-target).normalized()
+	var angle=rotate_toward(a.forward.angle(),tangent.angle(),dt*1.6)
+	var box=District.box(next,angle+PI/2,a.size)
+	if not fall_clear(a,next,box,player,guest,reserved):
+		return
+	a.p=next
+	a.box=box
+	a.forward=Vector2.from_angle(angle)
+	a.node.position=Vector3(next.x,0,next.y)
+	a.node.rotation.y=-angle-PI/2
+	a.joining=next!=target or absf(a.forward.angle_to(tangent))>.001
+
+func add_near(a,m):
+	if m.pos.distance_squared_to(a.p)<100:
+		near_agents.append(a)
+		bodies.append(a.box)
+		labels.append("Motorcycle" if a.bike else ("Rickshaw" if a.rick else "Car"))
+
 func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	# Existing circuit vehicles have priority at crossing points. Bikes brake later.
+	landed=false
+	bike_contacts.clear()
 	bodies.clear()
 	labels.clear()
 	near_agents.clear()
@@ -178,6 +279,13 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	var player=m.footprint()
 	for i in range(agents.size()):
 		var a=agents[i]
+		if a.fall!=null or a.joining:
+			if a.fall!=null:
+				tumble(a,dt,player,guest,reserved)
+			else:
+				rejoin(a,dt,player,guest,reserved)
+			add_near(a,m)
+			continue
 		var next=agents[a.next]
 		var length=a.curve.get_baked_length()
 		var ahead=fposmod(next.s-a.s,length)
@@ -215,7 +323,8 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		var start=a.s
 		a.s=fposmod(start+a.v*dt,length)
 		place(a)
-		var stop=(a.p.distance_squared_to(m.pos)<49 and District.overlap(a.box,player)) or occupied(i,agents.size())
+		var touches_car=a.p.distance_squared_to(m.pos)<49 and District.overlap(a.box,player)
+		var stop=touches_car or occupied(i,agents.size())
 		if not stop and not guest.is_empty() and District.overlap(a.box,guest):
 			stop=true
 		if not stop and gap.length_squared()<324:
@@ -226,6 +335,11 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		if not stop and (not is_zero_approx(a.shift) or not is_zero_approx(prev_shift)):
 			stop=not clear_lane(a)
 		if stop:
+			if touches_car and a.bike:
+				var axis=District.contact_axis(player,a.box)
+				var relative=Vector2.UP.rotated(m.yaw)*m.speed-a.forward*a.v
+				if topple(a,axis,relative,m.MASS[m.model]):
+					bike_contacts.append({"axis":axis,"relative":relative,"node":a.node})
 			a.shift=prev_shift
 			a.s=start
 			a.v=0
@@ -233,10 +347,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		elif a.remaining>0:
 			a.remaining=maxf(0.,a.remaining-a.v*dt)
 		a.waiting=a.waiting+dt if a.v<.25 else 0.
-		if m.pos.distance_squared_to(a.p)<100:
-			near_agents.append(a)
-			bodies.append(a.box)
-			labels.append("Motorcycle" if a.bike else ("Rickshaw" if a.rick else "Car"))
+		add_near(a,m)
 	for person in street.people:
 		if person.p.distance_squared_to(m.pos)<64:
 			bodies.append(person.box)

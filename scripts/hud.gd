@@ -90,7 +90,7 @@ func _draw():
 		if g.page=="":
 			hud(c)
 		else:
-			if g.page not in ["garage","shop"]:
+			if g.page not in ["garage","shop","inspect"]:
 				panel(0,0,W,H,Color("07161d83"),0)
 			if g.page in ["phone","fare","wallet","map"]:
 				phone(c)
@@ -122,7 +122,7 @@ func menu():
 	button(239,top+608,176,46,"Settings","settings",4)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.2",16,PAPER,true)
+	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.2.1",16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)
@@ -230,9 +230,11 @@ func hud(c):
 	button(25,y-57 if not touch else y+100,210,47,["Chase","Cockpit","Overhead","Rear"][g.camera_mode]+"    C","camera",4,17)
 	if g.m.condition_percent()<100:
 		var health=g.m.condition_percent()
-		var by=312 if touch else y-119
+		var by=312 if touch else y-141
 		var tint=AMBER if health>50 else RED
-		panel(25,by,210,53,CARD,13)
+		panel(25,by,210,75,CARD,13)
+		buttons.append([Rect2(25,by,210,75),"inspect"])
+		txt(41,by+63,"Inspect   I   ›",16,PAPER,true)
 		txt(41,by+25,"Condition   %d%%"%health,17,tint,true)
 		panel(41,by+34,178,6,SLATE,3)
 		if health>0:
@@ -348,6 +350,26 @@ func modal(c):
 	var x=W/2-277
 	var y=H/2-285
 	var page=g.page
+	if page=="inspect":
+		var center=W*.755
+		var id=g.m.model
+		panel(42,y-10,530,580,CARD,22)
+		txt(74,y+44,g.m.TITLES[id],32,PAPER,true)
+		txt(74,y+92,"Condition   %d%%"%g.m.condition_percent(),22,AMBER,true)
+		for k in range(4):
+			var row=y+155+57*k
+			var amount=g.m.damage[k]
+			txt(74,row,["Front","Right side","Rear","Left side"][k],19,PAPER,true)
+			panel(220,row-13,188,9,SLATE,4)
+			panel(220,row-13,maxf(2.,1.88*(100-amount)),9,RED if amount>35 else AMBER if amount else MINT,4)
+			txt(426,row,"Intact" if amount==0 else "Damaged",17,AMBER if amount else MINT,true)
+		txt(74,y+386,"Engine power   %d%%"%roundi(g.m.power()*100),20,MINT,true)
+		var hint="Retry the van to replace it." if id==2 else ("Practice only. Your cars are safe." if g.practice else "Free repairs at Gul garage when off duty.")
+		txt(74,y+429,hint,18,MUTED)
+		button(74,y+476,462,57,"Back to the street","close",1)
+		button(center-124,y+492,106,57,"<","turn_left",4,24)
+		button(center+18,y+492,106,57,">","turn_right",4,24)
+		return
 	if page=="blocked":
 		x=50
 	if page in ["shop","garage"]:

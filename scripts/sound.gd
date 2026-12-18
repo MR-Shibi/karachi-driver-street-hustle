@@ -6,11 +6,12 @@ var feedback=AudioStreamPlayer.new()
 var click=AudioStreamPlayer.new()
 var thud=AudioStreamPlayer.new()
 var rumble=AudioStreamPlayer.new()
+var clatter=AudioStreamPlayer.new()
 var last_stage=""
 var enabled=true
 
 func _ready():
-	for player in [engine,feedback,click,thud,rumble]:
+	for player in [engine,feedback,click,thud,rumble,clatter]:
 		add_child(player)
 	engine.stream=wave(49,true)
 	feedback.stream=wave(660,false)
@@ -19,9 +20,30 @@ func _ready():
 	thud.volume_db=-9
 	rumble.stream=wave(127,false)
 	rumble.volume_db=-17
+	clatter.stream=clank()
+	clatter.volume_db=-13
 	engine.volume_db=-30
 	feedback.volume_db=-14
 	click.volume_db=-20
+
+func clank():
+	var sample=AudioStreamWAV.new()
+	var data=PackedByteArray()
+	data.resize(HZ)
+	var rng=RandomNumberGenerator.new()
+	rng.seed=42
+	for i in range(HZ/2):
+		var t=i/float(HZ)
+		var sound=0.
+		for delay in [0.,.066,.124]:
+			var u=t-delay
+			if u>=0:
+				sound+=exp(-27*u)*(.26*sin(1280*u)+.18*sin(2820*u)+.25*rng.randf_range(-1.,1.))
+		data.encode_s16(i*2,int(clampf(sound,-1.,1.)*32000))
+	sample.mix_rate=HZ
+	sample.format=AudioStreamWAV.FORMAT_16_BITS
+	sample.data=data
+	return sample
 
 func wave(base,looping):
 	var snd=AudioStreamWAV.new()

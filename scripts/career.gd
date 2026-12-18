@@ -135,7 +135,7 @@ func switch_car(which):
 	return true
 
 func snapshot():
-	return {"version":1,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"settings":options.duplicate(),"panels":panels.slice(0,2,true)}
+	return {"version":1,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"settings":options.duplicate(),"panels":panels.slice(0,2,1,true)}
 
 func restore(data):
 	if typeof(data) != TYPE_DICTIONARY or data.get("version") != 1 or typeof(data.get("transactions")) != TYPE_ARRAY:

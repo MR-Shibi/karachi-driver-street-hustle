@@ -57,7 +57,7 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 						occupied=true
 						break
 			for vehicle in agents:
-				if vehicle.shift!=0. and vehicle.p.distance_squared_to(p)<12 and District.overlap(body,vehicle.box):
+				if (vehicle.shift!=0. or vehicle.fall!=null) and vehicle.p.distance_squared_to(p)<16 and District.overlap(body,vehicle.box):
 					occupied=true
 					break
 			if absf(step)>14.5 or occupied or (not guest.is_empty() and District.overlap(body,guest)):

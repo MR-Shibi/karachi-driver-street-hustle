@@ -25,7 +25,9 @@ static func make_path(side):
 	return line
 
 static func rig(world,id):
-	var n=world.part(world)
+	var rig_root=world.part(world)
+	var n=world.part(rig_root)
+	n.name="Bike"
 	var shade=["942f24","24699b","2b3740","c1792f","4e5861","aa322e"][id]
 	var rubber="1a2027"
 	var bright="aeb9b5"
@@ -41,6 +43,8 @@ static func rig(world,id):
 	world.piece(n,Vector3(0,.97,-.5),Vector3(.74,.053,.066),rubber)
 	world.piece(n,Vector3(0,.94,-.64),Vector3(.24,.14,.24),"ffe497",Vector3(PI/2,0,0),world.tube)
 	world.piece(n,Vector3(0,.7,.86),Vector3(.21,.115,.07),"e0342d")
+	n=world.part(rig_root)
+	n.name="Rider"
 	var shirt=["396483","b2603f","387965","6c5677","9d6337","42668c"][id]
 	world.piece(n,Vector3(0,1.09,.09),Vector3(.46,.68,.36),shirt,Vector3(-.19,0,0))
 	world.piece(n,Vector3(0,1.575,-.04),Vector3(.424,.46,.44),rubber,Vector3.ZERO,world.ball)
@@ -48,4 +52,4 @@ static func rig(world,id):
 	for s in [-1,1]:
 		world.piece(n,Vector3(.238*s,1.16,-.236),Vector3(.121,.136,.663),shirt,Vector3(-.55,0,0))
 		world.piece(n,Vector3(.242*s,.54,.03),Vector3(.15,.52,.28),"243954",Vector3(-.12,0,0))
-	return n
+	return rig_root
