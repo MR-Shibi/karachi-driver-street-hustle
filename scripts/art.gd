@@ -426,6 +426,8 @@ func traffic_finish(n,panel,sz):
 	return preload("res://scripts/bodywork.gd").new(self,n,panel,sz,[])
 
 func car(i):
+	if i==0:
+		return preload("res://scripts/hatch.gd").new().build(self)
 	var root=part(self)
 	var w=Motor.SIZE[i].x
 	var l=Motor.SIZE[i].y
@@ -531,7 +533,7 @@ func pose(car_model,m,braking,cockpit=false):
 	car_model.finish.apply_damage(m.damage,self)
 	root.position=Vector3(m.pos.x,0,m.pos.y)
 	root.rotation.y=-m.yaw
-	car_model.shell.visible=not cockpit
+	car_model.shell.visible=m.model==0 or not cockpit
 	car_model.shell.position.y=-m.drop
 	car_model.shell.rotation.x=m.accel*0.003+m.pitch
 	car_model.shell.rotation.z=m.steer*m.speed*0.008+m.roll

@@ -1,6 +1,6 @@
 extends RefCounted
 const District = preload("res://scripts/district.gd")
-const TITLES = ["City hatch","Touring sedan","Studio van"]
+const TITLES = ["White hatch","Touring sedan","Studio van"]
 const SIZE = [Vector2(1.70,3.82),Vector2(1.81,4.54),Vector2(2.04,5.10)]
 const BASE = [2.45,2.72,3.10]
 const MASS = [975,1280,2160]

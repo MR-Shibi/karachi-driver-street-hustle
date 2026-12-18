@@ -60,7 +60,7 @@ func apply_damage(panels,world):
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var points=original.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		for i in range(0,points.size(),3):
-			split_face(surface,points[i],points[i+1],points[i+2],2)
+			split_face(surface,points[i],points[i+1],points[i+2],0 if points.size()>1200 else 2)
 		surface.generate_normals()
 		skin.mesh=surface.commit()
 	for entry in trim:

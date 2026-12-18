@@ -113,7 +113,7 @@ static func power(n,e):
 
 # Section = elevation, full width, minimum and maximum depth, optional X centre.
 # Separate rings allow the bonnet, brow and jaw to curve independently.
-static func loft(sections,exponent=.8,count=24):
+static func loft(sections,exponent=.8,count=24,top=true,bottom=true):
 	var st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var prior=[]
@@ -123,7 +123,7 @@ static func loft(sections,exponent=.8,count=24):
 			var a=TAU*i/count
 			ring.append(Vector3(power(sin(a),exponent)*s[1]*.5+(s[4] if s.size()>4 else 0.),s[0],lerpf(s[2],s[3],.5+.5*power(cos(a),exponent))))
 		if prior.is_empty():
-			for i in range(1,count-1):
+			for i in range(1,count-1 if bottom else 1):
 				for j in [0,i,i+1]:
 					st.add_vertex(ring[j])
 		else:
@@ -132,7 +132,7 @@ static func loft(sections,exponent=.8,count=24):
 				for v in [prior[i],ring[i],ring[j],prior[i],ring[j],prior[j]]:
 					st.add_vertex(v)
 		prior=ring
-	for i in range(1,count-1):
+	for i in range(1,count-1 if top else 1):
 		for j in [0,i+1,i]:
 			st.add_vertex(prior[j])
 	st.generate_normals()
