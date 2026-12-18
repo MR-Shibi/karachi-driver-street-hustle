@@ -19,6 +19,7 @@ var turn = 0
 var issue = ""
 var file = ""
 var serial = 0
+var mirror = null
 var roughness = 0.0
 var bumps = 0
 # Front, right, rear and left. The studio van belongs to the job.
@@ -201,24 +202,34 @@ func save():
 	serial += 1
 	var json = JSON.stringify(snapshot())
 	var path = file + str(serial % 2)
+	var payload = json.sha256_text()+"\n"+json
+	# Web filesystem writes can still be queued when the next page loads.
+	var immediate = mirror != null and mirror.writeSlot(path,payload)
 	var f = FileAccess.open(path,FileAccess.WRITE)
 	if f != null:
-		f.store_string(json.sha256_text()+"\n"+json)
+		f.store_string(payload)
 		f.close()
-		if FileAccess.get_file_as_string(path) == json.sha256_text()+"\n"+json:
-			issue = ""
+		if FileAccess.get_file_as_string(path) == payload:
+			issue = "Browser save pending. Wait before closing." if OS.has_feature("web") and not immediate else ""
 			return
-	issue = "Save failed. This session can still be played."
+	issue = "" if immediate else "Save failed. This session can still be played."
 
 func load_slots(base):
 	file = base
+	if OS.has_feature("web"):
+		mirror = JavaScriptBridge.get_interface("mtvSaves")
 	var found = false
 	var invalid = false
+	var candidates = []
 	for i in range(2):
 		var path = base+str(i)
-		if not FileAccess.file_exists(path):
-			continue
-		var raw = FileAccess.get_file_as_string(path)
+		if FileAccess.file_exists(path):
+			candidates.append(FileAccess.get_file_as_string(path))
+		if mirror != null:
+			var extra = mirror.readSlot(path)
+			if typeof(extra)==TYPE_STRING and extra!="" and extra not in candidates:
+				candidates.append(extra)
+	for raw in candidates:
 		var body = raw.substr(65)
 		if raw.left(64) != body.sha256_text():
 			invalid = true

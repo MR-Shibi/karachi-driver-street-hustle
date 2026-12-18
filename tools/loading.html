@@ -22,6 +22,20 @@
 <p style="font-size:.82em">WASD to drive &nbsp; · &nbsp; R for reverse &nbsp; · &nbsp; E to interact<br>On a phone, turn sideways for more room.</p>
 </article></div>
 <script>
+// A reload may precede the asynchronous filesystem flush. Keep both checksummed slots
+// on this origin and let Career validate their contents and sequence numbers.
+window.mtvSaves = {
+  readSlot(path) {
+    try {return localStorage.getItem("mind-the-van:"+path) || "";}
+    catch {return "";}
+  },
+  writeSlot(path, value) {
+    try {
+      localStorage.setItem("mind-the-van:"+path, value);
+      return localStorage.getItem("mind-the-van:"+path)===value;
+    } catch {return false;}
+  }
+};
 window.mtvReady = function () {document.getElementById("arriving")?.remove()};
 window.addEventListener("load",function () {
   const bar=document.querySelector("#status-progress");

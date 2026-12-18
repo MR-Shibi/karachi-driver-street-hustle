@@ -1,5 +1,15 @@
 extends SceneTree
 const Career = preload("res://scripts/career.gd")
+class Mirror:
+	var values={}
+	var writable=true
+	func readSlot(path):
+		return values.get(path,"")
+	func writeSlot(path,value):
+		if writable:
+			values[path]=value
+		return writable
+
 var failures = 0
 var checks = 0
 
@@ -59,5 +69,39 @@ func _init():
 	check(recovery.load_slots(disk.file) and recovery.serial == 1 and recovery.issue != "", "recovery")
 	for i in range(2):
 		DirAccess.remove_absolute(disk.file+str(i))
+	# Simulate a reload before either asynchronous filesystem slot has flushed.
+	var browser=Career.new()
+	var cache=Mirror.new()
+	var base="user://test-immediate-"+str(Time.get_ticks_usec())
+	browser.file=base
+	browser.mirror=cache
+	browser.online=true
+	for j in range(3):
+		browser.select(0)
+		browser.accept()
+		browser.interact(browser.STOPS[browser.ride.from],0)
+		browser.interact(browser.STOPS[browser.ride.to],0)
+		browser.cancel()
+	var stale=cache.values.duplicate()
+	var balance=browser.credits
+	check(browser.buy() and browser.switch_car(1),"buy and switch before reload")
+	for path in stale:
+		var writer=FileAccess.open(path,FileAccess.WRITE)
+		writer.store_string(stale[path])
+		writer.close()
+	var fresh=Career.new()
+	fresh.mirror=cache
+	check(fresh.load_slots(base) and fresh.credits==balance-1050 and fresh.owns_sedan and fresh.active==1 and fresh.rides==3,"mirror ahead of disk")
+	cache.writable=false
+	fresh.switch_car(0)
+	var again=Career.new()
+	again.mirror=cache
+	check(again.load_slots(base) and again.active==0 and again.serial==fresh.serial and again.owns_sedan,"disk ahead of blocked mirror")
+	cache.values[base+"0"]="invalid"
+	var fallback=Career.new()
+	fallback.mirror=cache
+	check(fallback.load_slots(base) and fallback.serial==fresh.serial and fallback.credits==fresh.credits and fallback.issue!="","ignore corrupt mirror")
+	for path in stale:
+		DirAccess.remove_absolute(path)
 	print("Economy: ",checks," checks, ",failures," failures")
 	quit(1 if failures else 0)
