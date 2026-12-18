@@ -70,7 +70,7 @@ func _ready():
 	add_child(sound)
 	add_child(world)
 	world.district(map)
-	traffic=preload("res://scripts/traffic.gd").new(world)
+	traffic=preload("res://scripts/traffic.gd").new(world,map)
 	for i in range(3):
 		cars.append(world.car(i))
 	showroom=world.part(world,Vector3(390,0,0))
@@ -174,7 +174,7 @@ func spawn(id,p,angle=0.0):
 	for i in range(3):
 		cars[i].node.visible=i==id or (id==2 and i==c.active)
 	reset_doors()
-	traffic.reset()
+	traffic.reset(m)
 	world.pose(cars[id],m,false)
 	page=""
 	update_camera(1,true)
@@ -394,7 +394,7 @@ func use():
 			exhibit=c.active if page=="garage" else 1
 			custom=-1
 		"pickup","drive":
-			var side=map.exit_clear(m.pos,m.yaw,m.SIZE[m.model],[])
+			var side=map.exit_clear(m.pos,m.yaw,m.SIZE[m.model],traffic.physical_boxes(m.pos))
 			if not side:
 				notify("Move a little to leave room for a door.")
 				return
@@ -473,9 +473,22 @@ func refresh():
 	if goal>=0:
 		var target=c.STOPS[goal]
 		marker.position=Vector3(target.x,0,target.y)
-		if c.stage=="pickup" and walking<=0:
-			guest.position=marker.position+Vector3(-2.7,0,1)
-			guest.visible=true
+		if c.stage=="pickup" and walking<=0 and not guest.visible:
+			var axis=target.snapped(Vector2.ONE*map.SPACE)
+			var side=Vector2.RIGHT if absf(axis.x-target.x)<absf(axis.y-target.y) else Vector2.DOWN
+			var sign_side=-1 if (target-axis).dot(side)<=0 else 1
+			var extra=traffic.physical_boxes(target,16.)
+			extra.append(m.footprint())
+			for lateral in [sign_side,-sign_side]:
+				for along in [1.,-2.5,4.,-5.]:
+					var p=target+side*((axis-target).dot(side)+6.25*lateral)+side.orthogonal()*along
+					if not map.blocked(map.box(p,0,Vector2.ONE*.94),p,extra):
+						guest.position=Vector3(p.x,0,p.y)
+						guest.rotation.y=(-side*lateral).angle()*-1+PI/2
+						guest.visible=true
+						break
+				if guest.visible:
+					break
 	var j=0
 	var length=0.
 	for i in range(1,path.size()):
@@ -521,12 +534,15 @@ func _physics_process(dt):
 	var right=Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or hud.pressed("right")
 	brake_light=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or hud.pressed("brake")
 	var hand=Input.is_key_pressed(KEY_SPACE) or hud.pressed("hand")
-	var extra=traffic.advance(dt,m)
+	var person_box=PackedVector2Array()
+	if guest.visible:
+		var person=Vector2(guest.position.x,guest.position.z)
+		person_box=map.box(person,0,Vector2.ONE*.88)
+	var extra=traffic.advance(dt,m,person_box)
 	if c.stage=="van":
 		extra.append(parked)
 	if guest.visible and walking<=0:
-		var person=Vector2(guest.position.x,guest.position.z)
-		extra.append(map.box(person,0,Vector2(0.88,0.88)))
+		extra.append(person_box)
 	var old_speed=m.speed
 	m.tick(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
 	m.follow_road(map.pavement,dt)
@@ -536,7 +552,7 @@ func _physics_process(dt):
 		impact_text=m.contact
 		if m.struck>=0:
 			var body=extra[m.struck]
-			impact_text="Traffic"
+			impact_text=traffic.labels[m.struck] if m.struck<traffic.labels.size() else "Traffic"
 			if body==parked:
 				impact_text="Parked car"
 			elif guest.visible and body==extra.back():

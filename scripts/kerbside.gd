@@ -1,0 +1,70 @@
+extends RefCounted
+## People stay along the road shoulder. Their footprint stays active beyond draw distance.
+const District=preload("res://scripts/district.gd")
+var people=[]
+var palettes=["385974","ab4f41","cc8734","784a87","d2bd8c","217664","ab4974","405464"]
+var elapsed=0.
+
+func _init(world):
+	for road in [-72,0,72]:
+		for block in [-108,-36,36,108]:
+			for axis in [0,1]:
+				for side in [-1,1]:
+					if axis==1 and road==0 and abs(block)==108:
+						continue
+					var unit=Vector2.DOWN if axis==0 else Vector2.RIGHT
+					var across=Vector2.RIGHT if axis==0 else Vector2.DOWN
+					var spot=unit*block+across*(road+side*8.03)
+					add(world,spot,unit,-side*across,false)
+					if road==0 or (side>0 and axis==1):
+						add(world,spot+unit*18,unit,-side*across,true)
+
+func add(world,spot,unit,facing,waiting):
+	var id=people.size()
+	var node=world.human(palettes[(id*3+id/4)%palettes.size()])
+	var limbs=world.joints(node)
+	var person={"node":node,"anchor":spot,"axis":unit,"face":facing,"still":waiting,
+		"step":float((id*29)%24)-12,"dir":1 if id%3==1 else -1,"pause":0.,
+		"pace":1.0+(id%5)*.095,"stride":0.,"limbs":limbs}
+	people.append(person)
+	if waiting:
+		person.step=0.
+	person.p=spot+unit*person.step
+	person.box=District.box(person.p,0,Vector2.ONE*.84)
+	node.position=Vector3(person.p.x,.01,person.p.y)
+	node.rotation.y=-facing.angle()+PI/2
+	node.visible=false
+
+func advance(dt,m,guest):
+	elapsed+=dt
+	for person in people:
+		var gap=person.p.distance_squared_to(m.pos)
+		var active=gap<8100
+		person.node.visible=active
+		if person.still:
+			continue
+		var walking=false
+		if person.pause>0:
+			person.pause-=dt
+		else:
+			var step=person.step+dt*person.pace*person.dir
+			var p=person.anchor+person.axis*step
+			var body=District.box(p,0,Vector2.ONE*.84)
+			var occupied=gap<30 and District.overlap(body,m.footprint())
+			if absf(step)>14.5 or occupied or (not guest.is_empty() and District.overlap(body,guest)):
+				person.dir*=-1
+				person.pause=1.4
+			else:
+				person.step=step
+				person.p=p
+				person.box=body
+				person.stride+=dt*person.pace*5.1
+				walking=true
+		if active:
+			var face=person.axis*person.dir if walking else person.face
+			var target=-face.angle()+PI/2
+			person.node.rotation.y=lerp_angle(person.node.rotation.y,target,minf(1,dt*9))
+			person.node.position=Vector3(person.p.x,.01,person.p.y)
+			var swing=sin(person.stride)*.44 if walking else 0.
+			for k in range(4):
+				person.limbs[k].rotation.x=swing*(1 if k==0 or k==3 else -1)

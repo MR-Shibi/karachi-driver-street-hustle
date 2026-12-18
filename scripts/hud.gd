@@ -169,7 +169,11 @@ func guides():
 	var yaw=m.yaw
 	var step=direction*0.25
 	var turn=tan(m.steer)*step/m.BASE[m.model]
-	var extras=[g.parked] if g.c.stage=="van" else []
+	var extras=g.traffic.physical_boxes(m.pos,13.)
+	if g.c.stage=="van":
+		extras.append(g.parked)
+	if g.guest.visible:
+		extras.append(g.map.box(Vector2(g.guest.position.x,g.guest.position.z),0,Vector2.ONE*.88))
 	var prev=[]
 	var distance=0.
 	for k in range(25):

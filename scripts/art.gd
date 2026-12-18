@@ -354,17 +354,26 @@ func venue():
 
 func human(col):
 	var body=part(self)
+	var limbs=[]
 	piece(body,Vector3(0,0.86,0),Vector3(0.5,0.9,0.35),col)
 	piece(body,Vector3(0,1.52,0),Vector3(0.38,0.44,0.39),"b97950",Vector3.ZERO,ball)
 	piece(body,Vector3(0,1.67,-0.02),Vector3(0.407,0.22,0.4),"38272b",Vector3.ZERO,ball)
 	for s in [-1,1]:
-		piece(body,Vector3(s*0.115,0.28,0),Vector3(0.18,0.56,0.21),WHITE)
-		piece(body,Vector3(s*0.115,0.065,0.04),Vector3(0.2,0.13,0.29),INK)
-		piece(body,Vector3(s*0.306,1,0),Vector3(0.135,0.61,0.21),col,Vector3(0,0,s*0.13))
-		piece(body,Vector3(s*0.34,0.66,0),Vector3(0.13,0.16,0.16),"b97950",Vector3.ZERO,ball)
+		var leg=part(body,Vector3(s*.115,.55,0))
+		var arm=part(body,Vector3(s*.306,1.28,0))
+		limbs.append(leg)
+		limbs.append(arm)
+		piece(leg,Vector3(0,-.27,0),Vector3(.18,.56,.21),WHITE)
+		piece(leg,Vector3(0,-.485,.04),Vector3(.2,.13,.29),INK)
+		piece(arm,Vector3(0,-.28,0),Vector3(.135,.61,.21),col,Vector3(0,0,s*.13))
+		piece(arm,Vector3(s*.034,-.62,0),Vector3(.13,.16,.16),"b97950",Vector3.ZERO,ball)
 		piece(body,Vector3(s*0.087,1.54,0.179),Vector3(0.043,0.041,0.02),INK)
 	piece(body,Vector3(0.13,1,0.188),Vector3(0.108,0.69,0.021),BRASS)
+	body.set_meta("joints",limbs)
 	return body
+
+func joints(body):
+	return body.get_meta("joints")
 
 func coachwork(parent,profiles,paint):
 	# Cross sections describe width, height and fore/aft limits of each body panel.

@@ -5,9 +5,15 @@ var agents=[]
 var circuits=[]
 var bodies=[]
 var world
+var labels=[]
+var street
+const Bikes=preload("res://scripts/bikes.gd")
 
-func _init(art):
+var district
+func _init(art,layout=null):
+	district=layout if layout else District.new()
 	world=art
+	street=preload("res://scripts/kerbside.gd").new(art)
 	for index in range(2):
 		var curve=Curve2D.new()
 		var rect=Rect2(-75,-75,150,150) if index==0 else Rect2(3,-69,66,138)
@@ -27,7 +33,21 @@ func _init(art):
 			var along=curve.get_baked_length()*(i+0.4)/4.0
 			var node=build_vehicle(i)
 			var obj={"node":node,"curve":curve,"s":along,"v":0.,"cruise":5.4+i*0.7,"rick":i%2==0}
+			obj.bike=false
+			obj.size=Vector2(1.41,2.56) if obj.rick else Vector2(1.82,4.22)
+			obj.home=curve.get_baked_length()*(i+(.24 if index==1 else .63))/4.
+			obj.next=index*4+(i+1)%4
 			agents.append(obj)
+	for lane in range(2):
+		var circuit=Bikes.make_path(1 if lane==0 else -1)
+		circuits.append(circuit)
+		for j in range(3):
+			var id=lane*3+j
+			var start=180. if lane==0 else 39.
+			var s=start+circuit.get_baked_length()*j/3.
+			agents.append({"node":Bikes.rig(world,id),"curve":circuit,"s":s,"home":s,
+				"bike":true,"rick":false,"size":Vector2(.80,1.94),"next":8+lane*3+(j+1)%3,
+				"v":0.,"cruise":[14.6,12.8,15.6,15.4,13.2,14.1][id]})
 	reset()
 
 func build_vehicle(index):
@@ -54,39 +74,163 @@ func place(agent):
 	var curve=agent.curve
 	var pos=curve.sample_baked(agent.s)
 	var dir=(curve.sample_baked(fposmod(agent.s+0.33,curve.get_baked_length()))-pos).normalized()
+	pos+=dir.orthogonal()*agent.shift
 	agent.node.position=Vector3(pos.x,0,pos.y)
 	agent.node.rotation.y=-dir.angle()-PI/2
 	agent.p=pos
 	agent.forward=dir
-	agent.box=District.box(pos,-agent.node.rotation.y,Vector2(1.41,2.56) if agent.rick else Vector2(1.82,4.22))
+	agent.box=District.box(pos,-agent.node.rotation.y,agent.size)
 
-func reset():
+func reset(m=null):
 	for i in range(agents.size()):
 		var agent=agents[i]
-		agent.s=agent.curve.get_baked_length()*(i%4+(0.24 if i>=4 else 0.63))/4.
+		agent.shift=0.
+		agent.detour=0.
+		agent.remaining=0.
+		agent.waiting=0.
+		agent.s=agent.home
 		agent.v=0
 		place(agent)
+		if m!=null:
+			for attempt in range(60):
+				if not District.overlap(m.footprint(),agent.box) and not occupied(i,i):
+					break
+				agent.s=fposmod(agent.s+8.,agent.curve.get_baked_length())
+				place(agent)
+	for person in street.people:
+		if m!=null and District.overlap(person.box,m.footprint()):
+			# A saved clear pose can be revisited after a walker has moved there.
+			person.step=0. if person.still else (-13. if person.step>=0 else 13.)
+			person.p=person.anchor+person.axis*person.step
+			person.box=District.box(person.p,0,Vector2.ONE*.84)
+			person.node.position=Vector3(person.p.x,0,person.p.y)
 
-func advance(dt,m):
+func occupied(id,limit):
+	var a=agents[id]
+	for j in range(limit):
+		if id==j:
+			continue
+		var other=agents[j]
+		if a.p.distance_squared_to(other.p)<26 and District.overlap(a.box,other.box):
+			return true
+	return false
+
+func physical_boxes(pos,radius=10.):
+	var close=[]
+	for a in agents:
+		if pos.distance_squared_to(a.p)<radius*radius:
+			close.append(a.box)
+	for person in street.people:
+		if pos.distance_squared_to(person.p)<radius*radius:
+			close.append(person.box)
+	return close
+
+func set_pass(a,m,player):
+	# Try a short, low-speed path around a parked car. Either side may be obstructed.
+	var gap=m.pos-a.p
+	var along=gap.dot(a.forward)
+	if absf(m.speed)>.45 or along<=.3 or along>8. or absf(gap.cross(a.forward))>3.95:
+		return
+	var normal=a.forward.orthogonal()
+	var offset=gap.dot(normal)
+	var half_width=0.
+	for corner in player:
+		half_width=maxf(half_width,absf((corner-m.pos).dot(normal)))
+	var margin=half_width+a.size.x*.5+.56
+	var preferred=1 if offset<.15 else -1
+	for dir in [preferred,-preferred]:
+		var amount=offset+margin*dir
+		if absf(amount)>4.25:
+			continue
+		var ok=true
+		for k in range(9):
+			var p=a.p+normal*amount+a.forward*k*2.
+			var b=District.box(p,a.forward.angle()+PI/2,a.size+Vector2(.36,.12))
+			if district.blocked(b,p,[player]):
+				ok=false
+				break
+			for person in street.people:
+				if person.p.distance_squared_to(p)<10 and District.overlap(b,person.box):
+					ok=false
+					break
+			if not ok:
+				break
+		if ok:
+			a.detour=amount
+			a.remaining=along+6.
+			return
+
+func clear_lane(a):
+	if district.blocked(a.box,a.p):
+		return false
+	for person in street.people:
+		if person.p.distance_squared_to(a.p)<12 and District.overlap(a.box,person.box):
+			return false
+	return true
+
+func advance(dt,m,guest=PackedVector2Array()):
+	# Existing circuit vehicles have priority at crossing points. Bikes brake later.
 	bodies.clear()
+	labels.clear()
+	street.advance(dt,m,guest)
+	var player=m.footprint()
 	for i in range(agents.size()):
 		var a=agents[i]
-		var next=agents[(i/4)*4+(i+1)%4]
+		var next=agents[a.next]
 		var length=a.curve.get_baked_length()
 		var ahead=fposmod(next.s-a.s,length)
 		var gap=m.pos-a.p
 		var range_to_car=gap.dot(a.forward)
-		if gap.length_squared()<225 and range_to_car>=0 and absf(gap.cross(a.forward))<3.95:
+		var width=1.48 if a.bike else 3.95
+		if a.waiting>1.55 and is_zero_approx(a.shift):
+			set_pass(a,m,player)
+			a.waiting=0.
+		if a.remaining<=0 and gap.length_squared()<324 and range_to_car>=0 and absf(gap.cross(a.forward))<width:
 			ahead=minf(ahead,range_to_car)
-		var desired=clampf((ahead-6)*0.9,0,a.cruise)
-		a.v=move_toward(a.v,desired,dt*(4.9 if desired<a.v else 1.8))
-		var prev=a.s
-		a.s=fposmod(prev+a.v*dt,length)
+		var desired=clampf((ahead-(4. if a.bike else 6.))*(1.5 if a.bike else .9),0,a.cruise)
+		if a.bike:
+			var lead=a.curve.sample_baked(fposmod(a.s+11.,length))
+			if absf(a.forward.angle_to(lead-a.p))>.28:
+				desired=minf(desired,7.5)
+			# A rider can pass a slower car through a clear gap. Yield to a crossing vehicle.
+			for j in range(agents.size()):
+				if j==i:
+					continue
+				var other=agents[j]
+				var delta=other.p-a.p
+				var distance=delta.dot(a.forward)
+				if delta.length_squared()>225 or distance<=0:
+					continue
+				if absf(delta.cross(a.forward))<(1.44 if not other.bike else .93):
+					if i>j or other.forward.dot(a.forward)>.5:
+						desired=minf(desired,maxf(0.,(distance-3.8)*1.4))
+		var target=a.detour if a.remaining>0 else 0.
+		var prev_shift=a.shift
+		a.shift=move_toward(a.shift,target,dt*1.37)
+		if a.remaining>0:
+			desired=minf(desired,1.3 if absf(a.shift-target)>.12 else 4.8)
+		a.v=move_toward(a.v,desired,dt*((8.4 if a.bike else 4.9) if desired<a.v else (4.4 if a.bike else 1.8)))
+		var start=a.s
+		a.s=fposmod(start+a.v*dt,length)
 		place(a)
-		if m.pos.distance_squared_to(a.p)<49:
-			if District.overlap(a.box,m.footprint()):
-				a.s=prev
-				a.v=0
-				place(a)
+		var stop=(a.p.distance_squared_to(m.pos)<49 and District.overlap(a.box,player)) or occupied(i,agents.size())
+		if not stop and not guest.is_empty() and District.overlap(a.box,guest):
+			stop=true
+		if not stop and (not is_zero_approx(a.shift) or not is_zero_approx(prev_shift)):
+			stop=not clear_lane(a)
+		if stop:
+			a.shift=prev_shift
+			a.s=start
+			a.v=0
+			place(a)
+		elif a.remaining>0:
+			a.remaining=maxf(0.,a.remaining-a.v*dt)
+		a.waiting=a.waiting+dt if a.v<.25 else 0.
+		if m.pos.distance_squared_to(a.p)<100:
 			bodies.append(a.box)
+			labels.append("Motorcycle" if a.bike else ("Rickshaw" if a.rick else "Car"))
+	for person in street.people:
+		if person.p.distance_squared_to(m.pos)<64:
+			bodies.append(person.box)
+			labels.append("Pedestrian")
 	return bodies
