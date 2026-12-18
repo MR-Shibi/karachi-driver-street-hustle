@@ -8,7 +8,6 @@ var family=null
 var recent={}
 var player=null
 var impacts=0
-var skid=0.
 
 func reset(g):
 	active.clear()
@@ -16,7 +15,6 @@ func reset(g):
 	player=null
 	recent.clear()
 	family=null
-	skid=0.
 	for a in g.map.lot:
 		a.hit=false
 	if g.m.model==2 and not g.parked.is_empty():
@@ -111,7 +109,6 @@ func collide(g,a,b,normal,driver_caused=true):
 					g.sound.thud.play()
 			if closing>2.:
 				g.bike_view=2.65
-				skid=.58
 			g.notify(g.impact_text+"   •   Impact. Release the pedal, then steer clear.")
 	if own:
 		g.m.stopped_gear=g.m.gear
@@ -187,7 +184,6 @@ func advance(g,dt,guest,reserved,brake):
 		recent[id]-=dt
 		if recent[id]<=0:
 			recent.erase(id)
-	skid=maxf(0.,skid-dt)
 	if active.is_empty():
 		return
 	integrating=active.duplicate()
@@ -253,4 +249,6 @@ func advance(g,dt,guest,reserved,brake):
 					a.s=a.curve.get_closest_offset(a.p)
 					a.shift=0.
 					a.rest=1.8
+					a.caution=9.5 if a.damage.max()>0 else 0.
+					a.merge=null
 					a.joining=true

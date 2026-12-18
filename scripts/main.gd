@@ -173,6 +173,19 @@ func spawn(id,p,angle=0.0):
 	# Re-evaluate the waiting spot against the recovered car and the reset traffic.
 	guest.visible=false
 	walking=0.
+	# A previously safe point can now be occupied by a displaced parked car.
+	var extra=[parked] if id==2 and not parked.is_empty() else []
+	if map.blocked(map.box(p,angle,m.SIZE[id]),p,extra):
+		var clear=false
+		for radius in range(1,15):
+			for index in range(8):
+				var candidate=p+Vector2.UP.rotated(angle+PI*.25*index)*radius
+				if not map.blocked(map.box(candidate,angle,m.SIZE[id]),candidate,extra):
+					p=candidate
+					clear=true
+					break
+			if clear:
+				break
 	m.set_pose(id,p,angle)
 	m.damage=c.panels[id]
 	bump_flash=0

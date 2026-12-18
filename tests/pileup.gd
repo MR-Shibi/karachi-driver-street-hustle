@@ -82,11 +82,35 @@ func run():
 	launch(13.9,[a,b])
 	print("Chain ",a.p," ",b.p," panels ",a.damage," ",b.damage)
 	check(g.crashes.impacts-prior>=2 and b.p.y<29.8 and a.damage[0]>0 and a.damage[2]>0,"chain transfer")
+	var stopped=a.p
+	for k in range(315):
+		g._physics_process(1./60)
+		check(stopped==a.p,"avoid sliding into a stopped driver during argument")
+	# A real circuit car starts offset from its lane. Verify the forward merge.
+	g.start()
+	g.spawn(0,Vector2(-3,126))
+	a.s=a.curve.get_closest_offset(Vector2(-75,38))
+	g.traffic.place(a)
+	waiting(a,a.p+Vector2(1.3,0),.24)
+	a.rest=0.
+	a.joining=true
+	for k in range(380):
+		var origin=a.p
+		var heading=a.forward
+		g._physics_process(1./60)
+		var delta=a.p-origin
+		check(delta.length()<.15 and delta.dot(heading)>=-.001,"forward merge")
+		check(absf(delta.cross(heading))<.004,"no lateral slide")
+		check(not g.map.blocked(a.box,a.p),"merge stays on road")
+	check(not a.joining and a.v>0 and a.p.y<31,"lane recovered")
 	g.start()
 	g.spawn(0,Vector2(3,-167),PI*.5)
 	var parked=g.map.lot.filter(func(x):return x.p==Vector2(13,-167)).front()
 	launch(12.,[parked])
 	check(parked.p.x>13.4 and g.map.parked_at(parked.box,parked.p)==parked,"lot car moved with collider")
+	g.safe_pos=parked.p
+	g.action("recover")
+	check(not g.map.blocked(g.m.footprint(),g.m.pos),"recover clear of displaced car")
 	g.start(true)
 	g.m.pos=g.c.STOPS[4]
 	g.action("use")

@@ -98,6 +98,8 @@ func reset(m=null):
 			Fall.reset_pose(agent)
 		agent.hit=false
 		agent.rest=0.
+		agent.caution=0.
+		agent.merge=null
 		agent.fall=null
 		agent.joining=false
 		agent.shift=0.
@@ -255,7 +257,47 @@ func tumble(a,dt,player,guest,reserved):
 		a.shift=0.
 		a.remaining=0.
 
+func merge_car(a,dt,player,guest,reserved):
+	# Pull forward along a tangent-matched curve instead of sliding sideways.
+	if a.merge==null:
+		var offset=a.p.distance_to(a.curve.sample_baked(a.s))
+		a.s=fposmod(a.s+clampf(4.+offset*1.6,4.,12.),a.curve.get_baked_length())
+		var end=a.curve.sample_baked(a.s)
+		var tangent=(a.curve.sample_baked(fposmod(a.s+.33,a.curve.get_baked_length()))-end).normalized()
+		a.exit_heading=tangent
+		var reach=maxf(.7,end.distance_to(a.p)*.36)
+		a.merge=Curve2D.new()
+		a.merge.bake_interval=.08
+		a.merge.add_point(a.p,Vector2.ZERO,a.forward*reach)
+		a.merge.add_point(end,-tangent*reach)
+		a.travelled=0.
+	var length=a.merge.get_baked_length()
+	var speed=move_toward(a.v,2.8,dt*1.7)
+	var step=minf(length,a.travelled+dt*speed)
+	var point=a.merge.sample_baked(step)
+	var heading=(a.merge.sample_baked(minf(length,step+.08))-a.merge.sample_baked(maxf(0,step-.08))).normalized()
+	if step>=length:
+		heading=a.exit_heading
+	var angle=rotate_toward(a.forward.angle(),heading.angle(),dt*1.25)
+	var box=District.box(point,angle+PI/2,a.size)
+	if not fall_clear(a,point,box,player,guest,reserved):
+		a.v=0.
+		return
+	a.p=point
+	a.v=speed
+	a.forward=Vector2.from_angle(angle)
+	a.box=box
+	a.node.position=Vector3(point.x,0,point.y)
+	a.node.rotation.y=-angle-PI/2
+	a.travelled=step
+	if step>=length and absf(a.forward.angle_to(heading))<.002:
+		a.joining=false
+		a.merge=null
+
 func rejoin(a,dt,player,guest,reserved):
+	if not a.bike:
+		merge_car(a,dt,player,guest,reserved)
+		return
 	var target=a.curve.sample_baked(a.s)
 	var next=a.p.move_toward(target,dt*1.45)
 	var tangent=(a.curve.sample_baked(fposmod(a.s+.33,a.curve.get_baked_length()))-target).normalized()
@@ -288,7 +330,9 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	var player=m.footprint()
 	for i in range(agents.size()):
 		var a=agents[i]
-		if a.hit or a.rest>0.:
+		a.caution=maxf(0.,a.caution-dt)
+		var waiting=a.joining and a.caution>0. and a.merge==null and a.p.distance_squared_to(m.pos)<100 and absf(m.speed)<.5
+		if a.hit or a.rest>0. or waiting:
 			a.rest=maxf(0.,a.rest-dt)
 			add_near(a,m)
 			continue
