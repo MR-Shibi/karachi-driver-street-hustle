@@ -1,0 +1,166 @@
+extends RefCounted
+const Forms=preload("res://scripts/forms.gd")
+const WALL="e2d6bd"
+const WOOD="693925"
+const RAIL="412624"
+const IRON="43324b"
+const BLUE="1f365a"
+const BLACK="171d26"
+var k
+var chalk
+var cotton
+var led
+var keys
+var fan
+var room
+var lamp
+var screen
+
+func build(parent):
+	room=Node3D.new()
+	parent.add_child(room)
+	room.name="Upstairs"
+	room.position=Vector3(520,0,0)
+	k=Forms.new(room)
+	var drape=k.texture(preload("res://assets/surfaces/chadar.png"),.53,"414974")
+	chalk=k.material("d6c4aa",.39)
+	cotton=k.texture(preload("res://assets/surfaces/chadar.png"),.94)
+	led=k.material("fef4cd",.38,0.,1.6)
+	k.put(Vector3(0,-.065,.14),Vector3(4.38,.13,4.82),chalk)
+	k.put(Vector3(0,2.97,.14),Vector3(4.38,.13,4.82),WALL)
+	for s in [-1,1]:
+		k.put(Vector3(2.16*s,1.46,.14),Vector3(.12,3.,4.88),WALL)
+		k.put(Vector3(1.39*s,1.46,-2.1),Vector3(1.57,3.,.15),WALL)
+		k.put(Vector3(1.61*s,.004,.11),Vector3(.035,.009,4.6),BLACK)
+		k.put(Vector3(2.07*s,.064,.14),Vector3(.081,.13,4.78),"413630")
+	k.put(Vector3(0,1.46,2.48),Vector3(4.38,3.,.12),WALL)
+	k.put(Vector3(-2.075,1.55,.14),Vector3(.084,1.74,1.67),WOOD)
+	k.put(Vector3(-2.019,1.55,.14),Vector3(.04,1.58,1.56),k.material("162137",.15,.32))
+	for i in 5:
+		k.put(Vector3(-1.99,1.55,i*.32-.51),Vector3(.02,1.55,.024),BLACK)
+	for s in [-1,1]:
+		for j in range(9):
+			var z=.14+s*(.25+j*.094)
+			k.put(Vector3(-1.908,.0+1.42,z),Vector3(.16,2.8,.164),drape if j%2 else "344268",k.rod)
+			for y in [.25,.34,.81,2.33]:
+				k.put(Vector3(-1.903,y,z),Vector3(.171,.035,.173),"b6a890",k.rod)
+	k.put(Vector3(0,2.598,-2.1),Vector3(1.3,.744,.15),WALL)
+	k.put(Vector3(.592,1.114,-1.572),Vector3(.074,2.228,1.011),WOOD)
+	bed()
+	passage()
+	k.flush()
+	k.lamp(Vector3(.55,2.27,.78),"ffbd84",4.28,.71,true)
+	lamp=k.lamp(Vector3(-1.12,1.02,.155),"7fb5ff",1.38,.226)
+	k.lamp(Vector3(-1.79,1.47,.12),"80a2e9",1.93,.16)
+	room.visible=false
+
+func bed():
+	k.place(Vector3(-1.141,0,.01))
+	for s in [-1,1]:
+		for j in [-1,1]:
+			k.line(Vector3(.586*s,0,.998*j),Vector3(.586*s,.69,.998*j),.042,IRON)
+		k.line(Vector3(.586*s,.327,-.996),Vector3(.586*s,.327,.996),.057,IRON)
+		for i in range(16):
+			var corner=func(n):return Vector3(-.586+n*.07325,.636-.091*sin(PI*n/8),.998*s)
+			k.line(corner.call(i),corner.call(i+1),.025,IRON)
+	k.put(Vector3(0,.342,0),Vector3(1.17,.086,1.97),"86352d",k.rounded)
+	for j in range(42):
+		k.put(Vector3(0,.342,j*.0468-.964),Vector3(1.176,.087,.019),"c09a61")
+	k.put(Vector3(0,.452,0),Vector3(1.17,.162,1.985),cotton,k.rounded)
+	k.put(Vector3(0,.603,-.821),Vector3(.936,.206,.369),cotton,k.rounded,Vector3(-.21,.06,0))
+	k.put(Vector3(0,.62,.835),Vector3(1.104,.205,.30),cotton,k.rounded,Vector3(.22,-.1,0))
+	var folds=k.material("39333a")
+	for i in range(11):
+		k.put(Vector3(.18+i*.033,.558+.02*sin(i*2),.591-i*.024),Vector3(.34+i*.022,.116+.055*cos(i),.213),folds,k.egg,Vector3(.07,.13*i,-i*.04))
+	k.put(Vector3(-.177,.751,-1.46),Vector3(.873,1.5,.732),cotton,k.rounded)
+	for i in range(4):
+		var quilt=k.texture(preload("res://assets/surfaces/chadar.png"),.69,["af7955","a24842","bb5546","d8cfbe"][i])
+		k.put(Vector3(-.168,1.54+i*.161,-1.463),Vector3(.997-.071*i,.217,.672),quilt,k.rounded,Vector3(.054*i,.121*i,-.043))
+	# Laptop on the mattress, one visible fan ring and mesh vents.
+	k.put(Vector3(.018,.575,.239),Vector3(.448,.063,.321),BLACK,k.rounded)
+	fan=Node3D.new()
+	room.add_child(fan)
+	fan.position=Vector3(-1.123,.579,.249)
+	for i in range(12):
+		var a=i*TAU/12
+		var pt=func(t):return Vector3(.143*cos(t)+.018,.61,.239+.143*sin(t))
+		k.line(pt.call(a),pt.call(a+TAU/12),.011,k.material("4bc8ff" if i<6 else "9e4eff",.5,0.,2.))
+		k.put(Vector3(.018+(i-5.5)*.032,.577,.403),Vector3(.024,.016,.007),k.material("598dff" if i<6 else "a948ff",.3,0.,1.4))
+		if i%2==0:
+			k.mesh_node(fan,k.egg,Vector3(.074*sin(a),.032,.074*cos(a)),Vector3(.052,.009,.12),BLUE,Vector3(0,a+.28,0))
+	k.put(Vector3(.018,.632,.221),Vector3(.415,.028,.266),"30313b",k.rounded)
+	for j in 5:
+		for i in 13:
+			k.put(Vector3(.018+(i-6)*.028,.65,.184+.028*j),Vector3(.024,.009,.024),BLACK)
+	k.put(Vector3(.018,.777,.378),Vector3(.422,.258,.018),"252530",k.rounded,Vector3(.225,0,0))
+	screen=k.material("17263e",.3,0.,.63)
+	k.put(Vector3(.018,.777,.364),Vector3(.393,.226,.008),screen,k.box,Vector3(.225,0,0))
+	for j in 11:
+		k.put(Vector3(.103,.686+j*.016,.335+j*.0037),Vector3(.13-.022*(j%4),.004,.004),k.material(["58bce7","e8ad56","38ae97"][j%3],.55,0.,.9))
+	k.line(Vector3(-.193,.601,.233),Vector3(-.631,.451,.312),.008,BLACK)
+	k.line(Vector3(-.631,.451,.312),Vector3(-.806,.281,.41),.008,BLACK)
+	k.put(Vector3(-.383,.554,.478),Vector3(.283,.033,.206),"d7d0c0",k.rounded,Vector3(0,.2,0))
+	keys=Node3D.new()
+	room.add_child(keys)
+	keys.position=Vector3(-1.52,.588,.48)
+	k.mesh_node(keys,k.rounded,Vector3.ZERO,Vector3(.05,.026,.068),BLACK)
+	k.mesh_node(keys,k.rod,Vector3(.057,0,0),Vector3(.023,.114,.023),"c6b286",Vector3(0,0,PI*.5))
+	k.place(Vector3.ZERO)
+
+func passage():
+	# Hallway opens to the stair flight. Walk and camera use the same floor profile.
+	k.put(Vector3(0,-.07,-4.51),Vector3(2.56,.14,4.88),chalk)
+	k.put(Vector3(0,2.92,-4.52),Vector3(2.56,.1,5.5),WALL)
+	for s in [-1,1]:
+		k.put(Vector3(1.26*s,1.45,-4.55),Vector3(.112,3.,5.),WALL)
+		k.put(Vector3(.77*s,.007,-4.51),Vector3(.08,.012,4.87),BLACK)
+		k.put(Vector3(1.19*s,.056,-4.51),Vector3(.067,.114,4.87),BLACK)
+		for j in 33:
+			k.put(Vector3(.77*s,.015,-2.14-j*.143),Vector3(.048,.009,.048),"c69166",k.box,Vector3(0,.786,0))
+		for j in 6:
+			k.put(Vector3(s*(.669+j*.10),1.13,-6.68),Vector3(.021,2.26,.035),"91724e")
+		for j in 4:
+			k.put(Vector3(s*.91,.162+.65*j,-6.681),Vector3(.58,.032,.043),"91724e")
+	for j in 12:
+		k.put(Vector3(-1.11,1.42,-2.33-j*.117),Vector3(.232,2.82,.193),"772630" if j%2 else "641c27",k.rod)
+	for j in 3:
+		k.put(Vector3(0,2.841,-2.7-j*1.46),Vector3(1.64,.09,.937),"a38664")
+		k.put(Vector3(0,2.77,-2.7-j*1.46),Vector3(.204,.04,.204),led,k.rod)
+	k.put(Vector3(0,.025,-6.24),Vector3(1.28,.043,.698),"273a6a")
+	var pot=Vector3(.85,0,-4.59)
+	for s in [-1,1]:
+		for j in [-1,1]:
+			k.line(pot+Vector3(.183*s,0,.161*j),pot+Vector3(.14*s,.559,.121*j),.016,"2e506e")
+			k.line(pot+Vector3(.14*s,.38,.139*j),pot+Vector3(.14*s,.38,-.139*j),.016,"2e506e")
+	k.mesh_node(room,Forms.loft([[.465,.12,-.06,.06],[.53,.421,-.21,.21],[.616,.5,-.25,.25],[.717,.417,-.21,.21],[.779,.203,-.101,.101],[.86,.25,-.125,.125]]),pot,Vector3.ONE,"9a492e")
+	k.put(pot+Vector3.UP*.617,Vector3(.509,.025,.509),"62321f",k.rod)
+	k.put(pot+Vector3.UP*.87,Vector3(.24,.045,.24),k.material("c6bbaa",.24,.45),k.rod)
+	k.lamp(Vector3(0,2.4,-4.66),"ffcd94",4.13,1.4)
+	var marble=k.material("2c2930",.23)
+	for s in [-1,1]:
+		k.put(Vector3(.984*s,-.7,-9.92),Vector3(.125,7.27,6.01),WALL)
+	k.put(Vector3(0,2.894,-9.92),Vector3(2.08,.17,6.01),WALL)
+	k.put(Vector3(0,2.404,-6.68),Vector3(2.57,.478,.056),"725938")
+	k.put(Vector3(0,-.52,-12.95),Vector3(2.1,7.2,.21),WALL)
+	for i in range(16):
+		var y=-.18*(i+1)
+		var z=-7.10-i*.30
+		k.put(Vector3(0,y-.103,z),Vector3(1.86,.206,.30),marble)
+		k.put(Vector3(0,y,z+.136),Vector3(1.86,.02,.032),"726664")
+		for j in 3:
+			var x=.722*sin(i*12.4+j*1.88)
+			k.line(Vector3(x,y+.001,z-.14),Vector3(x+.106,y+.001,z+.01),.006,"bdb3a0")
+			k.line(Vector3(x+.106,y+.001,z+.01),Vector3(x+.08,y+.001,z+.15),.004,"ada397")
+		var p=Vector3(-.71,y,z)
+		k.line(p,p+Vector3.UP*.97,.067,RAIL)
+		for n in [ .147,.557,.759 ]:
+			k.put(p+Vector3.UP*n,Vector3(.093,.173,.093),WOOD,k.egg)
+	k.line(Vector3(-.71,.89,-6.96),Vector3(-.71,-2.,-11.76),.091,WOOD)
+	k.put(Vector3(0,-2.988,-12.34),Vector3(2.02,.216,1.20),chalk)
+	k.put(Vector3(0,-1.74,-12.798),Vector3(1.39,2.29,.084),"825736")
+	k.put(Vector3(.37,-1.71,-12.729),Vector3(.327,.04,.051),BLACK)
+	k.lamp(Vector3(0,1.29,-7.67),"ffd3a2",4.,1.24)
+	k.lamp(Vector3(.3,-.67,-12.13),"ffb675",4.,1.8)
+
+static func floor_height(z):
+	return clampf((z+6.95)*.60,-2.88,0.)

@@ -222,3 +222,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 - 18 Dec 20:08 PKT · 3B • Custom body and window sections, two-tone dashboard, animated wheel pivots, folding damage and functional instruments. Rendered cockpit and street, fixed dashboard occlusion. Scene, 108 damage, 8547 collision, 144 service and 30 career checks passed. Earlier district run completed 108000 ticks with no errors.
 
 - 18 Dec 20:14 PKT · Synthesized demo, chai, campus and return-home lines locally with corresponding Roman Urdu text. All 40 lines loaded and 152 service and voice assertions passed.
+
+- 18 Dec 20:17 PKT · Reviewed local Godot frames of the new apartment and the original articulated student. Mapped a fictional character texture onto sculpted head geometry. Kept the laptop and one fan on the charpai, changed bedding and lighting after review. Scene integration follows.
