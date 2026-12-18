@@ -5,9 +5,9 @@ A browser-first Karachi cab career with a cooperative wedding delivery. Banao Ex
 
 ## 2. Current Status
 
-**In verification • 0.4.0**. Mind The Van remains provisional. The owner approved the revised chapter and all nine concepts. A playable version of Pehla Player now links the charpai, laptop, hallway, gate, four lanes, white hatchback, cab career and wedding payoff. The build, footage and concept sheets remain local. No public playable hosting, submission, video upload or large installation approved.
+**Local review • 0.4.0 • da9cbf1**. Mind The Van remains provisional. The owner approved the revised chapter and all nine concepts. Shoaib now walks freely after the laptop interaction, leaves either stopped career car, and gives the keys to Ustad Rashid for an inspection. Pehla Player links the charpai, laptop, hallway, gate, four lanes, white hatchback, cab career and wedding payoff. The build, footage and concept sheets remain local. No public playable hosting, submission, video upload or large installation approved.
 
-At 01:47 PKT on 19 December, 44h 13m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
+At 02:28 PKT on 19 December, 43h 32m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
 
 ## 3. Approved Development Plan
 
@@ -78,7 +78,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 |CROWD-02|P1|Warnings, spoken responses and safe movement|Pass. 40 synthetic lines across shops, street and story, 12 direct impact tests and three dodges|people.gd, [escape](docs/sidestep.jpg) and web.cjs witness|
 |UI-01|P1|Controls and feedback after WED|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
 |3A–D|P1|Pehla Player|Playable. Four drivable exits, right-hand-drive starter, student and laptop, on-foot route, home GPS, first passenger and post-wedding demo. Further realism pending.|chapter.gd, departure.gd, routes.gd, Web chapter and walktouch|
-|QA-01|P0|QA after playable integration|24 deterministic suites, three exported Chrome routes and a 135 s rendered interruption test on 0.3.0. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
+|WALK-01|P0|Walk independently, enter and leave parked vehicles and find the mechanic|Pass. 6,288 checks, two vehicles, four lanes, timed work and inspection, key return, proximity and damage guards|free_walk.gd, chapter.gd, web.cjs services|
+|QA-01|P0|QA after playable integration|25 deterministic suites, four Chrome routes across the 0.4.0 exports and a 135 s rendered interruption test. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|Local preview verified. Public deployment on hold by owner|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
@@ -183,11 +184,11 @@ Each linked change includes its technical diff. All times are PKT. Earlier statu
 
 ## 8. Performance Measurements
 
-Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. [Measurements by revision, platform and preset](TEST_RESULTS.md). The 0.3.0 controlled interruption test on ed2e5b7 held 4,895 nodes with 131 MiB engine static memory. Fresh Chrome profiles took 28.36–78.58 s for first playable samples on Intel UHD. The slowest run overlapped other tests. GPU choice and shader caches matter. Headless endurance, accelerated game time and WebGL frame measurements are reported separately.
+Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. [Measurements by revision, platform and preset](TEST_RESULTS.md). The 0.4.0 controlled interruption test on da9cbf1 held 5,263 nodes and 125 MiB of static engine memory at both checkpoints. On Intel UHD the sampled Chrome intervals ran at 49.6–60 FPS. First playable samples took 30.54–39.69 s in fresh profiles with other tests running. Headless endurance, simulated game time and rendered measurements are reported separately.
 
 ## 9. Testing Results
 
-All 24 deterministic Godot suites passed across the verification runs. Chrome checked the chapter using keyboard and held touch input. An ownership test timed out during concurrent tests. The same inputs and limits passed alone through two paid jobs, four reloads, sedan purchase, garage switch and a 655 Cr Comfort fare. The 30-minute simulated drive covered 108,000 physics steps. The 135-second rendered test counted the reusable driver before taking its baseline and passed three interrupted cycles. The most recent full 30-minute rendered run was on 0.2.2. Physical mobile UNTESTED. Live browser verification pending approval.
+All 25 Godot suites passed. Chrome checked the opening with keyboard and simulated touch and the walk to Ustad and visit to the showroom. The ownership route passed on 7ff0754 before the final character art refinement. Two paid jobs funded the sedan and the garage switch unlocked a 655 Cr Comfort offer. A 30-minute simulated drive covered 108,000 physics steps. All three interrupted wedding cycles passed in 135 seconds of real time on da9cbf1. The last full 30-minute rendered run was on 0.2.2. Physical mobile UNTESTED. Live browser verification pending approval.
 
 ## 10. Asset Progress
 
@@ -203,16 +204,16 @@ All 24 deterministic Godot suites passed across the verification runs. Chrome ch
 
 ## 12. Deployment Information
 
-Version 0.3.0, commit ed2e5b7a92eb5f2624f6bfac5124cfc82855fdaf. Local build/ed2e5b7 holds both packages. Previous 0.2.3, 0.2.2, 0.2.1, 0.2.0 and 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
+Version 0.4.0, commit da9cbf1a63e65bafa44630eced196ff4686a6a13. Local build/da9cbf1 holds both packages. Previous 0.3.0, 0.2.3, 0.2.2, 0.2.1, 0.2.0 and 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
 
 ## 13. Known Limitations
 
-See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and wedding. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
+See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Gate transitions, instant vehicle entry, articulated limbs and the timed inspection remain visible simplifications. The 0.4.0 local gallery has 24 staged in-engine views. The garage demonstration uses timed inputs and game audio aligned after capture. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and wedding. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
 
 ## 14. Next Session Instructions
 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
-2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.3.0 controlled focus test passed.
+2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.4.0 controlled focus test passed. Keep new features subject to explicit owner approval.
 3. Improve Web cold launch and first-run clarity. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
 
@@ -243,3 +244,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 - 19 Dec 02:12 PKT · New bedding folds, fabric and plaster materials, marble stair flight, student appearance and gait, textured facades and lane lighting. Revised white hatch lights, wheel trim and cockpit. Added visible key exchange before Rashid walks out. Gameplay revision fddfca4 passed Chrome keyboard, touch and on-site service routes. This revision passed free walk, chapter, departure, service, damage and career suites. Running the remaining tests and checking packages locally.
 
 - 19 Dec 02:23 PKT · Verified 7ff0754 in four Chrome routes, both archives, 25 suites and three interrupted wedding runs. The staged close-up exposed a jagged beard, floating collar edge and noisy face. Adjusted hair and jaw contours, skin texture filtering, clothing, straps and arm surfaces. Checked three angles and rerendered the gallery. Scene, free walking, chapter, all four departures, services, damage and career checks passed. Re-export the refined version locally.
+
+- 19 Dec 02:28 PKT · Verified and delivered local 0.4.0 build da9cbf1. All 25 suites passed, including 6288 walking and key custody checks, 108000 simulated district ticks and four steering departures. Three controlled interruptions passed over 8052 rendered frames. Fresh Chrome profiles passed the chapter, touch emulation and full shop visit. Checked packaged files, Windows startup, 24 gallery views and the 30 s inspection video. Next refine motion and cold loading within approved scope. New features need owner approval.

@@ -1,5 +1,37 @@
 # Mind The Van • local preview test report
 
+## 0.4.0 · On foot and at Gul Garage · 19 December 2026
+
+[Game source da9cbf1](https://github.com/MR-Shibi/mind-the-van/commit/da9cbf1a63e65bafa44630eced196ff4686a6a13) · [Reproduction](DEPLOYMENT.md). The owner has local builds. No public playable or submission was made.
+
+|Local package|Bytes|SHA-256|
+|---|---:|---|
+|Mind The Van Web.zip|24,762,907|97D8291954C79431516354352082DD472E93C9DA031F2D102542B2DA35E930D8|
+|Mind The Van Windows.zip|53,669,453|553047EF2732E0908E730EF6002846DD3E8844ACB33BDAC2C72515F2714370B9|
+
+After extraction, all 11 Web files and four Windows files matched the respective build directories by SHA-256. The Windows executable ran for 90 frames and exited 0 on the RTX A2000. District setup took 210 ms. This measures one initialization step.
+
+### Godot checks
+
+All 25 deterministic suites passed. The most relevant checks for this revision follow.
+
+- **Walking and inspection** passed 6,288 checks including indoor movement, two owned vehicles, four streets, sixteen headings, exit clearance, busy and free visits, giving and collecting keys, blocked re-entry and service access. Chapter passed 724 checks, services 163, damage 112 and career integration 34.
+- **Career** passed 25,175 economy checks and 100 wedding cycles using prepared poses. Routes covered 121 pairs. All four street departures using steering inputs passed.
+- **Impacts** passed 1,002 crash trials, 72,006 impulse checks and 8,547 traffic and handoff checks. The district stress test advanced 108,000 physics steps, equivalent to 30 simulated minutes. It reported zero errors across 324,061 checks in 106.6 seconds of wall time.
+- **Rendered interruption run** covered 135 seconds at 1280 × 720 on the RTX A2000. All three wedding cycles reached the result after simulated focus loss, resume and reapplication of input. The run logged 8,052 frames and zero errors. Both periodic readings showed 5,263 nodes and 125 MiB of engine static memory.
+
+### Extracted Web build in Chrome
+
+Fresh profiles on Intel UHD used loopback HTTP. Keyboard input at 1280 × 720 and held touch emulation at 800 × 450 exercised the home opening, keys, gate, walk to the hatch and entry. The keyboard test logged 180 samples and the touch test 173. Both included a reload, home GPS and replay. Results on a physical phone are unknown.
+
+- **Shops** passed with 436 samples, including audio from the mechanic and salesperson.
+- **Ownership** on the preceding 0.4.0 export [7ff0754](https://github.com/MR-Shibi/mind-the-van/commit/7ff07541e9371a2a5d7baabf03ee9117c48dc460) passed with 1,551 samples. The first job paid 467 Cr. After the paid wedding job the wallet held 1,164 Cr. The player bought the sedan for 1,050 Cr, parked at the garage, walked to the mechanic, handed over the keys, collected the report and switched. The final wallet held 114 Cr and a Comfort offer quoted 655 Cr. This route included browser reloads. Only the student art, mesh smoothing helper, face texture filtering and development log changed afterward. On the final export we repeated the opening, touch and service tests.
+- **Performance** during these tests was 49.6–60 FPS in the logged intervals. First playable frames took 30.54–39.69 seconds in fresh profiles. Other QA processes overlapped these launches. Browser startup includes engine loading and shader compilation. Results describe this laptop and these runs only.
+
+The local review gallery decoded all 24 staged in-engine views at 1600 × 900 in Edge. Keyboard wrap and the narrow layout passed. Chrome decoded the video and audio in the 30-second local garage demonstration. It uses a test career, timed inputs and game audio synchronized after capture. The gallery and video stay outside the source archive.
+
+The character and hatch are still stylized. Car entry is instant and the gate changes scenes. Workshop availability and the inspection use timers. This release has no new 30-minute real-time rendering test, physical phone result or live hosting verification.
+
 ## 0.3.0 · Pehla Player · 18–19 December 2026
 
 [Release source ed2e5b7](https://github.com/MR-Shibi/mind-the-van/commit/ed2e5b7a92eb5f2624f6bfac5124cfc82855fdaf) · [Reproduction](DEPLOYMENT.md). The developer’s Web and Windows archives, 15-view gallery and gameplay recordings are local. Later test and documentation changes leave the exported runtime unchanged.
