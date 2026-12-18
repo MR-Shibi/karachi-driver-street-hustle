@@ -1,8 +1,11 @@
 extends RefCounted
 ## Short, non-combat street encounters. Existing residents notice nearby crashes.
 const Map=preload("res://scripts/district.gd")
-const WARN=["Oye! Dekh ke chalao!","Aray bhai, sambhal ke!","Oye! Brake lagao!","Aray! Kya kar rahe ho?"]
-const ANGRY=["Abay yaar! Road tumhare baap ki hai?","Oye! Bahar aao, baat karo!","Bhai, gaari chala rahe ho ya jahaz?","Kya masla hai, bhai? Aaram se chalao!","Abay! Brake bhi laga liya karo!"]
+const Voice=preload("res://scripts/voices.gd")
+const WARN=["warn","care","brake","what"]
+const ANGRY=["road","outside","plane","problem","stop"]
+var phrase=""
+var helping=false
 var speaker=null
 var line=""
 var ttl=0.
@@ -39,17 +42,18 @@ func reset(people):
 	for p in people:
 		p.responding=false
 
-func say(g,node,text,cry):
+func say(g,node,key,cry):
 	speaker=node
-	line=text
+	phrase=key
+	line=Voice.LINES[key][0]
 	ttl=2.45 if cry else 3.25
 	shouts+=1
 	if g.home.options.sound:
-		g.sound.call_out(cry,shouts)
+		g.sound.speak(key,shouts)
 
-func notice(g,kind,strength):
+func notice(g,kind,strength,victim=null,hurt="hit"):
 	var direct=kind in ["Pedestrian","Passenger","Guest"]
-	if cooldown>0 or strength<(.7 if direct else 3.2):
+	if (cooldown>0 and victim==null) or strength<(.7 if direct else 3.2):
 		return
 	var candidates=[]
 	var closest=null
@@ -65,7 +69,11 @@ func notice(g,kind,strength):
 			if d<best:
 				best=d
 				closest=p
-	if kind=="Passenger" and g.guest.visible:
+	fixed_guest=null
+	if victim!=null:
+		if victim==g.guest or victim in g.world.venue_people:
+			fixed_guest=victim
+	elif kind=="Passenger" and g.guest.visible:
 		fixed_guest=g.guest
 	elif kind=="Guest" or closest==null:
 		for node in g.world.venue_people:
@@ -73,22 +81,26 @@ func notice(g,kind,strength):
 			if d<best and d<radius:
 				best=d
 				fixed_guest=node
-	if closest==null and fixed_guest==null:
+	if victim==null and closest==null and fixed_guest==null:
 		return
 	cooldown=10.5
 	incident+=1
-	argument_start(g,direct,closest,candidates,strength)
+	argument_start(g,direct,closest,candidates,strength,victim,hurt)
 
-func argument_start(g,direct,closest,candidates,strength):
+func argument_start(g,direct,closest,candidates,strength,victim,hurt):
 	elapsed=0.
 	visitor=null
 	argued=false
 	confrontation=incident%3!=0 and (direct or strength>4.)
+	helping=direct
 	if fixed_guest!=null:
 		fixed_limbs=g.world.joints(fixed_guest)
-		say(g,fixed_guest,"Aah! Sambhal ke!" if direct else WARN[incident%WARN.size()],true)
+	if victim!=null:
+		say(g,victim,hurt,true)
+	elif fixed_guest!=null:
+		say(g,fixed_guest,"hit" if direct else WARN[incident%WARN.size()],true)
 	elif closest!=null:
-		say(g,closest.node,"Aah! Dekh ke chalao!" if direct else WARN[(incident-1)%WARN.size()],true)
+		say(g,closest.node,"ouch" if direct else WARN[(incident-1)%WARN.size()],true)
 	if closest==null:
 		return
 	candidates.sort_custom(func(a,b):return a.p.distance_squared_to(cause)<b.p.distance_squared_to(cause))
@@ -99,7 +111,7 @@ func argument_start(g,direct,closest,candidates,strength):
 		p.blocked_for=0.
 		witnesses.append(p)
 		# A person hit directly recoils. Another witness may come over to argue.
-		if confrontation and visitor==null and (not direct or p!=closest) and p.p.distance_to(cause)<14:
+		if confrontation and visitor==null and p.node!=victim and p.p.distance_to(cause)<14:
 			visitor=p
 			visits+=1
 	g.traffic.street.has_visitors=true
@@ -129,6 +141,10 @@ func update(g,dt,guest,reserved):
 	cooldown=maxf(0.,cooldown-dt)
 	elapsed+=dt
 	if fixed_guest!=null:
+		if g.safety.down(g,fixed_guest):
+			fixed_guest=null
+			fixed_limbs=[]
+	if fixed_guest!=null:
 		if elapsed>1.6 and confrontation and not argued and visitor==null and cause.distance_to(g.m.pos)<8:
 			say(g,fixed_guest,ANGRY[incident%ANGRY.size()],false)
 			argued=true
@@ -154,9 +170,9 @@ func update(g,dt,guest,reserved):
 				target=g.m.pos+normal*side*(g.m.SIZE[g.m.model].x*.5+1.25)+Vector2.UP.rotated(g.m.yaw)*.75
 			else:
 				target=p.p
-			if approach and not argued and elapsed>1.45 and not moving and (gap.length()<4.1 or elapsed>4.2):
+			if approach and not argued and elapsed>1.98 and not moving and (gap.length()<4.1 or elapsed>4.2):
 				argued=true
-				say(g,p.node,ANGRY[(incident-1)%ANGRY.size()],false)
+				say(g,p.node,["watch","lift"][incident%2] if helping else ANGRY[(incident-1)%ANGRY.size()],false)
 		var next=p.p.move_toward(target,dt*(2.55 if approach else 1.8))
 		var walking=next.distance_squared_to(p.p)>.000001
 		if walking and not safe(g,p,next,guest,reserved):

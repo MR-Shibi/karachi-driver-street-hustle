@@ -1,5 +1,5 @@
 extends Node
-## One-second periodic samples. No external audio files or network access.
+## Local dialogue plus procedural engine, impact and alarm sounds.
 const HZ=22050
 const Voice=preload("res://scripts/voices.gd")
 var engine=AudioStreamPlayer.new()
@@ -9,14 +9,15 @@ var thud=AudioStreamPlayer.new()
 var rumble=AudioStreamPlayer.new()
 var clatter=AudioStreamPlayer.new()
 var voice=AudioStreamPlayer.new()
-var shouts=[]
+var startle=AudioStreamPlayer.new()
 var last_stage=""
 var enabled=true
 
 func _ready():
-	for player in [engine,feedback,click,thud,rumble,clatter,voice]:
+	for player in [engine,feedback,click,thud,rumble,clatter,voice,startle]:
 		add_child(player)
-	shouts=[vowel(true),vowel(false)]
+	startle.stream=scream()
+	startle.volume_db=-13
 	voice.volume_db=-6
 	engine.stream=wave(49,true)
 	feedback.stream=wave(660,false)
@@ -32,11 +33,10 @@ func _ready():
 	click.volume_db=-20
 
 # A voiced pulse train, breath and three moving vocal resonances.
-# A startled open vowel and a lower two-vowel call share no recordings.
-func vowel(cry):
-	var length=.69 if cry else .72
+func scream():
+	var length=.53
 	var rng=RandomNumberGenerator.new()
-	rng.seed=712 if cry else 313
+	rng.seed=712
 	var frames=int(length*HZ)
 	var pcm=PackedFloat32Array()
 	pcm.resize(frames)
@@ -48,12 +48,11 @@ func vowel(cry):
 	for i in range(frames):
 		var t=i/float(HZ)
 		var u=t/length
-		var pitch=260.+225.*sin(pow(u,.66)*PI)+13.*sin(55*t) if cry else 157.+108.*sin(PI*u)+20.*sin(13*t)
+		var pitch=260.+225.*sin(pow(u,.66)*PI)+13.*sin(55*t)
 		phase=fposmod(phase+pitch/HZ,1.)
 		var breath=rng.randf_range(-1.,1.)
 		var source=sin(phase*TAU)*(.4+.6*cos(TAU*phase))+.44*(2.*phase-1.)+.065*breath
-		var slide=smoothstep(.24,.55,u)
-		var formants=Vector3(883.,1340.,2850.) if cry else Vector3(505.,865.,2580.).lerp(Vector3(480.,2040.,2670.),slide)
+		var formants=Vector3(883.,1340.,2850.)
 		var now=Vector3.ZERO
 		for band in range(3):
 			var r=radius[band]
@@ -61,8 +60,6 @@ func vowel(cry):
 		prev2=prev
 		prev=now
 		var envelope=smoothstep(0.,.055,u)*(1.-smoothstep(.66,1.,u))
-		if not cry:
-			envelope*=1.-.64*exp(-pow((u-.42)*12.,2))
 		pcm[i]=envelope*(now.dot(Vector3(1.,.94,.62))+.34*source)
 		peak=maxf(peak,absf(pcm[i]))
 	var raw=PackedByteArray()
@@ -80,10 +77,9 @@ func speak(key,variation=0):
 	voice.pitch_scale=[1.,.97,1.04,.94][variation%4]
 	voice.play()
 
-func call_out(cry,variation):
-	voice.stream=shouts[0 if cry else 1]
-	voice.pitch_scale=[.93,1.,1.08,.86][variation%4]
-	voice.play()
+	if key in ["help","panic","alarm"]:
+		startle.pitch_scale=[.89,1.,1.06,.93][variation%4]
+		startle.play()
 
 func clank():
 	var sample=AudioStreamWAV.new()
@@ -128,6 +124,8 @@ func wave(base,looping):
 
 func mix(m,driving,stage,sound,in_shop=false):
 	enabled=sound
+	if startle.playing and (not sound or not driving):
+		startle.stop()
 	if voice.playing and (not sound or (not driving and not in_shop)):
 		voice.stop()
 	if sound and driving:

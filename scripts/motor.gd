@@ -27,6 +27,7 @@ var stopped_gear = 0
 var normal=Vector2.ZERO
 var incoming=Vector2.ZERO
 var incoming_spin=0.
+var rejected=PackedVector2Array()
 var damage=[0,0,0,0]
 
 func condition_percent():
@@ -136,6 +137,7 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 		var next=pos+Vector2.UP.rotated(yaw+turn*0.5)*travel+(Vector2.UP.rotated(yaw+turn)-Vector2.UP.rotated(yaw))*offset
 		var corners=District.box(next,yaw+turn,SIZE[model])
 		if map and map.blocked(corners,next,others):
+			rejected=corners
 			hit_speed=absf(speed)
 			impact=contact=="" or hit_speed>0.8
 			contact=map.describe(corners,next)

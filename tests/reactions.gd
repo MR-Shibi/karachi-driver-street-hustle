@@ -22,18 +22,18 @@ func run():
 	g.home.options.sound=true
 	g.start()
 	var r=g.reactions
-	for sample in g.sound.shouts:
+	for sample in [g.sound.startle.stream]:
 		var data=sample.data
 		var peak=0
 		for i in range(0,data.size(),2):
 			peak=maxi(peak,absi(data.decode_s16(i)))
-		check(peak>=29000 and peak<=30000 and sample.get_length()>.6,"audible bounded PCM")
+		check(peak>=29000 and peak<=30000 and sample.get_length()>.5,"audible bounded PCM")
 		check(data.decode_s16(0)==0 and data.decode_s16(data.size()-2)==0,"silent edges")
 	g.spawn(0,Vector2(-3,54))
 	r.notice(g,"Car",2.)
 	check(r.shouts==0,"quiet tap")
 	r.notice(g,"Car",10.)
-	check(r.ttl>0 and r.speaker!=null and g.sound.voice.stream==g.sound.shouts[0],"immediate audible cry")
+	check(r.ttl>0 and r.speaker!=null and g.sound.voice.stream==r.Voice.LINES.warn[1],"immediate audible cry")
 	check(r.visitor!=null and r.witnesses.size()<=3,"bounded response")
 	r.notice(g,"Car",12.)
 	check(r.shouts==1,"avoid repeating the same shout")
@@ -54,7 +54,7 @@ func run():
 			check(not g.map.blocked(target.box,p,[g.m.footprint()]),"safe path")
 			for a in g.traffic.agents:
 				check(not g.map.overlap(a.box,target.box),"safe from traffic")
-		check(closest<3 and r.argued and r.line in r.ANGRY and g.sound.voice.stream==g.sound.shouts[1],"verbal confrontation")
+		check(closest<3 and r.argued and r.phrase in r.ANGRY and g.sound.voice.stream==r.Voice.LINES[r.phrase][1],"verbal confrontation")
 		check(r.ttl==0 and not target.responding and not g.traffic.street.has_visitors and target.p==target.origin,"visitor returns home")
 	g.home.options.sound=false
 	g.sound.mix(g.m,true,g.c.stage,false)

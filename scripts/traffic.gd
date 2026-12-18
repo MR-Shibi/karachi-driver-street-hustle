@@ -19,6 +19,7 @@ func _init(art,layout=null):
 	district=layout if layout else District.new()
 	world=art
 	street=preload("res://scripts/kerbside.gd").new(art)
+	street.layout=district
 	for index in range(2):
 		var curve=Curve2D.new()
 		var rect=Rect2(-75,-75,150,150) if index==0 else Rect2(3,-69,66,138)

@@ -195,3 +195,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
 
 - 18 Dec 14:57 PKT · Service visits · 0.2.3 candidate. Aligned the garage with its bay, provided street and phone controls, and added staff, recorded synthetic prompts and location checks. 144 service and audio checks, 108 damage checks, 30 career checks, routes and 100 wedding loops passed. Reviewed the 3D counters. Next add advance warning, pedestrian evasion and fall response.
+
+- 18 Dec 18:12 PKT · Added predictive warnings and screams, side steps, impact falls, protected recovery and distinct spoken replies. Fixed the van test braking distance and retained late braking as a kerb contact regression. All 48,814 pedestrian checks passed across 12 direct impacts and three escapes. Full district and export checks continue.

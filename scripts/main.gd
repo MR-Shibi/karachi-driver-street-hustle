@@ -15,6 +15,7 @@ var camera=Camera3D.new()
 var camera_mode=0
 var cars=[]
 var traffic
+var safety=preload("res://scripts/people.gd").new()
 var services=preload("res://scripts/services.gd").new()
 var reactions=preload("res://scripts/reactions.gd").new()
 var crashes=preload("res://scripts/collisions.gd").new()
@@ -136,6 +137,8 @@ func touch():
 	return home.options.touch or DisplayServer.is_touchscreen_available()
 
 func title():
+	safety.reset(self)
+	reactions.reset(traffic.street.people)
 	page="menu"
 	parked.clear()
 	c=home
@@ -172,6 +175,9 @@ func reset_doors():
 		door.rotation.y=0
 
 func spawn(id,p,angle=0.0):
+	safety.reset(self)
+	sound.voice.stop()
+	sound.startle.stop()
 	# Re-evaluate the waiting spot against the recovered car and the reset traffic.
 	guest.visible=false
 	walking=0.
@@ -406,7 +412,7 @@ func objective():
 	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
 
 func context():
-	if absf(m.speed)>0.25 or crashes.player!=null:
+	if absf(m.speed)>0.25 or crashes.player!=null or safety.down(self,guest) or (c.stage=="van" and not map.fallen.is_empty()):
 		return ""
 	match c.stage:
 		"pickup","drive":
@@ -585,6 +591,7 @@ func _physics_process(dt):
 		var person=Vector2(guest.position.x,guest.position.z)
 		person_box=map.box(person,0,Vector2.ONE*.88)
 	reactions.update(self,dt,person_box,reserved if walking>0 else [])
+	safety.update(self,dt,person_box,reserved if walking>0 else [])
 	var extra=traffic.advance(dt,m,person_box,reserved if walking>0 else [])
 	if c.stage=="van":
 		extra.append(parked)
@@ -650,7 +657,10 @@ func _physics_process(dt):
 			mass=75.
 		elif impact_text in ["Parked vehicle","Parked car"]:
 			mass=1280.
-		reactions.notice(self,impact_text,velocity.length())
+		if impact_text in ["Guest","Pedestrian","Passenger"]:
+			safety.impact(self,impact_text,m.rejected,velocity,person_box,reserved if walking>0 else [])
+		elif impact_text!="Person down":
+			reactions.notice(self,impact_text,velocity.length())
 		var panel=m.dent(m.normal,velocity,mass)
 		if panel>=0 and m.model!=2:
 			c.save()
@@ -663,6 +673,8 @@ func _physics_process(dt):
 		var escape="Press R to reverse." if m.gear>0 else "Press F to drive forward."
 		if touch():
 			escape="Tap D to reverse." if m.gear>0 else "Tap R to drive forward."
+		if impact_text in ["Guest","Pedestrian","Passenger"] and m.hit_speed>.7:
+			bike_view=2.8
 		var label="Motorcycle down" if agent!=null and agent.fall!=null else impact_text
 		if agent!=null and agent.fall!=null:
 			bike_view=4.3

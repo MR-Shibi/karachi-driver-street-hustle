@@ -5,6 +5,7 @@ var people=[]
 var palettes=["385974","ab4f41","cc8734","784a87","d2bd8c","217664","ab4974","405464"]
 var elapsed=0.
 var has_visitors=false
+var layout
 
 func _init(world):
 	for road in [-72,0,72]:
@@ -52,7 +53,7 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 			var step=person.step+dt*person.pace*person.dir
 			var p=person.anchor+person.axis*step
 			var body=District.box(p,0,Vector2.ONE*.84)
-			var occupied=gap<30 and District.overlap(body,m.footprint())
+			var occupied=(gap<30 and District.overlap(body,m.footprint())) or (layout!=null and layout.person_down(body,p))
 			if gap<324:
 				for section in reserved:
 					if District.overlap(body,section):

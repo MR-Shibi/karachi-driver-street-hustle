@@ -7,6 +7,7 @@ const SIDE = [-144,-72,0,72,144]
 var blocks = []
 var props = []
 var lot=[]
+var fallen=[]
 var guests = [Vector2(-9.6,-157),Vector2(-9.9,-158.3),Vector2(9.63,-161.7),Vector2(-9.75,-166),Vector2(9.68,-169.6),Vector2(-9.65,-172.8),Vector2(9.44,-174.3),Vector2(9.78,-175.6),Vector2(-9.75,-174.1)]
 var edges = []
 var points = []
@@ -171,7 +172,15 @@ func touches_rect(poly, center, rects):
 			return true
 	return false
 
+func person_down(poly,center):
+	for f in fallen:
+		if center.distance_squared_to(f.at)<42 and overlap(poly,f.area):
+			return true
+	return false
+
 func hard_edge(poly,center):
+	if person_down(poly,center):
+		return true
 	return outside(poly) or touches_rect(poly,center,blocks) or touches_rect(poly,center,edges) or touches_rect(poly,center,fixtures)
 
 func parked_at(poly,center):
@@ -224,6 +233,8 @@ func surface_normal(poly,center):
 	return Vector2.ZERO
 
 func describe(poly,center):
+	if person_down(poly,center):
+		return "Person down"
 	if outside(poly):
 		return "Boundary wall"
 	if touches_rect(poly,center,blocks):
