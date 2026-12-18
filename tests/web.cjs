@@ -120,7 +120,10 @@ server.listen(0,'127.0.0.1',async()=>{
    const stage=async s=>wait(()=>v[0]==='chapter'&&v[14]===s,'chapter '+s);
    const use=async()=>mobile?click(1104,646):key('e');
    if(mobile)await click(224,491);else await key('Enter');
-   await stage('room');await shot('room');await use();await stage('laptop');await shot('laptop');
+   await stage('room');await shot('room');
+   const message=async()=>mobile?click(1060,401):key('e');
+   await message();await stage('mobile');await message();await stage('note');await shot('voice');
+   await stage('reply');await stage('laptop');await shot('laptop');
    await use();await stage('stairs');
    const heldTouch=mobile?await page.context().newCDPSession(page):null;
    const walk=async(k,fn,x,y)=>{

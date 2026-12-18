@@ -27,6 +27,7 @@ var panels=[[0,0,0,0],[0,0,0,0],[0,0,0,0]]
 var last_place = 0
 var intro_seen = false
 var demo_played = false
+var errand=0 # 0 pending, 1 collect milk, 2 take home, 3 delivered
 var options = {"sound":true, "assist":true, "quality":1, "motion":true, "touch":false, "night":true}
 
 func offers():
@@ -141,7 +142,7 @@ func has_wedding():
 	return ledger.any(func(row): return row.id>0 and row.get("place",-1)==4)
 
 func snapshot():
-	return {"version":1,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"settings":options.duplicate(),"panels":panels.slice(0,2,1,true)}
+	return {"version":1,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.slice(0,2,1,true)}
 
 func restore(data):
 	if typeof(data) != TYPE_DICTIONARY or data.get("version") != 1 or typeof(data.get("transactions")) != TYPE_ARRAY:
@@ -189,6 +190,8 @@ func restore(data):
 	rides = count
 	owns_sedan = owned
 	ledger = data.transactions.duplicate(true)
+	var saved_errand=data.get("errand",0)
+	errand=int(saved_errand) if typeof(saved_errand) in [TYPE_INT,TYPE_FLOAT] and saved_errand in [0.,1.,2.,3.,0,1,2,3] else 0
 	intro_seen = data.get("intro",count>0)==true if typeof(data.get("intro",true))==TYPE_BOOL else count>0
 	demo_played = has_wedding() and typeof(data.get("demo"))==TYPE_BOOL and data.demo
 	if typeof(data.get("settings")) == TYPE_DICTIONARY:

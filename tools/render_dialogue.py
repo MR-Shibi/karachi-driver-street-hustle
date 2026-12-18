@@ -51,7 +51,23 @@ LINES = [
     ["demo","Shibi Ustaad, kal demo hai! Kisi aur se bhi game khelwa lena.","शिबी उस्ताद, कल डेमो है! किसी और से भी गेम खेलवा लेना।","hi+m2",164,51,61],
     ["campus","Shoaib bhai, campus ke gate tak. Aap bhi games banaate hain?","शोएब भाई, कैम्पस के गेट तक। आप भी गेम्स बनाते हैं?","hi+f3",160,52,56],
     ["again","Shibi Ustaad, ek aur round! Iss dafa van pehle lagata hoon.","शिबी उस्ताद, एक और राउंड! इस दफ़ा वैन पहले लगाता हूँ।","hi+m1",158,47,53],
-    ["chai","Shibi Ustaad! Chai pi ke jaana!","शिबी उस्ताद! चाय पी के जाना!","hi+m3",162,46,58]
+    ["chai","Shibi Ustaad! Chai pi ke jaana!","शिबी उस्ताद! चाय पी के जाना!","hi+m3",162,46,58],
+    ["wake","Shibi Ustaad! Uth jao. Aaj campus mein game dikhani hai!","शिबी उस्ताद! उठ जाओ। आज कैम्पस में गेम दिखानी है।","hi+m2",169,46,61],
+    ["reply","Achha yaar, theek hai. Dekhte hain!","अच्छा यार, ठीक है। देखते हैं!","hi+m1",150,39,43],
+    ["salaam","Assalamualaikum, Mama!","अस्सलामु अलैकुम, मामा!","hi+m1",147,40,45],
+    ["answer","Wa alaikum assalam, beta. Kya haal hai?","व अलैकुम अस्सलाम, बेटा। क्या हाल है?","hi+f3",146,46,53],
+    ["fine","Alhamdulillah, theek hoon. Aap bolain?","अल्हम्दुलिल्लाह, ठीक हूँ। आप बोलें?","hi+m1",150,41,42],
+    ["milk","Beta, waapsi pe bakery se doodh le aana.","बेटा, वापसी पे बेकरी से दूध ले आना।","hi+f3",147,45,55],
+    ["sure","Ji Mama, le aaunga. Allah hafiz!","जी मामा, ले आऊँगा। अल्लाह हाफ़िज़!","hi+m1",153,42,48],
+    ["thanks","Shukriya beta! Chai banati hoon.","शुक्रिया बेटा! चाय बनाती हूँ।","hi+f3",151,46,54],
+    ["rider1","Bhai, lagi hai! Bike toh uthwa do!","भाई, लगी है! बाइक तो उठवा दो!","hi+m2",175,64,69],
+    ["rider2","Aray, meri bike! Dekh ke chalao yaar!","अरे, मेरी बाइक! देख के चलाओ यार!","hi+m3",182,56,72],
+    ["rider3","Bhai, brake nahi hai kya?","भाई, ब्रेक नहीं है क्या?","hi+m4",182,59,78],
+    ["pass1","O bhai, itni bhi kya jaldi hai?","ओ भाई, इतनी भी क्या जल्दी है?","hi+m4",177,54,66],
+    ["pass2","Ustaad, zara faasla rakho!","उस्ताद, ज़रा फ़ासला रखो!","hi+m1",163,46,64],
+    ["pass3","Aray bhai, indicator toh do!","अरे भाई, इंडिकेटर तो दो!","hi+m3",178,54,68],
+    ["pass4","Bhai, aagay bhi traffic hai!","भाई, आगे भी ट्रैफ़िक है!","hi+m2",178,49,61],
+    ["swerve","Bach gaya yaar! Side do!","बच गया यार! साइड दो!","hi+m3",178,68,76]
 ]
 
 

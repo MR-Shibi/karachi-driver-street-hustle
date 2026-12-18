@@ -116,6 +116,10 @@ func run():
 	g.action("chapter")
 	g.action("use")
 	g.action("use")
+	for j in 80:
+		ch.tick(g,.1)
+	g.action("use")
+	check(w.inside and ch.step=="stairs","walk upstairs after phone")
 	for j in 2300:
 		w.advance(g,Vector2.RIGHT.rotated(rng.randf_range(0,TAU)),.12)
 		check(w.room_clear(w.p,.235),"indoor clearance")

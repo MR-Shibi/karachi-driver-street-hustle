@@ -25,7 +25,7 @@ func run():
 		check(not line[0].is_empty() and line[1].get_length()>.3 and line[1].get_length()<5.,key+" clip")
 		check(not streams.has(line[1].resource_path),key+" separate recording")
 		streams[line[1].resource_path]=true
-	check(streams.size()==40,"all lines present")
+	check(streams.size()==56,"all lines present")
 	check(s.present(g,0) and not s.present(g,2),"garage at first spawn")
 	for i in range(3):
 		c.online=true

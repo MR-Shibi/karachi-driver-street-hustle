@@ -3,6 +3,7 @@ extends RefCounted
 const Flat=preload("res://scripts/apartment.gd")
 const Student=preload("res://scripts/student.gd")
 const Voice=preload("res://scripts/voices.gd")
+var opening=preload("res://scripts/opening.gd").new()
 var door=preload("res://scripts/door_motion.gd").new()
 var walk=preload("res://scripts/on_foot.gd").new()
 var flat=Flat.new()
@@ -51,11 +52,17 @@ func begin(g,returning=false):
 	if visit and g.c.has_wedding() and not g.c.demo_played:
 		step="test"
 	if not visit:
-		speak(g,"demo")
+		opening.start(g)
+	elif g.c.errand==2:
+		g.c.errand=3
+		g.c.save()
+		speak(g,"thanks")
 	tick(g,0.)
 
 func hide(g):
 	door.reset(g)
+	if opening.handset:
+		opening.handset.visible=false
 	if flat.room:
 		flat.room.visible=false
 	if actor.body:
@@ -95,14 +102,13 @@ func respond(g,a):
 		depart(g)
 	elif a=="use":
 		match step:
-			"room","test":
-				if step=="test":
-					g.c.demo_played=true
-					g.c.save()
-					step="again"
-					speak(g,"again")
-				else:
-					step="laptop"
+			"test":
+				g.c.demo_played=true
+				g.c.save()
+				step="again"
+				speak(g,"again")
+			"room","mobile","note","reply":
+				opening.use(g)
 			"laptop","home","again":
 				flat.keys.visible=false
 				step="stairs"
@@ -131,6 +137,9 @@ func tick(g,dt):
 		flat.van.position.y=move_toward(flat.van.position.y,.0,.035*dt) if step=="again" and motion else (0. if step=="again" else -.054)
 	if motion and flat.room and flat.room.visible:
 		flat.fan.rotation.y+=11.*dt
+	if step in ["room","mobile","note","reply"]:
+		opening.tick(g,dt)
+		return
 	if step not in ["stairs","street"]:
 		actor.body.position=base+Vector3(-1.14,-.26,-.34)
 		actor.body.rotation=Vector3.ZERO
@@ -164,6 +173,9 @@ func draw(ui):
 		return
 	if door.active:
 		ui.button(w-130,24,102,50,"Pause","pause",4,17)
+		return
+	if step in ["room","mobile","note","reply"]:
+		opening.draw(ui)
 		return
 	if step in ["stairs","street"]:
 		walk.draw(ui)

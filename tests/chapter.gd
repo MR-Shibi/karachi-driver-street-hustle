@@ -48,6 +48,11 @@ func run():
 	verify(ch.actor.body.visible and not ch.actor.pack.visible and ch.flat.keys.visible,"charpai outfit and keys")
 	var p=g.m.pos
 	g.action("use")
+	verify(ch.step=="mobile","check mobile")
+	g.action("use")
+	verify(ch.step=="note" and "campus" in ch.line,"wake voice note")
+	for i in 80:
+		ch.tick(g,.1)
 	verify(ch.step=="laptop" and g.m.pos==p,"look at game")
 	g.action("use")
 	verify(ch.step=="stairs" and ch.actor.pack.visible and not ch.flat.keys.visible,"pick up keys")

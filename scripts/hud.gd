@@ -125,10 +125,13 @@ func _draw():
 		if g.page=="":
 			hud(c)
 			witness_line()
+			g.family_call.badge(self)
 		else:
 			if g.page not in ["garage","shop","inspect"]:
 				panel(0,0,W,H,Color("07161d83"),0)
-			if g.page in ["phone","fare","wallet","map"]:
+			if g.page=="call":
+				g.family_call.draw(self)
+			elif g.page in ["phone","fare","wallet","map"]:
 				phone(c)
 			else:
 				modal(c)

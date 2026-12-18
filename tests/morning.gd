@@ -1,0 +1,79 @@
+extends SceneTree
+const Game=preload("res://scripts/main.gd")
+var checks=0
+var failed=0
+func check(ok,what):
+	checks+=1
+	if not ok:
+		printerr(what)
+		failed+=1
+
+func _initialize():
+	call_deferred("run")
+func run():
+	var g=Game.new()
+	root.add_child(g)
+	g.home=Game.Career.new()
+	g.home.options.sound=false
+	g.action("chapter")
+	var ch=g.chapter
+	check(ch.step=="room" and ch.actor.body.rotation.x< -1.,"asleep")
+	g.action("use")
+	g.action("use")
+	for i in 46:
+		ch.tick(g,.1)
+	check(ch.step=="reply" and "Dekhte" in ch.line,"reply heard")
+	g.action("skip")
+	var fc=g.family_call
+	fc.tick(g,7.)
+	check(fc.ring>0 and g.c.errand==0,"incoming")
+	g.m.speed=5.
+	g.action("answer")
+	check(g.page=="","park first")
+	g.m.speed=0.
+	g.action("later")
+	check(fc.ring==0,"defer")
+	fc.tick(g,31.)
+	g.action("answer")
+	check(g.page=="call" and fc.idx==0,"salaam")
+	g.action("close")
+	check(g.page=="" and g.c.errand==0,"cancel without errand")
+	fc.tick(g,26.)
+	g.action("answer")
+	for step in 5:
+		check(g.page=="call" and fc.idx==step,"exchange")
+		fc.tick(g,fc.remaining+.01)
+	check(g.c.errand==1,"order")
+	g.action("use")
+	check(g.goal==7 and g.context()!="Collect milk for Mama","gps")
+	g.spawn(0,g.c.STOPS[7])
+	g.action("use")
+	check(g.c.errand==2 and g.goal==10,"pickup and route")
+	var reloaded=Game.Career.new()
+	check(reloaded.restore(JSON.parse_string(JSON.stringify(g.c.snapshot()))) and reloaded.errand==2,"pending delivery survives")
+	g.home=reloaded
+	g.start()
+	g.spawn(0,g.map.CHOWK)
+	g.action("exit_car")
+	check(ch.door.active,"animated exit")
+	ch.tick(g,.86)
+	var pos=ch.actor.body.position
+	g.action("pause")
+	ch.tick(g,2.)
+	check(pos==ch.actor.body.position,"freeze pose")
+	g.action("pause")
+	preload("res://tests/visit.gd").finish_door(g)
+	check(ch.step=="street" and is_zero_approx(g.cars[0].hinges[1].rotation.y),"door closed")
+	ch.walk.p=g.map.LANDING
+	g.action("use")
+	check(g.c.errand==3 and "Chai" in ch.line and g.c.credits==0,"home")
+	var legacy=g.c.snapshot()
+	legacy.erase("errand")
+	check(reloaded.restore(legacy) and reloaded.errand==0,"old save")
+	g.start(true)
+	fc.tick(g,50.)
+	check(fc.ring==0,"practice")
+	g.queue_free()
+	await process_frame
+	print("Morning ",checks," checks, ",failed," failures")
+	quit(1 if failed else 0)

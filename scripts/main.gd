@@ -4,6 +4,7 @@ const District=preload("res://scripts/district.gd")
 const Career=preload("res://scripts/career.gd")
 const Art=preload("res://scripts/art.gd")
 const HUD=preload("res://scripts/hud.gd")
+var family_call=preload("res://scripts/family_call.gd").new()
 var chapter=preload("res://scripts/chapter.gd").new()
 var sound=preload("res://scripts/sound.gd").new()
 var home=Career.new()
@@ -220,6 +221,7 @@ func spawn(id,p,angle=0.0):
 	refresh()
 
 func start(special=false):
+	family_call.reset()
 	crashes.new_session(self)
 	practice=special
 	c=Career.new() if practice else home
@@ -264,19 +266,23 @@ func _unhandled_input(ev):
 			var choice={KEY_E:"use",KEY_ENTER:"use",KEY_ESCAPE:"pause",KEY_TAB:"pause",KEY_SPACE:"skip"}.get(ev.keycode,"")
 			if choice!="":
 				action(choice)
+		elif page=="call" and ev.keycode in [KEY_E,KEY_ENTER]:
+			action("use")
 		elif page=="menu" and ev.keycode in [KEY_ENTER,KEY_Q]:
 			action("career" if home.intro_seen or ev.keycode==KEY_Q else "chapter")
 		elif ev.keycode==KEY_ESCAPE:
 			if page!="menu":
 				action("pause" if page=="" else "close")
 		elif page=="":
-			var key={KEY_X:"exit_car",KEY_H:"home_nav",KEY_G:"garage_nav",KEY_B:"shop_nav",KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
+			var key={KEY_Y:"answer",KEY_N:"later",KEY_X:"exit_car",KEY_H:"home_nav",KEY_G:"garage_nav",KEY_B:"shop_nav",KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
 			if key!="":
 				action(key)
 		elif ev.keycode in [KEY_P,KEY_M,KEY_TAB] and page in ["pause","map","phone","wallet"]:
 			action("close")
 
 func action(a):
+	if family_call.action(self,a):
+		return
 	if a in ["close","menu","shop_nav","garage_nav","hatch","sedan"] and page in ["shop","garage"]:
 		sound.voice.stop()
 		if page=="garage" and a in ["close","shop_nav","garage_nav"]:
@@ -449,6 +455,8 @@ func objective():
 		"van": return ["Park the photographer’s van","Leave 2.3 m at the rear, then open the doors."]
 		"doors": return ["Doors open","Press E to unload the photography trolley."]
 		"trolley": return ["Deliver equipment","Hold W or Go to push the trolley along the path."]
+	if custom==7 and c.errand==1:
+		return ["Bakery   /   Milk for Mama",d+stop]
 	if custom==10:
 		return ["Head home   /   Pehla Player",d+("Park, exit and walk to the brown door" if distance<=18 else instruction)]
 	if custom>=0:
@@ -468,6 +476,8 @@ func context():
 		"van": return "Open rear doors" if map.COURT.has_point(m.pos) else ""
 		"doors": return "Unload equipment"
 		"idle":
+			if family_call.at_shop(self):
+				return "Collect milk for Mama"
 			if not practice and m.pos.distance_to(map.CHOWK)<=5.5:
 				return "Walk home"
 			for i in [0,2]:
@@ -482,7 +492,9 @@ func use():
 		return
 	match c.stage:
 		"idle":
-			if act in ["Walk home","Exit to find Ustad"]:
+			if act=="Collect milk for Mama":
+				family_call.collect(self)
+			elif act in ["Walk home","Exit to find Ustad"]:
 				chapter.walk.leave(self)
 			else:
 				services.enter(self,act=="Visit showroom")
@@ -830,6 +842,7 @@ func _process(dt):
 		boot_frames+=1
 		if boot_frames==3 and OS.has_feature("web"):
 			JavaScriptBridge.eval("window.mtvReady?.()",true)
+	family_call.tick(self,dt)
 	note_life-=dt
 	bump_flash=maxf(0,bump_flash-dt)
 	if page=="":
@@ -860,7 +873,7 @@ func _process(dt):
 			walk_guest(dt)
 	if page!="chapter":
 		chapter.driver(self,dt)
-	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound,page in ["shop","garage","chapter"])
+	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound,page in ["shop","garage","chapter","call"])
 	hud.queue_redraw()
 	if inspect_run:
 		trace(dt)
