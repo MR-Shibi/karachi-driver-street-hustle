@@ -5,9 +5,9 @@ A browser-first Karachi cab career with a cooperative wedding delivery. Banao Ex
 
 ## 2. Current Status
 
-**Local review • 0.2.2 • 9afede8**. Mind The Van remains provisional. The playable build, footage and concept sheets are local. The owner requested a gameplay and stress pass before detailed modelling. Wait for explicit direction on both design sheets before beginning that phase. No public playable hosting, submission, video upload or large installation approved.
+**Local review • 0.2.3 • f4e6106**. Mind The Van remains provisional. The playable build, footage and concept sheets are local. The owner requested a gameplay and stress pass before detailed modelling. Wait for explicit direction on both design sheets before beginning that phase. No public playable hosting, submission, video upload or large installation approved.
 
-At 14:17 PKT on 18 December, 55h 43m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
+At 18:29 PKT on 18 December, 51h 31m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
 
 ## 3. Approved Development Plan
 Estimates in active hours. Each phase depends on the preceding playable milestone. Preserve 12h flexible allowance and 4h final reserve. Protect career and wedding systems before optional polish.
@@ -65,8 +65,10 @@ Before detailed models, make the garage and showroom visible from the road and t
 |CRASH-01|P1|Crash consequences after WALL|Per-panel deformation, independent saves, power loss, garage repair and bike falls implemented. Rider motion remains simplified.|[Damaged car](docs/condition.png), [fallen bike](docs/motorcycle.jpg), damage.gd and falls.gd|
 |CRASH-02|P1|Traffic impact and reaction after CRASH-01|Two-body impulse and spin, chain impacts, traffic and lot dents, blocked recovery and handoff tests passed|impulses.gd, pileup.gd, [oncoming car](docs/traffic-impact.png)|
 |CROWD-01|P1|Witnesses and street dialogue|Temporary gestures, synthesized cries and Roman Urdu captions. Simulated and browser checks passed|reactions.gd, web.cjs witness and [street response](docs/exchange.jpg)|
+|SHOP-02|P0|Physical service bays, navigation and sales staff|Pass. Parked-only actions, repairs, purchase and vehicle selection at the right counter|services.gd, [mechanic](docs/garage-visit.jpg) and [advisers](docs/showroom.jpg)|
+|CROWD-02|P1|Warnings, spoken responses and safe movement|Pass. 36 synthetic lines across shops and street, 12 direct impact tests and three dodges|people.gd, [escape](docs/sidestep.jpg) and web.cjs witness|
 |UI-01|P1|Controls and feedback after WED|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
-|QA-01|P0|QA after playable integration|20 deterministic suites, eight browser routes and 30-minute rendered run passed. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
+|QA-01|P0|QA after playable integration|22 deterministic suites, ten browser routes and 135 s rendered interruption test on 0.2.3. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|Local preview verified. Public deployment on hold by owner|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
@@ -155,49 +157,51 @@ Each linked change includes its technical diff. All times are PKT. Earlier statu
 
 - 18 Dec 14:17 PKT · 3/5/6 · Endurance and release record. Completed 40/40 impact and wedding cycles over 30 minutes of rendered gameplay, including five district loads. Recorded timing and memory, verified both packages and reviewed a local traffic clip with audio. Public GitHub through 92a8ee8 verified. Future work includes physical mobile testing and owner review of art direction.
 
+- 18 Dec 14:57 PKT · [7772aa9](https://github.com/MR-Shibi/mind-the-van/commit/7772aa9) · Service visits · 0.2.3 candidate. Aligned the garage with its bay, provided street and phone controls, and added staff, recorded synthetic prompts and location checks. 144 service and audio checks, 108 damage checks, 30 career checks, routes and 100 wedding loops passed. Reviewed the 3D counters. Next add advance warning, pedestrian evasion and fall response.
+
+- 18 Dec 18:12 PKT · [9781f7f](https://github.com/MR-Shibi/mind-the-van/commit/9781f7f) · Added predictive warnings and screams, side steps, impact falls, protected recovery and distinct spoken replies. Fixed the van test braking distance and retained late braking as a kerb contact regression. All 48,814 pedestrian checks passed across 12 direct impacts and three escapes. Full district and export checks continue.
+
+- 18 Dec 18:20 PKT · [416947f](https://github.com/MR-Shibi/mind-the-van/commit/416947f) · Service and street review on 9781f7f. All 22 headless suites, 135 rendered seconds with three interruptions, Windows startup and nine browser routes passed. New tenth browser test exposed BUG-12. Reload just after paid wedding restored 467 Cr instead of 1,164 Cr. Hold release and fix browser durability before handoff. Added local reproduction and instructions.
+
+- 18 Dec 18:22 PKT · [f4e6106](https://github.com/MR-Shibi/mind-the-van/commit/f4e6106) · BUG-12 candidate fix. Mirror both checksummed saves synchronously in browser storage and restore the latest valid sequence including existing filesystem saves. Added four regression checks for stale, blocked and corrupt storage. All 25,175 economy, 30 career, 108 damage, 10 focus and 144 service checks passed. Repeat the exported two-ride test before closing the issue.
+
+- 18 Dec 18:29 PKT · Phase 3 review · Verified public source through f4e6106, built local Web and Windows packages and reviewed the 30-second shop and street demonstration. Confirmed the two-job purchase and garage visit in a clean browser profile. Retain local-only hosting and the temporary models pending owner review.
+
 ## 7. Bug Tracker
 
-[Full reproduction notes and regressions](TEST_RESULTS.md). BUG-01 saved number conversion, BUG-02 omitted exports and BUG-05 initial trolley clearance fixed. BUG-03 variable launch time remains open. BUG-04 missed trolley deadline did not recur in the new rendered test. Keep monitoring focus loss. BUG-11 early traffic drift after contact fixed with a delayed forward merge in 9afede8. BUG-07 end boundaries, BUG-08 parked queue, BUG-09 passenger recovery and approach, and BUG-10 reversing visibility have targeted fixes and regressions. No known open P0/P1 on the tested local paths.
+[Full reproduction notes and regressions](TEST_RESULTS.md). BUG-01 saved number conversion, BUG-02 omitted exports and BUG-05 initial trolley clearance fixed. BUG-03 variable launch time remains open. BUG-04 missed trolley deadline did not recur in the new rendered test. Keep monitoring focus loss. BUG-11 early traffic drift after contact fixed with a delayed forward merge in 9afede8. BUG-07 end boundaries, BUG-08 parked queue, BUG-09 passenger recovery and approach, and BUG-10 reversing visibility have targeted fixes and regressions. BUG-12 on 9781f7f dropped a just-earned Web payment on immediate reload. Fixed in f4e6106 and verified by earning 1,164 Cr, spending 1,050 Cr and reloading with both cars and 114 Cr. One browser impact check missed its movement threshold. The unchanged retry passed. Track contact angle and telemetry timing.
 
 ## 8. Performance Measurements
 
-Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. [Measurements by revision, platform and preset](TEST_RESULTS.md). The 0.2.2 rendered soak held 3,900 nodes, with 107–112 MiB engine static memory. GPU choice and shader caches matter. Headless endurance, accelerated game time and WebGL frame measurements are reported separately.
+Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. [Measurements by revision, platform and preset](TEST_RESULTS.md). The 0.2.3 controlled interruption test on f4e6106 held 4,127 nodes with 113–117 MiB engine static memory. GPU choice and shader caches matter. Headless endurance, accelerated game time and WebGL frame measurements are reported separately.
 
 ## 9. Testing Results
 
-All twenty deterministic Godot suites passed against 0.2.2 gameplay, including 1,000 careers, 1,000 rectangle comparisons, 1,000 rotated clearance fixtures and 100 integrated wedding loops. Extracted browser tests cover both end stops, traffic, witness audio, career, family, practice, controls and touch emulation. The 30-minute rendered street and wedding run completed 40/40 cycles. The accelerated run covered 108,000 physics steps. Visual review used rendered frames. No human feedback has been claimed. Physical mobile UNTESTED. Live browser verification pending approval.
+All 22 deterministic suites passed. Chrome confirmed a two-ride sedan purchase, a separate garage switch, four reloads, a 655 Cr Comfort offer, a declined sale, repair and voice playback. The 30-minute simulated drive covered 108,000 physics steps. The 135-second rendered test on f4e6106 completed three interrupted cycles. The most recent full 30-minute rendered run was on 0.2.2. Physical mobile UNTESTED. Live browser verification pending approval.
 
 ## 10. Asset Progress
 
-[Register and license sources](ASSET_LICENSES.md). Original temporary vehicle models, cockpit, passengers, Urdu signs and synthesized sounds are in the project. Environment props use instance batches. Characters, vehicle details and sounds are provisional. More pedestrian animation and an interior pass remain. OFL and engine notices travel with the packages.
+[Register and license sources](ASSET_LICENSES.md). Original temporary vehicle models, cockpit, passengers, Urdu signs and synthesized sounds are in the project. Environment props use instance batches. Bundled synthetic dialogue uses the 36 original lines in tools/render_dialogue.py. Characters, vehicle details and sounds are provisional. More pedestrian animation and an interior pass remain. OFL and engine notices travel with the packages.
 
 ## 11. Technical Decisions
 
 - Standard GDScript and single-threaded WebGL 2 keep the host requirements small. The trade-off is limited CPU parallelism.
 - A fixed-step bicycle model supports precise parking with bounded corner motion. Wheels sample a shared road height field. Detailed tyre and suspension dynamics remain future work.
 - Vehicle pairs use a planar impulse with angular and linear mass, contact friction and separate panel wear. Background damage lasts one session. Direct impacts with scenery still reject forward motion.
-- Persist receipts in two local snapshots for offline play and fallback after corruption. Each origin has its own storage. Mid-trip state resets on reload.
+- Persist receipts in two local snapshots for offline play and fallback after corruption. The packaged browser page writes an immediate backup on the same origin to survive a reload before a filesystem flush. Mid-trip state resets on reload.
 - Use shared-device handoff for a second player. Practice has its own disposable wallet. See [architecture](ARCHITECTURE.md).
 
 ## 12. Deployment Information
 
-Version 0.2.2, commit 9afede81e341f596b54505c99ba9a850304cb95f. Local build/9afede8 holds both packages. Previous 0.2.1, 0.2.0 and 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
+Version 0.2.3, commit f4e61063ed53ce8d44f95f0f740d613fad90c9ab. Local build/f4e6106 holds both packages. Previous 0.2.2, 0.2.1, 0.2.0 and 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
 
 ## 13. Known Limitations
 
-See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and wedding. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
+See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and wedding. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
 
 ## 14. Next Session Instructions
 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
-2. Check the owner's decision on the vehicle and character sheets. Hold detailed modelling and any large tool installation until approved. Keep BUG-04 under observation. The 30-minute rendered run and the separate controlled focus test passed.
-3. Improve Web cold launch and first-run clarity. Test a complete purchase by browser input, mobile landscape on hardware, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
+2. Check the owner's decision on the vehicle and character sheets. Hold detailed modelling and any large tool installation until approved. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.2.3 controlled focus test passed.
+3. Improve Web cold launch and first-run clarity. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
-
-- 18 Dec 14:57 PKT · Service visits · 0.2.3 candidate. Aligned the garage with its bay, provided street and phone controls, and added staff, recorded synthetic prompts and location checks. 144 service and audio checks, 108 damage checks, 30 career checks, routes and 100 wedding loops passed. Reviewed the 3D counters. Next add advance warning, pedestrian evasion and fall response.
-
-- 18 Dec 18:12 PKT · Added predictive warnings and screams, side steps, impact falls, protected recovery and distinct spoken replies. Fixed the van test braking distance and retained late braking as a kerb contact regression. All 48,814 pedestrian checks passed across 12 direct impacts and three escapes. Full district and export checks continue.
-
-- 18 Dec 18:20 PKT · Service and street review on 9781f7f. All 22 headless suites, 135 rendered seconds with three interruptions, Windows startup and nine browser routes passed. New tenth browser test exposed BUG-12. Reload just after paid wedding restored 467 Cr instead of 1,164 Cr. Hold release and fix browser durability before handoff. Added local reproduction and instructions.
-
-- 18 Dec 18:22 PKT · BUG-12 candidate fix. Mirror both checksummed saves synchronously in browser storage and restore the latest valid sequence including existing filesystem saves. Added four regression checks for stale, blocked and corrupt storage. All 25,175 economy, 30 career, 108 damage, 10 focus and 144 service checks passed. Repeat the exported two-ride test before closing the issue.

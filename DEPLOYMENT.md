@@ -10,7 +10,7 @@ Use Godot 4.8 Standard with exact matching Web and Windows templates. The runtim
 ./tools/build.ps1 -Godot godot -Windows
 ```
 
-The script imports resources, generates engine and dependency notices, exports both formats and prints checksums. It puts outputs in a build subfolder named after the Git revision. Builds from a working tree with changes receive a dev suffix. A source archive without Git metadata is labeled local. Omit -Windows for a browser-only export. On Windows, use the console executable of the Godot editor for automated builds.
+Use the packaging script for the Web build. Its loading page includes the immediate save backup used by the reload checks. The script imports resources, generates engine and dependency notices, exports both formats and prints checksums. It puts outputs in a build subfolder named after the Git revision. Builds from a working tree with changes receive a dev suffix. A source archive without Git metadata is labeled local. Omit -Windows for a browser-only export. On Windows, use the console executable of the Godot editor for automated builds.
 
 ## Local QA
 

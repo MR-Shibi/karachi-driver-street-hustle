@@ -4,6 +4,7 @@ No known blocker on the verified local paths. Please retain failing seeds, exact
 
 |Priority|Issue|Recovery or next check|
 |---|---|---|
+|P2|Private sessions, disabled storage, quota limits or a change of site origin may prevent the latest browser save from reappearing. Concurrent sessions can overwrite each other.|Keep one game tab open and allow storage. The packaged build mirrors saves in localStorage. Keep a normal profile for career progress.|
 |P2|First Web launch and graphics speed depend on browser, adapter, cache and network. Early Chrome runs took more than a minute. The budget shader reduced this substantially.|Keep the loading page open. Use Eco. Retest the public iframe separately.|
 |P2|An earlier muted 30-minute native run missed one of 40 trolley deadlines. A 225-second run later caught a paused game with no held input. The 0.2.2 rendered test completed 40/40 cycles in 30 minutes. A separate 135-second run recovered from three controlled focus interruptions. Continue monitoring unexpected pauses.|If interrupted, resume from Pause and hold Go again. Log stage, input, timing, and focus on the next full run.|
 |P2|Web storage is per origin and device, including the port. Third-party frames and private sessions can restrict persistence.|Use a regular window and stable origin. The game can still run in memory. No cloud recovery.|

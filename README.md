@@ -22,7 +22,7 @@ A new career starts at **Gul Garage**. Press **G** or tap **Garage** beside the 
 
 Choose **Visit showroom** or press **B** on the street. Follow the route, turn right at the first junction from the garage, and look for the gold bay on your left. Stop inside it and press **E** or tap **Visit showroom**. Imran and Hina explain the sedan's handling, Comfort fares and price. Compare it to the hatch and select **Buy touring sedan** to spend your credits. The new car waits at the garage. Both cars remain yours.
 
-The garage and showroom buttons set GPS directions when you are away. Finish or leave the current booking to use them. You can also find both destinations on the offline phone. Each visit starts from your parked car.
+The garage and showroom buttons set GPS directions when you are away. Finish or leave the current booking to use them. You can also find both destinations on the [offline phone](docs/services-phone.png). Each visit starts from your parked car.
 
 [Visit the workshop](docs/garage-visit.jpg) · [Meet the sales team](docs/showroom.jpg)
 
@@ -74,7 +74,7 @@ Mouse or touch controls operate the interface. Landscape works best on a phone. 
 
 ## Saves and privacy
 
-Fictional credits only. Completed earnings, car ownership and settings save on the current device. Reloading ends an unfinished job. Web saves belong to the browser and site origin. Clearing site data or blocking storage can remove or prevent saves. Windows and Web use separate profiles. No account, real rides, payments or telemetry service.
+Fictional credits only. Completed earnings, car ownership and settings save on the current device. Reloading ends an unfinished job. Web saves belong to the browser and site origin. Use one game tab at a time. The packaged Web build keeps an immediate local backup alongside its usual save files. Clearing site data or blocking storage can remove or prevent saves. Windows and Web use separate profiles. No account, real rides, payments or telemetry service.
 
 ## Build and evidence
 

@@ -1,5 +1,56 @@
 # Mind The Van • local preview test report
 
+## 0.2.3 local preview • 18 December 2026
+
+[Release code f4e6106](https://github.com/MR-Shibi/mind-the-van/commit/f4e61063ed53ce8d44f95f0f740d613fad90c9ab) · [Reproduction](DEPLOYMENT.md) · [Garage](docs/garage-visit.jpg) · [Showroom](docs/showroom.jpg) · [Near miss](docs/sidestep.jpg)
+
+|Local package|Bytes|SHA-256|
+|---|---:|---|
+|Mind The Van Web.zip|10,977,849|A217DA63F5D03C0739832AC908A8861D3065B702C71E1E26B0BCCAC9F09A80CD|
+|Mind The Van Windows.zip|39,884,395|3FEEC1078C894BC3AF653E9AE9E804F5B7E3A1C9EE783A8E634B1D2D50C25AC6|
+
+All 11 Web and four Windows files matched their build folders by SHA-256 after extraction. The extracted Windows application constructed the district in 198 ms on an RTX A2000 Laptop GPU, ran 90 frames and exited cleanly. The playable files and footage remain local.
+
+### BUG-12 • Immediate reload after a wedding payment
+
+On revision 9781f7f, a fresh Chrome profile earned 467 Cr from a negotiated City ride. A second, paid wedding brought the total to 1,164 Cr. Reloading directly from the result screen brought back the previous 467 Cr. Reproduce with the upgrade route in tests/web.cjs. The test drives the extracted build with keyboard and pointer input, including backing along the straight to reach the second pickup. It never injects a save or grants test credits.
+
+The Web file readback alone could not ensure a completed browser storage flush. The packaged page now writes the two checksummed save slots to localStorage during the transaction. The loader also reads existing filesystem saves. It checks both sources and keeps the newest valid sequence. Four additional economy tests cover buying and switching, a delayed file write, a disabled mirror and a corrupt copy. No receipt format change was needed.
+
+**Passed on f4e6106.** The same 467 Cr + 697 Cr was available directly after reload. At Clifton Cars the driver [bought the sedan](docs/sedan-owned.png) once and reloaded with 114 Cr and the hatch still active. The driver went to [Gul Garage](docs/both-cars.png), selected the sedan and reloaded once more. The phone then showed a [655 Cr Comfort request](docs/comfort-fare.png). Browser storage may still be blocked by privacy settings or storage limits. Windows and other browser origins have separate profiles.
+
+### Street gameplay and shop checks
+
+- **People** • 48,814 checks, 12 direct impacts across three vehicles, three dodges and a separate late-braking kerb strike. Checked warning, impact selection, ground pose, safe clearance, blocked boarding, recovery and muted play. The van needed an earlier brake point than the two cars. The last approach test uses each car's own braking rate.
+- **Services** • 144 checks cover distance, motion, wrong counter, active bookings, wallet, switch, damage, dialogue assets and audio behaviour. In Chrome the first attempt hit a slower car 18 m from the shop. Allowing the crossing traffic to clear produced an undamaged stop, a visit with both sales advisers and a declined zero-balance purchase.
+- **Career** • 25,175 economy checks, 30 integration checks, 108 damage checks and 100 wedding cycles. The 100 stop pairs, settlement, duplicate prevention, ledger replay, emergency recovery and two vehicle profiles were exercised.
+- **Impacts** • 1,002 boundary trials, 1,248 impact and camera checks, 12,000 impulse trials, 8,547 traffic and handoff checks, 7,739 real actor checks, 12 bike falls, 12,495 resident checks and 1,260 clearance checks.
+- **Endurance** • All 22 headless suites passed. The 30-minute simulated run covered 10,103 m in 108,000 steps. Its 324,061 checks recorded zero errors. Contacts included 66 kerbs, 13 end walls, 11 motorcycles, 10 cars, 11 rickshaws and eight pedestrians. Reported static memory stayed between 81 and 82 MiB.
+
+### Exported browser evidence
+
+Ten routes passed on the extracted build using Playwright, with one traffic retry. The #qa fragment logged state for assertions. Tests used disposable profiles and actual keyboard, mouse or emulated touch input.
+
+|Route|Observed result|
+|---|---|
+|Chrome • upgrade|Two negotiated rides, one wedding handoff, one purchase, four reloads, one garage switch, higher fare. 1,346 samples.|
+|Chrome • services|Stopped at (35.25, 65.47) with 100% condition. Audio peaks of 0.665, 0.650, 0.661, 0.672 and 0.663 during greeting, inspection, showroom greeting, price and insufficient balance. No debit.|
+|Chrome • boundary|North stop −176.27 m, reverse escape −171.36 m. South stop 151.08 m, escape 145.05 m. Condition 54% then 51%, persisted, repaired to 100% and persisted again.|
+|Chrome • traffic|One run failed the 0.04 m post-contact threshold at a corner hit, measuring 0.03 m from first damaged sample to rest. The unmodified retry recorded 3.79 m/s at contact, 89% condition, 1.02 m displacement and no repeated charge or damage.|
+|Chrome • witness|Two encounters. Early and late peaks 0.734 / 0.672 and 0.713 / 0.681. Confirms audible output. Speech quality remains provisional.|
+|Chrome • career, family, wedding|467 Cr City, 647 Cr family, practice left the career at zero. Checked reload, repeat interaction and handoff.|
+|Edge • controls, touch|Settings, fullscreen, garage, steering, reverse, handbrake, audible motor, pause, help and 800 × 450 emulated touch booking and map.|
+
+**Timing risk.** The two traffic contacts differed in angle and location. The browser reports sparse snapshots and the test cannot measure the entire slide between them. The threshold remains unchanged. Keep the failing case under observation and use the deterministic impulse and overlap suites alongside it. First playable frames took 8.57–29.89 s on the successful local profiles. Recorded browser samples ranged from 13.8 to 60 frames/s using Intel UHD with several tests running concurrently. These numbers include contention, caching and driver startup. They do not establish a device-independent frame budget.
+
+### Rendered review
+
+The final f4e6106 build completed 7,921 frames in 135 rendered seconds with three recoveries and zero errors. At 60 and 120 seconds the engine reported 57.08 and 59.92 frames/s, 18.73 and 17.55 ms p95, 113 and 117 MiB static memory and 4,127 nodes. This short test does not establish long-term memory stability. On the standard local URL, a separate Chrome profile reached the [offline driver phone](docs/services-phone.png) without reported errors. The server returned the correct build ID and WebAssembly MIME type.
+
+The earlier 0.2.3 gameplay revision 9781f7f ran for 135 seconds with rendering at 1280 × 720, 8,055 frames, three controlled focus interruptions, three completed wedding cycles and zero errors. At 60 and 121 seconds the engine reported 59.31 and 59.94 frames/s, 17.95 and 17.62 ms p95, 110 MiB static memory and 4,127 nodes. The separate 30-minute rendered run below was on 0.2.2.
+
+The local 30-second clip uses 720 staged gameplay frames at 1280 × 720. The scripted capture sets starting positions, damage and approach speed to show an inspection, repair, showroom visit, fall and escape. Dialogue clips, the alarm and impact sound were synchronized with frame events after capture. Chrome decoded the video and audio. Cuts separate the demonstration scenes. The three capture stills at the top and the clip precede the browser storage fix. The upgrade and phone screenshots show the corrected Web build. No human playtest, physical mobile test or public hosting test is claimed.
+
 ## 0.2.2 local preview • 18 December 2026
 
 [Gameplay revision 9afede8](https://github.com/MR-Shibi/mind-the-van/commit/9afede81e341f596b54505c99ba9a850304cb95f) • [Reproduction](DEPLOYMENT.md) • [Street encounter](docs/exchange.jpg). Playable files and the review video remain local. The following results apply to this revision. Earlier reports below describe their own builds.
