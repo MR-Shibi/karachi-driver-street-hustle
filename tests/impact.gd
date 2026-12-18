@@ -39,6 +39,11 @@ func run():
 					g.camera_mode=3
 					g.update_camera(1./60,true)
 					check_camera(g)
+					if reverse and tilt==0:
+						var rear=g.m.pos+Vector2.DOWN.rotated(g.m.yaw)*g.m.SIZE[i].y*.5
+						var bumper=Vector3(rear.x,.35,rear.y)
+						check(g.camera.is_position_in_frustum(bumper),"rear bumper visible on wall contact")
+						check(g.camera.is_position_in_frustum(Vector3(g.m.pos.x,1,g.m.pos.y)),"rear lens shows car")
 					g.action("gear")
 					for k in range(80):
 						g._physics_process(1./60)

@@ -24,12 +24,20 @@ godot --headless -s tests/career_flow.gd
 godot --headless -s tests/clearance.gd
 godot --headless -s tests/focus.gd
 godot --headless -s tests/loops.gd
+godot --headless -s tests/bounds.gd
+godot --headless -s tests/impact.gd
+godot --headless -s tests/routes.gd
+godot --headless -s tests/pavement.gd
+godot --headless -s tests/mixed.gd
+godot --headless -s tests/encounters.gd
+godot --headless -s tests/district_stress.gd
+godot --headless --max-fps 60 -s tests/soak.gd -- 1800
 godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800
 godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 90 interrupt
 godot --headless --max-fps 60 -s tests/soak.gd -- 90 interrupt
 ```
 
-Keep the native test focused. An operating system focus loss intentionally pauses the game and clears held controls. The separate interrupt mode simulates a pause at second 37 of each 45-second cycle, explicitly resumes and presses the accelerator again. Use a whole number of cycles in that mode. Both modes still require results by second 40.
+The district stress script advances 108,000 physics ticks at 1/60 second across 60 driving segments, with a camera update every 12 ticks. It measures simulated driving time. The soak runs against the wall clock and records stage deadlines, held inputs and memory. Headless runs omit graphics. Keep the windowed test focused. An operating system focus loss intentionally pauses the game and clears held controls. The separate interrupt mode simulates a pause at second 37 of each 45-second cycle, explicitly resumes and presses the accelerator again. Use a whole number of cycles in that mode. Both modes still require results by second 40.
 
 Unzip the browser package into a new empty directory. Check that index.html, JS, PCK, WASM, worklets, BUILD.txt and NOTICES.txt are present at the root. Serve that folder over HTTP with WebAssembly MIME support. Opening index.html by double-click is unsupported. Use the included Node.js server from the project root with the path to the extracted Web directory.
 
@@ -46,6 +54,7 @@ python -m http.server 8080 --bind 127.0.0.1
 With Python, open [the local page](http://127.0.0.1:8080/). A changed origin or port uses separate site storage. For automated verification run these commands from the project root, replacing EXTRACTED with that folder's path.
 
 ```powershell
+node tests/web.cjs EXTRACTED boundary chrome
 node tests/web.cjs EXTRACTED career chrome
 node tests/web.cjs EXTRACTED wedding chrome
 node tests/web.cjs EXTRACTED family chrome

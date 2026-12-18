@@ -640,12 +640,22 @@ func update_camera(dt,snap=false):
 			camera.look_at(center,Vector3.FORWARD)
 		3:
 			var rear=Vector2(center.x,center.z)-Vector2(forward.x,forward.z)*(m.SIZE[m.model].y/2+0.13)
-			if map.blocked(map.box(rear,0,Vector2.ONE*0.25),rear):
-				camera.position=center+Vector3.UP*4.6
+			# If the bumper lens would sit against a wall, show the car and stop line
+			# together. A raised, level lens sees over the wall into empty space.
+			var close=false
+			for k in range(6):
+				var probe=rear-Vector2(forward.x,forward.z)*(.22*k)
+				if map.blocked(map.box(probe,0,Vector2.ONE*.36),probe):
+					close=true
+					break
+			if close:
+				camera.position=center+Vector3.UP*6.4
+				camera.look_at(center-forward*(m.SIZE[m.model].y*.5+.25))
+				camera.fov=55
 			else:
 				camera.position=Vector3(rear.x,1.19,rear.y)
-			camera.look_at(camera.position-forward-Vector3.UP*0.27)
-			camera.fov=83
+				camera.look_at(camera.position-forward-Vector3.UP*.27)
+				camera.fov=83
 
 func walk_guest(dt):
 	walking=maxf(0.,walking-dt)

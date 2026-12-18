@@ -2,7 +2,7 @@
 
 Take a fare in Karachi. Get the family to a wedding, leave the car where you choose, then see if the photographer can get the gear through.
 
-This early playable build includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
+The local 0.2.0 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
 
 ## Play locally
 
@@ -15,6 +15,14 @@ For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside 
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
 4. Save **1,050 Cr**. After two or three introductory jobs, use **M** to find Clifton cars. Stop there, press **E**, compare cars and buy the sedan. Follow the GPS to Gul garage to switch. The sedan opens Comfort requests.
 5. Accept the Ali family booking to play the full wedding trip. The main menu's **Wedding challenge** begins near the venue for a quicker, separate practice run.
+
+## Driving on the new streets
+
+The first fare covers 147 m after pickup. Later city trips reach 495 m. The request card shows the trip distance. The map and mint route also guide you to the pickup. Leave enough room on the passenger side for boarding. If the path is blocked, wait for traffic or move a little.
+
+Watch for motorcycles squeezing between lanes, pedestrians at the kerb and dark, broken patches of asphalt. Crossing a deep pothole quickly shakes the car and costs a little speed. The sedan smooths these out. Thin cracks are visual.
+
+An impact stops the car. Release the accelerator, press **R** to reverse out of a forward collision or **F** to drive out of a reverse collision, then accelerate. On touch, tap the current gear to switch. Try **V** for overhead clearance or **Pause → Return to last clear spot** if stuck.
 
 ## Wedding
 
@@ -44,7 +52,9 @@ Fictional credits only. Completed earnings, car ownership and settings save on t
 
 Open project.godot in Godot 4.8 Standard. Use matching export templates. See [setup and tests](DEPLOYMENT.md), [architecture](ARCHITECTURE.md), [progress](progress.md), [asset credits](ASSET_LICENSES.md), [test results](TEST_RESULTS.md), [demo script](SUBMISSION.md) and [current limitations](KNOWN_ISSUES.md). This project uses original Codex-assisted game code, model geometry, sounds and test automation. It is an entertainment game with simplified driving assumptions.
 
-![Karachi cab career](docs/street.png)
+![Hatchback on the revised streets in 0.2.0](docs/roads.png)
+
+Older preview views of the wedding, dealership and obstruction check follow.
 
 ![Wedding challenge](docs/wedding.png)
 

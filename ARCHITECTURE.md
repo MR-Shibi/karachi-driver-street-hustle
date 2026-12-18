@@ -2,7 +2,7 @@
 
 ## Simulation
 
-One Godot unit represents one metre. The district uses X/Z projected to Vector2, with heading zero along negative Z. Traffic drives on the left. This fictional neighbourhood uses a 5 × 5 junction grid spaced at 72 m, a northern wedding apron, a garage, a dealership and ten named stops. The usable central grid is 288 m across. There is no network dependency for requests or directions.
+One Godot unit represents one metre. The district uses X/Z projected to Vector2, with heading zero along negative Z. Traffic generally keeps left, with motorcycles making offset passes and occasional cuts across the centre. This fictional neighbourhood uses a 5 × 5 junction grid spaced at 72 m, a northern wedding apron, a garage, a dealership and ten named stops. The usable central grid is 288 m across. There is no network dependency for requests or directions.
 
 |File|Owns|
 |---|---|
@@ -10,14 +10,24 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 |scripts/motor.gd|Bicycle geometry at the rear axle, signed speed, steering return, braking, collision rejection, animation inputs|
 |scripts/district.gd|Obstacle rectangles, oriented footprint overlap, passenger exits, routing and unloading|
 |scripts/career.gd|Offer lifecycle, counteroffers, settlement, ownership, settings and save slots|
-|scripts/traffic.gd|Two local circuits, distance control, yielding and collision footprints|
+|scripts/traffic.gd|Four circuits, yielding, low-speed passing and collision footprints|
+|scripts/bikes.gd and scripts/kerbside.gd|Two opposing motorcycle paths, temporary rider geometry and shoulder walkers|
+|scripts/pavement.gd|Seeded depressions, asphalt patches, cracks and wheel height lookup|
 |scripts/art.gd|Original geometry, instance batches, vehicle rigs, lighting and guests|
 |scripts/hud.gd|Phone, map, screens, parking predictions, touch and mouse hit areas|
 |scripts/sound.gd|Generated PCM engine, UI and completion effects|
 
 ## Vehicle model
 
-The car midpoint is offset from the simulated rear axle. With fixed time step, arc distance is speed times time. Heading changes by arc distance times tangent of steering lock divided by wheelbase. Rear-axle displacement uses the half-angle for the step. A new oriented footprint must be clear before accepting motion. This deliberately prioritizes parking stability on flat roads. Body pitch, roll and wheel rotation are visual approximations. There is no full tyre, collision impulse or independent spring model.
+The car midpoint is offset from the simulated rear axle. With fixed time step, arc distance is speed times time. Heading changes by arc distance times tangent of steering lock divided by wheelbase. Rear-axle displacement uses the half-angle for the step. A new oriented footprint must be clear before accepting motion. Each tick is subdivided to bound the fastest corner motion to 14 cm. A hard boundary test covers every corner separately from the finite wall meshes. A collision stops the vehicle at its last accepted pose. The held pedal cannot inch forward after impact. A gear change or releasing the pedal clears the latch. The player gets one penalty for a hit above 0.8 m/s. There is no full tyre, collision impulse or independent spring model.
+
+Each wheel samples the same deterministic road depressions used to cut the asphalt mesh. Simulated pitch, roll and drop are filtered. Above 5 m/s and a wheel dip exceeding 43 mm, a crossing costs 3.8% of current speed, or 2.3% in the sedan, with a 0.68 s cooldown. Cracks and patches are visual. The driving footprint stays planar.
+
+## Street activity
+
+Four local cars, four rickshaws and six motorbikes use baked curves. Vehicles check their next pose against the player, one another and the boarding passenger. A queue behind a stationary player can try a short low-speed pass after 1.55 s, with clearance checks. Walkers move along the shoulder and turn back before obstructions. These are bounded local behaviours, so gridlock remains possible. Rider and pedestrian bodies remain collidable at a distance even when hidden from view.
+
+A waiting passenger picks a free shoulder spot. Boarding checks both sides of the car and, when necessary, a route around either bumper. Each leg reserves the sweep of an 88 cm square in segments up to 16 cm long. A blocked path delays the interaction. Recovery recomputes the pickup position. Walking and vehicle meshes remain temporary.
 
 ## Career integrity
 
