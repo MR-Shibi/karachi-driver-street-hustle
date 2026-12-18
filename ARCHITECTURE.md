@@ -14,6 +14,9 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 |scripts/bike_fall.gd|Impact transfer, roll under gravity, separate rider tilt, drag and recovery|
 |scripts/impulse.gd|Contact patch, velocity at contact, mass, angular inertia, friction and panel energy|
 |scripts/collisions.gd|Impact substeps, secondary hits, separation checks, career and traffic synchronization|
+|scripts/services.gd|Bay checks, staff poses, workshop and showroom actions|
+|scripts/voices.gd|Roman Urdu captions and preloaded dialogue clips|
+|scripts/people.gd|Approach prediction, dodges, fall clearance and recovery|
 |scripts/reactions.gd|Witness selection, safe approach, gestures, captions and return|
 |scripts/bodywork.gd|Rebuild the damaged outer mesh, displace trim and expose scuffs|
 |scripts/bikes.gd and scripts/kerbside.gd|Two opposing motorcycle paths, temporary rider geometry and shoulder walkers|
@@ -46,7 +49,13 @@ For bikes the direction of slide combines initial travel with a mass-weighted im
 
 Four local cars, four rickshaws and six motorbikes use baked curves. Vehicles check their next pose against the player, one another and the boarding passenger. A queue behind a stationary player can try a short low-speed pass after 1.55 s, with clearance checks. Walkers move along the shoulder and turn back before obstructions. These are bounded local behaviours, so gridlock remains possible. Rider and pedestrian bodies remain collidable at a distance even when hidden from view.
 
-An impact can engage up to three walkers within 10–22 m, plus a passenger or venue guest. One eligible witness within 14 m may approach a stopped vehicle. The walker checks traffic, people, reserved boarding paths and buildings before each step. An approach ends when the car drives away or after 7.5 s. A 10.5 s cooldown spaces incidents. The local sound generator builds two vocal cues from a breath and pulse source filtered by three resonances. Roman Urdu captions carry the dialogue even when muted.
+An impact can engage up to three walkers within 10–22 m, plus a passenger or venue guest. One eligible witness within 14 m may approach a stopped vehicle. The walker checks traffic, people, reserved boarding paths and buildings before each step. An approach ends when the car drives away or after 7.5 s. A 10.5 s cooldown spaces incidents. The sound layer combines a generated alarm cry with locally bundled synthetic lines and keeps captions independent of the mute setting. The voice assets and caption keys are generated together by tools/render_dialogue.py.
+
+The player car checks its projected path in either gear for an imminent threat at speeds of at least 4 m/s. A street walker can try to move sideways after a reaction delay. On a rejected step, use the actual overlapping person for impact response. Reserve a clear fall area, slide under friction, then allow the person to recover. This animation has no skeletal ragdoll. Waiting passengers and venue guests can fall but stay assigned to their locations. The boarding interaction waits for recovery.
+
+## Workshop and showroom
+
+Stable stop 0 sits at (−3, 91) beside Gul Garage and stop 2 at (36, 69) beside Clifton Cars. The shared service guard checks career idle state, active model, distance ≤ 5.5 m, speed below 0.05 m/s and completed walking and collision sequences. Each transaction also requires the correct open counter. GPS shortcuts use the same logic. Buying records one debit. Switching activates an owned car at the garage. Repair clears the active car's damage and saves without a debit. Diagnosis uses the damaged panel and severity.
 
 A waiting passenger picks a free shoulder spot. Boarding checks both sides of the car and, when necessary, a route around either bumper. Each leg reserves the sweep of an 88 cm square in segments up to 16 cm long. A blocked path delays the interaction. Recovery recomputes the pickup position. Walking and vehicle meshes remain temporary.
 

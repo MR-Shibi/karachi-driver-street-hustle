@@ -19,7 +19,7 @@ server.listen(0,'127.0.0.1',async()=>{
  try{
  b=await chromium.launch({channel,headless:true,args:['--enable-webgl']});
  page=await b.newPage({viewport:{width:1280*factor,height:720*factor},hasTouch:mobile});
- if(mode==='controls'||mode==='witness'){
+ if(mode==='controls'||mode==='witness'||mode==='services'){
    await page.addInitScript(()=>{
      // Passively monitor audio samples sent to the local Web Audio destination.
      const meters=[];
@@ -90,13 +90,50 @@ server.listen(0,'127.0.0.1',async()=>{
   return ext?ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Unreported';
  }));
  await shot('title');
- if(mode==='traffic'){
-   // A motorcycle crosses the junction first. Turn into the second car's path.
+ if(mode==='services'){
+   // Drive the whole trip with an empty wallet. Nothing can be purchased remotely.
+   const checkSpeech=async who=>{
+     let peak=0;
+     for(let i=0;i<22;i++){
+       peak=Math.max(peak,await page.evaluate(()=>window.readPeak()));
+       await page.waitForTimeout(40);
+     }
+     console.log('Audio',who,peak);
+     if(peak<.05)throw Error('Missing speech from '+who);
+   };
    await key('Enter');await state('','idle');
-   const start=frames;
-   await wait(()=>frames>=start+14,'wait for crossing bike');
-   await page.keyboard.down('w');await page.keyboard.down('d');
-   await wait(()=>v[5]>.70,'leave garage',6000);
+   await key('g');await state('garage');await checkSpeech('Rashid');await shot('garage');
+   await click(170,407);await checkSpeech('inspection');
+   await click(436,518);await state('','idle');await shot('showroom-route');
+   // Give the car on the cross street space to clear the bay.
+   const depart=frames+46;
+   await wait(()=>frames>=depart,'clear junction',15000);
+   if(v[2]!==-3||v[3]!==91)throw Error('navigation changed car position');
+   await page.keyboard.down('w');
+   await wait(()=>v[3]<78.6,'approach first junction',10000);
+   await page.keyboard.down('d');
+   await wait(()=>v[5]>1.29,'turn towards Clifton Cars',5500);
+   await page.keyboard.up('d');
+   await wait(()=>36-v[2]<v[4]*v[4]/12.4+.16*v[4],'reach showroom bay',10000);
+   await page.keyboard.up('w');await page.keyboard.down('s');
+   await wait(()=>v[4]===0,'stop beside showroom',5000);await page.keyboard.up('s');
+   console.log('Shop stop',v.slice(2,6),'condition',v[13]);
+   if(Math.hypot(36-v[2],69-v[3])>5.5||v[13]!==100)throw Error('off route or collision');
+   await shot('showroom-door');
+   await key('e');await state('shop');await checkSpeech('Imran');await shot('showroom');
+   await click(446,410);await checkSpeech('Hina');await shot('price');
+   await click(262,529);await checkSpeech('balance');await shot('insufficient');
+   if(v[0]!=='shop'||v[9]||v[6]!==0||v[7]!==0)throw Error('unexpected sale');
+   await key('Escape');await state('','idle');
+   await key('g');await shot('garage-route');
+   if(v[0]!==''||v[2]<30)throw Error('garage opened remotely');
+ }else if(mode==='traffic'){
+   // Clear the bike on the straight and turn into the oncoming car at the junction.
+   await key('Enter');await state('','idle');
+   await page.keyboard.down('w');
+   await wait(()=>v[3]<80.5,'approach junction',10000);
+   await page.keyboard.down('d');
+   await wait(()=>v[5]>.47,'turn across lane',6000);
    await page.keyboard.up('d');await page.keyboard.down('a');
    await wait(()=>v[13]<100,'traffic contact',5000);
    const hit=v.slice();
@@ -213,8 +250,27 @@ server.listen(0,'127.0.0.1',async()=>{
    v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
    if(v[13]!==100||v[6]!==0)throw Error('repair save failed');
    console.log('Condition after front, rear and repair',condition,damaged,v[13]);
- }else if(mode==='wedding'||mode==='family'){
-   if(mode==='family'){
+ }else if(mode==='wedding'||mode==='family'||mode==='upgrade'){
+   if(mode==='upgrade'){
+     // One negotiated city job followed by a paid wedding. Keep the same save.
+     await key('Enter');await state('','idle');await key('p');await state('phone');
+     await click(735,150);await wait(()=>v[10],'online');
+     await click(626,271);await state('fare','offer');await click(536,515);await state('','pickup');
+     await drive(35,6.2);await key('e');await state('','drive');
+     await page.waitForTimeout(1400);await drive(-112,6.2);
+     await key('e');await state('result');await shot('first-fare');
+     if(v[6]<420||v[6]>490||v[8]!==1)throw Error('first settlement');
+     v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+     await key('p');await state('phone');await click(735,150);await wait(()=>v[10],'online');
+     await click(626,459);await state('fare','offer');await click(536,515);await state('','pickup');
+     if(v[11]!==650)throw Error('family counteroffer');
+     // Back down the straight to the pickup so we arrive facing the venue.
+     await key('r');await page.keyboard.down('w');
+     await wait(()=>v[3]>33.4,'return to Chai corner',105000);
+     await page.keyboard.up('w');await page.keyboard.down('s');
+     await wait(()=>v[4]===0,'pickup stop');await page.keyboard.up('s');await key('f');
+     await key('e');await state('','drive');await page.waitForTimeout(1400);
+   }else if(mode==='family'){
      await key('Enter');await state('','idle');
      await key('p');await state('phone');
      await click(735,150);await wait(()=>v[10],'online');
@@ -234,7 +290,41 @@ server.listen(0,'127.0.0.1',async()=>{
    await key('e');await state('','trolley');
    await page.keyboard.down('w');await state('result');await page.keyboard.up('w');await shot('delivered');
    const paid=v[6];
-   if(mode==='family'){
+   if(mode==='upgrade'){
+     if(paid<1070||paid>1210||v[8]!==2||v[9])throw Error('two receipts');
+     const resume=async()=>{
+       v=[];await page.reload();await state('menu');await key('Enter');await state('','idle');
+     };
+     await resume();
+     if(v[6]!==paid||v[8]!==2)throw Error('reload before purchase');
+     await key('b');await page.keyboard.down('w');
+     await wait(()=>v[3]>55.4,'southbound approach',50000);
+     await page.keyboard.down('a');
+     await wait(()=>v[5]>0&&v[5]<1.77,'turn towards showroom',6000);
+     await page.keyboard.up('a');
+     await wait(()=>36-v[2]<v[4]*v[4]/12.4+.16*v[4],'reach dealer',10000);
+     await page.keyboard.up('w');await page.keyboard.down('s');
+     await wait(()=>v[4]===0,'stop at dealer');await page.keyboard.up('s');
+     console.log('Showroom arrival',v.slice(2,6));
+     if(Math.hypot(36-v[2],69-v[3])>5.5)throw Error('missed shop');
+     await key('b');await state('shop');await shot('funded');
+     await click(262,529);await wait(()=>v[9],'purchase',4000);await shot('owned');
+     if(v[6]!==paid-1050||v[7]!==0)throw Error('debit or automatic switch');
+     await resume();
+     if(!v[9]||v[6]!==paid-1050||v[7]!==0)throw Error('lost ownership');
+     await key('g');await page.keyboard.down('w');
+     await wait(()=>91-v[3]<v[4]*v[4]/12.4+.16*v[4],'reach garage',50000);
+     await page.keyboard.up('w');await page.keyboard.down('s');
+     await wait(()=>v[4]===0,'garage stop');await page.keyboard.up('s');
+     await key('e');await state('garage');await shot('both-cars');
+     await click(436,518);await wait(()=>v[7]===1,'switch to sedan',5000);
+     await resume();
+     if(v[7]!==1||v[6]!==paid-1050||!v[9])throw Error('active sedan not saved');
+     await key('p');await state('phone');await click(735,150);await wait(()=>v[10],'online');await shot('premium');
+     await click(626,459);await state('fare','offer');await shot('comfort');
+     if(v[11]!==655)throw Error('missing Comfort offer');
+     console.log('Upgrade receipts',paid,'remaining',v[6],'active',v[7],'Comfort',v[11]);
+   }else if(mode==='family'){
      if(paid<600||paid>670||v[8]!==1)throw Error('wedding settlement');
      await click(750,550);await state('','drive');
      await key('Escape');await state('pause');

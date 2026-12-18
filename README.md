@@ -2,7 +2,7 @@
 
 Take a fare in Karachi. Get the family to a wedding, leave the car where you choose, then see if the photographer can get the gear through.
 
-The local 0.2.2 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
+The local 0.2.3 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
 
 ## Play locally
 
@@ -13,8 +13,18 @@ For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside 
 1. Choose **Start career**. You own the city hatch and have 0 Cr. Explore offline for as long as you like.
 2. Stop, press **P**, go online and select the first request. Accept or make a counteroffer.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
-4. Save **1,050 Cr**. After two or three introductory jobs, use **M** to find Clifton cars. Stop there, press **E**, compare cars and buy the sedan. Follow the GPS to Gul garage to switch. The sedan opens Comfort requests.
+4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Buy the sedan there, then press **G** and drive to Gul Garage to switch. The sedan opens Comfort requests.
 5. Accept the Ali family booking to play the full wedding trip. The main menu's **Wedding challenge** begins near the venue for a quicker, separate practice run.
+
+## Visiting the garage and showroom
+
+A new career starts at **Gul Garage**. Press **G** or tap **Garage** beside the minimap to meet Ustad Rashid. Use **Ask Ustad to check the car** for another opinion. The line depends on the damaged panels. Heavy front damage can prompt “Ustad, bonnet naya lagega.”
+
+Choose **Visit showroom** or press **B** on the street. Follow the route, turn right at the first junction from the garage, and look for the gold bay on your left. Stop inside it and press **E** or tap **Visit showroom**. Imran and Hina explain the sedan's handling, Comfort fares and price. Compare it to the hatch and select **Buy touring sedan** to spend your credits. The new car waits at the garage. Both cars remain yours.
+
+The garage and showroom buttons set GPS directions when you are away. Finish or leave the current booking to use them. You can also find both destinations on the offline phone. Each visit starts from your parked car.
+
+[Visit the workshop](docs/garage-visit.jpg) · [Meet the sales team](docs/showroom.jpg)
 
 ## Driving on the new streets
 
@@ -28,11 +38,11 @@ After a vehicle impact, release the accelerator and brake while the cars settle.
 
 A rear-end hit can push traffic into the next car. An off-centre impact can turn both vehicles. Mass, relative speed, angle and braking matter. Other cars, rickshaws and the parked cars at the marquee can be dented. Even the first player's car can move if the van strikes it. A damaged driver may wait near the scene before pulling forward into a clear lane. Background vehicle damage lasts for the current driving session.
 
-Nearby people may call out, recoil or approach a stopped car to argue. A person directly struck steps back when there is space. Give witnesses time to clear the road. The exchanges use short synthetic cries and Roman Urdu speech bubbles. They remain readable with sound off. [See a street encounter](docs/exchange.jpg).
+A person in the path of a fast car can shout “Bachao!” before impact. A walker who dodges may call back “Abay, dekh ke chala!” A direct hit can knock someone down. Give them room to stand up again. The waiting passenger must recover before boarding. A witness may approach a stopped driver and argue. The game uses synthetic speech and Roman Urdu captions that remain readable with sound off. [See a near miss](docs/sidestep.jpg).
 
 A hard crash can crush panels, mark paint and darken lamps. The front, right, rear and left take separate damage. A damaged car accelerates more slowly and loses some top speed. Stop and press **I** or tap the condition meter to inspect it. Use the arrows to turn the car. Closing inspection resumes the street.
 
-To repair, finish or leave your current job. Choose **Find my garage** on the phone. At Gul garage stop, press **E** and choose **Repair active car**. Repairs are free. Going offline, recovering a stuck car, switching vehicles or reloading the game preserves damage on each owned car. Practice is separate. Retrying the photography van supplies a fresh van.
+To repair, finish or leave your current job. Choose **Garage** or press **G**. Stop at Gul Garage, press **E** and choose **Repair car**. Repairs are free. Going offline, recovering a stuck car, switching vehicles or reloading the game preserves damage on each owned car. Practice is separate. Retrying the photography van supplies a fresh van.
 
 A sufficient hit can tip a motorcycle and its rider. The bike slides and stays on the pavement while the rider recovers. The rider then lifts the bike and rejoins traffic when clear. Give them room. The chase camera rises briefly when camera smoothing is enabled.
 
@@ -54,6 +64,7 @@ After drop-off, park entirely inside the courtyard, clear of the carpet. Press *
 |Handbrake|Space|
 |Drive or reverse|R while stopped, or F for drive|
 |Phone, map|P, M while stopped|
+|Garage, showroom|G, B|
 |Interact|E|
 |Inspect the stopped vehicle|I|
 |Cycle cameras, overhead|C, V|

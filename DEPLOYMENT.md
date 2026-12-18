@@ -29,6 +29,8 @@ godot --headless -s tests/impact.gd
 godot --headless -s tests/impulses.gd
 godot --headless -s tests/pileup.gd
 godot --headless -s tests/reactions.gd
+godot --headless -s tests/people.gd
+godot --headless -s tests/services.gd
 godot --headless -s tests/damage.gd
 godot --headless -s tests/falls.gd
 godot --headless -s tests/routes.gd
@@ -63,12 +65,16 @@ With Python, open [the local page](http://127.0.0.1:8080/). A changed origin or 
 node tests/web.cjs EXTRACTED boundary chrome
 node tests/web.cjs EXTRACTED witness chrome
 node tests/web.cjs EXTRACTED traffic chrome
+node tests/web.cjs EXTRACTED services chrome
+node tests/web.cjs EXTRACTED upgrade chrome
 node tests/web.cjs EXTRACTED career chrome
 node tests/web.cjs EXTRACTED wedding chrome
 node tests/web.cjs EXTRACTED family chrome
 node tests/web.cjs EXTRACTED controls msedge
 node tests/web.cjs EXTRACTED touch msedge
 ```
+
+The services route checks workshop speech, sets showroom GPS, lets crossing traffic clear, drives to the dealer and attempts to buy without funds. The longer upgrade route earns two fares, buys the sedan, reloads, visits the garage, switches, reloads again and checks the Comfort offer. Browser steering is timing-sensitive. Inspect the last state and screenshot before diagnosing a failed route. Each route starts with fresh local storage.
 
 The traffic route drives from Gul garage into the path of an oncoming car, verifies displacement after a dent, waits for rest and opens the inspector. The witness route uses keyboard steering at two locations on the first block. It measures the Web Audio output in two time windows and saves screenshots. The first location may have no bystander within approach range. The second must produce both a cry and a reply. The impulse suite exercises the numerical solver in isolation. The pileup suite covers actual traffic, the venue and both impact directions.
 
