@@ -5,7 +5,7 @@ A browser-first Karachi cab career with a cooperative wedding delivery. Banao Ex
 
 ## 2. Current Status
 
-**Local review • 0.2.3 • f4e6106**. Mind The Van remains provisional. The playable build, footage and concept sheets are local. The owner requested a gameplay and stress pass before detailed modelling. Wait for explicit direction on both design sheets before beginning that phase. No public playable hosting, submission, video upload or large installation approved.
+**Local review • 0.2.3 • f4e6106**. Mind The Van remains provisional. The playable build, footage and concept sheets are local. The owner approved the revised chapter and all nine concept views on 18 December. Detailed modelling is underway. No public playable hosting, submission, video upload or large installation approved.
 
 At 18:29 PKT on 18 December, 51h 31m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
 
@@ -37,6 +37,13 @@ Before any asset overhaul the owner also requested two-way crash damage, movemen
 ### 18 December service and pedestrian update
 
 Before detailed models, make the garage and showroom visible from the road and the phone. Require a parked vehicle at the correct location, keep free repairs and in-game sedan purchases, and give the mechanic and sales advisers spoken dialogue with Roman Urdu captions. Distinguish danger, successful evasion and impact. Test a checked fall and recovery, pickup safety, boundaries, ownership, muted play and both exports.
+
+### Approved chapter • Pehla Player
+
+1. **3A** Build the crossing inside a fictional Shah Latif Town block. Open all four lanes to the existing district, with kerbs, parked vehicles, surface detail, gates, wires, route finding and collision checks.
+2. **3B** Model the white compact five-door starter with right-hand drive and damage support. Keep the 1,050 Cr sedan, driver phone, rides, service counters and workshop.
+3. **3C** Introduce the student and the walk from his charpai past the hall and down to the street. Use the laptop with one cooling fan. Allow skipping, replay and old career continuation. Keep source photos, private artwork and real identifiers out of the repository.
+4. **3D** Connect the first campus passenger, optional free roaming and the wedding payoff. Verify geometry, movement, save compatibility, wallet, local Web and Windows builds. Keep hosting and submission separate.
 
 ## 4. Phase Completion Checklist
 
@@ -202,6 +209,8 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 ## 14. Next Session Instructions
 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
-2. Check the owner's decision on the vehicle and character sheets. Hold detailed modelling and any large tool installation until approved. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.2.3 controlled focus test passed.
+2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.2.3 controlled focus test passed.
 3. Improve Web cold launch and first-run clarity. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
+
+- 18 Dec 19:58 PKT · 3A • Approved scope recorded and three original material textures imported. All three drivetrains passed the scene test.
