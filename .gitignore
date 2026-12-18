@@ -15,3 +15,4 @@ export_credentials.cfg
 .vscode/
 *.blend1
 docs/*.png.import
+docs/*.jpg.import

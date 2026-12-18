@@ -72,6 +72,46 @@ func run():
 	g.world.pose(g.cars[0],m,false)
 	check(m.condition_percent()==100 and c.credits==0 and g.cars[0].finish.skin.mesh==pristine,"garage restores body and performance")
 	check(reload.load_slots(path) and reload.panels[0].max()==0,"repair saved")
+	# Buy the sedan using valid test fares. Each physical car keeps its own wear.
+	for i in range(3):
+		c.online=true
+		c.select(0)
+		c.accept()
+		c.interact(c.STOPS[c.ride.from],0.)
+		c.interact(c.STOPS[c.ride.to],0.)
+		c.cancel()
+	check(c.buy() and c.switch_car(0),"sedan fixture")
+	g.spawn(0,c.STOPS[0])
+	m.dent(Vector2.UP,Vector2.UP*12,INF)
+	var hatch=m.damage.duplicate()
+	g.action("sedan")
+	check(m.model==1 and m.condition_percent()==100,"new sedan pristine")
+	m.dent(Vector2.LEFT,Vector2.LEFT*8,INF)
+	var sedan=m.damage.duplicate()
+	g.action("hatch")
+	check(m.damage==hatch and sedan!=hatch,"hatch damage after switching")
+	check(reload.load_slots(path) and reload.panels[0]==hatch and reload.panels[1]==sedan,"independent damage on disk")
+	g.action("use")
+	g.action("repair")
+	check(c.panels[0].max()==0 and c.panels[1]==sedan,"repair active only")
+	for model in range(3):
+		var good=Game.Motor.new()
+		var poor=Game.Motor.new()
+		good.set_pose(model,Vector2.ZERO)
+		poor.set_pose(model,Vector2.ZERO)
+		poor.damage[0]=100
+		for step in range(1200):
+			good.tick(1./60,0,true,false,false)
+			poor.tick(1./60,0,true,false,false)
+			if step==59:
+				check(poor.speed<good.speed*.75,"acceleration loss")
+		check(absf(poor.speed-good.SPEED[model]*.7)<.01 and is_equal_approx(good.speed,good.SPEED[model]),"speed limit")
+		good.speed=6.
+		poor.speed=6.
+		for step in range(90):
+			good.tick(1./60,0,false,true,false)
+			poor.tick(1./60,0,false,true,false)
+		check(good.speed==0. and poor.speed==0.,"brakes preserved")
 	for i in range(2):
 		DirAccess.remove_absolute(path+str(i))
 	print("Damage and repair ",checks," checks, ",errors," failures. Hard hit condition ",after,"%")

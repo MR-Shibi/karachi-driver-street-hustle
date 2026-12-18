@@ -11,6 +11,8 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 |scripts/district.gd|Obstacle rectangles, oriented footprint overlap, passenger exits, routing and unloading|
 |scripts/career.gd|Offer lifecycle, counteroffers, settlement, ownership, settings and save slots|
 |scripts/traffic.gd|Four circuits, yielding, low-speed passing and collision footprints|
+|scripts/bike_fall.gd|Impact transfer, roll under gravity, separate rider tilt, drag and recovery|
+|scripts/bodywork.gd|Rebuild the damaged outer mesh, displace trim and expose scuffs|
 |scripts/bikes.gd and scripts/kerbside.gd|Two opposing motorcycle paths, temporary rider geometry and shoulder walkers|
 |scripts/pavement.gd|Seeded depressions, asphalt patches, cracks and wheel height lookup|
 |scripts/art.gd|Original geometry, instance batches, vehicle rigs, lighting and guests|
@@ -22,6 +24,14 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 The car midpoint is offset from the simulated rear axle. With fixed time step, arc distance is speed times time. Heading changes by arc distance times tangent of steering lock divided by wheelbase. Rear-axle displacement uses the half-angle for the step. A new oriented footprint must be clear before accepting motion. Each tick is subdivided to bound the fastest corner motion to 14 cm. A hard boundary test covers every corner separately from the finite wall meshes. A collision stops the vehicle at its last accepted pose. The held pedal cannot inch forward after impact. A gear change or releasing the pedal clears the latch. The player gets one penalty for a hit above 0.8 m/s. There is no full tyre, collision impulse or independent spring model.
 
 Each wheel samples the same deterministic road depressions used to cut the asphalt mesh. Simulated pitch, roll and drop are filtered. Above 5 m/s and a wheel dip exceeding 43 mm, a crossing costs 3.8% of current speed, or 2.3% in the sedan, with a 0.68 s cooldown. Cracks and patches are visual. The driving footprint stays planar.
+
+## Crash response
+
+The narrow phase takes the smallest overlap axis from both oriented footprints at the rejected substep. Project relative motion onto it. Weight the normal speed squared plus 7.5% of tangential speed squared by half the other object's share of combined mass. A solid wall takes a mass share of one. Values below 0.65 leave no damage. The rest convert to damage points on the nearest local panel. The original collision envelope stays conservative as the skin deforms. Dents are rebuilt from the original mesh only when condition changes.
+
+Condition is 100 minus summed damage, clamped to zero. Engine output ranges from 52% to 100%, and forward speed limit from 70% to 100%. Brake authority and steering are retained. Career saves add an optional array of four integers per owned-car slot. Older files default to intact panels. Practice uses a disposable career and the job van resets on retry. Repairs in Gul garage restore the active car with no ledger entry.
+
+For bikes the direction of slide combines initial travel with a mass-weighted impact impulse. The effective strike threshold is 1.45 m/s, accounting for glancing contact. An angular gravity and damping calculation tips the bike and rider at separate rates. Surface drag increases with lean. The bike can rebound briefly when it lands. Its oriented footprint expands on the falling side to include the rider. The swept space is checked at each fixed step. Obstructions can delay a fall or a merge. After about 4.2 s resting, scripted recovery returns the rider and bike upright, then guides them to the nearest clear path point. The road collision model still stops the player's vehicle and the simulation uses no injury system. This is an approximation for the game, without a full rigid-body crash or anatomical ragdoll solver.
 
 ## Street activity
 

@@ -5,9 +5,9 @@ A browser-first Karachi cab career with a cooperative wedding delivery. Banao Ex
 
 ## 2. Current Status
 
-**Local review • 0.2.0 • 0e06ee1**. Mind The Van remains provisional. The playable build, footage and concept sheets are local. The owner requested a gameplay and stress pass before detailed modelling. Wait for explicit direction on both design sheets before beginning that phase. No public playable hosting, submission, video upload or large installation approved.
+**Local review • 0.2.1 • cd7ae4e**. Mind The Van remains provisional. The playable build, footage and concept sheets are local. The owner requested a gameplay and stress pass before detailed modelling. Wait for explicit direction on both design sheets before beginning that phase. No public playable hosting, submission, video upload or large installation approved.
 
-At 12:41 PKT on 18 December, 57h 19m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
+At 13:19 PKT on 18 December, 56h 41m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
 
 ## 3. Approved Development Plan
 Estimates in active hours. Each phase depends on the preceding playable milestone. Preserve 12h flexible allowance and 4h final reserve. Protect career and wedding systems before optional polish.
@@ -29,6 +29,8 @@ The first competition build requires all 2A, 2B and 2C features. Keep them when 
 ### 18 December street gameplay update
 
 Before detailed art, improve ride length, show worn roads, add tyre response, fast motorcycles and roadside people. Protect the existing economy and cooperative wedding. Verify end barriers from both directions, corner clearance, actual actor contact, pickup, recovery and stable mixed traffic. Keep temporary models while the owner reviews the proposed characters and cars.
+
+The owner added vehicle damage and motorcycle falls before the modelling decision. Track physical wear per vehicle, inspect and repair without changing the wallet, handle both impact directions and keep other traffic clear during the fall and recovery.
 
 ## 4. Phase Completion Checklist
 
@@ -54,6 +56,7 @@ Before detailed art, improve ride length, show worn roads, add tyre response, fa
 |ENV-01|P1|Characters and traffic after WORLD|Street gameplay implemented. 14 vehicles, 64 people on the shoulders, waiting passenger, checked boarding paths. Temporary models remain|mixed.gd, encounters.gd and [render](docs/roads.png)|
 |ROAD-01|P1|Street conditions and longer trips after GPS|61 depressions and 574 crack traces. 147–495 m city routes. Tyre and stop-pair checks pass|pavement.gd and routes.gd|
 |WALL-01|P0|Stop and recover at end walls, corners, people and vehicles|1,002 crash trials and 1,248 camera and escape checks pass. Forward post and reverse wall stops in exported Chrome build|bounds.gd, impact.gd, web.cjs boundary|
+|CRASH-01|P1|Crash consequences after WALL|Per-panel deformation, independent saves, power loss, garage repair and bike falls implemented. Rider motion remains simplified.|[Damaged car](docs/condition.png), [fallen bike](docs/motorcycle.jpg), damage.gd and falls.gd|
 |UI-01|P1|Controls and feedback after WED|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
 |QA-01|P0|QA after playable integration|Street checks pass. Windowed endurance remains open|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|Local preview verified. Public deployment on hold by owner|[Instructions](DEPLOYMENT.md)|
@@ -128,6 +131,12 @@ Each linked change includes its technical diff. All times are PKT. Earlier statu
 
 - 18 Dec 12:41 PKT · 5/6 QA and local delivery · Checked versioned ZIPs, extracted Windows startup and browser input on 0e06ee1. Verified 28 seconds of locally recorded gameplay. Passed 40/40 checkpoints on the earlier 30-minute headless scene and 3/3 on a 135-second rendered test of this revision. Detailed asset work awaits owner review.
 
+- 18 Dec 13:07 PKT · [c806fe8](https://github.com/MR-Shibi/mind-the-van/commit/c806fe8) · 1/2B Damage · Owner asked for physical crash consequences before detailed modelling. Impact axis and relative energy drive body dents, lamps, trim, power loss and condition. Free garage repair and per-car saves with legacy migration. Passed 94 damage checks, economy and collision tests. Next simulate motorcycle and rider falls before exporting.
+
+- 18 Dec 13:13 PKT · [cd7ae4e](https://github.com/MR-Shibi/mind-the-van/commit/cd7ae4e) · 1/5 Impact response · These changes keep the temporary models. Speed, mass and direction affect bike impulse, roll and slide, with separate rider movement, checked recovery, sound and an elevated chase view. Condition meter or I opens inspection while stopped. Tests passed 21,367 motorcycle checks across forward, reverse and side contacts plus vehicle damage, actors, career and economy. Recorded an 18-second local demonstration. Next verify the exported archives and persistent damage with real browser inputs.
+
+- 18 Dec 13:19 PKT · 1/5/6 · Added per-car garage and power tests, now 108 checks. The final browser damage route reached 54%, 51% then 100% with no credit change. Verified a separate local 18 s impact clip and the release ZIPs. No public playable or concept upload. Next get owner feedback on collision behaviour before any detailed art.
+
 ## 7. Bug Tracker
 
 [Full reproduction notes and regressions](TEST_RESULTS.md). BUG-01 saved number conversion, BUG-02 omitted exports and BUG-05 initial trolley clearance fixed. BUG-03 variable launch time and BUG-04 missed trolley deadlines in windowed tests remain open at P2. BUG-07 end boundaries, BUG-08 parked queue, BUG-09 passenger recovery and approach, and BUG-10 reversing visibility have targeted fixes and regressions. No known open P0/P1 on the tested local paths.
@@ -138,7 +147,7 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. [Measurem
 
 ## 9. Testing Results
 
-All fifteen deterministic Godot suites passed during 0.2.0 development, including 1,000 careers, 1,000 rectangle comparisons, 1,000 rotated clearance fixtures and 100 integrated wedding loops. Extracted browser tests cover both end stops, career, family, practice, controls and touch emulation. Visual review used rendered frames. No human feedback has been claimed. Physical mobile UNTESTED. Live browser verification pending approval.
+The seventeen deterministic Godot suites passed during 0.2.1 development, including 1,000 careers, 1,000 rectangle comparisons, 1,000 rotated clearance fixtures and 100 integrated wedding loops. Extracted browser tests cover both end stops, career, family, practice, controls and touch emulation. Visual review used rendered frames. No human feedback has been claimed. Physical mobile UNTESTED. Live browser verification pending approval.
 
 ## 10. Asset Progress
 
@@ -153,11 +162,11 @@ All fifteen deterministic Godot suites passed during 0.2.0 development, includin
 
 ## 12. Deployment Information
 
-Version 0.2.0, commit 0e06ee11249050eb49e1e8ff23fb90bb0be604dd. Local build/0e06ee1 holds both packages. Previous 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
+Version 0.2.1, commit cd7ae4e0adebbec32b54a5d27a88bf8c1433088b. Local build/cd7ae4e holds both packages. Previous 0.2.0 and 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
 
 ## 13. Known Limitations
 
-See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and wedding. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
+See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and wedding. The collision clip shows the new damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
 
 ## 14. Next Session Instructions
 
@@ -165,7 +174,3 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 2. Check the owner's decision on the vehicle and character sheets. Hold detailed modelling and any large tool installation until approved. Recheck BUG-04 in a focused window without simultaneous UI work. Compare against the 30-minute headless run.
 3. Improve Web cold launch and first-run clarity. Test a complete purchase by browser input, mobile landscape on hardware, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
 4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
-
-- 18 Dec 13:07 PKT · 1/2B Damage · Owner asked for physical crash consequences before detailed modelling. Impact axis and relative energy drive body dents, lamps, trim, power loss and condition. Free garage repair and per-car saves with legacy migration. Passed 94 damage checks, economy and collision tests. Next simulate motorcycle and rider falls before exporting.
-
-- 18 Dec 13:13 PKT · 1/5 Impact response · These changes keep the temporary models. Speed, mass and direction affect bike impulse, roll and slide, with separate rider movement, checked recovery, sound and an elevated chase view. Condition meter or I opens inspection while stopped. Tests passed 21,367 motorcycle checks across forward, reverse and side contacts plus vehicle damage, actors, career and economy. Recorded an 18-second local demonstration. Next verify the exported archives and persistent damage with real browser inputs.

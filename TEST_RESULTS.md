@@ -1,5 +1,45 @@
 # Mind The Van • local preview test report
 
+18 December 2026 • [0.2.1 gameplay revision cd7ae4e](https://github.com/MR-Shibi/mind-the-van/commit/cd7ae4e0adebbec32b54a5d27a88bf8c1433088b). See [build and test commands](DEPLOYMENT.md). Playable packages remain on the owner's PC.
+
+|Package|Bytes|SHA-256|
+|---|---:|---|
+|Mind The Van Web.zip|10,356,111|B4B89DE21A331D409A649AD9689D77CBE3004D745DA2BF7C7180868833EEF910|
+|Mind The Van Windows.zip|39,262,873|62CB00961C2C403FFED8C5AE5B7508052A48513DC3056968D11C2E77AA911854|
+
+Both packages came from a clean working tree. All 11 Web and four Windows files matched the respective export folders by SHA-256 after extraction. The extracted Windows game launched at 1280 × 720 on the RTX A2000, constructed the district in 175 ms and exited 0 after 90 frames. A separate 135-second rendered Godot run used the release code and simulated three focus interruptions during trolley delivery. All three checkpoints passed over 8,031 frames. Sampled windows reported 58.92–60 FPS, p95 frame times 16.8–17.85 ms, 103 MiB engine static memory and 3,051 nodes. No full 30-minute rendered test on this revision.
+
+## Collision verification
+
+The previous preview stopped the player's vehicle and counted bumps without changing the panels or motorcycle balance. The new version approximates panel energy, gravity-driven tip and sliding friction. The player's car still stops at contact. The collider keeps its original size as the skin deforms. Traffic cars have no individual damage system. The bike and rider use separate angular motion with shared planar clearance. Recovery is scripted. There is no full soft-body crash or human ragdoll simulation.
+
+- **Damage and repairs** • 108 checks on the final code including all three vehicles, low speed, impact angle, mass, four directions, deformed skin, held throttle, no duplicate damage, migration from an earlier save, repair persistence, independent ownership, practice isolation, top speed and braking. No money changes on crash or repair.
+- **Motorcycles** • 21,367 checks including twelve forward and reverse impacts on two opposing circuits with all three vehicles, a bike-initiated side strike, gentle contact, ground clearance, drag, remaining solid at rest and returning to the lane. Longest slide in these fixtures was 4.38 m. [Fallen bike](docs/motorcycle.jpg).
+- **Driving endurance** • 108,000 ticks at 60 Hz over 60 scripted segments. 1,800 simulated seconds in 82.33 s wall time. 10,951 metres and 324,061 checks with zero failures. Recorded 91 kerb contacts, 15 motorcycles, 13 perimeter stops, 12 cars, 11 pedestrians and seven rickshaws. Static memory samples were 75 MiB. The cars stayed damaged through repeated segments.
+- **Other regressions** • 1,002 crash trials, 1,248 camera checks, 5,484 actor checks, 59,197 mixed street checks, 1,260 unloading checks, 100 wedding loops, routes, road surface, scene, driving, traffic, focus, 30 career checks and 25,171 economy checks passed. All 17 deterministic suites ran during this update. The damage, fall, encounter, career and economy suites were repeated after the inspection and save-copy changes.
+- **Local clip** • Verified an 18-second silent VP9 file in Chrome at 1280 × 720. The recording uses scripted approaches from selected starting positions, real gameplay physics and a separate close-up camera for the final view of the damaged hatchback. The inspection UI was added after this recording.
+
+## Web release tests
+
+The extracted ZIP was served on loopback. Disposable profiles used real browser inputs and the read-only #qa log. [Inspection after the first impact](docs/condition.png).
+
+|Scenario|First frames|Result|
+|---|---:|---|
+|Chrome • boundary|9.772 s|North post Z −176.23 m, south wall Z 151.04 m. Stopped, held position, escaped in both directions. Keyboard and pointer inspection, 54% then 51% condition. Reload preserved damage, free garage repair restored 100% even after reload. 0 Cr throughout.|
+|Chrome • career|24.033 s|Negotiated to 420 Cr. Pickup, destination, 467 Cr after bonus and reload. No duplicate payment.|
+|Chrome • family|9.178 s|Paid wedding, 647 Cr retained after replay.|
+|Chrome • wedding|9.236 s|Practice, park, pass controls and unload. Career balance stayed at zero.|
+|Edge • controls|9.492 s|Sound signal peak 0.02276, settings, controls, garage, handbrake, overhead view, fullscreen and help.|
+|Edge • touch|9.340 s|800 × 450 emulation, touch menus, online request, counteroffer, pickup state and map.|
+
+Across 35 logged five-second windows, the engine reported 17.2–60.0 FPS on Intel UHD via WebGL 2. The highest window p95 was 65.50 ms. Some runs overlapped other tests on the same machine. Initial launch and frame times varied considerably. The normal local preview also opened in Chrome without the QA flag.
+
+Physical mobile play remains untested. The browser test used emulation for touch. Vehicle ownership was tested in Godot. A full driven purchase through browser controls and external human usability feedback are outstanding. No public deployment, upload or competition submission.
+
+---
+
+## Prior 0.2.0 evidence
+
 18 December 2026, Karachi. **0.2.0 • [0e06ee1](https://github.com/MR-Shibi/mind-the-van/commit/0e06ee11249050eb49e1e8ff23fb90bb0be604dd)**. Provisional title. Local review only. [Build and test commands](DEPLOYMENT.md).
 
 ## 0.2.0 packages

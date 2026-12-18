@@ -2,7 +2,7 @@
 
 Take a fare in Karachi. Get the family to a wedding, leave the car where you choose, then see if the photographer can get the gear through.
 
-The local 0.2.0 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
+The local 0.2.1 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
 
 ## Play locally
 
@@ -24,6 +24,18 @@ Watch for motorcycles squeezing between lanes, pedestrians at the kerb and dark,
 
 An impact stops the car. Release the accelerator, press **R** to reverse out of a forward collision or **F** to drive out of a reverse collision, then accelerate. On touch, tap the current gear to switch. Try **V** for overhead clearance or **Pause → Return to last clear spot** if stuck.
 
+## Crash damage and recovery
+
+A hard crash can crush panels, mark paint and darken lamps. The front, right, rear and left take separate damage. A damaged car accelerates more slowly and loses some top speed. Stop and press **I** or tap the condition meter to inspect it. Use the arrows to turn the car. Closing inspection resumes the street.
+
+To repair, finish or leave your current job. Choose **Find my garage** on the phone. At Gul garage stop, press **E** and choose **Repair active car**. Repairs are free. Going offline, recovering a stuck car, switching vehicles or reloading the game preserves damage on each owned car. Practice is separate. Retrying the photography van supplies a fresh van.
+
+A sufficient hit can tip a motorcycle and its rider. The bike slides and stays on the pavement while the rider recovers. The rider then lifts the bike and rejoins traffic when clear. Give them room. The chase camera rises briefly when camera smoothing is enabled.
+
+![A struck motorcycle beside the crossing](docs/motorcycle.jpg)
+
+![Inspection after the north post impact](docs/condition.png)
+
 ## Wedding
 
 After drop-off, park entirely inside the courtyard, clear of the carpet. Press **E** to commit the exact car position. Change seats or pass the controls. Park the van with space for its doors, 2.3 m of working room and a route to the gate. Press **E** to open, then **E** to unload. Hold **W** to push the trolley. The comparison shows the first and final arrangements. Use Pause to retry the van or move the first car.
@@ -39,6 +51,7 @@ After drop-off, park entirely inside the courtyard, clear of the carpet. Press *
 |Drive or reverse|R while stopped, or F for drive|
 |Phone, map|P, M while stopped|
 |Interact|E|
+|Inspect the stopped vehicle|I|
 |Cycle cameras, overhead|C, V|
 |Pause, recover, close|Esc or Tab, or tap the pause button|
 

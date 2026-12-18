@@ -26,6 +26,8 @@ godot --headless -s tests/focus.gd
 godot --headless -s tests/loops.gd
 godot --headless -s tests/bounds.gd
 godot --headless -s tests/impact.gd
+godot --headless -s tests/damage.gd
+godot --headless -s tests/falls.gd
 godot --headless -s tests/routes.gd
 godot --headless -s tests/pavement.gd
 godot --headless -s tests/mixed.gd
@@ -62,7 +64,7 @@ node tests/web.cjs EXTRACTED controls msedge
 node tests/web.cjs EXTRACTED touch msedge
 ```
 
-These tests create disposable browser contexts. A #qa fragment enables local state logs for assertions. No remote analytics are sent. For the Windows package, extract the full archive and keep the .exe and .pck together.
+The boundary route also checks panel inspection, damage retention after reload, free garage service and persistence of the repair. These tests create disposable browser contexts. A #qa fragment enables local state logs for assertions. No remote analytics are sent. For the Windows package, extract the full archive and keep the .exe and .pck together.
 
 ## Publication checklist
 
