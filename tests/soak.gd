@@ -13,16 +13,38 @@ var end=1800
 var ticks=0
 var interrupt=false
 var resumed=0
+var street=false
+var collisions=0
+var full_loads=0
+var target
 
-func _initialize():
-	call_deferred("launch")
-func launch():
+func load_game():
 	g=Game.new()
 	root.add_child(g)
 	g.home=Game.Career.new()
 	g.home.options.sound=false
 	g.home.options.quality=1
 	g.settings()
+	full_loads+=1
+
+func street_scene(index):
+	# Bring one real circuit actor to a controlled stop at an angle.
+	# Exercise both playable bodies without modifying the owner's save.
+	g.spawn(index%2,Vector2(-3,68))
+	g.m.speed=12.
+	target=g.traffic.agents[1]
+	var yaw=[.35,-.35,0.,.18][index%4]
+	target.p=Vector2(-3,54)
+	target.forward=Vector2.UP.rotated(yaw)
+	target.node.rotation.y=-yaw
+	target.node.position=Vector3(-3,0,54)
+	target.box=g.map.box(target.p,yaw,target.size)
+	target.rest=12.
+
+func _initialize():
+	call_deferred("launch")
+func launch():
+	load_game()
 	base_nodes=get_node_count()
 	started=Time.get_ticks_msec()
 	prev_us=Time.get_ticks_usec()
@@ -30,6 +52,7 @@ func launch():
 	if args.size()>0:
 		end=maxi(10,int(args[0]))
 	interrupt="interrupt" in args
+	street="street" in args
 	print("SOAK start ",end," s ",root.size," ", RenderingServer.get_video_adapter_name())
 
 func _process(_dt):
@@ -42,15 +65,27 @@ func _process(_dt):
 	ticks+=1
 	var second=int(t)
 	var slot=second%45
-	if second!=cycle:
+	if second!=cycle and second<end:
 		cycle=second
 		match slot:
-			0: g.action("career")
+			0:
+				if street and second>0 and second%360==0:
+					g.queue_free()
+					load_game()
+				g.action("career")
+				if street:
+					street_scene(second/45)
 			1: g.hud.held[0]="gas"
 			4,8,10,14: g.action("camera")
 			11: g.hud.held[0]="brake"
 			15:
 				g.hud.held.clear()
+				if street:
+					if g.m.damage.max()>0 and target.damage.max()>0 and g.crashes.active.is_empty() and g.reactions.shouts>0 and not g.map.blocked(g.m.footprint(),g.m.pos,g.traffic.physical_boxes(g.m.pos)):
+						collisions+=1
+					else:
+						print("Crash checkpoint failed at ",t," damage ",g.m.damage," / ",target.damage," page ",g.page)
+						failures+=1
 				g.action("phone")
 			16: g.action("close")
 			17: g.action("practice")
@@ -100,6 +135,10 @@ func _process(_dt):
 			last=t
 			samples.clear()
 	if t>=end:
+		if street:
+			print("Street impacts ",collisions," full district loads ",full_loads)
+			if end%45!=0 or collisions!=floori(end/45.):
+				failures+=1
 		if interrupt and (end%45!=0 or resumed==0 or resumed!=floori(end/45.)):
 			failures+=1
 		print("SOAK finished ",ticks," frames, errors ",failures," deliberate resumes ",resumed)

@@ -1,5 +1,60 @@
 # Mind The Van • local preview test report
 
+## 0.2.2 local preview • 18 December 2026
+
+[Gameplay revision 9afede8](https://github.com/MR-Shibi/mind-the-van/commit/9afede81e341f596b54505c99ba9a850304cb95f) • [Reproduction](DEPLOYMENT.md) • [Street encounter](docs/exchange.jpg). Playable files and the review video remain local. The following results apply to this revision. Earlier reports below describe their own builds.
+
+|Package|Bytes|SHA-256|
+|---|---:|---|
+|Mind The Van Web.zip|10,382,354|0B07B4C9AB34D31ADB8B205E31C20B300C18A5235E0C2EF9DE24CCA13E1CCC92|
+|Mind The Van Windows.zip|39,289,116|1184497AEE6F9391C94E0B554E79F8491DD5516C87CE8B20A5B5C382D4BF2618|
+
+A clean export produced both archives. All 11 Web and four Windows files matched after extraction by SHA-256. The Windows app from the ZIP built the district in 186 ms at 1280 × 720 on an RTX A2000 Laptop GPU. It exited successfully after 90 frames. The local review server returned the correct build marker and WebAssembly MIME type. The normal URL opened the driver phone successfully in a temporary Chrome profile.
+
+### Impact, crowd and regression coverage
+
+All 20 headless suites passed with the shipped game scripts. Additional traffic-initiated checks ran against the same code after export.
+
+- **Two-body solver** • 12,000 seeded numerical trials, 10,705 closing contacts, 72,006 checks. Linear and angular momentum were conserved within the test tolerances. No energy increases exceeded tolerance. Separating contacts did not generate impulses. At 12 m/s into a centred stationary 1,280 kg target, the hatchback, sedan and van imparted 5.99, 6.92 and 8.70 m/s respectively. Mirrored strikes produced opposite angular speeds of 0.392 rad/s.
+- **Scene and traffic** • 7,739 actor checks across 37 encounters. The updated test requires displacement, damage on both sides, separation, settling and a single penalty on driver-initiated car and rickshaw contacts. The earlier immediate-stop expectation remains for direct pedestrian and motorcycle strikes. 8,547 pileup checks cover angled, rear, side and incoming hits, braking to rest, chain impacts, actual visual mesh changes, displaced courtyard cars, van handoff and rejoining. The middle car in the three-car test received front and rear damage and moved the last car 1.71 m.
+- **Witnesses** • 12,497 checks. An approaching resident reached 2.23 m from the car centre and returned without crossing through people or traffic in the fixture. Covered quiet taps, a direct pedestrian hit, a wedding guest, cry and response cues, mute with caption, queue limits, cooldown, pause, no distant triggers and the synthesized waveform bounds. Ambient behaviour depends on where the player stops and available space.
+- **Road stress** • 108,000 fixed physics ticks in 60 segments over 10,103 m. 1,800 simulated seconds ran in 95.61 s of wall time. 324,061 checks, zero errors. Observed 66 kerb, 11 motorcycle, 13 boundary, 10 car, 11 rickshaw and eight pedestrian impacts. Sampled engine static memory stayed at 80 MiB. Separate mixed traffic run passed 59,197 checks over 180 simulated seconds with 14 vehicles and 64 pedestrians.
+- **Other coverage** • Passed 1,002 barrier trials, 1,248 camera and impact checks, 21,367 bike checks, 108 repair and damage checks, 1,260 unloading checks, 100 full wedding loops, 25,171 economy checks, 30 career integration checks, scene, road, routes, traffic, focus and handling. An intermediate wedding loop run warned of eight references at shutdown. A verbose repeat and the final full run had no such warning.
+
+### Rendered checks
+
+The 135-second off-screen Balanced run processed 8,093 frames with three deliberate focus interruptions and three successful wedding results. The samples showed 59.90–60.00 FPS, p95 frame time 16.79–17.23 ms, 107 MiB engine static memory and 3,900 nodes. Sound was muted in the endurance tests.
+
+The 30-minute wall-clock run used the 0.2.2 game scripts at 1280 × 720, Balanced, 60 FPS cap, on the same Windows GPU. All **40/40 traffic impacts and 40/40 wedding results** passed. Five full district loads, 107,938 frames, 59.97 FPS overall and zero reported errors. The harness alternates the hatchback and sedan in staged crash approaches, exercises camera changes, stopping, phone, idle time, practice, van handoff, doors and trolley, then returns to the menu. It re-creates the entire game scene every eight cycles. It uses a disposable career. Standard Windows and Web play do not include these test fixtures.
+
+- Reported windows ranged from 59.80 to 60.00 FPS with p95 frame times of 17.23–18.00 ms. Every periodic sample had 3,900 nodes. Object count ranged from 5,855 to 5,891. Engine static memory rose from 107 to 112 MiB after the first rebuild and held there across the next three reloads.
+- 117 process samples at roughly 15 s intervals. Average normalized process CPU use was 2.12% of total logical processor capacity. Sampled peak 3D engine use for this process ranged from 4 to 8%. Working set ranged from 316.00 to 340.86 MiB, ending at 337.62 MiB. Private memory ranged from 390.61 to 429.18 MiB, ending at 420.79 MiB. The final values exceeded the initial warm-up readings. Periodic samples cannot rule out a slow leak or capture every transient.
+- The missed trolley deadline from the earlier build did not recur. This off-screen test does not cover all desktop interruptions or guarantee the same performance in a browser.
+
+### Browser tests on the extracted ZIP
+
+Disposable Chrome and Edge profiles used keyboard, pointer and emulated touch input. Times are first playable samples on this machine. They include local browser setup after navigation. Browser audio metering was passive.
+
+|Scenario|First frames|Observed result|
+|---|---:|---|
+|Chrome • traffic|6.853 s|Drove from the garage into an oncoming car. At the first damaged sample the hatch was still moving at 1.33 m/s. It continued 0.204 m, settled at 94% and showed a front dent with 97% power. [Impact](docs/traffic-impact.png) and [inspection](docs/traffic-dent.png).|
+|Chrome • witnesses|6.168 s|Two locations. The first showed a direct contact and a cry with an audio peak of 0.669. The other produced a warning followed by an angry caption. Peaks of 0.649 and 0.590. No credit change.|
+|Chrome • boundary|7.500 s|Stopped at Z −176.23 m and 151.04 m. Escaped both ends. Inspection, reload and garage repair verified 54%, 51% and 100% with unchanged wallet.|
+|Chrome • career|6.601 s|420 Cr counteroffer, pickup, drop-off, 467 Cr with bonus, no duplicate on repeat, retained after reload.|
+|Chrome • family|5.112 s|Paid wedding, van and equipment delivery, 647 Cr retained after replay.|
+|Chrome • wedding|5.496 s|Standalone handoff and unloading passed, 0 Cr in career afterward.|
+|Edge • controls|5.222 s|Web Audio peak 0.01997, settings, garage, steering, braking, cameras, fullscreen and help.|
+|Edge • touch|5.209 s|Emulated touch at 800 × 450 through fare and GPS.|
+
+### Findings and remaining limits
+
+- **Traffic return** • Review footage showed a car drifting sideways toward its lane after the impact. The fix in 9afede8 waits near the incident and merges on a checked forward curve. Regressions verify stationary time, lateral drift, lane recovery and an obstructed player recovery location.
+- **Witness test** • The first draft expected an argument after every pedestrian contact. The first location had a single affected pedestrian and no second walker within 14 m. The revised route checks the cry there and separately requires both calls next to a closer resident. This test adjustment did not change the game.
+- **Review clip** • A Godot movie-writer launch with a separate recording script crashed before district creation. Capturing rendered frames without that writer worked. The local 18-second VP9/Opus clip uses scripted starting positions and a review camera. It pairs captured game frames with the game's own impact and vocal samples synchronized from logged events. It omits the continuous engine sound. Chrome decoded both tracks and verified 1280 × 720 playback. The shipped game does not use this recorder.
+- **Scope** • Planar body motion, approximate panel deformation, conservative collision boxes and scripted speech and recovery. No rollover, independent occupant motion, full voice acting or authenticated real-world handling data. Physical mobile hardware is untested. No public hosting or live hosted checks. No human playtest feedback claimed.
+
+## Historical report for 0.2.1
+
 18 December 2026 • [0.2.1 gameplay revision cd7ae4e](https://github.com/MR-Shibi/mind-the-van/commit/cd7ae4e0adebbec32b54a5d27a88bf8c1433088b). See [build and test commands](DEPLOYMENT.md). Playable packages remain on the owner's PC.
 
 |Package|Bytes|SHA-256|

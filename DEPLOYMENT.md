@@ -38,11 +38,12 @@ godot --headless -s tests/encounters.gd
 godot --headless -s tests/district_stress.gd
 godot --headless --max-fps 60 -s tests/soak.gd -- 1800
 godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800
-godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 90 interrupt
+godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 135 interrupt
+godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800 street
 godot --headless --max-fps 60 -s tests/soak.gd -- 90 interrupt
 ```
 
-The district stress script advances 108,000 physics ticks at 1/60 second across 60 driving segments, with a camera update every 12 ticks. It measures simulated driving time. The soak runs against the wall clock and records stage deadlines, held inputs and memory. Headless runs omit graphics. Keep the windowed test focused. An operating system focus loss intentionally pauses the game and clears held controls. The separate interrupt mode simulates a pause at second 37 of each 45-second cycle, explicitly resumes and presses the accelerator again. Use a whole number of cycles in that mode. Both modes still require results by second 40.
+The district stress script advances 108,000 physics ticks at 1/60 second across 60 driving segments, with a camera update every 12 ticks. It measures simulated driving time. The soak runs against the wall clock and records stage deadlines, held inputs and memory. Headless runs omit graphics. Keep the windowed test focused. An operating system focus loss intentionally pauses the game and clears held controls. The separate interrupt mode simulates a pause at second 37 of each 45-second cycle, explicitly resumes and presses the accelerator again. Use a whole number of cycles in that mode. Street mode alternates driving fixtures in the hatch and sedan. It places a traffic vehicle in the first block, checks both vehicles for damage and separation, then enters wedding practice. It builds the district again after every eight cycles. All modes require the result by second 40. Run the 30-minute test off screen with --position 32000,32000 on Windows to reduce interruptions.
 
 Unzip the browser package into a new empty directory. Check that index.html, JS, PCK, WASM, worklets, BUILD.txt and NOTICES.txt are present at the root. Serve that folder over HTTP with WebAssembly MIME support. Opening index.html by double-click is unsupported. Use the included Node.js server from the project root with the path to the extracted Web directory.
 

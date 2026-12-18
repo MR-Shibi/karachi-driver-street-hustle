@@ -12,22 +12,31 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 |scripts/career.gd|Offer lifecycle, counteroffers, settlement, ownership, settings and save slots|
 |scripts/traffic.gd|Four circuits, yielding, low-speed passing and collision footprints|
 |scripts/bike_fall.gd|Impact transfer, roll under gravity, separate rider tilt, drag and recovery|
+|scripts/impulse.gd|Contact patch, velocity at contact, mass, angular inertia, friction and panel energy|
+|scripts/collisions.gd|Impact substeps, secondary hits, separation checks, career and traffic synchronization|
+|scripts/reactions.gd|Witness selection, safe approach, gestures, captions and return|
 |scripts/bodywork.gd|Rebuild the damaged outer mesh, displace trim and expose scuffs|
 |scripts/bikes.gd and scripts/kerbside.gd|Two opposing motorcycle paths, temporary rider geometry and shoulder walkers|
 |scripts/pavement.gd|Seeded depressions, asphalt patches, cracks and wheel height lookup|
 |scripts/art.gd|Original geometry, instance batches, vehicle rigs, lighting and guests|
 |scripts/hud.gd|Phone, map, screens, parking predictions, touch and mouse hit areas|
-|scripts/sound.gd|Generated PCM engine, UI and completion effects|
+|scripts/sound.gd|Generated PCM engine, UI, landing effects, cries and completion sounds|
 
 ## Vehicle model
 
-The car midpoint is offset from the simulated rear axle. With fixed time step, arc distance is speed times time. Heading changes by arc distance times tangent of steering lock divided by wheelbase. Rear-axle displacement uses the half-angle for the step. A new oriented footprint must be clear before accepting motion. Each tick is subdivided to bound the fastest corner motion to 14 cm. A hard boundary test covers every corner separately from the finite wall meshes. A collision stops the vehicle at its last accepted pose. The held pedal cannot inch forward after impact. A gear change or releasing the pedal clears the latch. The player gets one penalty for a hit above 0.8 m/s. There is no full tyre, collision impulse or independent spring model.
+The car midpoint is offset from the simulated rear axle. With fixed time step, arc distance is speed times time. Heading changes by arc distance times tangent of steering lock divided by wheelbase. Rear-axle displacement uses the half-angle for the step. A new oriented footprint must be clear before accepting motion. Each tick is subdivided to bound the fastest corner motion to 14 cm. A hard boundary test covers every corner separately from the finite wall meshes. Walls, pedestrians and motorcycle contacts reject the move at the previous clear pose. A vehicle impact can instead put the car into free motion. The driver can brake during this time. Once settled, release the pedal or change gear to clear the latch. Driver-initiated impacts above 0.8 m/s can affect the safe-driving bonus.
 
 Each wheel samples the same deterministic road depressions used to cut the asphalt mesh. Simulated pitch, roll and drop are filtered. Above 5 m/s and a wheel dip exceeding 43 mm, a crossing costs 3.8% of current speed, or 2.3% in the sedan, with a 0.68 s cooldown. Cracks and patches are visual. The driving footprint stays planar.
 
 ## Crash response
 
-The narrow phase takes the smallest overlap axis from both oriented footprints at the rejected substep. Project relative motion onto it. Weight the normal speed squared plus 7.5% of tangential speed squared by half the other object's share of combined mass. A solid wall takes a mass share of one. Values below 0.65 leave no damage. The rest convert to damage points on the nearest local panel. The original collision envelope stays conservative as the skin deforms. Dents are rebuilt from the original mesh only when condition changes.
+**Vehicle pairs** use relative velocity at a point on the supporting faces of two oriented rectangles. Body inertia is mass times the sum of squared width and length divided by 12. Equal and opposite normal impulses account for both lever arms. The coefficient of restitution falls with closing speed within 0.09–0.28. A second impulse limits tangential slip with a friction cap of 0.42 times the normal impulse. Half the kinetic energy lost is assigned to each body. Damage also depends on that body's mass and the affected local panel. A pair cooldown of 0.75 s suppresses repeated damage and penalties while contact persists.
+
+Moving bodies use shared substeps based on at most 7.5 cm of initial corner motion. The solver checks scenery, people, boarding space and other vehicles. It passes impacts to secondary vehicles and rejects proposals that would interpenetrate. Longitudinal and lateral drag and angular damping bring cars to rest. A parked car starts with stronger braking. A blocked secondary slide can halt abruptly. There is no vertical crash motion, continuous sheet-metal simulation or wheel failure.
+
+Traffic retains its own dents for the session. Its cruise target drops by up to 30% as the worst panel worsens. After settling it waits at least 1.8 s, extending to 9.5 s near a stationary player if dented. A checked curve leads it forward to the lane. Ordinary AI traffic still attempts to yield before impact.
+
+**Static scenery, pedestrians and bikes** follow the original damage rule. The narrow phase takes the smallest overlap axis from both oriented footprints at the rejected substep. Project relative motion onto it. Weight the normal speed squared plus 7.5% of tangential speed squared by half the other object's share of combined mass. A solid wall takes a mass share of one. Values below 0.65 leave no damage. The rest convert to damage points on the nearest local panel. The original collision envelope stays conservative as the skin deforms. Dents are rebuilt from the original mesh only when condition changes.
 
 Condition is 100 minus summed damage, clamped to zero. Engine output ranges from 52% to 100%, and forward speed limit from 70% to 100%. Brake authority and steering are retained. Career saves add an optional array of four integers per owned-car slot. Older files default to intact panels. Practice uses a disposable career and the job van resets on retry. Repairs in Gul garage restore the active car with no ledger entry.
 
@@ -36,6 +45,8 @@ For bikes the direction of slide combines initial travel with a mass-weighted im
 ## Street activity
 
 Four local cars, four rickshaws and six motorbikes use baked curves. Vehicles check their next pose against the player, one another and the boarding passenger. A queue behind a stationary player can try a short low-speed pass after 1.55 s, with clearance checks. Walkers move along the shoulder and turn back before obstructions. These are bounded local behaviours, so gridlock remains possible. Rider and pedestrian bodies remain collidable at a distance even when hidden from view.
+
+An impact can engage up to three walkers within 10–22 m, plus a passenger or venue guest. One eligible witness within 14 m may approach a stopped vehicle. The walker checks traffic, people, reserved boarding paths and buildings before each step. An approach ends when the car drives away or after 7.5 s. A 10.5 s cooldown spaces incidents. The local sound generator builds two vocal cues from a breath and pulse source filtered by three resonances. Roman Urdu captions carry the dialogue even when muted.
 
 A waiting passenger picks a free shoulder spot. Boarding checks both sides of the car and, when necessary, a route around either bumper. Each leg reserves the sweep of an 88 cm square in segments up to 16 cm long. A blocked path delays the interaction. Recovery recomputes the pickup position. Walking and vehicle meshes remain temporary.
 
@@ -47,7 +58,7 @@ Money and ownership are derived by replaying the receipt history. A sedan debit 
 
 ## Geometry
 
-The parked vehicle retains its original transform, model and four corners. Two van door sweeps at 3-degree intervals check padded door rectangles through 105 degrees. A 2.3 m working strip must remain clear. A four-connected half-metre grid searches for a path to the carpet using a 1.4 m square clearance envelope, including the open doors. The player holds the accelerator to push the trolley along this checked path. Comparison views show original and final poses.
+Handoff preserves the model, transform and corners of the first vehicle. A van strike can move it. Reparking, unloading and recovery use the updated pose. Two van door sweeps at 3-degree intervals check padded door rectangles through 105 degrees. A 2.3 m working strip must remain clear. A four-connected half-metre grid searches for a path to the carpet using a 1.4 m square clearance envelope, including the open doors. The player holds the accelerator to push the trolley along this checked path. Comparison views show original and final poses.
 
 ## Integration boundaries
 

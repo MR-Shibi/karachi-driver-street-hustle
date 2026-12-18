@@ -2,7 +2,7 @@
 
 Take a fare in Karachi. Get the family to a wedding, leave the car where you choose, then see if the photographer can get the gear through.
 
-The local 0.2.1 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
+The local 0.2.2 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
 
 ## Play locally
 
@@ -22,9 +22,13 @@ The first fare covers 147 m after pickup. Later city trips reach 495 m. The requ
 
 Watch for motorcycles squeezing between lanes, pedestrians at the kerb and dark, broken patches of asphalt. Crossing a deep pothole quickly shakes the car and costs a little speed. The sedan smooths these out. Thin cracks are visual.
 
-An impact stops the car. Release the accelerator, press **R** to reverse out of a forward collision or **F** to drive out of a reverse collision, then accelerate. On touch, tap the current gear to switch. Try **V** for overhead clearance or **Pause → Return to last clear spot** if stuck.
+After a vehicle impact, release the accelerator and brake while the cars settle. A wall or kerb stops the car immediately. Once stopped, press **R** to reverse out of a forward collision or **F** to drive out of a reverse collision, then accelerate. On touch, tap the current gear to switch. Try **V** for overhead clearance or **Pause → Return to last clear spot** if stuck.
 
 ## Crash damage and recovery
+
+A rear-end hit can push traffic into the next car. An off-centre impact can turn both vehicles. Mass, relative speed, angle and braking matter. Other cars, rickshaws and the parked cars at the marquee can be dented. Even the first player's car can move if the van strikes it. A damaged driver may wait near the scene before pulling forward into a clear lane. Background vehicle damage lasts for the current driving session.
+
+Nearby people may call out, recoil or approach a stopped car to argue. A person directly struck steps back when there is space. Give witnesses time to clear the road. The exchanges use short synthetic cries and Roman Urdu speech bubbles. They remain readable with sound off. [See a street encounter](docs/exchange.jpg).
 
 A hard crash can crush panels, mark paint and darken lamps. The front, right, rear and left take separate damage. A damaged car accelerates more slowly and loses some top speed. Stop and press **I** or tap the condition meter to inspect it. Use the arrows to turn the car. Closing inspection resumes the street.
 
