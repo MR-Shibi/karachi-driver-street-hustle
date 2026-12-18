@@ -19,7 +19,7 @@ server.listen(0,'127.0.0.1',async()=>{
  try{
  b=await chromium.launch({channel,headless:true,args:['--enable-webgl']});
  page=await b.newPage({viewport:{width:1280*factor,height:720*factor},hasTouch:mobile});
- if(mode==='controls'){
+ if(mode==='controls'||mode==='witness'){
    await page.addInitScript(()=>{
      // Passively monitor audio samples sent to the local Web Audio destination.
      const meters=[];
@@ -90,7 +90,57 @@ server.listen(0,'127.0.0.1',async()=>{
   return ext?ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Unreported';
  }));
  await shot('title');
- if(mode==='controls'){
+ if(mode==='traffic'){
+   // A motorcycle crosses the junction first. Turn into the second car's path.
+   await key('Enter');await state('','idle');
+   const start=frames;
+   await wait(()=>frames>=start+14,'wait for crossing bike');
+   await page.keyboard.down('w');await page.keyboard.down('d');
+   await wait(()=>v[5]>.70,'leave garage',6000);
+   await page.keyboard.up('d');await page.keyboard.down('a');
+   await wait(()=>v[13]<100,'traffic contact',5000);
+   const hit=v.slice();
+   await page.keyboard.up('a');await page.keyboard.up('w');
+   await shot('traffic-impact');
+   await wait(()=>v[4]===0,'post-impact rest',6000);
+   const at=v.slice(2,4),distance=Math.hypot(v[2]-hit[2],v[3]-hit[3]);
+   await shot('traffic-rest');
+   console.log('Contact',hit.slice(2,6),'condition',hit[13],'rest',at,'displacement',distance);
+   if(Math.abs(hit[4])<.1||hit[3]<64||hit[3]>71||distance<.04||v[6]!==0||v[4]!==0||v[13]!==hit[13])throw Error('traffic motion, damage or duplicate contact');
+   await key('i');await state('inspect');await shot('traffic-dent');
+ }else if(mode==='witness'){
+   // Direct contact can have no other witness within walking range. The second
+   // approach hits the kerb near a resident who can walk toward the stopped car.
+   for(const turn of [65,54]){
+     await key('Enter');await state('','idle');
+     await page.keyboard.down('w');
+     await wait(()=>v[3]<turn,'first street');
+     await page.keyboard.down('a');
+     await wait(()=>v[5]<-.15,'turn toward kerb');
+     await page.keyboard.up('a');
+     let impact=0,reply=0;
+     await wait(()=>v[4]===0&&v[2]<-4,'stop at shoulder',8000);
+     const at=v.slice(2,4);
+     const start=Date.now();
+     await page.keyboard.up('w');
+     let first=false,last=false;
+     while(Date.now()-start<6600){
+       const dt=Date.now()-start;
+       const peak=await page.evaluate(()=>window.readPeak());
+       if(dt<1100)impact=Math.max(impact,peak);
+       if(dt>1200)reply=Math.max(reply,peak);
+       if(dt>400&&!first){first=true;await shot('cry-'+turn)}
+       if(dt>4250&&!last){last=true;await shot('argument-'+turn)}
+       await page.waitForTimeout(24);
+     }
+     console.log('Witness at',at,'peaks',impact,reply,'condition',v[13]);
+     if(impact<.05||v[6]!==0||v[4]!==0)throw Error('missing cry or unexpected payment');
+     if(turn===54&&reply<.05)throw Error('missing witness reply');
+     if(turn===65){
+       await key('Escape');await state('pause');await click(575,450);await state('menu');
+     }
+   }
+ }else if(mode==='controls'){
    await click(315,632);await state('settings');await shot('settings');
    await click(551,189);await click(551,344);
    await wait(()=>v[12]===true,'touch enabled');

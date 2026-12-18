@@ -26,6 +26,9 @@ godot --headless -s tests/focus.gd
 godot --headless -s tests/loops.gd
 godot --headless -s tests/bounds.gd
 godot --headless -s tests/impact.gd
+godot --headless -s tests/impulses.gd
+godot --headless -s tests/pileup.gd
+godot --headless -s tests/reactions.gd
 godot --headless -s tests/damage.gd
 godot --headless -s tests/falls.gd
 godot --headless -s tests/routes.gd
@@ -57,12 +60,16 @@ With Python, open [the local page](http://127.0.0.1:8080/). A changed origin or 
 
 ```powershell
 node tests/web.cjs EXTRACTED boundary chrome
+node tests/web.cjs EXTRACTED witness chrome
+node tests/web.cjs EXTRACTED traffic chrome
 node tests/web.cjs EXTRACTED career chrome
 node tests/web.cjs EXTRACTED wedding chrome
 node tests/web.cjs EXTRACTED family chrome
 node tests/web.cjs EXTRACTED controls msedge
 node tests/web.cjs EXTRACTED touch msedge
 ```
+
+The traffic route drives from Gul garage into the path of an oncoming car, verifies displacement after a dent, waits for rest and opens the inspector. The witness route uses keyboard steering at two locations on the first block. It measures the Web Audio output in two time windows and saves screenshots. The first location may have no bystander within approach range. The second must produce both a cry and a reply. The impulse suite exercises the numerical solver in isolation. The pileup suite covers actual traffic, the venue and both impact directions.
 
 The boundary route also checks panel inspection, damage retention after reload, free garage service and persistence of the repair. These tests create disposable browser contexts. A #qa fragment enables local state logs for assertions. No remote analytics are sent. For the Windows package, extract the full archive and keep the .exe and .pck together.
 

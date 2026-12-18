@@ -129,5 +129,30 @@ func run():
 		check(g.crashes.family.p==moved and g.c.panels[0][1]>0,"handoff keeps car state")
 		g.action("repark")
 		check(g.m.pos==moved and g.m.damage[1]>0,"repark after push")
-	print("Traffic, garden and handoff checks ",checks," failures ",fails)
+	# The traffic controller reaches the player before the player's own tick.
+	# Compare a stationary rear-end strike with an oncoming player.
+	var rear_damage=0
+	for incoming in [false,true]:
+		g.start()
+		var axis=a.forward
+		var gap=(g.m.SIZE[0].y+a.size.y)*.5+.065
+		var pos=a.p+axis*gap
+		g.spawn(0,pos,axis.angle()+PI*.5+(PI if incoming else 0.))
+		g.m.damage.fill(0)
+		g.m.speed=6. if incoming else 0.
+		a.v=7.5
+		var bumps=g.c.bumps
+		g._physics_process(1./60)
+		check(a.hit and g.crashes.player!=null and g.traffic.car_contacts.size()==1,"traffic initiated")
+		check(g.m.damage[0 if incoming else 2]>0 and a.damage[0]>0,"opposing impact panels")
+		check(g.c.bumps==bumps,"no duplicate penalty on arrival")
+		if incoming:
+			check(g.m.damage[0]>rear_damage,"closing speed raises damage")
+		else:
+			rear_damage=g.m.damage[2]
+		for tick in range(180):
+			g._physics_process(1./60)
+			check(not g.map.overlap(g.m.footprint(),a.box),"incoming separation")
+		check((g.m.pos-pos).dot(axis)>.2 and not a.hit and g.crashes.player==null,"incoming deflection and rest")
+	print("Traffic, courtyard and handoff checks ",checks," failures ",fails)
 	quit(0 if fails.is_empty() else 1)
