@@ -1,5 +1,8 @@
 Mind The Van   /   Engine and third-party notices
 
+Original Roman Urdu dialogue rendered offline with Kokoro-82M (hexgrad, Apache-2.0, https://huggingface.co/hexgrad/Kokoro-82M).
+The game includes finished clips. Model weights and rendering software are separate.
+
 Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
 Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
 
