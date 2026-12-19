@@ -536,10 +536,10 @@ func modal(c):
 		button(x+497,y-1,54,49,"×","close",0,25)
 	if page=="pause":
 		var list=[["Resume","close"],["How to play","help"],["Settings","settings"],["Return to last clear spot","recover"]]
-		list.append(["Driving school    L","school"])
 		list.append(["Main menu","menu"])
+		list.append(["Driving school    L","school"])
 		for i in range(list.size()):
-			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else 0)
+			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else (2 if list[i][1]=="school" else 0))
 	elif page=="help":
 		var lines=["W / ↑    Accelerate      S / ↓    Brake, hold to reverse","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P  Phone  /  M  Map    Park by the kerb first","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
 		for i in range(lines.size()):

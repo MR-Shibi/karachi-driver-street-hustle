@@ -244,7 +244,7 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 0.8.0 retains the original portraits and fictional neighbourhood. The car has a new fictional registration, reflector facets, roof and window seals, wheel and tyre details, rear lighting and a deeper sill. Refined hair, cheeks, ears, collars, hands, shoes and a watch. The animation rig solves knee flexion from the desired ankle position and coordinates the hips, shoulders, arms and backpack.
 
-[Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled synthetic dialogue uses 66 original lines in tools/dialogue.json and the offline renderer in tools/render_dialogue.py. Free walking, vehicle exits and on-site garage inspection are implemented. A nine-face atlas, articulated limbs and eight stocked shop types now appear on the streets. Models remain stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
+[Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled dialogue uses 73 original lines and two CC0 impact recordings. The lines and phonetic spellings live in tools/dialogue.json and the offline renderer in tools/render_dialogue.py. Free walking, vehicle exits and on-site garage inspection are implemented. A nine-face atlas, articulated limbs and eight stocked shop types now appear on the streets. Models remain stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
 
 ## 11. Technical Decisions
 
