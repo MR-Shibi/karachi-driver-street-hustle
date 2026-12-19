@@ -1,5 +1,7 @@
 # Mind The Van
 
+[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.7.1** · Landscape recommended. WebGL 2 required. The first load can take about a minute.
+
 Shoaib is a FAST student building a game on his laptop. Ahsan’s voice note wakes him on his charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
 **Mind The Van** is the provisional title for Banao Express 2026. Version 0.7.1 adds shopping, Mama’s errand, a car locator and custom waypoints.
@@ -35,6 +37,8 @@ The first offer runs from Chai corner to Campus gate. Finishing the Ali family f
 Press **M** or tap **Map** outdoors on foot or in a stopped car. Tap anywhere to drop a coral pin. Tap elsewhere to move it, or choose **Clear waypoint**. The mint line follows roads, with the final drive ending at the closest street for an off-road pin. Active fares keep priority. Pins last for the current outing.
 
 After getting out, look for the gold **MY CAR** arrow and distance. It points toward the car when it leaves the screen. **Map → Find my car** switches walking directions back to your parked vehicle and keeps the pin for your drive. Use **M** or **Esc** to close the map.
+
+![Setting a waypoint while walking on the live site](docs/walking-map.png)
 
 ## Visiting the garage and showroom
 

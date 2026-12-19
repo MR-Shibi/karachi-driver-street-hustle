@@ -23,4 +23,6 @@ No known blocker on the verified local paths. Please retain failing seeds, exact
 
 The bazaar has eight sets of merchandise and a pool of twelve nearby shopkeepers. Each shop type sells one item. Ordinary purchases create wallet receipts and a bag until re-entering the car. Only milk bought for Mama has a delivery objective. Faces and clothing repeat. Riders use a bounded local gap search and can still wait in dense queues. The title remains provisional.
 
-Physical mobile gameplay, public itch.io hosting, signed-out live access, separate human playtests and dashboard submission have not been verified. The owner approved GitHub Pages as the fallback for the game. Video uploads and dashboard submission require separate permission.
+Pins last until returning to the menu or going inside the home. The route follows the street grid and can end at the road beside an inaccessible building. It does not predict live obstructions.
+
+Physical mobile gameplay and independent playtests still need verification. The game is live on GitHub Pages. The owner approved GitHub Pages as the fallback for the game. Video uploads and dashboard submission require separate permission.

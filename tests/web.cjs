@@ -164,6 +164,10 @@ server.listen(0,'127.0.0.1',async()=>{
    for(let i=0;i<42&&v[0]==='';i++){await key('y');await page.waitForTimeout(240)}
    await state('call');await wait(()=>v[26]===1,'Mama asked for milk',36000);
    await key('e');await state('','idle');
+   // Reload the saved request before driving so the intersection traffic starts
+   // in the same phase as the standard first-fare browser test.
+   v=[];await page.reload();await state('menu');await key('q');await state('','idle');
+   if(v[26]!==1)throw Error('lost order');
    await key('p');await state('phone');await click(735,150);await wait(()=>v[10],'online');
    await click(626,271);await state('fare','offer');await click(536,515);await state('','pickup');
    await drive(35,6.2);await key('e');await state('','drive');
@@ -385,7 +389,8 @@ server.listen(0,'127.0.0.1',async()=>{
      await wait(()=>v[3]>33.4,'return to Chai corner',105000);
      await page.keyboard.up('w');await page.keyboard.down('s');
      await wait(()=>v[4]===0,'pickup stop');await page.keyboard.up('s');await key('f');
-     await key('e');await state('','drive');await page.waitForTimeout(1400);
+     // Leave time for all three passengers and crossing traffic.
+     await key('e');await state('','drive');await page.waitForTimeout(5300);
    }else if(mode==='family'){
      await key('q');await state('','idle');
      await key('p');await state('phone');

@@ -92,10 +92,14 @@ Before detailed models, make the garage and showroom visible from the road and t
 |WALK-01|P0|Walk independently, enter and leave parked vehicles and find the mechanic|Pass. 6,296 checks, two vehicles, four lanes, timed work and inspection, key return, proximity and damage guards|free_walk.gd, chapter.gd, web.cjs services|
 |NAV-01|P0|Outdoors|Walking and driving pins, parked-car return and fare priority passed 4,801 checks|[Waypoints](tests/waypoints.gd)|
 |SHOP-01|P0|Between rides|On-foot shopping and delivery implemented. 290 market and 40 morning checks passed|[Market](tests/market.gd)|
-|QA-01|P0|QA after playable integration|29 Godot suites, five Chrome routes on 0.6.0 and a 135 s rendered interruption test. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
-|REL-01|P0|Packaging after QA|GitHub Pages fallback approved. Release checks in progress|[Instructions](DEPLOYMENT.md)|
+|QA-01|P0|QA after playable integration|31 Godot suites and a local Chrome route on 0.7.1. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
+|REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+- 19 Dec 14:08 PKT · Live verification. Retested a traffic-interrupted drive with a longer boarding pause. Two rides, purchase, garage switch and a Comfort offer passed on Pages. Verified nine English caption cues in the local player. The release keeps the same game files at 588b3d6. No dashboard activity or vlog publication.
+
+- 19 Dec 14:04 PKT · Phases 3 and 6 · [Shop and voice changes](https://github.com/MR-Shibi/mind-the-van/commit/80b03f1) and [navigation release](https://github.com/MR-Shibi/mind-the-van/commit/588b3d6). Implemented map navigation on foot, the parked-car arrow and pins. Verified the 0.7.1 Web and Windows files, published the approved Web build to GitHub Pages and compared the 11 hosted files. Reviewed the public menu and room in a fresh browser and tested Chrome, Edge and touch emulation. A first automated market drive collided with traffic. Repeating after a normal save reload completed the purchase. The development vlog is local. 31 h 56 m to the competition deadline. Next check startup on a physical phone and retain the provisional title.
 
 - 19 Dec 12:15 PKT · Phase 3 · Removed the old parking stages. Reused the existing family receipt. Three new queue remarks ship with a two-tone horn and a cooldown. Nine fictional faces, more articulated walkers, revised student details and 239 shopfronts are in local review. First inspection caught shadowed counters and overlapping facial accessories. Added pooled counter lights and refitted uniforms. Restored the service test after updating its expected clip count to 59.
 
@@ -201,17 +205,20 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 
 ## 8. Performance Measurements
 
-Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.6.0 interruption test, the two measurement intervals averaged 58.2 and 60.0 FPS with 8,245 nodes and 159 MiB static memory. First playable Chrome samples took 35.0–50.4 s on local HTTP in fresh browser profiles. See [the measurements](TEST_RESULTS.md).
+Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
 
-All 29 Godot suites passed across the revision. Chrome passed direct family settlement, opening on keyboard and emulated touch, the workshop and control flow, and the Mama call. The 135-second rendered test and 30 minutes of simulated district traffic passed. Physical phone and hosted tests remain open. See [test results](TEST_RESULTS.md).
+31 Godot suites passed on 0.7.1. Signed-out Chrome on Pages passed the milk purchase and saved home route, plus emulated touch walking, pin placement, finding the car, entering it and changing the pin. A second Chrome upgrade drive earned 1,175 Cr and bought the sedan with 125 Cr remaining. After switching in the garage and reloading, Comfort offered 655 Cr. Edge passed the family trip and garage, controls, audio and fullscreen checks. The district stress run simulated 30 minutes. Physical phone checks remain open. See [test results](TEST_RESULTS.md).
 
 ## 10. Asset Progress
 
-[Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled synthetic dialogue uses 59 original lines in tools/render_dialogue.py. Free walking, vehicle exits and on-site garage inspection are implemented. A nine-face atlas, articulated limbs and eight stocked shop types now appear on the streets. Models remain stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
+[Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled synthetic dialogue uses 66 original lines in tools/render_dialogue.py. Free walking, vehicle exits and on-site garage inspection are implemented. A nine-face atlas, articulated limbs and eight stocked shop types now appear on the streets. Models remain stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
 
 ## 11. Technical Decisions
+
+- Use separate map state for the parked car, street approach and exact tap. Current fares keep driving priority. Find my car changes the walking target without losing the pin.
+- Shop receipts use a negative id and validated product index. The milk charge and delivery flag save together. The same order cannot charge again while it is awaiting delivery.
 
 - Standard GDScript and single-threaded WebGL 2 keep the host requirements small. The trade-off is limited CPU parallelism.
 - A fixed-step bicycle model supports precise parking with bounded corner motion. Wheels sample a shared road height field. Detailed tyre and suspension dynamics remain future work.
@@ -221,18 +228,18 @@ All 29 Godot suites passed across the revision. Chrome passed direct family sett
 
 ## 12. Deployment Information
 
-Version 0.6.0, commit 5fdf984ef9d3dd82a725a760fa45f28a09aeb973. Local build/5fdf984 holds both packages. Previous 0.5.0, 0.4.0, 0.3.0, 0.2.3, 0.2.2, 0.2.1, 0.2.0 and 0.1.0 retained locally. [Hashes and checks](TEST_RESULTS.md). [Reproducible commands](DEPLOYMENT.md). Source-only archive from the documentation commit includes tests and screenshots. No hosted URL, draft, submission or video upload.
+[Play version 0.7.1](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at e6a8657. [Source 588b3d6](https://github.com/MR-Shibi/mind-the-van/commit/588b3d6dc834cf18385ae08eabb4068a44591fcc) produced the Web and Windows packages in build/588b3d6. Older builds remain local. The editable source archive includes the final documentation, test driver and screenshots. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The owner approved public game hosting. The competition form is untouched and the 30-second vlog stays local.
 
 ## 13. Known Limitations
 
-See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Gate transitions, instant sedan entry, articulated limbs and the timed inspection remain visible simplifications. The local Morning shift gallery has 24 in-engine views. The 54-second clip uses captured gameplay and game audio aligned afterwards. The garage demonstration uses timed inputs and game audio aligned after capture. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and family trip. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
+See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Gate transitions, instant sedan entry, articulated limbs and the timed inspection remain visible simplifications. The local Morning shift gallery has 24 in-engine views. The 54-second clip uses captured gameplay and game audio aligned afterwards. The garage demonstration uses timed inputs and game audio aligned after capture. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and family trip. The 0.7.1 vlog uses staged game footage with synthetic Urdu narration and cuts between locations. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
 
 ## 14. Next Session Instructions
 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
 2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.4.0 controlled focus test passed. Keep new features subject to explicit owner approval.
 3. Improve Web cold launch and first-run clarity. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
-4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. Keep playable packages local unless the owner authorizes a specific publication.
+4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. The authorized 0.7.1 game is live on Pages. Keep recordings local.
 
 - 18 Dec 19:58 PKT · 3A • Approved scope recorded and three original material textures imported. All three drivetrains passed the scene test.
 

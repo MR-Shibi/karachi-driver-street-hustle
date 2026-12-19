@@ -1,5 +1,7 @@
 # Build, verify and release
 
+[Play 0.7.1 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+
 ## Prerequisites
 
 Use Godot 4.8 Standard with exact matching Web and Windows templates. The runtime needs WebAssembly and WebGL 2. Install no editor to play a finished build. The source project uses GDScript, GL Compatibility, a 60 Hz simulation and single-threaded Web exports. PowerShell 7 and Git are used for packaging. Node.js with Playwright and installed Chrome and Edge are optional test dependencies.
@@ -96,7 +98,7 @@ The boundary route also checks panel inspection, damage retention after reload, 
 
 ## Shop checks and live verification
 
-Run `godot --headless -s tests/market.gd` , `godot --headless -s tests/morning.gd` and `godot --headless -s tests/waypoints.gd` from the project root. Check the full logs for engine errors as well as the final failure counts.
+Run `godot --headless -s tests/market.gd`, `godot --headless -s tests/morning.gd` and `godot --headless -s tests/waypoints.gd` from the project root. Check the full logs for engine errors as well as the final failure counts.
 
 The owner approved GitHub Pages as a fallback on 19 December. Publish only the extracted Web package at the root of the gh-pages branch with an empty .nojekyll. Compare BUILD.txt and every file with the extracted release. Set the environment variable MTV_PAGES to 1 for tests/web.cjs to visit the public project in a fresh browser context. Leave it unset for localhost.
 

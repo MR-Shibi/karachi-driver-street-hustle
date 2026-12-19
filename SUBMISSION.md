@@ -1,6 +1,6 @@
 # Mind The Van • competition notes
 
-Working title. This material is for review. GitHub Pages is the approved fallback host. Dashboard entry and video uploads remain separate.
+Working title. This material is for review. [Play the Web build](https://mr-shibi.github.io/mind-the-van/) on GitHub Pages. Dashboard entry and video uploads remain separate.
 
 ## One line
 

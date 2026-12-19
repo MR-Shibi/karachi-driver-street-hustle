@@ -1,4 +1,44 @@
-# Mind The Van • local preview test report
+# Mind The Van • Test report
+
+## 0.7.1 · Milk for Mama and map navigation · 19 December 2026
+
+[Play on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Game source 588b3d6](https://github.com/MR-Shibi/mind-the-van/commit/588b3d6dc834cf18385ae08eabb4068a44591fcc) · [Build identifier](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+
+### Release checks
+
+The authorized fallback is GitHub Pages, served from the root of gh-pages at e6a8657. After a clean export and extraction, all 11 public Web files matched the local release byte for byte. Files included the HTML entry, JavaScript, WebAssembly, audio worklets, game data, icons, notices and build identifier. The Windows archive matched all four original files. Its extracted executable ran for 80 frames on the RTX A2000 Laptop and exited with code 0.
+
+|Package|Bytes|SHA-256|
+|---|---:|---|
+|Web|27,345,621|D4FADA1A4C61346E8AB350530B0599108048B6ACB84FC452B213A2EA33AA2ECD|
+|Windows|56,252,158|FFE9404EE57D79BBA20FB2ECB4075B41A24002A9F0304C6A043A3766D8F4356F|
+
+### Game logic
+
+31 Godot suites passed for this revision. Waypoints and the chapter ran separately from the batch of 29. The district simulation ran 108,000 steps and passed 324,061 checks in 161.076 seconds on the test PC. The traffic test recorded no overlap or recovery faults. A separate 135-second off-screen rendered test at 1280 × 720 on the RTX A2000 Laptop ran 7,994 frames, three deliberate resumes and zero errors. Its two intervals averaged 58.21 and 60.0 FPS. The 95th percentile frame times were 17.68 and 17.35 ms with 169 and 170 MiB static memory. Economy passed 25,175 checks. The garage and free-walking suite passed 6,296.
+
+- The map suite passed 4,801 checks. It covered taps across the district, street endpoints, map input during door motion, returning to the vehicle, fare priority, previous GPS recovery and clearing the pin.
+- The 290 market checks cover all 239 counters, all eight stock types, conversation order, cancelling, moving away, payment, repeated input, low funds and mixed-ledger validation. Walking forward from the initial parking orientation reached a pier in an early test. The bakery exit view now points toward the actual counter. The same forward input passed. The morning suite passed 40 checks including old saves, the call, purchasing, restoring the bag and giving milk to Mama.
+- The local 30-second development recording uses staged in-engine gameplay, selected source lines, synthetic Urdu narration and game dialogue. Travel is cut for time. Chrome decoded audio and video in the 1280 × 720 WebM. The vlog stays outside the public repository and hosted game.
+
+### Browser tests
+
+Each automated route opens an isolated browser context. WebGL ran on Intel UHD. The #qa fragment enables read-only console observations. First playable time is sampled after five reported frames. A separate clean Chrome visit to the plain public URL without a fragment displayed the loading screen, menu and home chapter. It took 58.069 seconds to the menu capture and reported zero console or network errors. Concurrent tests and driver initialization affect timing.
+
+|Source|Route|First playable|Result|
+|---|---|---:|---|
+|Local Chrome|chapter|50.710 s|Opened the phone and voice note, walked to the parked hatch, placed a pin, found the car, cleared and replaced the pin while stopped, reloaded and replayed|
+|Pages Chrome|market|52.051 s|Accepted Mama’s request, saved and reloaded, negotiated the first trip, earned 470 Cr, walked to the bakery across from campus and paid 30 Cr. Confirmed 440 Cr and the home GPS after another reload|
+|Pages Edge|controls|51.639 s|Settings, fullscreen, audio, walking, mechanic inspection and key return, reverse, steering, handbrake, camera and help|
+|Pages Edge|family|54.818 s|Family boarding and drop-off, 655 Cr retained after menu and restart|
+|Pages Chrome|walktouch|59.552 s|800 × 450 emulated touch. Opened the walking map, dropped a pin, chose Find my car, entered the car, cleared and replaced the pin, reloaded and replayed|
+|Pages Chrome|upgrade|37.687 s|Two rides, 1,175 Cr, showroom purchase, 125 Cr retained on reload. Visited the garage, switched to the sedan, reloaded and verified a 655 Cr Comfort request|
+
+The first Chrome upgrade drive completed its first fare and stopped following a second-trip collision. Waiting longer for the family to board and crossing traffic to pass allowed a second run to finish both trips with 1,175 Cr. No save data or game state was injected.
+
+[Touch map](docs/walking-map.png) · [Live payment](docs/bakery-receipt.png) · [Reproduction guide](DEPLOYMENT.md)
+
+The first local automated market drive hit traffic at an intersection and stopped at 96% condition. The test now reloads the saved request before driving to align initial traffic with the ordinary first-fare test. The release code and live traffic were unchanged. The public browser test for the milk run ends with the paid order and route home. The final handoff was checked in Godot. An emulated touch screen does not establish physical phone performance. No independent playtest or competition submission is claimed.
 
 ## 0.6.0 · Rush hour · 19 December 2026
 
