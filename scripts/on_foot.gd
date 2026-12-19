@@ -283,4 +283,4 @@ func draw(ui):
 		ui.button(w-326,h-109,298,73,command+"     E","use",1,21)
 	elif not g.touch():
 		ui.panel(w-316,h-82,290,49,ui.CARD,15)
-		ui.txt(w-295,h-51,"Drag or use ← → to look around",16,ui.PAPER,true)
+		ui.txt(w-295,h-51,"Drag or use Left / Right to look",16,ui.PAPER,true)

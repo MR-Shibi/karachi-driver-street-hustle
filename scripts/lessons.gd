@@ -350,7 +350,7 @@ func draw(u):
 		u.panel(23,22,533,102,u.CARD)
 		u.txt(44,54,"0%d   /   %s"%[index+1,TITLES[index].to_upper()],17,u.MINT,true)
 		var gap=absf(stop_zone.position.z)-distance()
-		var cmd="Hold S / ↓ to reverse" if index==1 else "W / ↑ to move     •     Keep left"
+		var cmd="Hold S / Down to reverse" if index==1 else "W / Up to move     •     Keep left"
 		if u.g.touch():
 			cmd="Hold Brake to reverse" if index==1 else "Go slowly and keep left"
 		if index==3:

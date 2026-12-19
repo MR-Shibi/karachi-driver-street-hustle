@@ -692,7 +692,7 @@ func _physics_process(dt):
 				sound.thud.play()
 		brake_light=true
 		bump_flash=0.55 if m.hit_speed>0.8 else 0.2
-		var escape="Hold S or ↓ to reverse." if m.gear>0 else "Press F to drive forward."
+		var escape="Hold S or Down to reverse." if m.gear>0 else "Press F to drive forward."
 		if touch():
 			escape="Hold Brake to reverse." if m.gear>0 else "Tap R to drive forward."
 		if impact_text in ["Guest","Pedestrian","Passenger"] and m.hit_speed>.7:

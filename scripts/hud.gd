@@ -186,7 +186,7 @@ func menu():
 		button(57,top+606,358,46,"Licence   /   "+g.home.display_name(),"licence",4,17)
 	else:
 		var next="Get your licence" if count==6 else ("Start driving school" if count==0 else "Resume lesson "+str(count+1))
-		button(57,top+461,576,63,next+"    →","school",1,24)
+		button(57,top+461,576,63,next,"school",1,24)
 		panel(429,top+541,204,46,OIL,12)
 		txt(429,top+571,"%d / 6   PASSED"%count,17,MINT,true,204,HORIZONTAL_ALIGNMENT_CENTER)
 		for i in 6:
@@ -556,7 +556,7 @@ func modal(c):
 		for i in range(list.size()):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else (2 if list[i][1]=="school" else 0))
 	elif page=="help":
-		var lines=["W / ↑    Accelerate      S / ↓    Brake, hold to reverse","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P  Phone  /  M  Map    Park by the kerb first","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
+		var lines=["W / Up    Drive      S / Down    Brake, hold to reverse","A D / Left Right    Steer      Space    Handbrake","R    Reverse / drive when stopped","P  Phone  /  M  Map    Park by the kerb first","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)
