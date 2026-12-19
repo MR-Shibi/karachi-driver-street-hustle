@@ -14,6 +14,7 @@ var speaker=0
 var line=""
 var time=0.
 var check_count=0
+var comparison=1
 
 func present(g,stop):
 	return g.c.stage=="idle" and g.m.model==g.c.active and g.walking<=0 and g.crashes.player==null and absf(g.m.speed)<.05 and g.m.pos.distance_to(g.c.STOPS[stop])<=RADIUS
@@ -51,6 +52,7 @@ func enter(g,shop):
 	if not shop:
 		g.chapter.hide(g)
 	g.page="shop" if shop else "garage"
+	comparison=1
 	g.exhibit=1 if shop else g.c.active
 	g.rotation_view=-2.42
 	g.custom=-1
@@ -85,8 +87,12 @@ func handle(g,a):
 				g.notify("Now driving the "+g.m.TITLES[g.c.active])
 		"compare":
 			if shop:
-				g.exhibit=1 if g.exhibit==0 else 0
-				say(g,1,"hatch" if g.exhibit==0 else "features")
+				if g.exhibit:
+					comparison=g.exhibit
+					g.exhibit=0
+					say(g,1,"hatch")
+				else:
+					handle(g,"show"+str(comparison))
 		"show1","show3","show4":
 			if shop:
 				g.exhibit=int(a.right(1))
@@ -94,7 +100,7 @@ func handle(g,a):
 		"specs","price":
 			if shop:
 				if g.exhibit==0:
-					g.exhibit=1
+					g.exhibit=comparison
 				var id=g.exhibit
 				if a=="price":
 					say(g,2,{1:"price",3:"turbo_price",4:"gt_price"}[id])

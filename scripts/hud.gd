@@ -475,7 +475,7 @@ func service_panel(c,page):
 	button(right-183,y+476,63,52,"‹","turn_left",4,27)
 	button(right+120,y+476,63,52,"›","turn_right",4,27)
 	if shop:
-		button(right-105,y+476,210,52,"Compare hatch" if id else "Compare sedan","compare",0,17)
+		button(right-105,y+476,210,52,"Compare hatch" if id else "Back to "+{1:"Touring",3:"Turbo",4:"GT"}[svc.comparison],"compare",0,17)
 		for slot in 3:
 			var choice=[1,3,4][slot]
 			button(x+slot*171,y+196,163,44,["Touring","Sahil Turbo","Falcon GT"][slot],"show"+str(choice),2 if id==choice else 0,17)
@@ -513,8 +513,12 @@ func service_panel(c,page):
 			var choice=c.STOCK[slot]
 			var label=["Hatch","Touring","Turbo","GT"][slot]
 			var action=["hatch","sedan","turbo","gt"][slot] if c.owns(choice) else "shop_nav"
-			var suffix="  ✓" if choice==c.active else ("  ↗" if not c.owns(choice) else "")
-			button(x+slot*128,y+412,121,57,label+suffix,action,2 if choice==c.active else 0,17)
+			var left=x+slot*128
+			var current=choice==c.active
+			var verb="Active" if current else ("Drive" if c.owns(choice) else "Showroom")
+			button(left,y+412,121,62,"",action,2 if current else 0)
+			txt(left,y+438,label,18,OIL if current else PAPER,true,121,HORIZONTAL_ALIGNMENT_CENTER)
+			txt(left,y+461,verb,14,OIL if current else (MINT if c.owns(choice) else AMBER),true,121,HORIZONTAL_ALIGNMENT_CENTER)
 		button(x,y+495,266,56,"Repair car    •    Free" if health<100 else "No repairs needed","repair" if health<100 else "diagnose",1 if health<100 else 3,18)
 		button(x+278,y+495,227,56,"Back on foot","close",0,18)
 
