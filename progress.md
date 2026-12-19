@@ -236,11 +236,15 @@ Each linked change includes its technical diff. All times are PKT. Earlier statu
 
 ## 7. Bug Tracker
 
+BUG-14 · Chrome rendered missing glyphs on the garage buttons. Replaced the symbols with two-line text labels. On the same pass, returning from the hatchback comparison now restores the selected upgrade.
+
 BUG-13 · A staged rush demonstration placed the queue on top of an existing rickshaw. Corrected the capture positions and added starting overlap assertions for every actor in the three test fixtures. The 432 checks pass. No runtime collision change was needed.
 
 [Full reproduction notes and regressions](TEST_RESULTS.md). BUG-01 saved number conversion, BUG-02 omitted exports and BUG-05 initial trolley clearance fixed. BUG-03 variable launch time remains open. BUG-04 recurred during a concurrent test. The 135 s isolated retry passed all three cycles. Keep monitoring focus loss. BUG-11 early traffic drift after contact fixed with a delayed forward merge in 9afede8. BUG-07 end boundaries, BUG-08 parked queue, BUG-09 passenger recovery and approach, and BUG-10 reversing visibility have targeted fixes and regressions. BUG-12 on 9781f7f dropped a just-earned Web payment on immediate reload. Fixed in f4e6106 and verified by earning 1,164 Cr, spending 1,050 Cr and reloading with both cars and 114 Cr. One browser impact check missed its movement threshold. The unchanged retry passed. Track contact angle and telemetry timing.
 
 ## 8. Performance Measurements
+
+0.11.0 • The name bank uses 2,329,855 bytes. The Web pack now measures 9,916,688 bytes including dialogue, models and scripts. The isolated 90-second native test rendered 5,372 frames at 1280 by 720 with no errors. Read the timings and the earlier concurrent pause in [the report](TEST_RESULTS.md).
 
 0.9.0 • Same live Chrome route and input as 0.8.1 on this laptop. Indexed WebGL draws per browser callback fell from about 847 to 606. Godot reported 53.4, 58.4 and 58.2 FPS against 46.8, 51.4 and 51.6 FPS. The slowest p95 sample dropped from 26.3 to 18.6 ms. There were four browser gaps of 42 ms or more against three previously. Readiness was essentially unchanged at 11.16 seconds. See [conditions and caveats](TEST_RESULTS.md).
 
@@ -251,6 +255,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
+
+20 Dec · 0.11.0. All 36 headless suites passed across the release and affected reruns. The new 124-check suite covers audio playback, alternate pronunciations, the dealership, independent damage and title persistence. The Web garage labels were visually checked. One automated drive encountered traffic before the showroom turn and finished the attempt at 93% condition. An unchanged retry arrived at 100%, played both new sales descriptions and price clips, rejected all three purchases with insufficient credits and returned to the street. The timing of this route depends on traffic. All 11 hosted files matched the Web package. A fresh Chrome session on the public URL passed all six lessons, issued a fictional licence, answered MAMA and detected sustained audio in all five turns including the personalised greeting. The milk order survived reload. The run recorded 686 state samples and 13.24 seconds to the first five playable samples on this connection.
 
 20 Dec · 0.10.0. All 35 headless suites passed after updating the existing unlicensed waypoint fixture. The 108,000-tick district simulation and 90-second interrupted native run reported no errors. The final Windows build started normally. Chrome completed six lessons, registered the test driver, reloaded and opened the card on the phone. See [the report](TEST_RESULTS.md).
 
@@ -281,7 +287,7 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 12. Deployment Information
 
-[Play version 0.10.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [fe76910](https://github.com/MR-Shibi/mind-the-van/commit/fe76910). [Game source eb8ccb4](https://github.com/MR-Shibi/mind-the-van/commit/eb8ccb4) produced the packages in build/eb8ccb4. All 11 files on Pages matched the Web ZIP. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The competition form remains untouched. The 39-second vlog and the First licence review gallery stay local.
+[Play version 0.11.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [f9cb9e7](https://github.com/MR-Shibi/mind-the-van/commit/f9cb9e7). [Game source e7aa77e](https://github.com/MR-Shibi/mind-the-van/commit/e7aa77e) produced the packages in build/e7aa77e. All 11 hosted files matched the extracted Web ZIP. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The local voice and showroom review uses made-up profiles. The competition form and video uploads remain untouched.
 
 ## 13. Known Limitations
 

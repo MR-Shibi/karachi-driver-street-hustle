@@ -1,5 +1,30 @@
 # Mind The Van • Test report
 
+## 0.11.0 · Spoken names and performance cars · 20 December 2026
+
+[Play](https://mr-shibi.github.io/mind-the-van/) · [Game source e7aa77e](https://github.com/MR-Shibi/mind-the-van/commit/e7aa77e) · [Pages f9cb9e7](https://github.com/MR-Shibi/mind-the-van/commit/f9cb9e7)
+
+### Audio
+
+- The local bank contains 532 clips split between two stock voices. The saved Roman pronunciation affects sound only. Godot compared waveforms and confirmed that all nine personalised lines lengthen, keep their final samples intact and retain captions. Checks covered Urdu and Roman spellings, unfamiliar words, paid-shop ordering, preview, stopping and the second turn of MAMA’s call. Listening examples used Shoaib and Zara Khan.
+- In Chrome the six practical lessons led to a new licence. The preview after reloading measured 3.087 seconds for Zara Khan. Ali produced a shorter clip. These measurements include the full greeting. Verify any unusual names by ear. An automated audio peak check detects silence and clipping but cannot judge accent.
+
+### Driving and stability
+
+- All 36 headless Godot suites passed on 7b924cd. The district stress run completed 108,000 physics ticks, 324,061 checks and 9,429 simulated metres with no errors. Family capacity, progressively loaded mass and boarding passed 342 checks in the four career cars. The new suite checks title ownership, price tampering, duplicate sale prevention, switching after inspection, saved damage, repair, fare classes and barrier contact at full speed. Top speeds in an unloaded, undamaged straight-line simulation were 50.0, 60.1, 84.0 and 105.0 km/h.
+- One 90-second rendered run during the headless simulations encountered a pause before the deliberate focus interruption. Retesting after the other Godot processes ended produced 5,372 frames, two deliberate resumes and zero errors. The first interval averaged 59.51 fps with p95 at 17.64 ms on the RTX A2000. Keep monitoring focus changes. The 30-minute driving simulation uses a virtual clock. A full 30-minute rendered soak remains outstanding for this revision.
+- The initial garage screenshot showed replacement glyphs on the Web font. e7aa77e replaced them with Active, Drive and Showroom labels and kept the selected comparison car. Upgrades (124 checks), services, career flow, passengers, lessons, morning and dialogue passed again. The Web garage labels were visually checked. One automated drive encountered traffic before the showroom turn and finished the attempt at 93% condition. An unchanged retry arrived at 100%, played both new sales descriptions and price clips, rejected all three purchases with insufficient credits and returned to the street. The timing of this route depends on traffic.
+
+### Release
+
+- Both packages were extracted and the files matched their exports. The extracted Windows executable reached district ready in 421 ms. The Web data pack grew from 6,475,968 to 9,916,688 bytes, including 2,329,855 bytes for offline names. Both new car meshes are created on first use. First-load performance depends on network, device and cache.
+- All 11 hosted files matched the Web package. A fresh Chrome session on the public URL passed all six lessons, issued a fictional licence, answered MAMA and detected sustained audio in all five turns including the personalised greeting. The milk order survived reload. The run recorded 686 state samples and 13.24 seconds to the first five playable samples on this connection.
+
+| Package | SHA-256 |
+| --- | --- |
+| Windows | `04E95FDD84792640F8F21D58104041010F19DFE59AC319E71F06ED267400A64C` |
+| Web | `29877D4257AA1E564B89BFE6113481FBF674A7FD56BBFE58118B21F19863D346` |
+
 ## 0.10.0 · First licence · 20 December 2026
 
 [Play](https://mr-shibi.github.io/mind-the-van/) · [Game source eb8ccb4](https://github.com/MR-Shibi/mind-the-van/commit/eb8ccb4) · [Pages fe76910](https://github.com/MR-Shibi/mind-the-van/commit/fe76910)
