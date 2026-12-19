@@ -3,6 +3,10 @@ Mind The Van   /   Engine and third-party notices
 Original Roman Urdu dialogue rendered offline with Kokoro-82M (hexgrad, Apache-2.0, https://huggingface.co/hexgrad/Kokoro-82M).
 The game includes finished clips. Model weights and rendering software are separate.
 
+Performed impact sounds under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Trimmed, pitch adjusted and mixed with dialogue.
+Wounded man scream by joseppujol https://freesound.org/people/joseppujol/sounds/221544/
+male pain sound effects.wav by rockittt https://freesound.org/people/rockittt/sounds/442288/
+
 Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
 Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
 
