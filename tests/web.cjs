@@ -163,6 +163,9 @@ server.listen(0,'127.0.0.1',async()=>{
    }
    await state('menu');v=[];await page.reload();await state('menu');
    if(v[35]!==3)throw Error('progress after reload');
+   // The first menu state arrives before the Web loading overlay is gone.
+   await page.locator('#arriving').waitFor({state:'detached'});
+   await shot('graduated');
    await key('q');await state('','idle');await shot('after');
    await page.keyboard.down('s');await wait(()=>v[4]<-.5,'hold S reverses',4500);
    await page.keyboard.up('s');await page.keyboard.down('w');await wait(()=>v[4]>.5,'W resumes drive',4500);

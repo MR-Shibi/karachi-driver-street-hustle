@@ -1,5 +1,48 @@
 # Mind The Van • Test report
 
+## 0.9.0 · Driving school and Karachi traffic · 19 December 2026
+
+[Play](https://mr-shibi.github.io/mind-the-van/) · [Game source 279e78c](https://github.com/MR-Shibi/mind-the-van/commit/279e78c) · [Pages 4013b1b](https://github.com/MR-Shibi/mind-the-van/commit/4013b1b)
+
+### Driving and lessons
+
+- All 35 Godot 4.8 suites listed in [the build guide](DEPLOYMENT.md) through district_stress passed. These include the original fare, payment, ownership, family, shop, walking and roadside checks. After the last UI and speech timing edits, the affected suites passed again. The separate rendered 30-minute soak was not repeated in this update.
+- 3,702 checks in lessons.gd exercise stopping before automatic reverse, forward recovery, manual reverse, touch pedals, pausing, early exit, crossing too early, retrying, completing all three, marks on both cars and their previews, old saves, replay and unchanged money. The test also samples each heavy vehicle at 1,200 positions on its route and checks the three engine loops, proximity and mute.
+- The first test stopped at 14.85 m, just short of the 15 m acceptance boundary. Moved the test's braking point farther down the lane. The first browser run then exposed a real defect. JSON parsing returned a floating-point number for each saved pass count. A strict integer array lookup discarded it. The reader now accepts numerically integral values from zero through three. Missing or invalid progress starts at zero without changing the ledger.
+- The exported Chrome course passed in 255 telemetry samples. After lesson one the test left the range, reloaded the game and clicked the school button. After lesson three it reloaded, checked three passes, started career driving, held S for reverse and W to return to drive. The second lesson used Down. Screenshots showed the L at the zebra crossing and its removal on the career hatch.
+- Chrome checked the five-turn call and resumed the order after reload. Edge passed controls and touch emulation. These are desktop browsers. A physical phone remains untested.
+
+### Traffic and sound
+
+- The 474 rush checks included a lateral escape of 2.24 m with no blocked-rider remark, an actual stop behind the player with exactly one remark, separate pass and crash lines, filtering and queued traffic. The 180-second mixed test passed 73,400 checks. The accelerated 1,800-second district run covered 9,291 m in 108,000 physics steps with 324,061 checks and no failures. The 12,000 impulse trials passed 72,006 checks.
+- Reviewed the coach, bay, crossing, cargo truck, tipper and 4×4 in Godot and adjusted framing and script size. The three vehicle frames in the local review folder use staged camera positions. The road, body and Urdu lettering are in-engine geometry and labels.
+- Verified 73 unique signed 16-bit mono WAVs at 24 kHz, 168.59 seconds together. Maximum absolute amplitude was 0.845 on a scale to 1. The 174 dialogue checks covered playback, timing, mute and volume. Chrome detected sustained call audio on all five lines with peaks from 0.529 to 0.688. The witness test detected impact and later speech in two street encounters. All voice checks are functional. Accent and emotion still require a listener's judgement.
+- MAMA, Shoaib and Ustad use stock synthetic speech with original phonetic scripts. Six impact clips combine performed [CC0 sounds](ASSET_LICENSES.md) and spoken reactions. The local 13-second conversation and 29-second school and rider samples concatenate the finished clips with short gaps, before in-game engine, distance and horn mixing.
+
+### Delivery
+
+- Verified the extracted 11 Web and four Windows files against the exports. Windows launched the unpacked game on an RTX A2000, reached district-ready in 423 ms and exited with code 0 after the 80-frame check.
+- Web ZIP, 16,116,470 bytes, SHA-256 `BD5B81770295772DD0C1C4D3EE31706D61EF5D3C656186024D131092D6D409C1`.
+- Windows ZIP, 45,023,008 bytes, SHA-256 `1B0005ED37D450E73224ADC7AF573FC626E73D7835005B229FBF36FFB82268AD`.
+- All 11 files fetched from Pages matched the Web export by SHA-256. The data pack grew from 6,106,244 to 6,397,960 bytes. The hosting branch contains only the game, notices, build marker and .nojekyll.
+
+- Live Edge played all five call turns and retained the errand after reload (218 samples). The initial live Chrome lesson test retained all three passes and showed the graduated car, but timed out on Quick drive after issuing Q immediately on the first menu telemetry. That signal can precede the end of the browser loading overlay. Updated only the test to wait for the visible menu before sending Q. The repeat passed the complete course, both reloads, automatic reverse and the return to forward driving in 272 samples on the same published build.
+
+### Same-route live comparison
+
+One clean Chrome session per release on this laptop. The diagnostic instrumented WebGL calls and counted browser animation callbacks, then chose Quick drive and held W for four four-second intervals. The game also logged its own five-second windows, with the opening window including entry into driving. Network time varies. These figures compare this particular route and machine.
+
+|Measure|0.8.1|0.9.0|
+|---|---:|---:|
+|Ready in seconds|11.21|11.16|
+|Browser animation callbacks during the drive|830|934|
+|Indexed WebGL draws per callback|847|606|
+|Godot FPS over three windows|46.8 / 51.4 / 51.6|53.4 / 58.4 / 58.2|
+|Godot p95 frame time in milliseconds|26.3 / 25.0 / 22.2|18.6 / 18.1 / 18.1|
+|Browser gaps of at least 42 ms|3|4|
+
+Repeated limb draws and distant scenery contributed to the cost of crowded streets. Web now combines distant people into one mesh each, skips distant joint animation, shortens the Eco view, caps Eco 3D at a target width of 960 pixels and caches interface styles. The pedestrian simulation still runs. Indexed draws per callback fell 28.4%. The p95 numbers improved, although occasional pauses remain. Two startup shader checks still took about 1.06 seconds apiece, and the engine and data downloads took 4.52 and 3.85 seconds, overlapping. Startup overall was essentially unchanged.
+
 ## 0.8.1 · Dialogue and mixing · 19 December 2026
 
 [Play](https://mr-shibi.github.io/mind-the-van/) · [Game source a1d3a04](https://github.com/MR-Shibi/mind-the-van/commit/a1d3a04) · [Pages 9b6e470](https://github.com/MR-Shibi/mind-the-van/commit/9b6e470) · [Voice production](tools/VOICE.md)

@@ -5,7 +5,7 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.9.0 • Driving school**. Three guided lessons, persistent L boards, automatic reverse, revised Karachi conversations, separate motorcycle audio and heavy traffic are in release testing. The Web and Windows games play the same voice assets. Phases 3–6. The Web build shares two material programs and uses mipmaps. Shoaib and pedestrians roll through their steps. The hatch has new lenses, trim, wheel details and fictional plates. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
+**0.9.0 • Driving school**. Three guided lessons, persistent L boards, automatic reverse, revised Karachi conversations, separate motorcycle audio and heavy traffic are live on GitHub Pages. The Web and Windows games play the same voice assets. Phases 3–6. The Web build shares two material programs and uses mipmaps. Shoaib and pedestrians roll through their steps. The hatch has new lenses, trim, wheel details and fictional plates. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
 
 
 ## 3. Approved Development Plan
@@ -100,13 +100,17 @@ Before detailed models, make the garage and showroom visible from the road and t
 |SHOP-01|P0|Between rides|On-foot shopping and delivery implemented. 290 market and 40 morning checks passed|[Market](tests/market.gd)|
 |PHONE-02|P0|Roadside stop, safe approach and incoming calls|Pass. The car must be stationary and parallel to either kerb outside the junction. The full in-car map follows the same rule.|[Roadside checks](tests/roadside.gd), browser roadside test|
 |WALK-02|P1|Natural stride and weight shift|Pass on level ground. Feet follow distance travelled, knees bend and ankles roll through each stride.|[Gait tests](tests/gait.gd)|
-|LEARN-01|P1|Three lessons, learner boards and automatic reverse|Passed in Godot and in the Chrome preview, including reload and early departure.|
-|RUSH-03|P1|Three vehicle sizes, separate motorcycle engines, stop and pass events|Inspected Urdu lettering and tested the full circuit for each new footprint.|
-|VOICE-01|P1|Dialogue, street calls and shop audio|Re-rendered all 66 lines. Playback, cue timing, captions, queue and mixer tests passed.|[Source cues](tools/dialogue.json), [playback test](tests/dialogue.gd)|
+|LEARN-01|P1|Three lessons, learner boards and automatic reverse|Passed in Godot and in the Chrome preview, including reload and early departure.|[Lessons](tests/lessons.gd), web.cjs lessons|
+|RUSH-03|P1|Three vehicle sizes, separate motorcycle engines, stop and pass events|Inspected Urdu lettering and tested the full circuit for each new footprint.|[Rush](tests/rush.gd), [fleet](scripts/haulers.gd)|
+|VOICE-01|P1|Dialogue, street calls and shop audio|73 finished lines. Playback, cue timing, captions, queue and mixer tests passed.|[Source cues](tools/dialogue.json), [playback test](tests/dialogue.gd)|
 |QA-01|P0|QA after playable integration|34 Godot suites, packaged Web, focus and signed-out browser checks. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+- 19 Dec 19:50 PKT · Live Chrome passed the course with two reloads, 272 samples and tested S and W from a fresh career start. The initial automation saw three saved passes but sent Q too early on the second reload and remained on the menu. The repeat waited for the Web loading overlay to disappear. Only tests/web.cjs changed in this check. Edge passed the family call and resumed the errand on the public URL, 218 samples.
+
+- 19 Dec 19:47 PKT · Published [0.9.0](https://github.com/MR-Shibi/mind-the-van/commit/279e78c) on the approved [Pages branch](https://github.com/MR-Shibi/mind-the-van/commit/4013b1b). Checked all 11 live file hashes. The drive used 28% fewer indexed draw calls per browser callback. Startup remains about 11 seconds on the measured laptop, with some intermittent frame gaps. Local game ZIPs, Windows files, two dialogue samples and the driving school review frames are in outputs. The public project has no raw home photos or voice preview compilation. Next test a physical phone and collect owner feedback on pronunciation.
 
 - 19 Dec 19:40 PKT · Implemented Ustad Saleem’s practice range, automatic reverse, revised call and road clips, two performed impact sources, three bike engine timbres, larger vehicles and learner UI. Initial Chrome testing exposed a JSON numeric-type mismatch after reload. Corrected the progress validation and repeated the course with reloads after one and three passes. The second run retained both milestones. Verified the Urdu lettering in Godot and moved the coach into view. Next verify the packaged exports and compare live frame times.
 
@@ -226,6 +230,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 
 ## 8. Performance Measurements
 
+0.9.0 • Same live Chrome route and input as 0.8.1 on this laptop. Indexed WebGL draws per browser callback fell from about 847 to 606. Godot reported 53.4, 58.4 and 58.2 FPS against 46.8, 51.4 and 51.6 FPS. The slowest p95 sample dropped from 26.3 to 18.6 ms. There were four browser gaps of 42 ms or more against three previously. Readiness was essentially unchanged at 11.16 seconds. See [conditions and caveats](TEST_RESULTS.md).
+
 0.8.1 • The Web pack grew by 43,360 bytes to 6,106,244 bytes. The first playable frame measurement for the live Chrome call check was 10.87 s. The voice model runs only during development.
 
 0.8.0 • The data pack fell from 17,776,360 bytes to 6,062,884 bytes. In one clean Chrome run per build on Pages the load time fell from 57.51 s to 11.64 s. The first in-game sample improved from 30.8 to 50.6 FPS. The longest browser frame gap during a five-second drive dropped from 500 ms to 67 ms. An isolated 135-second native run on the RTX A2000 rendered 7,910 frames. Two intervals averaged 56.82 and 60.00 FPS. The node count stayed at 8,632. All three impacts and three deliberate focus interruptions passed. See TEST_RESULTS.md for live measurements and concurrent-run failures.
@@ -233,6 +239,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
+
+0.9.0 • All 35 Godot suites passed. The 3,702 learner and fleet checks cover all three exercises, each heavy vehicle along its route, pedal behaviour, engine variety and saved progress. Chrome on the exported build completed the course across two reloads, checked all five MAMA exchange turns and heard two street encounters. Edge controls and emulated touch passed. The 108,000-step district simulation completed with no overlap faults. Windows started from the extracted release.
 
 0.8.1 • 34 Godot suites passed. The new 160 dialogue checks covered playback, natural pauses, the shop reply queue and sound levels. The 30-minute district simulation recorded 324,061 checks and zero errors. Chrome verified all five dialogue turns and errand restoration. Edge tested touch walking on the extracted game and the bakery purchase on the live site. A reload preserved the 440 Cr balance, paid milk and route home. [Audio evidence and checksums](TEST_RESULTS.md).
 
@@ -259,11 +267,11 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 12. Deployment Information
 
-[Play version 0.8.1](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [9b6e470](https://github.com/MR-Shibi/mind-the-van/commit/9b6e470). [Game source a1d3a04](https://github.com/MR-Shibi/mind-the-van/commit/a1d3a04) produced the verified packages in build/a1d3a04. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The competition form remains untouched. The game is public. The 40-second voice preview, 13-second call sample and videos are local.
+[Play version 0.9.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [4013b1b](https://github.com/MR-Shibi/mind-the-van/commit/4013b1b). [Game source 279e78c](https://github.com/MR-Shibi/mind-the-van/commit/279e78c) produced the packages in build/279e78c. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). All 11 live files matched the extracted release. The competition form remains untouched. The voice previews, vehicle and school gallery and videos stay local.
 
 ## 13. Known Limitations
 
-See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Gate transitions, instant sedan entry, articulated limbs and the timed inspection remain visible simplifications. The local Morning shift gallery has 24 in-engine views. The 54-second clip uses captured gameplay and game audio aligned afterwards. The garage demonstration uses timed inputs and game audio aligned after capture. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and family trip. The 0.7.1 vlog uses staged game footage with synthetic Urdu narration and cuts between locations. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
+See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Gate transitions, instant sedan entry, articulated limbs and the timed inspection remain visible simplifications. The driving school uses a practice course. Belt and mirror checks are prompts. Speaker delivery is synthetic apart from the performed impact effects. Web distant crowds switch to a single silhouette per person. The local Morning shift gallery has 24 in-engine views. The 54-second clip uses captured gameplay and game audio aligned afterwards. The garage demonstration uses timed inputs and game audio aligned after capture. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and family trip. The 0.7.1 vlog uses staged game footage with synthetic Urdu narration and cuts between locations. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
 
 ## 14. Next Session Instructions
 
