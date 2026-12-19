@@ -1,6 +1,6 @@
 # Build, verify and release
 
-[Play 0.7.1 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play 0.8.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
 
 ## Prerequisites
 
@@ -25,6 +25,8 @@ godot --headless -s tests/scene.gd
 godot --headless -s tests/career_flow.gd
 godot --headless -s tests/chapter.gd
 godot --headless -s tests/morning.gd
+godot --headless -s tests/roadside.gd
+godot --headless -s tests/gait.gd
 godot --headless -s tests/passengers.gd
 godot --headless -s tests/rush.gd
 godot --headless -s tests/bazaar.gd
@@ -84,6 +86,8 @@ node tests/web.cjs EXTRACTED witness chrome
 node tests/web.cjs EXTRACTED traffic chrome
 node tests/web.cjs EXTRACTED services chrome
 node tests/web.cjs EXTRACTED upgrade chrome
+node tests/web.cjs EXTRACTED roadside chrome
+node tests/web.cjs EXTRACTED profile chrome
 node tests/web.cjs EXTRACTED career chrome
 node tests/web.cjs EXTRACTED family chrome
 node tests/web.cjs EXTRACTED controls msedge

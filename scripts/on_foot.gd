@@ -161,7 +161,7 @@ func advance(g,dir,dt):
 	var distance=p.distance_to(before)
 	moving=distance>.00001
 	if moving:
-		face=lerp_angle(face,atan2(p.x-before.x,p.y-before.y),minf(1.,dt*15.))
+		face=lerp_angle(face,atan2(p.x-before.x,p.y-before.y),1.-exp(-dt*17.))
 	return distance
 
 func tick(g,dt):
@@ -189,7 +189,7 @@ func tick(g,dt):
 	var at=base+Vector3(p.x,height,p.y)
 	ch.actor.body.position=at
 	ch.actor.body.rotation=Vector3(0,face,0)
-	ch.actor.animate("walk" if moving else "idle",distance*.48 if moving else dt,g.home.options.motion)
+	ch.actor.animate("walk" if moving else "idle",dt,g.home.options.motion,distance)
 	ch.retail.carry(g)
 	var forward=Vector2.UP.rotated(yaw)
 	var boom=1.85 if inside else (2.51 if g.services.work.in_bay(p) else 3.38)

@@ -95,23 +95,38 @@ func _ready():
 		var obj=world.piece(world.part(world),Vector3.ZERO,Vector3(0.24,0.042,1.17),"54ffba")
 		dots.append(obj)
 	camera.near=0.06
-	camera.far=280
+	camera.far=137 if OS.has_feature("web") else 280
 	add_child(camera)
 	var layer=CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(hud)
+	if OS.has_feature("web"):
+		get_viewport().size_changed.connect(render_scale)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.g=self
+	world.web.prepare(world)
 	settings()
 	title()
-	print("Mind The Van 0.7.1 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.8.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
 	world.get_node("Evening").shadow_enabled=preset>0
 	world.lighting(home.options.night)
-	get_viewport().scaling_3d_scale=[0.75,0.90,1.0][preset]
+	render_scale()
 	get_viewport().msaa_3d=Viewport.MSAA_2X if preset==2 else Viewport.MSAA_DISABLED
+
+func render_scale():
+	var viewport=get_viewport()
+	var level=int(home.options.quality)
+	var scale=[.75,.9,1.][level]
+	if OS.has_feature("web"):
+		# Retina and 4K displays otherwise ask an integrated GPU to draw
+		# millions of extra pixels. The map and HUD keep native resolution.
+		var width=viewport.get_window().size.x
+		if width>0:
+			scale=clampf(float([1040,1440,1920][level])/width,.33,1.)
+	viewport.scaling_3d_scale=scale
 
 func touch():
 	return home.options.touch or DisplayServer.is_touchscreen_available()
@@ -205,11 +220,8 @@ func start():
 	guest.visible=false
 	walking=0
 	clear_gps()
-	var p=c.STOPS[c.last_place]
-	if c.last_place==10:
-		spawn(c.active,map.START,PI*.5)
-	else:
-		spawn(c.active,p,PI if c.last_place==4 else 0)
+	var parked=map.parking_pose(c.STOPS[c.last_place])
+	spawn(c.active,parked[0],parked[1])
 	if c.errand in [1,2]:
 		custom=7 if c.errand==1 else 10
 		refresh()
@@ -249,9 +261,26 @@ func _unhandled_input(ev):
 		elif ev.keycode in [KEY_P,KEY_M,KEY_TAB] and page in ["pause","map","phone","wallet"]:
 			action("close")
 
+func can_phone():
+	return m.speed==0. and crashes.player==null and walking<=0. and map.roadside(m.pos,m.yaw,m.SIZE[m.model])
+
+func phone_blocked():
+	if m.speed!=0. or crashes.player!=null:
+		notify("Pull over and stop completely to use your phone.")
+	elif walking>0.:
+		notify("Let your passengers finish boarding first.")
+	else:
+		notify("Park along the kerb, clear of the chowk.")
+
 func action(a):
 	if nav.handle(self,a):
 		return
+	if a in ["phone","map","wallet","online","refresh","accept","ask50","ask100","decline"] or a.begins_with("select"):
+		if page not in ["","phone","fare","wallet","map"]:
+			return
+		if not can_phone():
+			phone_blocked()
+			return
 	if a in ["home_nav","garage_nav","shop_nav","route"] and c.stage=="idle" and page in ["","map","phone","call","garage","shop","wallet"]:
 		nav.reset()
 	if family_call.action(self,a):
@@ -306,10 +335,8 @@ func action(a):
 				"result": action("finish")
 				_: page=""
 		"phone","map":
-			if absf(m.speed)>0.25:
-				notify("Stop before opening "+("your phone." if a=="phone" else "the map."))
-			else:
-				page=a
+			hud.held.clear()
+			page=a
 		"wallet": page="wallet"
 		"online":
 			if c.stage=="idle":
@@ -411,6 +438,8 @@ func objective():
 		if custom==0:
 			service="Park, exit and find Ustad inside"
 		return [c.NAMES[custom]+("   /   Repair & switch" if custom==0 else "   /   Buy a car"),d+(service if distance<=18 else instruction)]
+	if not can_phone():
+		return ["Explore Karachi","P   •   Park parallel to the kerb, clear of junctions"]
 	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
 
 func context():
@@ -493,7 +522,7 @@ func refresh():
 			extra.append(m.footprint())
 			for lateral in [sign_side,-sign_side]:
 				for along in [1.,-2.5,4.,-5.]:
-					var p=target+side*((axis-target).dot(side)+6.25*lateral)+side.orthogonal()*along
+					var p=target+side*((axis-target).dot(side)+7.63*lateral)+side.orthogonal()*along
 					if not map.blocked(map.box(p,0,Vector2.ONE*.94),p,extra):
 						guest.position=Vector3(p.x,0,p.y)
 						guest.rotation.y=(-side*lateral).angle()*-1+PI/2
@@ -743,7 +772,7 @@ func trace(dt):
 	trace_time-=dt
 	frame_ms.append(dt*1000)
 	if trace_time<=0:
-		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance]))
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance,can_phone(),family_call.ring>0.]))
 		trace_time=0.11
 	if run_time>=report_due:
 		frame_ms.sort()

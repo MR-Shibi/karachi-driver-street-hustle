@@ -1,19 +1,23 @@
 # Mind The Van
 
-[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.7.1** · Landscape recommended. WebGL 2 required. The first load can take about a minute.
+[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.8.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
 
 Shoaib is a FAST student building a game on his laptop. Ahsan’s voice note wakes him on his charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
-**Mind The Van** is the provisional title for Banao Express 2026. Version 0.7.1 adds shopping, Mama’s errand, a car locator and custom waypoints.
+**Mind The Van** is the provisional title for Banao Express 2026. Version 0.8.0 adds kerbside phone checks, lighter Web graphics, more detailed characters and car fittings, and distance-based footsteps.
 
 ## Play locally
 
 For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside the matching PCK. For Web, extract the Web ZIP and [use the local server](DEPLOYMENT.md). The source archive is editable in Godot 4.8 Standard. These are separate downloads for the project owner.
 
+## Pulling over
+
+Brake with **S** or **Space**. Keep the car nearly parallel to the edge of the street. Leave both ends of the car clear of the crossing, including the four streets near home. Stopping in a traffic lane, across the road or at a junction keeps the phone locked. The minimap and turn guidance stay available while driving. A missed call rings again later.
+
 ## First ride
 
 1. Choose **Start at home**. Press **E** to check your phone, then **E** to play Ahsan’s note. After Shoaib replies, press **E** to take the keys. Hold **W** to walk downstairs. Press **E** at the gate, walk around the corner and press **E** at the white hatchback. Start offline with 0 Cr. Explore for as long as you like.
-2. Stop, press **P**, go online and select the first request. Accept or make a counteroffer.
+2. Park parallel to either kerb away from a junction. Stop fully, press **P**, go online and select the first request. Accept or make a counteroffer.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
 4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Buy the sedan there, then press **G** and drive to Gul Garage to switch. The sedan opens Comfort requests.
 5. Pick up the Ali family at Chai corner. Three ride in the hatch, four in the sedan. Stop at Rose Marquee and press **E** to drop everyone off and collect one fare.
@@ -22,7 +26,7 @@ For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside 
 
 Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop the hatch or sedan and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. The white hatchback needs room for the door to swing. Try the opposite side if the first one is blocked. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. **Q** from the menu loads the career directly, starting at the garage on a fresh save.
 
-**MAMA ❤️** calls after you leave home. Stop and press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Milk costs **30 fictional credits**. Earn a fare first if you need to, then tap Mama’s banner to resume the route.
+**MAMA ❤️** calls after you leave home. Pull over and stop completely beside the kerb. Wait for **Pull over** to change to **Phone**, then press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Milk costs **30 fictional credits**. Earn a fare first if you need to, then tap Mama’s banner to resume the route.
 
 1. Park at **Bombay Bakers**. Stop completely and use **X** or **Exit for bakery**.
 2. Walk inside to the counter. Press **E** to ask for one litre of milk. Wait for the price, then press **E** to pay or **Esc** to cancel.
@@ -34,7 +38,7 @@ The first offer runs from Chai corner to Campus gate. Finishing the Ali family f
 
 ## Finding your way
 
-Press **M** or tap **Map** outdoors on foot or in a stopped car. Tap anywhere to drop a coral pin. Tap elsewhere to move it, or choose **Clear waypoint**. The mint line follows roads, with the final drive ending at the closest street for an off-road pin. Active fares keep priority. Pins last for the current outing.
+Press **M** or tap **Map** outdoors on foot or in a car parked beside the kerb. Tap anywhere to drop a coral pin. Tap elsewhere to move it, or choose **Clear waypoint**. The mint line follows roads, with the final drive ending at the closest street for an off-road pin. Active fares keep priority. Pins last for the current outing.
 
 After getting out, look for the gold **MY CAR** arrow and distance. It points toward the car when it leaves the screen. **Map → Find my car** switches walking directions back to your parked vehicle and keeps the pin for your drive. Use **M** or **Esc** to close the map.
 
@@ -95,8 +99,8 @@ Stop, press **X** and walk into one of the 239 open shopfronts. Look for bread t
 |Steer|A D / Left Right|
 |Handbrake|Space|
 |Drive or reverse|R while stopped, or F for drive|
-|Answer Mama when stopped, defer call|Y, N|
-|Phone, map|P, M while stopped|
+|Answer Mama when parked, defer call|Y, N|
+|Phone, map|P, M when parked clear of a chowk|
 |Garage, showroom, home|G, B, H|
 |Interact|E|
 |Inspect the stopped vehicle|I|

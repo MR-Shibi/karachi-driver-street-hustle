@@ -46,14 +46,14 @@ func action(g,what):
 		g.custom=7 if g.c.errand==1 else 10
 		g.refresh()
 		return true
+	if what in ["answer","later"] and ring>0. and not g.can_phone():
+		g.phone_blocked()
+		return true
 	if what=="later" and ring>0.:
 		ring=0.
 		delay=30.
 		return true
 	if what=="answer" and ring>0.:
-		if absf(g.m.speed)>.05:
-			g.notify("Pull over safely to answer Mama.")
-			return true
 		g.note_life=0.
 		g.page="call"
 		g.hud.held.clear()
@@ -112,9 +112,10 @@ func badge(ui):
 	if ring>0. and g.c.errand==0:
 		ui.panel(x,127,390,126,ui.OIL,21)
 		contact(ui,x+24,166)
-		ui.txt(x+157,164,"Incoming call",17,ui.MUTED)
+		var ready=g.can_phone()
+		ui.txt(x+157,164,"Incoming call" if ready else "Park at the kerb first",17,ui.MUTED if ready else Color("ffbe51"))
 		ui.button(x+14,185,166,53,"Later   N","later",3,18)
-		ui.button(x+191,185,185,53,"Answer   Y","answer",2,18)
+		ui.button(x+191,185,185,53,"Answer   Y","answer",2 if ready else 3,18)
 	elif g.c.errand in [1,2]:
 		var label="Bakery   •   Milk" if g.c.errand==1 else "Bring milk home"
 		ui.button(x,130,390,43,"","route",4)

@@ -91,7 +91,8 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 			var face=person.axis*person.dir if walking else person.face
 			var target=-face.angle()+PI/2
 			person.node.rotation.y=lerp_angle(person.node.rotation.y,target,minf(1,dt*9))
-			person.node.position=Vector3(person.p.x,.01+(.024*absf(sin(person.stride)) if walking else 0.),person.p.y)
+			person.node.position=Vector3(person.p.x,-.005-(.015+.044*pow(cos(person.stride),2) if walking else 0.),person.p.y)
+			person.node.get_node("GroundShade").position.y=.019-person.node.position.y
 			preload("res://scripts/portraits.gd").stride(person.limbs,person.stride,walking)
 			var head=person.node.get_meta("head")
 			head.rotation.y=.16*sin(elapsed*1.37+person.anchor.x) if not walking else .052*sin(person.stride)

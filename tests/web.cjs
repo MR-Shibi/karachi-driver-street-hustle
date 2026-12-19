@@ -19,6 +19,22 @@ server.listen(0,'127.0.0.1',async()=>{
  try{
  b=await chromium.launch({channel,headless:true,args:['--enable-webgl']});
  page=await b.newPage({viewport:{width:1280*factor,height:720*factor},hasTouch:mobile});
+ if(mode==='profile'){
+   await page.addInitScript(()=>{
+     const stats=window.gameStats={links:0,longChecks:0,samples:[]};
+     for(const fn of ['linkProgram','getProgramParameter']){
+       const proto=WebGL2RenderingContext.prototype,original=proto[fn];
+       proto[fn]=function(...args){
+         const t=performance.now(),result=original.apply(this,args);
+         if(fn==='linkProgram')stats.links++;
+         else if(performance.now()-t>150)stats.longChecks++;
+         return result;
+       };
+     }
+     const tick=t=>{stats.samples.push(t);requestAnimationFrame(tick)};
+     requestAnimationFrame(tick);
+   });
+ }
  if(mode==='controls'||mode==='witness'||mode==='services'||mode==='homecall'){
    await page.addInitScript(()=>{
      // Passively monitor audio samples sent to the local Web Audio destination.
@@ -71,7 +87,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await page.keyboard.down('w');
    await wait(()=>v[3]-z < v[4]*v[4]/(2*brakes)+Math.max(0.7,0.19*v[4]),'drive to '+z,45000);
    await page.keyboard.up('w');await page.keyboard.down('s');
-   await wait(()=>Math.abs(v[4])<0.05,'stop');
+   await wait(()=>v[4]===0,'stop');
    await page.keyboard.up('s');
    console.log('stopped at',v[3],'target',z);
    if(Math.abs(v[3]-z)>5.45)throw Error('missed target');
@@ -116,7 +132,40 @@ server.listen(0,'127.0.0.1',async()=>{
   return ext?ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Unreported';
  }));
  await shot('title');
- if(mode==='chapter'||mode==='walktouch'){
+ if(mode==='profile'){
+   const read=()=>page.evaluate(()=>{
+     const {samples,links,longChecks}=window.gameStats;
+     const deltas=samples.slice(1).map((t,i)=>t-samples[i]).sort((a,b)=>a-b);
+     const duration=samples.at(-1)-samples[0];
+     window.gameStats.samples=[];
+     return {links,longChecks,refreshes:samples.length,elapsed:Math.round(duration),
+       meanHz:Math.round(10000*deltas.length/duration)/10,
+       p95:Math.round(deltas[Math.floor(deltas.length*.95)]),worst:Math.round(deltas.at(-1))};
+   });
+   console.log('Menu',await read());
+   await key('q');await state('','idle');await page.waitForTimeout(2500);
+   console.log('At garage',await read());
+   try{await page.keyboard.down('w');await page.waitForTimeout(5000)}
+   finally{await page.keyboard.up('w')}
+   console.log('Five seconds driving',await read(),'position',v.slice(2,5));
+   if(v[3]>=85)throw Error('car did not leave the garage');
+ }else if(mode==='roadside'){
+   await key('q');await state('','idle');
+   if(!v[29])throw Error('garage shoulder not usable');
+   await key('p');await state('phone');await key('Escape');await state('','idle');
+   await page.keyboard.down('w');
+   await wait(()=>v[4]>1,'pull away');await key('p');
+   if(v[0]!==''||v[29])throw Error('phone while rolling');
+   await drive(72,6.2);
+   await wait(()=>v[30]&&v[4]===0,'incoming at the chowk',15000);
+   if(Math.abs(v[3]-72)>7||v[29])throw Error('bad intersection test');
+   for(const k of ['p','y','m'])await key(k);
+   await click(1130,52);await click(715,210);await shot('blocked');
+   if(v[0]!==''||!v[30])throw Error('phone or call at junction');
+   await drive(50,6.2);
+   await wait(()=>v[4]===0&&v[29]&&v[30],'ready at the kerb',16000);
+   await click(715,210);await state('call');await shot('answered');
+ }else if(mode==='chapter'||mode==='walktouch'){
    const stage=async s=>wait(()=>v[0]==='chapter'&&v[14]===s,'chapter '+s);
    const use=async()=>mobile?click(1104,646):key('e');
    if(mobile)await click(224,491);else await key('Enter');
@@ -227,7 +276,7 @@ server.listen(0,'127.0.0.1',async()=>{
    // Give the car on the cross street space to clear the bay.
    const depart=frames+46;
    await wait(()=>frames>=depart,'clear junction',15000);
-   if(v[2]!==-3||v[3]!==91)throw Error('navigation changed car position');
+   if(v[2]!==-5.8||v[3]!==91)throw Error('navigation changed car position');
    await page.keyboard.down('w');
    await wait(()=>v[3]<78.6,'approach first junction',10000);
    await page.keyboard.down('d');

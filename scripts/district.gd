@@ -104,6 +104,57 @@ func local_lane(at):
 	var offset=(at-CHOWK).abs()
 	return maxf(offset.x,offset.y)<30. and minf(offset.x,offset.y)<=4.1
 
+# Use actual road widths and both ends of the car. A zero reading on
+# the speedometer alone is not permission to stop at a traffic light.
+static func roadside(p,yaw,size):
+	var along=Vector2.UP.rotated(yaw).abs()
+	var vertical=along.y>=along.x
+	var slant=minf(along.x,along.y)
+	if slant>.36:
+		return false
+	var projected=(size.x*maxf(along.x,along.y)+size.y*slant)*.5
+	var half_length=(size.y*maxf(along.x,along.y)+size.x*slant)*.5
+	var a=p.y if vertical else p.x
+	var b=p.x if vertical else p.y
+	var town=CHOWK if vertical else Vector2(CHOWK.y,CHOWK.x)
+	var run=absf(a-town.y)
+	var offset=absf(b-town.x)
+	if run<27. and offset<4.:
+		return run>=4.5+half_length and run<=27.-half_length and offset>=1.75 and offset+projected<=4.01
+	if absf(a)>144. or absf(b)>153.:
+		return false
+	var axis=snappedf(b,SPACE)
+	var edge=absf(b-axis)
+	if edge<5.5 or edge+projected>9.01 or absf(a-snappedf(a,SPACE))<9.6+half_length:
+		return false
+	# Four smaller streets meet the main roads between major junctions.
+	if absf(axis-town.x)==36. and offset<36. and run<4.5+half_length:
+		return false
+	# Leave the entrance to Rose Court clear.
+	if not vertical and b< -144. and absf(a)<MOUTH+half_length:
+		return false
+	return true
+
+static func parking_pose(stop):
+	if stop==CHOWK:
+		return [START,PI*.5]
+	# Return saved trips to the shoulder nearest their original stop.
+	var p=stop
+	var angle=0.
+	if stop.y< -144.:
+		p=Vector2(5.8,-131.)
+		angle=PI
+	elif absf(stop.x-snappedf(stop.x,SPACE))<9.:
+		var side=signf(stop.x-snappedf(stop.x,SPACE))
+		p.x=snappedf(stop.x,SPACE)+side*5.8
+		angle=PI if side>0. else 0.
+	else:
+		p.y=snappedf(stop.y,SPACE)+signf(stop.y-snappedf(stop.y,SPACE))*5.8
+		if absf(p.x-CHOWK.x)<7. and absf(p.y-CHOWK.y)<36.:
+			p.x=CHOWK.x+signf(p.x-CHOWK.x)*8.
+		angle=-signf(stop.y-snappedf(stop.y,SPACE))*PI*.5
+	return [p,angle]
+
 func route(p, dest):
 	if local_lane(p) and local_lane(dest):
 		var u=(p-CHOWK).abs()

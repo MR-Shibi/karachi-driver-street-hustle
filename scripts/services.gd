@@ -77,7 +77,7 @@ func handle(g,a):
 		"hatch","sedan":
 			if garage and g.c.switch_car(0 if a=="hatch" else 1):
 				work.reset_job()
-				g.spawn(g.c.active,g.c.STOPS[GARAGE])
+				g.spawn(g.c.active,g.map.parking_pose(g.c.STOPS[GARAGE])[0])
 				g.notify("Now driving the "+g.m.TITLES[g.c.active])
 		"compare":
 			if shop:

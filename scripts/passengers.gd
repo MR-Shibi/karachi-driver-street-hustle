@@ -15,6 +15,7 @@ func build(g):
 	for colour in ["9e4064","326783","c48c35","406553"]:
 		var body=g.world.human(colour)
 		var passenger=g.world.human(colour)
+		passenger.get_node("GroundShade").hide()
 		people.append(body)
 		seated.append(passenger)
 		for i in [0,2]:
@@ -98,10 +99,11 @@ func advance(g):
 		travel+=g.footsteps.get_baked_length()*clampf(t/seconds,0.,1.)
 		var point=curve.sample_baked(travel)
 		var tangent=curve.sample_baked(travel+.035)-curve.sample_baked(maxf(0.,travel-.035))
-		actor.position=Vector3(point.x,.012+.026*absf(sin(4.4*travel)),point.y)
+		actor.position=Vector3(point.x,-.02-.044*pow(cos(5.1*travel),2),point.y)
+		actor.get_node("GroundShade").position.y=.019-actor.position.y
 		actor.rotation.y=PI*.5-tangent.angle()
 		var limbs=g.world.joints(actor)
-		preload("res://scripts/portraits.gd").stride(limbs,travel*4.4,true)
+		preload("res://scripts/portraits.gd").stride(limbs,travel*5.1,true)
 	g.m.load_kg=68*aboard
 
 func pose(g):

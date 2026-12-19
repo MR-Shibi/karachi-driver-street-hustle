@@ -12,6 +12,7 @@ func start(g):
 		var k=Kit.new(ch.actor.hands[0])
 		handset=k.mesh_node(ch.actor.hands[0],k.rounded,Vector3(.018,-.105,.017),Vector3(.086,.171,.012),"121f24",Vector3(.12,.27,.14))
 		k.mesh_node(handset,k.rounded,Vector3(0,0,-.55),Vector3(.91,.945,.09),k.material("5ed8d8",.45,0.,.65))
+	g.world.web.prepare(ch.actor.hands[0])
 	timer=0.
 	rise=0.
 	handset.visible=false
@@ -70,7 +71,7 @@ func tick(g,dt):
 		a.knees[i].rotation=Vector3(.21,0,-s*2.39*up)
 		a.shoes[i].visible=false
 		a.shoulders[i].rotation=Vector3(-.09-(.64 if i==0 else .28)*up,0,s*.108)
-		a.elbows[i].rotation=Vector3(-.13-(2.01 if i==0 else .67)*up,0,-s*.43)
+		a.elbows[i].rotation=Vector3(-.21-(1.93 if i==0 else .59)*up,0,-s*lerpf(.105,.43,up))
 	var eye=Vector3(.45,2.11,.72).lerp(Vector3(.34,1.54,.942),up)
 	ch.lens(g,base+eye,base+Vector3(-1.055,.717+.34*up,-.358),52.)
 

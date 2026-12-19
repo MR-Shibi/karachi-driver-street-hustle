@@ -1,5 +1,15 @@
 # Mind The Van • architecture and handoff
 
+## Phone and motion
+
+In a vehicle, main.can_phone requires zero speed, no unresolved impact or passenger transfer, and district.roadside. It tests heading, the car’s projected length and width, major junctions, the four alley entrances and the home crossing. family_call checks this again at answer time. The on-foot map and the opening at home have separate input paths. Save records retain their stop IDs. parking_pose chooses a nearby kerb when resuming.
+
+gait.gd measures travel in metres. During stance, ankle travel cancels world motion. A cubic recovery brings the foot back through, with independent pitch and heel clearance. Two-link inverse kinematics drives the hip and knee. Seating and door poses keep their own joint targets.
+
+## Web rendering
+
+web_finish.gd shares one opaque and one transparent material program between solid colours, instance palettes, projected fabrics and UV portraits. Browser and driver variants still compile. The Web renderer approximates light pools, headlights and sky reflections. Desktop keeps standard materials and scene lights. Distant people share a reduced upper body mesh while the legs animate. Display resolution affects 3D scale independently of the HUD. Use the profile mode in tests/web.cjs to log shader links, slow checks and animation frame intervals in a fresh Chromium context.
+
 ## Simulation
 
 One Godot unit represents one metre. The district uses X/Z projected to Vector2, with heading zero along negative Z. Traffic generally keeps left, with motorcycles making offset passes and occasional cuts across the centre. This fictional neighbourhood uses a 5 × 5 junction grid spaced at 72 m, a northern marquee, a garage, a dealership and eleven named stops. The usable central grid is 288 m across. There is no network dependency for requests or directions.

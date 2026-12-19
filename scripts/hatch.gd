@@ -21,14 +21,14 @@ func build(w):
 	shell=w.part(root)
 	shell.name="Shell"
 	k=Forms.new(shell)
-	paint=k.material("fffdfa",.207,.12,.032)
+	paint=k.material("edeff2",.253,.11,.029)
 	paint.clearcoat_enabled=true
 	paint.clearcoat=.76
 	paint.clearcoat_roughness=.15
 	chrome=k.material("c6c8d1",.29,.48)
 	glass=k.material("576575",.14,.26)
 	glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.albedo_color=Color("44556578")
+	glass.albedo_color=Color("34485971")
 	glass.clearcoat_enabled=true
 	glass.clearcoat=.93
 	glass.clearcoat_roughness=.085
@@ -61,8 +61,9 @@ func build(w):
 	var skin=k.mesh_node(shell,surface.commit(),Vector3.ZERO,Vector3.ONE,paint)
 	pane(k,[Vector3(-.766,.97,-1.052),Vector3(.766,.97,-1.052),Vector3(.678,1.546,-.468),Vector3(-.678,1.546,-.468)],glass)
 	pane(k,[Vector3(-.724,.966,1.754),Vector3(.724,.966,1.754),Vector3(.644,1.541,1.574),Vector3(-.644,1.541,1.574)],glass)
-	k.mesh_node(shell,Forms.loft([[1.516,1.454,-.515,1.613],[1.553,1.458,-.51,1.62],[1.593,1.379,-.45,1.578],[1.618,1.185,-.336,1.489]],.205,56,true,true,true),Vector3.ZERO,Vector3.ONE,paint)
-	k.put(Vector3(0,.217,-.32),Vector3(1.65,.123,1.145),paint,k.rounded)
+	k.mesh_node(shell,Forms.loft([[1.516,1.454,-.515,1.613],[1.553,1.458,-.51,1.62],[1.593,1.379,-.45,1.578],[1.614,1.243,-.366,1.506],[1.623,1.108,-.305,1.464],[1.626,1.057,-.281,1.44]],.205,56,true,true,true),Vector3.ZERO,Vector3.ONE,paint)
+	k.put(Vector3(0,.217,-.32),Vector3(1.661,.132,1.16),paint,k.rounded)
+	k.put(Vector3(0,.194,.025),Vector3(1.602,.117,2.7),RUBBER,k.rounded)
 	k.put(Vector3(0,.967,-1.006),Vector3(1.53,.036,.258),DASH,k.rounded)
 	# Fade the contact shadow around the sills and tyres.
 	var contact=StandardMaterial3D.new()
@@ -98,23 +99,43 @@ func build(w):
 		k.line(Vector3(.821*x,.287,1.04),Vector3(.82*x,.973,1.382),.008,"6b7074")
 		k.put(Vector3(.836*x,.835,1.106),Vector3(.025,.06,.184),"757681",k.egg)
 		k.put(Vector3(.849*x,.848,1.106),Vector3(.033,.034,.17),paint,k.rounded)
-		k.line(Vector3(.82*x,.257,-.86),Vector3(.82*x,.257,.867),.018,chrome)
+		k.line(Vector3(.829*x,.256,-.865),Vector3(.829*x,.256,.865),.023,chrome)
+		k.put(Vector3(.819*x,.214,0),Vector3(.052,.079,1.77),paint,k.rounded)
+		k.line(Vector3(.838*x,.729,.257),Vector3(.838*x,.715,1.38),.009,chrome)
+		k.line(Vector3(.66*x,1.57,-.43),Vector3(.66*x,1.57,1.53),.014,"54606d")
+		k.line(Vector3(.666*x,1.564,-.43),Vector3(.666*x,1.564,1.53),.019,paint)
+		k.line(Vector3(.699*x,1.53,1.36),Vector3(.699*x,1.53,.263),.037,RUBBER)
+		k.line(Vector3(.694*x,1.531,1.37),Vector3(.776*x,.98,1.503),.041,RUBBER)
+		if s==-1:
+			var filler=TorusMesh.new()
+			filler.rings=36
+			filler.ring_segments=6
+			filler.inner_radius=.079
+			filler.outer_radius=.085
+			k.put(Vector3(-.811,.793,1.505),Vector3.ONE,"747b85",filler,Vector3(-.06,.15,PI*.5-.11))
 		front_door(w,x)
 		k.line(Vector3(.687*x,.661,1.799),Vector3(.648*x,.563,1.844),.006,DASH)
 		k.line(Vector3(.622*x,.972,1.746),Vector3(.687*x,.661,1.799),.008,DASH)
 		for j in [-1,1]:
 			var z=j*Motor.BASE[0]*.5
-			k.put(Vector3(.804*x,.328,z),Vector3(.723,.071,.723),RUBBER,k.rod,Vector3(0,0,PI*.5))
+			var well=CylinderMesh.new()
+			well.radial_segments=48
+			well.top_radius=.5
+			well.bottom_radius=.5
+			well.height=1.
+			k.put(Vector3(.813*x,.358,z),Vector3(.698,.064,.698),"12141a",well,Vector3(0,0,PI*.5))
 			for i in 16:
 				var arch=func(n):return Vector3(.843*x,.323+.373*sin(n*PI/16.),z+.373*cos(n*PI/16.))
-				k.line(arch.call(i),arch.call(i+1),.019,paint)
+				k.line(arch.call(i),arch.call(i+1),.026,paint)
 		lenses(s)
 	for end in [-1,1]:
 		for s in [-1,1]:
 			wheel(w,s,end)
 	for i in 4:
-		k.mesh_node(shell,k.rounded,Vector3(-.068-.068*i,.666,-1.872),Vector3(.034,.137,.022),RUBBER)
-	k.mesh_node(shell,k.rounded,Vector3(.202,.668,-1.889),Vector3(.221,.025,.035),RUBBER)
+		k.mesh_node(shell,k.rounded,Vector3(-.102-.065*i,.666,-1.872),Vector3(.034,.137,.022),RUBBER)
+	k.mesh_node(shell,k.rounded,Vector3(.224,.668,-1.877),Vector3(.193,.022,.035),RUBBER)
+	badge(Vector3(0,.662,-1.894))
+	badge(Vector3(0,.856,1.843))
 	var split=k.material("8b8d94",.38)
 	for i in range(20):
 		var seam=func(n):
@@ -122,7 +143,11 @@ func build(w):
 			return Vector3(t*1.41,.821+.009*t*t,-1.789+.112*pow(absf(2.*t),6.))
 		k.line(seam.call(i),seam.call(i+1),.008,split)
 	for s in [-1,1]:
-		k.line(Vector3(.259*s,.95,-1.08),Vector3((.563+s*.11)*s,.986,-1.064),.014,RUBBER)
+		var anchor=Vector3(.254*s,.983,-1.058)
+		var joint=Vector3(.387*s,1.028,-1.011)
+		k.line(anchor,joint,.016,RUBBER)
+		k.line(joint+Vector3(-.223,.0,0),joint+Vector3(.222,.019,.019),.016,RUBBER)
+		k.line(Vector3(.56*s,1.551,1.597),Vector3(.56*s,1.556,1.687),.03,paint)
 	k.mesh_node(shell,Forms.loft([[.231,1.046,-.032,.033],[.266,1.124,-.033,.019],[.445,1.061,-.024,.012],[.49,.991,-.013,.026]],.37,24),Vector3(0,0,-1.892),Vector3.ONE,RUBBER)
 	for n in 9:
 		k.mesh_node(shell,k.rounded,Vector3(.112*(n-4),.351,-1.922),Vector3(.009,.192,.01),"383b3c")
@@ -141,10 +166,7 @@ func build(w):
 	for y in [.305,.395]:
 		k.mesh_node(shell,k.rounded,Vector3(0,y,-1.934),Vector3(1.121,.022,.028),paint)
 	for end in [-1,1]:
-		k.mesh_node(shell,k.rounded,Vector3(.197 if end<0 else 0.,.36,1.944*end),Vector3(.394,.205,.031),chrome)
-		k.mesh_node(shell,k.rounded,Vector3(.197 if end<0 else 0.,.36,1.966*end),Vector3(.365,.184,.023),"e4e1d6")
-		for s in [-1,1]:
-			k.mesh_node(shell,k.egg,Vector3((.197 if end<0 else 0.)+.136*s,.414,1.981*end),Vector3(.012,.012,.006),DASH)
+		plate(end)
 	k.put(Vector3(0,.72,1.862),Vector3(.203,.093,.043),DASH,k.rounded)
 	k.put(Vector3(0,.736,1.881),Vector3(.202,.066,.058),paint,k.rounded)
 	k.line(Vector3(.31,1.002,1.806),Vector3(-.197,1.075,1.782),.021,RUBBER)
@@ -166,6 +188,36 @@ func build(w):
 	var finish=preload("res://scripts/bodywork.gd").new(w,shell,skin,Motor.SIZE[0],heads)
 	return {"beam":beam,"node":root,"finish":finish,"shell":shell,"wheels":tires,"tail":brakes,"doors":[],"hinges":hinges,
 		"gauge":cockpit[0],"steering":cockpit[1],"eye":Vector3(.366,1.33,.145)}
+
+func badge(at):
+	# A small road emblem on the fictional city car.
+	var front=-1. if at.z<0. else 1.
+	k.put(at,Vector3(.113,.093,.03),"37424d",k.egg)
+	for side in [-1.,1.]:
+		k.line(at+Vector3(side*.028,-.019,.015*front),at+Vector3(side*.007,.023,.015*front),.01,chrome)
+	k.line(at+Vector3(0,-.016,.016*front),at+Vector3(0,.001,.016*front),.007,chrome)
+
+func plate(end):
+	var at=Vector3(.197 if end<0 else 0.,.36,1.951*end if end<0 else 1.922)
+	k.put(at,Vector3(.402,.192,.032),"242630",k.rounded)
+	at.z+=.018*end
+	k.put(at,Vector3(.383,.17,.014),"e6e3d4",k.rounded)
+	at.z+=.01*end
+	k.put(at+Vector3(0,.064,0),Vector3(.376,.021,.007),"913835")
+	k.put(at+Vector3(0,-.062,0),Vector3(.36,.009,.007),"364c63")
+	# Fictional registration MV 808, legible from either direction.
+	var strokes=["0600234046","002640","0006464000","0006464000","0006464000"]
+	for i in 5:
+		var path=strokes[i]
+		var start=-.152+.063*i+(.018 if i>1 else 0.)
+		var pos=func(j):
+			return at+Vector3((start+.011*int(path[j]))*end,.039-.013*int(path[j+1]),.002*end)
+		for j in range(0,path.length()-2,2):
+			k.line(pos.call(j),pos.call(j+2),.011,"151927")
+		if i in [2,4]:
+			k.line(pos.call(0)+Vector3(0,-.039,0),pos.call(6)+Vector3(0,-.039,0),.011,"151927")
+	for s in [-1,1]:
+		k.put(at+Vector3(.169*s,.037,0),Vector3(.012,.012,.007),DASH,k.egg)
 
 func strut(kit,a,b,width,depth,finish):
 	var delta=b-a
@@ -193,6 +245,7 @@ func front_door(w,x):
 	d.put(Vector3(-.078*x,.624,.566),Vector3(.076,.606,1.009),DASH,d.rounded)
 	d.put(Vector3(-.136*x,.694,.494),Vector3(.086,.074,.48),"57535a",d.rounded)
 	d.put(Vector3(-.128*x,.808,.365),Vector3(.042,.04,.161),chrome,d.rounded)
+	d.line(Vector3(.03*x,.739,.014),Vector3(.03*x,.73,1.074),.009,chrome)
 	d.put(Vector3(.026*x,.82,.924),Vector3(.027,.065,.184),"87878b",d.egg)
 	d.put(Vector3(.047*x,.832,.924),Vector3(.033,.034,.177),paint,d.rounded)
 	var a=Vector3(-.03*x,.979,.0)
@@ -206,7 +259,7 @@ func front_door(w,x):
 	d.line(Vector3(-.021*x,.988,.114),Vector3(.102*x,1.04,.124),.057,RUBBER)
 	d.put(Vector3(.131*x,1.079,.121),Vector3(.229,.154,.162),paint,d.egg)
 	d.put(Vector3(.133*x,1.078,.169),Vector3(.204,.134,.069),RUBBER,d.egg)
-	d.put(Vector3(.134*x,1.079,.186),Vector3(.185,.114,.042),"648198",d.egg)
+	d.put(Vector3(.134*x,1.079,.186),Vector3(.185,.114,.042),d.material("7897ac",.12,.62),d.egg)
 	d.flush()
 
 func wedge_light(x):
@@ -232,17 +285,28 @@ func lenses(s):
 	unit.mesh_node(mount,ring,housing,Vector3.ONE,chrome,Vector3(PI*.5,0,0))
 	unit.mesh_node(mount,unit.egg,housing,Vector3(.162,.162,.025),unit.material("b9c6d0",.22,.63,.11))
 	heads.append(unit.mesh_node(mount,unit.egg,housing+Vector3(0,0,-.018),Vector3(.059,.059,.027),unit.material("fff1ce",.17,.27,1.17)))
+	for j in 22:
+		var a=TAU*j/22.
+		var radial=Vector3(cos(a),sin(a),0)
+		unit.line(housing+radial*.041-Vector3.BACK*.014,housing+radial*.081-Vector3.BACK*.016,.004,"f3f5eb" if j%2 else "86929a")
+	for j in 4:
+		unit.put(Vector3(-.087*x,-.045+.017*j,-.081),Vector3(.054,.006,.009),"ffca73",unit.egg)
 	unit.put(Vector3(-.087*x,-.019,-.066),Vector3(.06,.07,.023),"df993e",unit.egg)
 	var cover=unit.material("d1edff",.09,.34)
 	cover.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	cover.albedo_color=Color("cbe8ff44")
+	cover.albedo_color=Color("cbe8ff2e")
 	unit.mesh_node(mount,lens,Vector3(0,0,-.089),Vector3(.947,.943,.37),cover)
 	unit.flush()
-	var rear=Vector3(.552*x,.371,1.854)
+	var rear=Vector3(.552*x,.371,1.862)
 	var rear_rot=Vector3(.071,.21*x,.061*x)
 	k.mesh_node(shell,k.rounded,rear,Vector3(.331,.146,.066),RUBBER,rear_rot)
 	brakes.append(k.mesh_node(shell,k.rounded,rear+Vector3(0,0,.023),Vector3(.307,.119,.052),"b31923",rear_rot))
 	k.mesh_node(shell,k.rounded,rear+Vector3(-.086*x,.015,.071),Vector3(.072,.06,.013),LIGHT,rear_rot)
+
+	for j in 5:
+		var centre=rear+Vector3(.022*x+.018*j*x,0,.066-.004*j)
+		k.put(centre,Vector3(.009,.076,.008),"e4554d",k.rounded,rear_rot)
+	k.put(rear+Vector3(-.086*x,-.034,.071),Vector3(.073,.013,.012),"ee9a32",k.rounded,rear_rot)
 
 func wheel(w,s,end):
 	var pivot=w.part(root,Vector3(.726*s,.331,end*Motor.BASE[0]*.5))
@@ -261,6 +325,16 @@ func wheel(w,s,end):
 		groove.ring_segments=5
 		groove.rings=40
 		kit.put(Vector3(.052*(j-1),0,0),Vector3.ONE,"272629",groove,Vector3(0,0,PI*.5))
+	for rad in [.202,.278,.302]:
+		var bead=TorusMesh.new()
+		bead.inner_radius=rad-.004
+		bead.outer_radius=rad+.004
+		bead.ring_segments=6
+		bead.rings=40
+		kit.put(Vector3((.144 if rad<.21 else .117)*s,0,0),Vector3.ONE,rim if rad<.21 else "373537",bead,Vector3(0,0,PI*.5))
+	for i in 38:
+		var theta=i*TAU/38
+		kit.put(Vector3(0,.328*sin(theta),.328*cos(theta)),Vector3(.168,.016,.007),"343235",kit.box,Vector3(-theta,0,.13))
 	for i in range(7):
 		var a=TAU*i/7.
 		kit.put(Vector3(s*.156,sin(a)*.143,cos(a)*.143),Vector3(.019,.058,.079),"303037",kit.egg,Vector3(-a,0,0))

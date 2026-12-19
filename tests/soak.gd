@@ -110,9 +110,11 @@ func _process(_dt):
 				if interrupt:
 					var before=g.m.pos
 					if g.page!="" or g.c.stage!="drive":
+						print("Pre-interrupt mismatch ",g.page," ",g.c.stage," ",g.m.pos," held ",g.hud.held)
 						failures+=1
 					g.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 					if g.page!="pause" or not g.hud.held.is_empty() or g.m.pos!=before:
+						print("Focus mismatch ",g.page," ",g.c.stage," ",g.m.pos," held ",g.hud.held)
 						failures+=1
 					g.action("close")
 					resumed+=1

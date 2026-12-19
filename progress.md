@@ -5,10 +5,12 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.7.1 • Milk for Mama and street navigation**. Phase 3 street life and phase 6 release checks. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
+**0.8.0 • Kerbside calls and walking**. Phases 3–6. The Web build shares two material programs and uses mipmaps. Shoaib and pedestrians roll through their steps. The hatch has new lenses, trim, wheel details and fictional plates. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
 
 
 ## 3. Approved Development Plan
+
+19 December, 14:19 PKT. Measure cold start separately from driving performance. Reduce Web shader stalls and texture transfer, refine the white hatch, Shoaib and residents, and keep feet planted through a stride. Allow driver phone use only when fully parked beside the road and clear of junctions. Retest both careers, saved stops, calls, walking, shopping and display performance before updating Pages.
 
 19 December, 13:50 PKT. Add the requested parked vehicle marker, off-screen directions, walking map, and tap-to-place waypoints. Keep active bookings and milk progress intact. Verify map input and a return to the parked car in the Web build.
 
@@ -96,6 +98,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+- 19 Dec 14:36 PKT · 0.8.0 candidate. A signed-out profile showed repeated graphics compilation stalls. Shared materials, smaller textures and distance limits reduced local first load. Changed the phone, call and in-car map checks. Moved resume spots toward the kerb and passenger queues clear of those approaches. A first test caught the Station Road save too close to a residential crossing. Moved the spot clear, then verified all 11 stops for both vehicles. Added 474 roadside and 1,417 walking checks. Chrome blocked P, Y, M and clicks while stopped at the first junction, then allowed the same call further down the kerb. Release checks in progress.
 
 - 19 Dec 14:08 PKT · Live verification. Retested a traffic-interrupted drive with a longer boarding pause. Two rides, purchase, garage switch and a Comfort offer passed on Pages. Verified nine English caption cues in the local player. The release keeps the same game files at 588b3d6. No dashboard activity or vlog publication.
 
@@ -212,6 +216,8 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 31 Godot suites passed on 0.7.1. Signed-out Chrome on Pages passed the milk purchase and saved home route, plus emulated touch walking, pin placement, finding the car, entering it and changing the pin. A second Chrome upgrade drive earned 1,175 Cr and bought the sedan with 125 Cr remaining. After switching in the garage and reloading, Comfort offered 655 Cr. Edge passed the family trip and garage, controls, audio and fullscreen checks. The district stress run simulated 30 minutes. Physical phone checks remain open. See [test results](TEST_RESULTS.md).
 
 ## 10. Asset Progress
+
+0.8.0 retains the original portraits and fictional neighbourhood. The car has a new fictional registration, reflector facets, roof and window seals, wheel and tyre details, rear lighting and a deeper sill. Refined hair, cheeks, ears, collars, hands, shoes and a watch. The animation rig solves knee flexion from the desired ankle position and coordinates the hips, shoulders, arms and backpack.
 
 [Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled synthetic dialogue uses 66 original lines in tools/render_dialogue.py. Free walking, vehicle exits and on-site garage inspection are implemented. A nine-face atlas, articulated limbs and eight stocked shop types now appear on the streets. Models remain stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
 

@@ -12,9 +12,7 @@ var cube = BoxMesh.new()
 var tube = CylinderMesh.new()
 var ball = SphereMesh.new()
 var materials = {}
-var light_shader = Shader.new()
-var urban_shader = Shader.new()
-var urban_finishes=[]
+var web=preload("res://scripts/web_finish.gd").new()
 var atmosphere
 var sky
 var night=true
@@ -33,51 +31,8 @@ func lighting(dark):
 	key.light_color=Color("c0d7ff" if dark else "ffdeb2")
 	key.light_energy=.137 if dark else .31
 	if OS.has_feature("web"):
-		for material in materials.values():
-			material.set_shader_parameter("late",dark)
-		for material in urban_finishes:
-			material.set_shader_parameter("late",dark)
+		RenderingServer.global_shader_parameter_set("after_dark",dark)
 
-
-func shared_finish(color="",instanced=false):
-	# Web uses a single diffuse lighting pass with atmospheric distance fade.
-	var shader=urban_shader if instanced else light_shader
-	if shader.code=="":
-		shader.code = """shader_type spatial;
-render_mode unshaded, fog_disabled;
-uniform vec4 pigment : source_color = vec4(1.);
-uniform float glossy = 0.0;
-uniform bool late = true;
-varying vec3 tint;
-void vertex() {
-	vec3 pos = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
-	vec3 normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
-	vec3 sun = normalize(vec3(-0.54,0.59,0.61));
-	float key = max(0.,dot(normal,sun));
-	float top = normal.y * 0.14;
-	vec3 light = vec3(0.58,0.62,0.71)+vec3(0.48,0.38,0.24)*key+vec3(top);
-	float shine = pow(max(0.,dot(normal,normalize(sun+normalize(CAMERA_POSITION_WORLD-pos)))),12.)*glossy;
-	vec3 paint = PIGMENT;
-	if(late) {
-		vec2 block=abs(fract(pos.xz/72.0+0.5)-0.5);
-		float glow=exp(-38.*dot(block,block));
-		light=light*vec3(.54,.60,.71)+vec3(.35,.21,.11)*glow;
-	}
-	tint = paint*light+vec3(shine);
-	if (paint.r>0.985 && paint.g>0.83 && paint.b<0.64) {tint=vec3(1.0,0.91,0.61);}
-}
-void fragment() {
-	ALBEDO=mix(tint,late ? vec3(.19,.18,.28) : vec3(0.56,0.57,0.69),smoothstep(6.0,172.0,-VERTEX.z)*0.87);
-}""".replace("PIGMENT","COLOR.rgb" if instanced else "pigment.rgb")
-	var out=ShaderMaterial.new()
-	out.shader=shader
-	out.set_shader_parameter("late",night)
-	if instanced:
-		urban_finishes.append(out)
-	if color!="":
-		out.set_shader_parameter("pigment",Color(color))
-		out.set_shader_parameter("glossy",0.24 if color==GLASS else (0.18 if color in PAINT else 0.03))
-	return out
 var groups = {}
 var rng = RandomNumberGenerator.new()
 
@@ -99,7 +54,7 @@ func mat(color):
 			m.emission_enabled=true
 			m.emission=Color("ffbb55")
 			m.emission_energy_multiplier=1.1
-		materials[color]=shared_finish(color) if OS.has_feature("web") else m
+		materials[color]=web.finish_for(m) if OS.has_feature("web") else m
 	return materials[color]
 
 func piece(parent,p,dim,col,rot=Vector3.ZERO,mesh=null):
@@ -124,7 +79,7 @@ func bake():
 	var material=StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo=true
 	material.vertex_color_is_srgb=true
-	var finish=shared_finish("",true) if OS.has_feature("web") else material
+	var finish=web.finish_for(material) if OS.has_feature("web") else material
 	for key in groups:
 		var mesh=key[0]
 		var list=groups[key]
@@ -296,14 +251,7 @@ func district(map):
 	asphalt.roughness=.96
 	asphalt.metallic_specular=.07
 	asphalt.cull_mode=BaseMaterial3D.CULL_DISABLED
-	if OS.has_feature("web"):
-		var surface=shared_finish("",true)
-		var road_shader=Shader.new()
-		road_shader.code=surface.shader.code.replace("fog_disabled;","fog_disabled, cull_disabled;")
-		surface.shader=road_shader
-		asphalt_node.material_override=surface
-	else:
-		asphalt_node.material_override=asphalt
+	asphalt_node.material_override=asphalt
 	add_child(asphalt_node)
 	for r in map.blocks:
 		if r.size.x==54:
@@ -424,7 +372,39 @@ func fabric(node,col):
 		m.roughness=.92
 		fabrics[col]=m
 	node.material_override=fabrics[col]
+var distant={}
 var portraits=preload("res://scripts/portraits.gd").new()
+
+# Replace small costume pieces with one coloured mesh at street distance.
+# The independent legs still walk, and all collision bodies stay active.
+func distant_body(body,col,skin,index,casual):
+	if not OS.has_feature("web"):
+		return
+	var key=[col,index]
+	if not distant.has(key):
+		var st=SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var hair=portraits.HAIR[index] if index<6 else "d1ad97"
+		for item in [[clothes.shirt if casual else clothes.tunic,col,Vector3.ZERO], [portraits.neck,skin,Vector3.ZERO],
+				[portraits.back,skin,Vector3(0,1.543,.043)], [portraits.crown,hair,Vector3(0,1.543,.017)]]:
+			var arrays=item[0].surface_get_arrays(0)
+			var vertices=arrays[Mesh.ARRAY_VERTEX]
+			var normals=arrays[Mesh.ARRAY_NORMAL]
+			var ids=arrays[Mesh.ARRAY_INDEX]
+			for i in (ids if ids!=null else range(vertices.size())):
+				st.set_color(Color(item[1]))
+				st.set_normal(normals[i])
+				st.add_vertex(vertices[i]+item[2])
+		st.index()
+		distant[key]=st.commit()
+	var proxy=MeshInstance3D.new()
+	proxy.mesh=distant[key]
+	var tint=StandardMaterial3D.new()
+	tint.vertex_color_use_as_albedo=true
+	proxy.material_override=web.finish_for(tint)
+	proxy.visibility_range_begin=29.
+	proxy.visibility_range_end=90.
+	body.add_child(proxy)
 
 func human(col,variant=0):
 	if clothes.is_empty():
@@ -453,6 +433,9 @@ func human(col,variant=0):
 	piece(body,Vector3.ZERO,Vector3.ONE,complexion,Vector3.ZERO,portraits.neck)
 	portraits.build(self,body,index,trim)
 	var detail=Tailor.new(body,24.)
+	var shadow=detail.contact(body,Vector3(.58,1.,.35),.48)
+	shadow.name="GroundShade"
+	shadow.visibility_range_end=23.
 	if scarf:
 		detail.put(Vector3(.119,1.041,.145),Vector3(.126,.597,.039),trim,detail.rounded,Vector3(0,0,.104))
 		for j in 3:
@@ -486,13 +469,32 @@ func human(col,variant=0):
 		var sleeve=piece(elbow,Vector3.ZERO,Vector3.ONE,complexion if casual else col,Vector3.ZERO,clothes.forearm)
 		if not casual:
 			fabric(sleeve,col)
-		piece(elbow,Vector3(0,-.334,0),Vector3(.082,.156,.101),complexion,Vector3.ZERO,detail.egg)
-		piece(elbow,Vector3(-s*.025,-.316,.044),Vector3(.045,.079,.045),complexion,Vector3(.3,0,0),detail.egg)
+		piece(elbow,Vector3(0,-.318,0),Vector3(.068,.112,.089),complexion,Vector3.ZERO,detail.egg)
+		var fingers=Tailor.new(elbow,15.)
+		for j in 4:
+			fingers.put(Vector3(-s*.008,-.376,.018*(j-1.5)),Vector3(.03,.077-.009*absf(j-1.),.022),complexion,fingers.egg,Vector3(.07,0,-s*.24))
+		fingers.put(Vector3(-s*.025,-.326,.043),Vector3(.031,.074,.033),complexion,fingers.egg,Vector3(.42,0,0))
+		fingers.flush()
 		if casual:
 			detail.put(Vector3(s*.054,1.323,.092),Vector3(.115,.03,.038),lower,detail.egg,Vector3(0,0,s*.71))
 		else:
 			piece(elbow,Vector3(0,-.26,0),Vector3(.109,.029,.111),trim,Vector3.ZERO,tube)
+	if not casual:
+		detail.line(Vector3(-.01,1.353,.085),Vector3(-.011,1.265,.137),.008,trim)
+		detail.line(Vector3(-.011,1.265,.137),Vector3(-.011,1.076,.15),.008,trim)
+		for side in [-1,1]:
+			detail.put(Vector3(side*.05,1.325,.084),Vector3(.037,.102,.026),col,detail.rounded,Vector3(-.52,0,-side*.66))
 	detail.flush()
+	if OS.has_feature("web"):
+		for element in body.find_children("*","GeometryInstance3D",true,false):
+			if element.visibility_range_end>0.:
+				continue
+			var limb=element.get_parent() in limbs
+			var lower_limb=element.get_parent().get_parent() in limbs
+			var boot=element.get_parent().get_parent().get_parent() in limbs
+			# Preserve the silhouette of each walking leg through the distance change.
+			element.visibility_range_end=90. if limb or lower_limb or boot else 30.
+		distant_body(body,col,complexion,index,casual)
 	body.set_meta("joints",limbs)
 	return body
 
@@ -538,6 +540,8 @@ func traffic_skin(n,sz,paint):
 		[.63,w,-l,l,.09],[.85,w-.04,-l+.07,l-.07,.11],[.94,w-.08,-l+.2,l-.2,.11]],paint)
 
 func traffic_finish(n,panel,sz):
+	var shadow=Tailor.new(n).contact(n,Vector3(sz.x*.84,1.,sz.y*.75),.76)
+	shadow.visibility_range_end=52.
 	for side in [-1,1]:
 		piece(n,Vector3(0,.36,side*sz.y*.5),Vector3(sz.x-.14,.13,.07),INK)
 	return preload("res://scripts/bodywork.gd").new(self,n,panel,sz,[])
@@ -548,6 +552,7 @@ func car(i):
 	var root=part(self)
 	var w=Motor.SIZE[i].x
 	var l=Motor.SIZE[i].y
+	Tailor.new(root).contact(root,Vector3(w*.81,1.,l*.75),.74)
 	var paint=PAINT[i]
 	var tall=2.26 if i==2 else 1.51
 	var front=-l/2.0+ (0.54 if i==2 else 1.15)
@@ -655,6 +660,9 @@ func shadowless(obj):
 
 func pose(car_model,m,braking,cockpit=false):
 	var root=car_model.node
+	if OS.has_feature("web"):
+		var direction=Vector2.UP.rotated(m.yaw)
+		RenderingServer.global_shader_parameter_set("headlights",Vector4(m.pos.x,m.pos.y,direction.x,direction.y))
 	if m.model==0:
 		car_model.beam.light_energy=3.55*maxf(.05,1.-m.damage[0]*.017) if night else 0.
 	car_model.finish.apply_damage(m.damage,self)

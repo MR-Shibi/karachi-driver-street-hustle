@@ -165,7 +165,7 @@ func menu():
 	button(239,top+541,176,46,"Settings","settings",4)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"DRIVER CAREER     0.7.1",16,PAPER,true)
+	txt(W-301,H-47,"DRIVER CAREER     "+str(ProjectSettings.get_setting("application/config/version")),16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)
@@ -275,7 +275,7 @@ func hud(c):
 	panel(40,38,6,64,AMBER,3)
 	txt(60,57,obj[0],23,PAPER,true,501)
 	txt(60,92,obj[1],18,MUTED,false,503)
-	button(W-197,24,105,56,"Phone","phone",1)
+	button(W-197,24,105,56,"Phone" if g.can_phone() else "Pull over","phone",1 if g.can_phone() else 3,17)
 	button(W-82,24,58,56,"II","pause",4,22)
 	panel(W-452,24,245,56,CARD)
 	txt(W-435,59,str(c.credits)+" Cr",21,AMBER,true)
@@ -509,7 +509,7 @@ func modal(c):
 		for i in range(list.size()):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else 0)
 	elif page=="help":
-		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
+		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P  Phone  /  M  Map    Park by the kerb first","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)

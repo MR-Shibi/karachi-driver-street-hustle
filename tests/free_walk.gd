@@ -42,7 +42,7 @@ func run():
 		ch.tick(g,.1)
 		check(g.m.pos==car and not g.map.overlap(g.map.box(w.p,0,w.FEET),g.m.footprint()),"parked car stays solid")
 	g.hud.held.clear()
-	check(w.p.x< -10.8 and start.distance_to(w.p)>6.5,"walk into the workshop")
+	check(w.p.x< -10.8 and work.in_bay(w.p) and start.distance_to(w.p)>3.5,"walk into the workshop")
 	check(work.duty=="busy" and work.nearby(g,w.p),"found busy mechanic")
 	g.action("use")
 	check(not work.holds_keys() and "ruk" in ch.line,"busy response")

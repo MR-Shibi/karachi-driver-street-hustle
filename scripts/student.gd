@@ -1,5 +1,6 @@
 extends RefCounted
 ## Local +Z is forward. Articulated hips, knees, spine, neck, shoulders and elbows.
+const Gait=preload("res://scripts/gait.gd")
 const Kit=preload("res://scripts/forms.gd")
 const POLO="43414b"
 const EDGE="a79371"
@@ -47,13 +48,14 @@ func build(parent):
 	k.mesh_node(spine,Kit.loft([[.492,.179,-.091,.082],[.548,.136,-.065,.064],[.584,.121,-.06,.062],[.633,.132,-.064,.076],[.689,.159,-.06,.086]],.95,24,true,true,true),Vector3.ZERO,Vector3.ONE,"a56442")
 	var trim=k.texture(preload("res://assets/surfaces/plaster.png"),.11,"b39e83")
 	trim.uv1_world_triplanar=false
-	k.put(Vector3(0,.546,-.012),Vector3(.173,.059,.164),trim,k.rod)
+	k.mesh_node(spine,Kit.loft([[.507,.243,-.115,.118],[.524,.201,-.104,.097],[.551,.166,-.087,.083],[.564,.158,-.079,.072]],.87,28,false,false,true),Vector3.ZERO,Vector3.ONE,trim)
+	k.mesh_node(spine,Kit.loft([[.493,.242,-.106,.105],[.51,.25,-.112,.114],[.518,.214,-.102,.11]],.83,28,false,false,true),Vector3.ZERO,Vector3.ONE,"3c3941")
 	k.put(Vector3(0,.424,.132),Vector3(.031,.111,.008),"36313c",k.rounded,Vector3(-.12,0,0))
 	for s in [-1,1]:
 		# Pointed collar leaves, stitched along the outside edge.
-		var flap=Kit.loft([[.459,.006,.105,.119,.089*s],[.486,.065,.092,.113,.081*s],[.516,.094,.062,.096,.075*s],[.556,.062,.028,.063,.062*s]],.56,14)
+		var flap=Kit.loft([[.445,.006,.113,.12,.086*s],[.482,.079,.094,.119,.073*s],[.516,.095,.067,.113,.072*s],[.552,.051,.045,.077,.056*s]],.56,14)
 		k.mesh_node(spine,flap,Vector3.ZERO,Vector3.ONE,trim)
-		k.line(Vector3(s*.073,.556,.048),Vector3(s*.12,.513,.079),.007,EDGE)
+		k.line(Vector3(s*.033,.546,.074),Vector3(s*.017,.492,.118),.004,EDGE)
 		k.line(Vector3(s*.12,.513,.079),Vector3(s*.089,.461,.115),.006,EDGE)
 	for j in 3:
 		k.put(Vector3(0,.385+j*.031,.141-j*.003),Vector3(.009,.009,.007),EDGE,k.egg)
@@ -142,7 +144,7 @@ func face():
 	var hair=k.texture(preload("res://assets/surfaces/plaster.png"),.13,"211d21")
 	hair.uv1_world_triplanar=false
 	hair.roughness=.94
-	k.mesh_node(neck,Kit.loft([[-.048,.131,-.091,-.056],[-.006,.181,-.121,.008],[.053,.208,-.136,.065],[.105,.199,-.108,.079],[.143,.166,-.081,.089],[.166,.119,-.042,.085,-.01],[.172,.07,-.018,.051,-.018]],.94,30,true,true,true),Vector3.ZERO,Vector3.ONE,hair)
+	k.mesh_node(neck,Kit.loft([[-.048,.131,-.091,-.056],[-.006,.181,-.121,.008],[.053,.208,-.136,.065],[.105,.199,-.108,.079],[.132,.18,-.086,.091],[.149,.146,-.066,.081,-.005],[.158,.108,-.048,.07,-.011],[.164,.073,-.032,.057,-.015],[.167,.026,-.01,.041,-.019]],.94,30,true,true,true),Vector3.ZERO,Vector3.ONE,hair)
 	k.put(Vector3(-.007,.123,.023),Vector3(.202,.085,.147),HAIR,k.egg,Vector3(-.18,0,.113))
 	for s in [-1,1]:
 		k.put(Vector3(.093*s,.005,.003),Vector3(.038,.064,.026),SKIN,k.egg)
@@ -153,6 +155,12 @@ func face():
 			k.line(Vector3(s*(.092+.012*sin(a)),.006+.025*cos(a),.011),Vector3(s*(.092+.012*sin(b)),.006+.025*cos(b),.011),.006,SKIN)
 		k.put(Vector3(.008*s,-.034,.128),Vector3(.007,.0024,.003),"633422",k.egg)
 		k.put(Vector3(.081*s,.025,.028),Vector3(.02,.111,.034),HAIR,k.egg,Vector3(.03,0,-s*.06))
+		# Bridge the hairline and beard into the temples in profile.
+		k.put(Vector3(.088*s,.043,.019),Vector3(.023,.087,.061),"2b2221",k.egg,Vector3(.38,0,-s*.07))
+		k.put(Vector3(.079*s,-.029,.035),Vector3(.018,.081,.037),"372925",k.egg,Vector3(-.38,s*.21,-s*.18))
+		for j in 7:
+			var a=j/6.
+			k.line(Vector3(s*(.094-.023*a),.063,.017+.063*a),Vector3(s*(.082-.017*a),.105+.018*a,-.047+.098*a),.004,["271f20","312623","19171a"][j%3])
 	# A short tapered beard follows the lower cheeks and returns under the chin.
 	k.mesh_node(neck,Kit.loft([[-.121,.051,.036,.08],[-.113,.087,.008,.097],[-.10,.117,-.009,.098],[-.081,.129,-.023,.089],[-.057,.147,-.024,.071],[-.023,.163,-.014,.047],[-.006,.166,.012,.041]],.92,32,true,true,true),Vector3.ZERO,Vector3.ONE,hair)
 	# Tapered locks follow the parting. Keep the forehead and hairline visible.
@@ -161,10 +169,10 @@ func face():
 		var f=i/25.
 		var x=-.094+.179*f
 		var sweep=sin(f*PI)
-		var loc=Vector3(x,.114+.021*sweep+.008*sin(11*f),.042+.041*sweep+.004*sin(31*f))
+		var loc=Vector3(x*.83,.102+.028*sweep+.006*sin(11*f),.04+.045*sweep+.003*sin(31*f))
 		var turn=-.71-.22*sweep+.23*sin(i*15.)
-		k.put(loc,Vector3(.94,1.+.13*sweep,1.),hair,tuft,Vector3(-.31,.31,turn*.21))
-		var curl=Vector3(.024,.021+.009*sweep,-.018)
+		k.put(loc,Vector3(.56,.61+.17*sweep,.75),hair,tuft,Vector3(-.31,.31,turn*.21))
+		var curl=Vector3(.012,.019+.004*sweep,-.012)
 		for j in 5:
 			var strand=func(n):
 				var u=.2*n
@@ -180,25 +188,33 @@ func limbs(s):
 	var k=Kit.new(hip)
 	k.mesh_node(hip,Kit.loft([[-.477,.113,-.054,.06],[-.411,.144,-.071,.087],[-.31,.148,-.089,.081],[-.12,.181,-.113,.111],[.019,.196,-.123,.105],[.093,.177,-.104,.088]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,jeans)
 	k.mesh_node(knee,Kit.loft([[-.393,.126,-.077,.052],[-.366,.136,-.072,.071],[-.335,.115,-.058,.065],[-.152,.145,-.097,.075],[.007,.138,-.077,.082],[.044,.116,-.059,.064]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,jeans)
-	var shoe=pivot(knee,Vector3(0,-.391,.047))
+	var shoe=pivot(knee,Vector3(0,-.391,0))
 	shoes.append(shoe)
-	k.mesh_node(shoe,k.rounded,Vector3(0,-.046,0),Vector3(.142,.044,.273),"c6bfb2")
-	k.mesh_node(shoe,k.egg,Vector3.ZERO,Vector3(.148,.124,.277),"20212b")
+	k.mesh_node(shoe,k.rounded,Vector3(0,-.046,.047),Vector3(.142,.044,.273),"c6bfb2")
+	k.mesh_node(shoe,Kit.loft([[-.028,.139,-.084,.18],[.013,.141,-.083,.181],[.032,.131,-.081,.169],[.055,.127,-.08,.093],[.082,.121,-.074,.032]],.75,22,true,true,true),Vector3.ZERO,Vector3.ONE,"20212b")
+	k.mesh_node(shoe,k.rounded,Vector3(0,-.025,.047),Vector3(.143,.01,.274),"848089")
 	for i in 4:
-		k.mesh_node(shoe,k.rounded,Vector3(0,.059,.015+i*.014),Vector3(.081,.008,.009),"706f74")
-	var arm=pivot(spine,Vector3(s*.206,.443,0))
+		k.mesh_node(shoe,k.rounded,Vector3(0,.075-i*.004,.017+i*.015),Vector3(.081,.008,.009),"706f74")
+	var arm=pivot(spine,Vector3(s*.201,.437,0))
 	var elbow=pivot(arm,Vector3(0,-.307,0))
 	shoulders.append(arm)
 	elbows.append(elbow)
 	k.mesh_node(arm,Kit.loft([[-.225,.13,-.067,.067],[-.179,.143,-.083,.085],[-.04,.166,-.086,.089],[.034,.139,-.071,.068],[.071,.066,-.031,.04]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,shirt)
-	k.mesh_node(arm,k.rod,Vector3(0,-.225,0),Vector3(.138,.016,.148),EDGE)
+	k.mesh_node(arm,k.rod,Vector3(0,-.222,0),Vector3(.138,.013,.142),EDGE)
+	k.mesh_node(arm,k.rod,Vector3(0,-.207,0),Vector3(.139,.005,.143),"6f615a")
+	k.mesh_node(knee,k.rod,Vector3(0,-.351,-.002),Vector3(.135,.024,.136),"273349")
+	if s<0:
+		k.mesh_node(elbow,k.rod,Vector3(0,-.232,0),Vector3(.081,.027,.085),"281e1d")
+		k.mesh_node(elbow,k.rod,Vector3(s*.041,-.232,0),Vector3(.044,.014,.044),k.material("c8ac7a",.26,.62),Vector3(0,0,PI*.5))
+		k.mesh_node(elbow,k.rod,Vector3(s*.05,-.232,0),Vector3(.036,.009,.036),"19242c",Vector3(0,0,PI*.5))
 	k.mesh_node(arm,Kit.loft([[-.347,.052,-.026,.026],[-.317,.092,-.044,.046],[-.284,.102,-.052,.052],[-.235,.111,-.059,.061],[-.201,.109,-.053,.056]],.96,24,true,true,true),Vector3.ZERO,Vector3.ONE,SKIN)
 	k.mesh_node(elbow,Kit.loft([[-.281,.068,-.031,.035],[-.217,.073,-.032,.038],[-.104,.101,-.048,.053],[-.046,.106,-.052,.054],[.002,.098,-.048,.049],[.043,.062,-.03,.031]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,SKIN)
 	var hand=pivot(elbow,Vector3(0,-.269,0))
 	hands.append(hand)
-	k.mesh_node(hand,k.egg,Vector3(0,-.038,0),Vector3(.078,.107,.061),SKIN)
+	k.mesh_node(hand,k.egg,Vector3(0,-.038,0),Vector3(.082,.113,.053),SKIN)
 	for i in range(4):
-		k.mesh_node(hand,k.egg,Vector3((i-1.5)*.018,-.094,.006),Vector3(.018,.065-.008*absf(i-1.),.021),SKIN)
+		k.mesh_node(hand,k.egg,Vector3(s*(i-1.5)*.018,-.094,.009),Vector3(.0195,.072-.009*absf(i-1.),.021),SKIN,Vector3(-.2-.06*i,0,s*.03*i))
+		k.mesh_node(hand,k.egg,Vector3(s*(i-1.5)*.017,-.122+.005*absf(i-1.),.025),Vector3(.017,.038,.018),SKIN,Vector3(-.74,0,0))
 	k.mesh_node(hand,k.egg,Vector3(-s*.043,-.044,.011),Vector3(.026,.065,.032),SKIN,Vector3(0,0,-s*.38))
 
 func close_eyes(t):
@@ -206,7 +222,7 @@ func close_eyes(t):
 		lid.visible=t>.06
 		lid.scale.y=maxf(.025,t)
 
-func animate(mode,dt,motion=true):
+func animate(mode,dt,motion=true,metres=-1.):
 	if motion:
 		blink_clock+=dt
 	var blink=fmod(blink_clock,8.71)
@@ -214,7 +230,10 @@ func animate(mode,dt,motion=true):
 	var seated=mode=="work"
 	var drive=mode=="drive"
 	var moving=mode=="walk"
-	phase+=dt*(8.6 if moving else 2.6) if motion or moving else 0.
+	if moving:
+		phase=fposmod(phase+(metres if metres>=0. else dt*2.08)*TAU/Gait.LENGTH,TAU)
+	elif motion and stride<=0.:
+		phase=fposmod(phase+dt*2.6,TAU)
 	stride=move_toward(stride,1. if moving else 0.,dt*12.)
 	if seated or drive or dt==0.:
 		stride=0.
@@ -223,44 +242,36 @@ func animate(mode,dt,motion=true):
 	handover=maxf(0.,handover-dt)
 	keyring.visible=handover>.43 and not drive and not seated
 	pack.visible=not seated and not drive
-	spine.rotation=Vector3(.315 if seated else (-.07 if drive else (.079 if moving else .023)),.095*sway if moving else 0.,.024*sway if moving else 0.)
-	neck.rotation=Vector3(.238+.03*sway if seated else .025*sway,-.052*sway if moving else (.10*sin(blink_clock*1.65) if motion and not drive else 0.),0.)
-	spine.position.y=.925+.004*sway+(.032*absf(sway)-.025 if moving else 0.)
-	for i in range(2):
+	var breath=.003*sin(blink_clock*2.09) if motion and not drive else 0.
+	var sway_side=.023*sway*stride
+	var dip=(.018+.046*pow(cos(phase),2))*stride
+	spine.position=Vector3(sway_side,.925+breath-dip,0)
+	spine.rotation=Vector3(.315 if seated else (-.07 if drive else .023+.048*stride),-.114*cos(phase)*stride,-.037*sway*stride)
+	var glance=.114*sin(blink_clock*1.21)*sin(blink_clock*.78) if motion and not drive else 0.
+	neck.rotation=Vector3(.238+.03*sway if seated else -.024*stride+.016*sin(2.*phase)*stride,glance+.088*cos(phase)*stride,.025*sway*stride)
+	pack.position.y=-.009*sin(2.*phase-.58)*stride
+	pack.rotation.z=.021*sway*stride
+	for i in 2:
 		var s=i*2-1
-		var swing=sway*s if moving else 0.
-		hips[i].rotation=Vector3(-1.46 if seated or drive else -.49*swing-.17*maxf(0.,cos(phase)*s),0,0)
-		knees[i].rotation=Vector3(1.24 if drive else .05+.77*maxf(0.,cos(phase)*s) if moving else .06,0,0)
-		if seated:
-			hips[i].rotation.y=s*.79
-			knees[i].rotation=Vector3(.21,0,-s*2.39)
+		var a=phase+PI*i
+		var swing=cos(a-.18)*stride
+		hips[i].position=Vector3(.097*s+sway_side,.881-dip,.021*swing)
+		hips[i].rotation=Vector3(-1.46 if seated or drive else 0.,s*.79 if seated else 0.,0.)
+		knees[i].rotation=Vector3(.21,0,-s*2.39) if seated else Vector3(1.24 if drive else .06,0,0)
 		shoes[i].visible=not seated
-		shoes[i].rotation.x=-hips[i].rotation.x-knees[i].rotation.x+.26*maxf(0.,swing) if moving else 0.
-		shoulders[i].rotation=Vector3(-.71 if seated else (-.38 if drive else .33*swing),0,.049*s)
-		elbows[i].rotation=Vector3(-1.29 if drive else (-.696 if seated else (-.31-.14*swing if moving else -.137)),0,-.37*s if seated or drive else 0.)
-		hands[i].rotation.x=-.23+sin(phase*6+i)*.073 if seated else 0.
-	# Each foot stays on the ground for half a step. During recovery the
-	# heel lifts, the knee folds, and the toe comes through to heel strike.
-	if stride>0.:
-		var bob=.024*(1.-absf(sin(phase)))
-		spine.position.y=.925+stride*(bob-.028)
-		spine.position.x=.026*cos(phase)*stride
-		spine.rotation=Vector3(.072,.129*sin(phase),-.029*cos(phase))*stride
-		for i in 2:
-			var a=phase+PI*i
-			var swing=sin(a)
-			var lift=maxf(0.,cos(a))
-			var travel=.347*swing
-			var down=.733+bob-.136*pow(lift,1.3)
-			var knee=acos(clampf((down*down+travel*travel-.418*.418-.391*.391)/(2.*.418*.391),-1.,1.))
-			var thigh=-atan2(travel,down)-atan2(.391*sin(knee),.418+.391*cos(knee))
-			hips[i].rotation.x=thigh*stride
-			knees[i].rotation.x=lerpf(.06,knee,stride)
-			shoes[i].rotation.x=(-thigh-knee+.36*lift-.094*swing)*stride
-			shoulders[i].rotation.x=.364*swing*stride
-			elbows[i].rotation.x=-.22+.145*swing*stride
-	else:
-		spine.position.x=0.
+		shoes[i].rotation.x=0.
+		if stride>0.:
+			var foot=Gait.foot(a)
+			var roll=foot.z*stride
+			var heel=(.178 if roll>0. else .083)*absf(sin(roll))
+			var down=hips[i].position.y-.068*cos(roll)-heel-foot.y*stride
+			var leg=Gait.solve(.418,.391,foot.x*stride-.021*swing,down)
+			hips[i].rotation.x=leg.x
+			knees[i].rotation.x=leg.y
+			shoes[i].rotation.x=roll-leg.x-leg.y
+		shoulders[i].rotation=Vector3(-.71 if seated else (-.38 if drive else .335*swing),0.,(.065+.022*stride)*s)
+		elbows[i].rotation=Vector3(-1.29 if drive else (-.696 if seated else -.169-.114*stride+.136*swing),0,-.37*s if seated or drive else 0.)
+		hands[i].rotation.x=-.23+sin(phase*6+i)*.073 if seated else .096*sin(a-.72)*stride
 	if handover>0. and not seated and not drive:
 		var reach=sin(handover*PI)
 		shoulders[1].rotation.x=-1.21*reach

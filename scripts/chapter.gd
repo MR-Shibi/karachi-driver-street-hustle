@@ -19,6 +19,8 @@ func prepare(g):
 	if not actor.body:
 		actor.build(g.world)
 		retail.build(g.world)
+		g.world.web.prepare(actor.body)
+		g.world.web.prepare(retail.stand)
 		actor.body.visible=false
 
 func speak(g,key):
@@ -31,6 +33,7 @@ func begin(g,returning=false):
 	prepare(g)
 	if not flat.room:
 		flat.build(g.world)
+		g.world.web.prepare(flat.room)
 	retail.reset()
 	var visit=returning
 	if not visit:

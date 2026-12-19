@@ -8,6 +8,7 @@ var box=BoxMesh.new()
 var rod=CylinderMesh.new()
 var egg=SphereMesh.new()
 var rounded
+static var shared_round
 var limit=0.
 
 func _init(parent,reach=0.):
@@ -19,7 +20,9 @@ func _init(parent,reach=0.):
 	rod.radial_segments=16
 	egg.radial_segments=16
 	egg.rings=8
-	rounded=loft([[-.50,.82,-.43,.43],[-.478,.951,-.478,.478],[-.42,1.,-.50,.50],[.42,1.,-.50,.50],[.478,.951,-.478,.478],[.5,.82,-.43,.43]],.29,24)
+	if not shared_round:
+		shared_round=loft([[-.50,.82,-.43,.43],[-.478,.951,-.478,.478],[-.42,1.,-.50,.50],[.42,1.,-.50,.50],[.478,.951,-.478,.478],[.5,.82,-.43,.43]],.29,24)
+	rounded=shared_round
 
 func place(origin,angle=0.):
 	frame=Transform3D(Basis(Vector3.UP,angle),origin)
