@@ -131,17 +131,31 @@ func draw(ui):
 	ui.panel(x,y,430,534,ui.OIL,34)
 	ui.panel(x+176,y+12,78,8,ui.SLATE,4)
 	ui.txt(x,y+66,"HOME     /     00:%02d"%mini(59,int(phone_time)),16,ui.MUTED,true,430,HORIZONTAL_ALIGNMENT_CENTER)
+	var listening=idx in [1,3]
+	var accent=ui.MINT if listening else ui.AMBER
+	if listening and ui.g.home.options.motion:
+		ui.draw_arc(Vector2(x+215,y+143),59.+2.*sin(phone_time*6.),0,TAU,64,Color(accent,.38),3.,true)
 	ui.dot(Vector2(x+215,y+143),52,ui.SLATE)
 	ui.txt(x,y+159,"M",43,ui.MINT,true,430,HORIZONTAL_ALIGNMENT_CENTER)
 	contact(ui,x+162,y+241)
 	if idx<SCRIPT.size():
-		var mama=idx in [1,3]
-		ui.txt(x+32,y+300,"MAMA" if mama else "SHOAIB",16,ui.MINT if mama else ui.AMBER,true)
-		var line=Voice.LINES[SCRIPT[idx]][0]
-		ui.txt(x+32,y+343,line.left(line.left(31).rfind(" ")) if line.length()>31 else line,21,ui.PAPER)
-		if line.length()>31:
-			ui.txt(x+32,y+376,line.substr(line.left(31).rfind(" ")+1),21,ui.PAPER)
-		ui.button(x+45,y+436,340,58,"End call    Esc","close",3)
+		ui.panel(x+18,y+263,394,142,ui.DARK,17)
+		ui.txt(x+36,y+300,"MAMA" if listening else "SHOAIB",16,accent,true)
+		for j in SCRIPT.size():
+			ui.panel(x+293+j*20,y+287,15,5,accent if j<=idx else ui.SLATE,2)
+		var row=""
+		var top=y+337
+		for word in Voice.LINES[SCRIPT[idx]][0].split(" "):
+			var proposed=word if row=="" else row+" "+word
+			if ui.font.get_string_size(proposed,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x>354:
+				ui.txt(x+36,top,row,20,ui.PAPER)
+				top+=26
+				row=word
+			else:
+				row=proposed
+		ui.txt(x+36,top,row,20,ui.PAPER)
+		ui.button(x+45,y+436,340,58,"End call    Esc","close",0)
+		ui.dot(Vector2(x+100,y+465),6,ui.RED)
 	else:
 		ui.txt(x+32,y+310,"Bring milk home",26,ui.PAPER,true)
 		ui.txt(x+32,y+350,"Park and walk inside. Milk costs 30 Cr." if ui.g.c.credits>=30 else "Earn 30 Cr from a ride to pay for milk.",17,ui.MUTED)

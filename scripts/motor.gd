@@ -22,6 +22,49 @@ var distance = 0.0
 var accel = 0.0
 var spin = 0.0
 var gear = 1
+var reverse_hold=0.
+var auto_back=false
+var braking=false
+const REVERSE_DELAY=.38
+
+func cancel_pedal():
+	reverse_hold=0.
+	braking=false
+
+func select_gear(value):
+	cancel_pedal()
+	auto_back=false
+	gear=value
+
+# Keep R + accelerator for drivers using the explicit selector. Holding the
+# brake alone also selects reverse, but only after resting at zero.
+func drive(dt,axis,forward,back,hand,map=null,others=[]):
+	braking=back or hand
+	var power_on=forward and not back
+	if hand or (forward and back):
+		reverse_hold=0.
+		power_on=false
+	elif back:
+		if speed>0. or wait>0.:
+			reverse_hold=0.
+		elif speed==0. and not auto_back:
+			reverse_hold+=dt
+			if reverse_hold>=REVERSE_DELAY:
+				gear=-1
+				auto_back=true
+		if auto_back and speed<=0.:
+			power_on=true
+			braking=false
+	else:
+		reverse_hold=0.
+		if auto_back and (forward or speed==0.):
+			if speed!=0.:
+				braking=true
+				power_on=false
+			else:
+				select_gear(1)
+	tick(dt,axis,power_on,braking,hand,map,others)
+
 var impact = false
 var wait = 0.0
 var contact = ""
@@ -70,7 +113,7 @@ func set_pose(i,p,angle=0.0):
 	yaw=angle
 	speed=0
 	steer=0
-	gear=1
+	select_gear(1)
 	wait=0
 	accel=0
 	impact=false

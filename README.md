@@ -1,18 +1,30 @@
 # Mind The Van
 
-[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.8.1** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
+[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.9.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
 
 Shoaib is a FAST student building a game on his laptop. Ahsan’s voice note wakes him on his charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
-**Mind The Van** is the provisional title for Banao Express 2026. Version 0.8.1 revises all 66 spoken lines. Listen to Ahsan’s note and MAMA’s call, then visit the bakery or ask Ustad about the car. The engine and horns get quieter during speech. All dialogue plays offline after the game loads. [Voice credits and rendering](tools/VOICE.md).
+**Mind The Van** is the provisional title for Banao Express 2026. Version 0.9.0 introduces Ustad Saleem and three practical lessons. Listen to Ahsan’s note and MAMA’s call, then visit the bakery or ask Ustad about the car. The engine and horns get quieter during speech. All dialogue plays offline after the game loads. [Voice credits and rendering](tools/VOICE.md).
 
 ## Play locally
 
 For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside the matching PCK. For Web, extract the Web ZIP and [use the local server](DEPLOYMENT.md). The source archive is editable in Godot 4.8 Standard. These are separate downloads for the project owner.
 
+## Driving school
+
+Choose **Driving school** on the title or pause screen. Press **L** when stopped to visit from your career. Practice uses a separate hatchback. Your car, bookings and wallet stay where you left them.
+
+1. **Start and stop.** Press **E** to begin. Use **W** or Up to drive. Ease off as you approach the green bay. Centre the whole car in it and stop.
+2. **Reverse parking.** Check behind you. Hold **S** or Down to reverse. The camera faces the bay. Hold **Space** to stop there.
+3. **Zebra crossing.** Stop in the bay before the white line. Hold still while the pedestrian crosses. When the prompt turns green, drive through.
+
+Each pass saves immediately. Red L boards stay on the front and rear of both career vehicles through the third test. Completing the course removes the boards permanently on that save. You can replay all three. Older saves keep their career records and begin at lesson one.
+
+The course simplifies the controls for a game. The observation and crossing prompts draw on the [NHMP practical driving guide](https://dla.nhmp.gov.pk/GUIDE-FOR-PRACTICAL-DRIVING-TEST-P1-PII-Final.pdf#page=15). In-game progress has no licensing effect.
+
 ## Pulling over
 
-Brake with **S** or **Space**. Keep the car nearly parallel to the edge of the street. Leave both ends of the car clear of the crossing, including the four streets near home. Stopping in a traffic lane, across the road or at a junction keeps the phone locked. The minimap and turn guidance stay available while driving. A missed call rings again later.
+Brake with **S** or **Down**. Release at zero or use **Space** to stay stopped. Holding the brake for another 0.38 seconds engages reverse. **W** brings an automatically reversing car to rest before selecting drive. On touch, use **Brake + Reverse** or the separate **Stop** button. Keep the car nearly parallel to the edge of the street. Leave both ends of the car clear of the crossing, including the four streets near home. Stopping in a traffic lane, across the road or at a junction keeps the phone locked. The minimap and turn guidance stay available while driving. A missed call rings again later.
 
 ## First ride
 
@@ -58,7 +70,7 @@ The garage and showroom buttons set GPS directions when you are away. Finish or 
 
 The first fare covers 147 m after pickup. Later city trips reach 495 m. The request card shows the trip distance. The map and mint route also guide you to the pickup. Leave enough room on the passenger side for boarding. If the path is blocked, wait for traffic or move a little.
 
-Ten cars, four rickshaws, six bikes and 84 people share the neighbourhood. When you pass close by, the other driver can call out. Riders can try a clear escape or brake. Sudden hits can still knock them down.
+Seven regular cars, a cargo truck, a dumper, a large family 4×4, four rickshaws, six bikes and 84 people share the neighbourhood. When you pass close by, the other driver can call out. Riders can try a clear escape or brake. The near-miss shout requires a rider to brake to a stop behind your car. A completed overtake has a separate pool of lines. Listen for three bike engine types and look for Urdu verse on the larger vehicles. Sudden hits can still knock them down.
 
 Watch for motorcycles squeezing between lanes, pedestrians at the kerb and dark, broken patches of asphalt. Crossing a deep pothole quickly shakes the car and costs a little speed. The sedan smooths these out. Thin cracks are visual.
 
@@ -95,7 +107,8 @@ Stop, press **X** and walk into one of the 239 open shopfronts. Look for bread t
 |Exit a stopped car, get back in beside a front door|X, E|
 |Interact at home, skip to car|E, Space during the opening|
 |Accelerate|W / Up|
-|Brake|S / Down|
+|Brake and hold for reverse|S / Down|
+|Driving school|L from the menu, pause screen or a stopped car|
 |Steer|A D / Left Right|
 |Handbrake|Space|
 |Drive or reverse|R while stopped, or F for drive|
@@ -111,7 +124,7 @@ Mouse or touch controls operate the interface. Landscape works best on a phone. 
 
 ## Saves and privacy
 
-Fictional credits only. Completed earnings, car ownership, story milestones and settings save on the current device. Reloading ends an unfinished job. Web saves belong to the browser and site origin. Use one game tab at a time. The packaged Web build keeps an immediate local backup alongside its usual save files. Clearing site data or blocking storage can remove or prevent saves. Windows and Web use separate profiles. No account, real rides, payments or telemetry service.
+Fictional credits only. Completed lessons, earnings, car ownership, story milestones and settings save on the current device. Reloading ends an unfinished job. Web saves belong to the browser and site origin. Use one game tab at a time. The packaged Web build keeps an immediate local backup alongside its usual save files. Clearing site data or blocking storage can remove or prevent saves. Windows and Web use separate profiles. No account, real rides, payments or telemetry service.
 
 ## Build and evidence
 

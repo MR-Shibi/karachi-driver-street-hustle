@@ -155,8 +155,10 @@ func switch_car(which):
 func has_family_fare():
 	return ledger.any(func(row): return row.id>0 and row.get("place",-1)==4)
 
+var lessons=0
+
 func snapshot():
-	return {"version":1,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.slice(0,2,1,true)}
+	return {"version":1,"lessons":lessons,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.slice(0,2,1,true)}
 
 func restore(data):
 	if typeof(data) != TYPE_DICTIONARY or data.get("version") != 1 or typeof(data.get("transactions")) != TYPE_ARRAY:
@@ -204,6 +206,8 @@ func restore(data):
 	for id in range(2):
 		panels[id]=condition[id].map(func(v):return int(v))
 	panels[2]=[0,0,0,0]
+	var learned=data.get("lessons",0)
+	lessons=int(learned) if typeof(learned) in [TYPE_INT,TYPE_FLOAT] and learned>=0 and learned<=3 and learned==int(learned) else 0
 	serial = int(data.serial)
 	active = int(data.active)
 	last_place = int(data.place)

@@ -10,6 +10,7 @@ var rumble=AudioStreamPlayer.new()
 var clatter=AudioStreamPlayer.new()
 var voice=AudioStreamPlayer.new()
 var horn=AudioStreamPlayer.new()
+var bike_channels=[]
 var queued_reply=""
 var duck_db=0.
 var last_stage=""
@@ -18,6 +19,12 @@ var enabled=true
 func _ready():
 	for player in [engine,feedback,click,thud,rumble,clatter,voice,horn]:
 		add_child(player)
+	for index in 3:
+		var motor=AudioStreamPlayer.new()
+		add_child(motor)
+		motor.stream=bike_note(index)
+		motor.volume_db=-55.
+		bike_channels.append(motor)
 	horn.stream=horn_pair()
 	horn.volume_db=-13
 	voice.volume_db=-3.5
@@ -137,3 +144,54 @@ func mix(m,driving,stage,sound,in_shop=false,dt=1./60.):
 		if sound and stage in ["result","drive","pickup"]:
 			feedback.pitch_scale=1.33 if stage=="result" else 0.88
 			feedback.play()
+
+# Three different firing patterns. One loop per engine family, shared between
+# riders. Only the closest running bike in each family contributes to the mix.
+func bike_note(index):
+	var sample=AudioStreamWAV.new()
+	var data=PackedByteArray()
+	var count=HZ/2
+	data.resize(2*count)
+	var cycles=[19,14,23][index]
+	var rng=RandomNumberGenerator.new()
+	rng.seed=947+index
+	for i in count:
+		var s=TAU*i/count
+		var phase=cycles*s+.07*sin(3.*s)
+		var pulse=pow(maxf(0.,sin(phase)),[7.,3.,12.][index])
+		var valve=sin(phase*2.)+[.47,.12,.73][index]*sin(phase*5.)
+		var body=sin(phase)+.72*valve+.16*sin(phase*9.)
+		data.encode_s16(2*i,int(18500.*tanh(body*.58+pulse*(.59+rng.randf_range(-.27,.27)))))
+	sample.mix_rate=HZ
+	sample.format=AudioStreamWAV.FORMAT_16_BITS
+	sample.data=data
+	sample.loop_mode=AudioStreamWAV.LOOP_FORWARD
+	sample.loop_end=count
+	return sample
+
+func bikes(agents,pos,dt,active):
+	for i in bike_channels.size():
+		var channel=bike_channels[i]
+		var nearest=23.*23.
+		var chosen=null
+		if active:
+			for a in agents:
+				if not a.bike or a.engine_type!=i or a.fall!=null or a.joining or a.hit:
+					continue
+				var d=a.p.distance_squared_to(pos)
+				if d<nearest:
+					nearest=d
+					chosen=a
+		if chosen==null:
+			channel.volume_db=move_toward(channel.volume_db,-55.,dt*90.)
+			if channel.playing and (not active or channel.volume_db<=-55.):
+				channel.stop()
+			continue
+		var pitch=.72+chosen.v*.075+chosen.engine_pitch
+		if not channel.playing:
+			channel.pitch_scale=pitch
+			channel.volume_db=-48.
+			channel.play()
+		var level=-26.-duck_db-22.*smoothstep(2.,23.,sqrt(nearest))+minf(6.,chosen.v*.52)
+		channel.volume_db=move_toward(channel.volume_db,level,dt*110.)
+		channel.pitch_scale=move_toward(channel.pitch_scale,pitch,dt*1.6)

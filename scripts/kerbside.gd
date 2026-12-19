@@ -50,6 +50,11 @@ func add(world,spot,unit,facing,waiting,span=14.5,alley=false):
 
 func advance(dt,m,guest,reserved=[],agents=[]):
 	elapsed+=dt
+	# Only agents off their normal lanes need extra pedestrian checks.
+	var hazards=[]
+	for vehicle in agents:
+		if vehicle.shift!=0. or vehicle.fall!=null or vehicle.hit or vehicle.joining or vehicle.rest>0:
+			hazards.append(vehicle)
 	for person in people:
 		var gap=person.p.distance_squared_to(m.pos)
 		var active=gap<8100 or (not guest.is_empty() and guest[0].distance_squared_to(person.p)<5625)
@@ -74,8 +79,8 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 					if other.responding and p.distance_squared_to(other.p)<2 and District.overlap(body,other.box):
 						occupied=true
 						break
-			for vehicle in agents:
-				if (vehicle.shift!=0. or vehicle.fall!=null or vehicle.hit or vehicle.joining or vehicle.rest>0) and vehicle.p.distance_squared_to(p)<16 and District.overlap(body,vehicle.box):
+			for vehicle in hazards:
+				if vehicle.p.distance_squared_to(p)<18 and District.overlap(body,vehicle.box):
 					occupied=true
 					break
 			if absf(step)>person.span or occupied or (not guest.is_empty() and District.overlap(body,guest)):
@@ -92,6 +97,8 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 			var target=-face.angle()+PI/2
 			person.node.rotation.y=lerp_angle(person.node.rotation.y,target,minf(1,dt*9))
 			person.node.position=Vector3(person.p.x,-.005-(.015+.044*pow(cos(person.stride),2) if walking else 0.),person.p.y)
+			if OS.has_feature("web") and gap>1156:
+				continue
 			person.node.get_node("GroundShade").position.y=.019-person.node.position.y
 			preload("res://scripts/portraits.gd").stride(person.limbs,person.stride,walking)
 			var head=person.node.get_meta("head")

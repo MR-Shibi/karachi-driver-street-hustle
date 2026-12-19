@@ -4,6 +4,7 @@ const District=preload("res://scripts/district.gd")
 const Career=preload("res://scripts/career.gd")
 const Art=preload("res://scripts/art.gd")
 const HUD=preload("res://scripts/hud.gd")
+var school=preload("res://scripts/lessons.gd").new()
 var nav=preload("res://scripts/navigation.gd").new()
 var family_call=preload("res://scripts/family_call.gd").new()
 var chapter=preload("res://scripts/chapter.gd").new()
@@ -71,6 +72,7 @@ func _ready():
 	traffic=preload("res://scripts/traffic.gd").new(world,map)
 	for i in range(3):
 		cars.append(world.car(i))
+		school.mark(world,cars[i],i,home.lessons)
 	showroom=world.part(world,Vector3(390,0,0))
 	world.piece(showroom,Vector3(0,-0.24,0),Vector3(65,0.25,50),"14323d")
 	world.piece(showroom,Vector3(0,-0.01,0),Vector3(6.2,0.05,6.2),"54646a",Vector3.ZERO,world.tube)
@@ -82,6 +84,7 @@ func _ready():
 		var display=world.car(i)
 		display.node.reparent(showroom,false)
 		exhibits.append(display)
+		school.mark(world,display,i,home.lessons)
 	services.build(self)
 	showroom.visible=false
 	party.build(self)
@@ -107,10 +110,12 @@ func _ready():
 	world.web.prepare(world)
 	settings()
 	title()
-	print("Mind The Van 0.8.1 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.9.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
+	if OS.has_feature("web"):
+		camera.far=[98.,124.,150.][preset]
 	world.get_node("Evening").shadow_enabled=preset>0
 	world.lighting(home.options.night)
 	render_scale()
@@ -125,7 +130,7 @@ func render_scale():
 		# millions of extra pixels. The map and HUD keep native resolution.
 		var width=viewport.get_window().size.x
 		if width>0:
-			scale=clampf(float([1040,1440,1920][level])/width,.33,1.)
+			scale=clampf(float([960,1440,1920][level])/width,.33,1.)
 	viewport.scaling_3d_scale=scale
 
 func touch():
@@ -233,14 +238,22 @@ func notify(message):
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
 		hud.held.clear()
-		if page=="":
+		m.cancel_pedal()
+		if page=="school":
+			school.pause(self)
+		elif page=="":
 			page="pause"
 		elif page=="chapter" and not chapter.paused and not nav.open_foot:
 			chapter.respond(self,"pause")
 
 func _unhandled_input(ev):
 	if ev is InputEventKey and ev.pressed and not ev.echo:
-		if page=="chapter":
+		if page=="school":
+			if ev.keycode in [KEY_E,KEY_ENTER,KEY_ESCAPE,KEY_TAB]:
+				action("use" if ev.keycode in [KEY_E,KEY_ENTER] else "close")
+		elif page in ["menu","pause",""] and ev.keycode==KEY_L:
+			action("school")
+		elif page=="chapter":
 			var choice={KEY_M:"map",KEY_E:"use",KEY_ENTER:"use",KEY_ESCAPE:"close" if chapter.retail.phase!="" else "pause",KEY_TAB:"pause",KEY_SPACE:"skip"}.get(ev.keycode,"")
 			if choice!="":
 				action(choice)
@@ -272,6 +285,15 @@ func phone_blocked():
 		notify("Park along the kerb, clear of the chowk.")
 
 func action(a):
+	if page=="school":
+		school.action(self,a)
+		return
+	if a=="school":
+		if page in ["menu","pause"] or (page=="" and m.speed==0 and crashes.player==null and walking<=0):
+			school.enter(self)
+		elif page=="":
+			notify("Stop first to start a driving lesson.")
+		return
 	if nav.handle(self,a):
 		return
 	if a in ["phone","map","wallet","online","refresh","accept","ask50","ask100","decline"] or a.begins_with("select"):
@@ -415,7 +437,7 @@ func action(a):
 			update_camera(1,true)
 		"gear","forward":
 			if absf(m.speed)<0.25 and crashes.player==null:
-				m.gear=1 if a=="forward" else -m.gear
+				m.select_gear(1 if a=="forward" else -m.gear)
 			else:
 				notify("Brake to a stop before changing gear.")
 		"use": use()
@@ -554,12 +576,16 @@ func gas():
 	return Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or hud.pressed("gas")
 
 func _physics_process(dt):
-	if page!="":
+	if page not in ["","school"]:
+		m.cancel_pedal()
 		return
 	var left=Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) or hud.pressed("left")
 	var right=Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or hud.pressed("right")
 	brake_light=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or hud.pressed("brake")
 	var hand=Input.is_key_pressed(KEY_SPACE) or hud.pressed("hand")
+	if page=="school":
+		school.tick(self,dt,int(right)-int(left),gas(),brake_light,hand)
+		return
 	var person_box=PackedVector2Array()
 	if guest.visible:
 		var person=Vector2(guest.position.x,guest.position.z)
@@ -579,7 +605,8 @@ func _physics_process(dt):
 		if walking<=0 and crashes.strike(self,arrival.agent,arrival.axis,Vector2.UP.rotated(m.yaw)*m.speed,arrival.velocity,false):
 			vehicle_hit=true
 	if crashes.player==null:
-		m.tick(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
+		m.drive(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
+		brake_light=m.braking
 		if m.impact:
 			var target=m.parking_hit
 			if m.struck>=0 and m.struck<traffic.near_agents.size():
@@ -617,7 +644,7 @@ func _physics_process(dt):
 		var mass=INF
 		if agent!=null:
 			velocity-=agent.forward*agent.v
-			mass=195. if agent.bike else (440. if agent.rick else 1230.)
+			mass=195. if agent.bike else agent.mass
 			if agent.bike:
 				for event in traffic.bike_contacts:
 					if event.node==agent.node:
@@ -643,9 +670,9 @@ func _physics_process(dt):
 				sound.thud.play()
 		brake_light=true
 		bump_flash=0.55 if m.hit_speed>0.8 else 0.2
-		var escape="Press R to reverse." if m.gear>0 else "Press F to drive forward."
+		var escape="Hold S or ↓ to reverse." if m.gear>0 else "Press F to drive forward."
 		if touch():
-			escape="Tap D to reverse." if m.gear>0 else "Tap R to drive forward."
+			escape="Hold Brake to reverse." if m.gear>0 else "Tap R to drive forward."
 		if impact_text in ["Guest","Pedestrian","Passenger"] and m.hit_speed>.7:
 			bike_view=2.8
 		var label="Motorcycle down" if agent!=null and agent.fall!=null else impact_text
@@ -726,6 +753,14 @@ func _process(dt):
 		boot_frames+=1
 		if boot_frames==3 and OS.has_feature("web"):
 			JavaScriptBridge.eval("window.mtvReady?.()",true)
+	if page=="school":
+		school.render(self,dt)
+		hud.queue_redraw()
+		if inspect_run:
+			trace(dt)
+		return
+	var outside=page=="chapter" and chapter.step=="street" and not chapter.paused and not nav.open_foot and chapter.retail.phase==""
+	sound.bikes(traffic.agents,chapter.walk.p if outside else m.pos,dt,(page=="" or outside) and home.options.sound)
 	world.market.update(camera.position,dt if home.options.motion else 0.)
 	family_call.tick(self,dt)
 	note_life-=dt
@@ -771,7 +806,7 @@ func trace(dt):
 	trace_time-=dt
 	frame_ms.append(dt*1000)
 	if trace_time<=0:
-		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance,can_phone(),family_call.ring>0.,family_call.idx]))
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance,can_phone(),family_call.ring>0.,family_call.idx,school.phase,school.distance(),school.motor.speed,home.lessons]))
 		trace_time=0.11
 	if run_time>=report_due:
 		frame_ms.sort()

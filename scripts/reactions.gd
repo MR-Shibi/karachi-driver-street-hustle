@@ -45,8 +45,10 @@ func road(g,node,kind):
 		elif kind=="pass":
 			say(g,node,"pass"+str(pass_count%4+1),true)
 			pass_count+=1
-		else:
+		elif kind=="blocked":
 			say(g,node,"swerve",true)
+		else:
+			return
 		road_delay=2.65
 
 func reset(people):
@@ -171,12 +173,13 @@ func update(g,dt,guest,reserved):
 	road_delay=maxf(0.,road_delay-dt)
 	cooldown=maxf(0.,cooldown-dt)
 	elapsed+=dt
+	var impact_playing=ttl>0. and (phrase in ["hit","pain","ouch"] or phrase.begins_with("rider"))
 	if fixed_guest!=null:
 		if g.safety.down(g,fixed_guest):
 			fixed_guest=null
 			fixed_limbs=[]
 	if fixed_guest!=null:
-		if elapsed>1.6 and confrontation and not argued and visitor==null and cause.distance_to(g.m.pos)<8:
+		if not impact_playing and elapsed>1.6 and confrontation and not argued and visitor==null and cause.distance_to(g.m.pos)<8:
 			say(g,fixed_guest,ANGRY[incident%ANGRY.size()],false)
 			argued=true
 		fixed_limbs[1].rotation.x=-1.85+.28*sin(9*elapsed)
@@ -201,7 +204,7 @@ func update(g,dt,guest,reserved):
 				target=g.m.pos+normal*side*(g.m.SIZE[g.m.model].x*.5+1.25)+Vector2.UP.rotated(g.m.yaw)*.75
 			else:
 				target=p.p
-			if approach and not argued and elapsed>1.98 and not moving and (gap.length()<4.1 or elapsed>4.2):
+			if approach and not impact_playing and not argued and elapsed>1.98 and not moving and (gap.length()<4.1 or elapsed>4.2):
 				argued=true
 				say(g,p.node,["watch","lift"][incident%2] if helping else ANGRY[(incident-1)%ANGRY.size()],false)
 		var next=p.p.move_toward(target,dt*(2.55 if approach else 1.8))

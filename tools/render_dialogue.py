@@ -27,7 +27,7 @@ CAST = {
     "neighbour": ("hm_psi", "hm_omega", .08, .988),
 }
 REMOTE = {"answer", "milk", "demo", "wake"}
-URGENT = {"help", "panic", "alarm", "hit", "ouch", "pain"}
+URGENT = {"help", "panic", "alarm", "hit", "ouch", "pain", "rider1", "rider2", "rider3"}
 STREET = {"rider", "driver", "neighbour", "elder", "resident"}
 FILES = {
     "hf_alpha.bin": "040be6a4425411cc01fda5fd06693c76bfa78572632852bc8cda9c99232ffb56",
@@ -108,13 +108,37 @@ def cry(y, key):
     return np.r_[buf, tail]
 
 
+# CC0 performed reactions. Time limits are in seconds of the mono 24 kHz sources.
+YELLS = {
+    "hit": (221544, .17, 1.87, .97), "pain": (442288, 6.69, 7.55, .94),
+    "ouch": (221544, .2, 1.88, .81), "rider1": (442288, 1.78, 2.53, .92),
+    "rider2": (221544, .2, 1.85, 1.09), "rider3": (442288, 6.69, 7.55, .82),
+}
+
+
+def impact(key, words):
+    source, start, end, pitch = YELLS[key]
+    with wave.open(str(ROOT / "tools" / "foley" / f"{source}.wav"), "rb") as take:
+        assert take.getparams()[:3] == (1, 2, RATE)
+        take.setpos(int(start * RATE))
+        raw = np.frombuffer(take.readframes(int((end - start) * RATE)), "<i2").astype(float)
+    active = np.flatnonzero(abs(raw) > abs(raw).max() * .08)
+    raw = raw[max(0, active[0] - 550):active[-1] + 1100]
+    yell = np.interp(np.arange(0, len(raw), pitch), np.arange(len(raw)), raw)
+    yell = .89 * np.tanh(yell * .31 / np.std(yell))
+    yell[:128] *= np.linspace(0, 1, 128)
+    yell[-1152:] *= np.linspace(1, 0, 1152)
+    return np.concatenate([yell, np.zeros(1700), words])
+
+
 def edit(y, role, key):
     """Cut padding without touching soft attacks. Keep natural breaths inside a line."""
     if not np.isfinite(y).all() or abs(y).max() < .05:
         raise ValueError(key + ": invalid take")
     nz = np.flatnonzero(abs(y) > abs(y).max() * .006)
     y = y[max(0, nz[0] - 700):nz[-1] + 1100].astype(np.float64)
-    y = cry(y, key)
+    if key == "panic":
+        y = cry(y, key)
     # Intonation is rendered once. Keep repeat performances at the same pitch.
     curve = [1, 1, 1, 1, 1]
     if key in URGENT:
@@ -158,6 +182,8 @@ def edit(y, role, key):
     fade = 264
     y[:fade] *= np.linspace(0, 1, fade)
     y[-fade:] *= np.linspace(1, 0, fade)
+    if key in YELLS:
+        y = impact(key, y)
     return np.rint(y * 32767).astype("<i2")
 
 
@@ -204,7 +230,7 @@ def main():
         lines.append(f'\t"{key}":[{text},preload("res://assets/voice/{key}.wav")],')
     if args.publish:
         asset_dir = ROOT / "assets" / "voice"
-        if set(clips) != {p.stem for p in asset_dir.glob("*.wav")}:
+        if set(clips) != data.keys() or any(p.stem not in clips for p in asset_dir.glob("*.wav")):
             raise ValueError("Unexpected cue list")
         for key, pcm in clips.items():
             write_clip(asset_dir / (key + ".wav"), pcm)

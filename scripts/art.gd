@@ -385,8 +385,20 @@ func distant_body(body,col,skin,index,casual):
 		var st=SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var hair=portraits.HAIR[index] if index<6 else "d1ad97"
-		for item in [[clothes.shirt if casual else clothes.tunic,col,Vector3.ZERO], [portraits.neck,skin,Vector3.ZERO],
-				[portraits.back,skin,Vector3(0,1.543,.043)], [portraits.crown,hair,Vector3(0,1.543,.017)]]:
+		var parts=[[clothes.shirt if casual else clothes.tunic,col,Vector3.ZERO], [portraits.neck,skin,Vector3.ZERO],
+				[portraits.back,skin,Vector3(0,1.543,.043)], [portraits.crown,hair,Vector3(0,1.543,.017)]]
+		# Add both arms and legs to one distant silhouette, instead of drawing
+		# separate sleeves, hands, shoes and joints for every tiny figure.
+		var lower="273444" if casual else ("ded1bc" if index%3 else col)
+		for side in [-1,1]:
+			var hip=Vector3(side*.101,.862,side*.076)
+			var shoulder=Vector3(side*.227,1.25,-side*.064)
+			parts.append([clothes.trouser,lower,hip])
+			parts.append([clothes.shin,lower,hip-Vector3.UP*.406])
+			parts.append([clothes.shoe,INK,hip-Vector3.UP*.85])
+			parts.append([clothes.sleeve,col,shoulder])
+			parts.append([clothes.forearm,skin if casual else col,shoulder-Vector3.UP*.307])
+		for item in parts:
 			var arrays=item[0].surface_get_arrays(0)
 			var vertices=arrays[Mesh.ARRAY_VERTEX]
 			var normals=arrays[Mesh.ARRAY_NORMAL]
@@ -402,8 +414,8 @@ func distant_body(body,col,skin,index,casual):
 	var tint=StandardMaterial3D.new()
 	tint.vertex_color_use_as_albedo=true
 	proxy.material_override=web.finish_for(tint)
-	proxy.visibility_range_begin=29.
-	proxy.visibility_range_end=90.
+	proxy.visibility_range_begin=23.3
+	proxy.visibility_range_end=74.
 	body.add_child(proxy)
 
 func human(col,variant=0):
@@ -487,13 +499,7 @@ func human(col,variant=0):
 	detail.flush()
 	if OS.has_feature("web"):
 		for element in body.find_children("*","GeometryInstance3D",true,false):
-			if element.visibility_range_end>0.:
-				continue
-			var limb=element.get_parent() in limbs
-			var lower_limb=element.get_parent().get_parent() in limbs
-			var boot=element.get_parent().get_parent().get_parent() in limbs
-			# Preserve the silhouette of each walking leg through the distance change.
-			element.visibility_range_end=90. if limb or lower_limb or boot else 30.
+			element.visibility_range_end=minf(24.,element.visibility_range_end) if element.visibility_range_end>0. else 24.
 		distant_body(body,col,complexion,index,casual)
 	body.set_meta("joints",limbs)
 	return body

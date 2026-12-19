@@ -24,11 +24,18 @@ func _ready():
 	bold.variation_embolden=0.72
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 
+var boxes={}
+
 func panel(x,y,w,h,color,r=14):
-	var shape=StyleBoxFlat.new()
-	shape.bg_color=color
-	shape.set_corner_radius_all(r)
-	shape.corner_detail=6
+	var key=[color,r]
+	var shape=boxes.get(key)
+	if not shape:
+		shape=StyleBoxFlat.new()
+		shape.bg_color=color
+		shape.set_corner_radius_all(r)
+		shape.corner_detail=6
+		if boxes.size()<128:
+			boxes[key]=shape
 	draw_style_box(shape,Rect2(x,y,w,h))
 
 func txt(x,y,s,sz=20,col=PAPER,heavy=false,limit=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
@@ -99,7 +106,7 @@ func witness_line():
 	var w=bold.get_string_size(talk.line,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+42
 	var x=clampf(projected.x-w*.5,245,W-w-242)
 	var y=clampf(projected.y-67,134,H-288)
-	var color=AMBER if talk.argued else PAPER
+	var color=RED if talk.phrase in ["hit","ouch","pain"] or talk.phrase.begins_with("rider") else (AMBER if talk.argued else PAPER)
 	panel(x+2,y+4,w,48,Color("0b141f98"),16)
 	panel(x,y,w,48,color,16)
 	txt(x,y+31,talk.line,21,OIL,true,w,HORIZONTAL_ALIGNMENT_CENTER)
@@ -118,6 +125,9 @@ func _draw():
 	origin=Vector2.ZERO
 	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
 	buttons.clear()
+	if g.page=="school":
+		g.school.draw(self)
+		return
 	if g.page=="chapter":
 		g.chapter.draw(self)
 		return
@@ -163,6 +173,10 @@ func menu():
 	button(429,top+461,204,63,"Replay opening" if seen else "Quick drive    Q","chapter" if seen else "career",4,19)
 	button(57,top+541,171,46,"How to play","help",4)
 	button(239,top+541,176,46,"Settings","settings",4)
+	button(429,top+541,204,46,"Driving school    L","school",2,18)
+	for i in 3:
+		panel(435+66*i,top+598,60,4,MINT if i<g.home.lessons else SLATE,2)
+	txt(57,top+633,"Ustad Saleem    /    %d of 3 lessons complete"%g.home.lessons,17,MINT,true)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
 	txt(W-301,H-47,"DRIVER CAREER     "+str(ProjectSettings.get_setting("application/config/version")),16,PAPER,true)
@@ -268,7 +282,7 @@ func hud(c):
 		draw_rect(Rect2(6,6,W-12,H-12),Color(RED,clampf(g.bump_flash*2,0,1)),false,12)
 	if g.m.contact!="" and g.note_life<=0:
 		panel(W/2-180,H-154,360,43,CARD)
-		txt(W/2-180,H-125,g.impact_text+"  •  "+("Reverse with R" if g.m.gear>0 else "Shift to drive"),18,RED,true,360,HORIZONTAL_ALIGNMENT_CENTER)
+		txt(W/2-180,H-125,g.impact_text+"  •  "+("Hold S to reverse" if g.m.gear>0 else "Shift to drive"),18,RED,true,360,HORIZONTAL_ALIGNMENT_CENTER)
 	var touch=g.touch()
 	var obj=g.objective()
 	panel(26,23,545,95,CARD,16)
@@ -296,6 +310,15 @@ func hud(c):
 			txt(W-101,by+43,hint,14,shade,true,62,HORIZONTAL_ALIGNMENT_RIGHT)
 	var y=H-116 if not touch else 148
 	panel(25,y,210,88,CARD,18)
+	var velocity=absf(g.m.speed)
+	for step in 18:
+		panel(41+10*step,y+74,8,4,(MINT if step<14 else AMBER) if velocity>step*.93 else SLATE,2)
+	if c.lessons<3:
+		panel(248,y,44,44,PAPER,9)
+		txt(248,y+32,"L",30,Color("cd2635"),true,44,HORIZONTAL_ALIGNMENT_CENTER)
+		buttons.append([Rect2(248,y,44,44),"school"])
+		if not touch:
+			txt(248,y+68,"%d / 3"%c.lessons,15,PAPER,true,44,HORIZONTAL_ALIGNMENT_CENTER)
 	txt(43,y+59,"%02d"%roundi(absf(g.m.speed)*3.6),45,PAPER,true)
 	txt(114,y+56,"km/h",16,MUTED)
 	button(167,y+18,52,53,"D" if g.m.gear==1 else "R","gear",2 if g.m.gear==1 else 1,24)
@@ -320,12 +343,17 @@ func hud(c):
 		button(W/2-185,H-98,370,58,act+("" if touch else "   E"),"use",1,22)
 	elif not touch:
 		panel(W/2-332,H-77,664,48,Color("101f29e9"),24)
-		txt(W/2-332,H-46,"WASD  Drive    ·    R  Reverse    ·    Space  Stop    ·    P  Phone    ·    Esc  Pause",16,PAPER,true,664,HORIZONTAL_ALIGNMENT_CENTER)
+		txt(W/2-332,H-46,"W  Drive    ·    S  Brake / reverse    ·    Space  Stop    ·    P  Phone    ·    L  Lessons",16,PAPER,true,664,HORIZONTAL_ALIGNMENT_CENTER)
 	if touch:
-		button(24,H-143,120,115,"<","left",4,36)
-		button(159,H-143,120,115,">","right",4,36)
-		button(W-287,H-143,117,115,"Brake","brake",4,23)
-		button(W-154,H-165,129,137,"Go","gas",2,25)
+		pedals()
+
+func pedals():
+	button(W-427,H-143,124,115,"Stop","hand",0,22)
+	button(24,H-143,120,115,"<","left",4,36)
+	button(159,H-143,120,115,">","right",4,36)
+	button(W-287,H-143,117,115,"Brake","brake",4,21)
+	txt(W-287,H-51,"+ Reverse",14,AMBER,true,117,HORIZONTAL_ALIGNMENT_CENTER)
+	button(W-154,H-165,129,137,"Go","gas",2,25)
 
 func phone(c):
 	if g.page=="map":
@@ -353,9 +381,12 @@ func phone(c):
 			button(x,t+340,412,63,"Resume trip","close",2)
 			button(x,t+415,412,57,"End trip without pay","abandon",0)
 		elif not c.online:
-			txt(x,t+237,"Ready when you are.",25,AMBER,true)
-			txt(x,t+282,"Go online to see offers, negotiate",20)
-			txt(x,t+311,"a fare and pick up a passenger.",20)
+			panel(x,t+179,412,156,DARK,16)
+			txt(x+18,t+214,"DRIVING SCHOOL    /    USTAD SALEEM",15,MINT,true)
+			txt(x+18,t+257,("Lesson %d   ·   "%(c.lessons+1))+g.school.TITLES[c.lessons] if c.lessons<3 else "All three lessons passed",20,PAPER,true)
+			for part in 3:
+				panel(x+18+part*127,t+273,118,5,MINT if part<c.lessons else SLATE,2)
+			txt(x+18,t+313,"Open from Pause or press L when stopped.",16,MUTED)
 			txt(x,t+368,"CAR SERVICES    /    GPS",16,MINT,true)
 			button(x,t+389,412,64,"Gul Garage    •    Repair & switch","garage_nav",2,19)
 			button(x,t+466,412,64,"Clifton showroom    •    Buy a car","shop_nav",1,19)
@@ -505,11 +536,12 @@ func modal(c):
 		button(x+497,y-1,54,49,"×","close",0,25)
 	if page=="pause":
 		var list=[["Resume","close"],["How to play","help"],["Settings","settings"],["Return to last clear spot","recover"]]
+		list.append(["Driving school    L","school"])
 		list.append(["Main menu","menu"])
 		for i in range(list.size()):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else 0)
 	elif page=="help":
-		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P  Phone  /  M  Map    Park by the kerb first","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
+		var lines=["W / ↑    Accelerate      S / ↓    Brake, hold to reverse","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P  Phone  /  M  Map    Park by the kerb first","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)

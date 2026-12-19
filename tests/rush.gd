@@ -57,12 +57,27 @@ func run():
 		t.advance(1./60,m)
 		for line in t.remarks:
 			if line[0]==b.node:
-				saved=saved or line[1]=="swerve"
+				saved=saved or line[1] in ["blocked","swerve"]
 		max_shift=maxf(max_shift,absf(b.shift))
 		m.pos+=forward*16./60.
 		check(not g.map.overlap(m.footprint(),b.box),"avoided predicted collision")
 		passed=passed or (m.pos-b.p).dot(forward)>2.
-	check(saved and max_shift>1.5 and b.fall==null and passed,"rider takes a clear escape")
+	check(not saved and max_shift>1.5 and b.fall==null and passed,"rider takes a clear escape")
+	t.reset()
+	b.s=b.curve.get_closest_offset(Vector2(1,-55))
+	t.place(b)
+	b.v=6.
+	b.look_gap=6.
+	m.set_pose(0,b.p+b.forward*9.,b.forward.angle()+PI*.5)
+	clear_queue(t,m,[8])
+	var stops=0
+	for frame in 225:
+		t.advance(1./60,m)
+		for event in t.remarks:
+			if event[0]==b.node and event[1]=="blocked":
+				stops+=1
+				check(b.v<=.05 and not g.map.overlap(m.footprint(),b.box),"only at a clean stop")
+	check(stops==1,"one shout when blocked by player")
 	for index in [1,8]:
 		t.reset()
 		var a=t.agents[index]

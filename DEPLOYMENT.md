@@ -1,6 +1,6 @@
 # Build, verify and release
 
-[Play 0.8.1 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play 0.9.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
 
 ## Prerequisites
 
@@ -32,6 +32,7 @@ godot --headless -s tests/roadside.gd
 godot --headless -s tests/gait.gd
 godot --headless -s tests/passengers.gd
 godot --headless -s tests/rush.gd
+godot --headless -s tests/lessons.gd
 godot --headless -s tests/bazaar.gd
 godot --headless -s tests/free_walk.gd
 godot --headless -s tests/departure.gd
@@ -80,6 +81,7 @@ python -m http.server 8080 --bind 127.0.0.1
 With Python, open [the local page](http://127.0.0.1:8080/). A changed origin or port uses separate site storage. For automated verification run these commands from the project root, replacing EXTRACTED with that folder's path.
 
 ```powershell
+node tests/web.cjs EXTRACTED lessons chrome
 node tests/web.cjs EXTRACTED chapter chrome
 node tests/web.cjs EXTRACTED market chrome
 node tests/web.cjs EXTRACTED homecall chrome

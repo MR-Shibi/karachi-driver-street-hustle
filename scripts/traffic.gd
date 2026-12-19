@@ -1,4 +1,5 @@
 extends RefCounted
+const Haulers=preload("res://scripts/haulers.gd")
 ## A clockwise outer loop and a second, independent left-side circuit.
 const District=preload("res://scripts/district.gd")
 var agents=[]
@@ -58,16 +59,23 @@ func _init(art,layout=null):
 			var start=180. if lane==0 else 39.
 			var s=start+circuit.get_baked_length()*j/3.
 			agents.append({"node":Bikes.rig(world,id),"curve":circuit,"s":s,"home":s,
-				"bike":true,"rick":false,"size":Vector2(.80,1.94),"next":8+lane*3+(j+1)%3,
+				"bike":true,"engine_type":id%3,"engine_pitch":id*.024,"rick":false,"size":Vector2(.80,1.94),"next":8+lane*3+(j+1)%3,
 				"v":0.,"cruise":[14.6,12.8,15.6,15.4,13.2,14.1][id]})
 	# Fill the gaps in the two circuits, preserving the leader chain.
 	for i in [0,1,2,3,4,6]:
 		var original=agents[i]
 		var a=original.duplicate()
-		a.node=build_vehicle(5 if i%2==0 else 7)
+		var heavy=[0,1,3].find(i)
 		a.rick=false
-		a.mass=1230.
-		a.size=Vector2(1.82,4.22)
+		if heavy>=0:
+			a.node=Haulers.build(world,heavy)
+			a.mass=Haulers.MASS[heavy]
+			a.size=Haulers.SIZE[heavy]
+			a.cruise=[6.7,6.1,8.6][heavy]
+		else:
+			a.node=build_vehicle(5 if i%2==0 else 7)
+			a.mass=1230.
+			a.size=Vector2(1.82,4.22)
 		a.damage=[0,0,0,0]
 		a.finish=a.node.get_meta("finish")
 		a.home=fposmod(a.home+a.curve.get_baked_length()*.125,a.curve.get_baked_length())
@@ -105,6 +113,7 @@ func reset(m=null):
 		agent.hit=false
 		agent.trailing=false
 		agent.pause_line=0.
+		agent.braking_for_player=false
 		agent.slow=0.
 		agent.evade_time=0.
 		agent.escape=0.
@@ -260,7 +269,7 @@ func set_pass(a,m,player):
 				ok=false
 				break
 			for person in street.people:
-				if person.p.distance_squared_to(p)<10 and District.overlap(b,person.box):
+				if person.p.distance_squared_to(p)<18 and District.overlap(b,person.box):
 					ok=false
 					break
 			if not ok:
@@ -274,7 +283,7 @@ func clear_lane(a):
 	if district.blocked(a.box,a.p):
 		return false
 	for person in street.people:
-		if person.p.distance_squared_to(a.p)<12 and District.overlap(a.box,person.box):
+		if person.p.distance_squared_to(a.p)<18 and District.overlap(a.box,person.box):
 			return false
 	return true
 
@@ -463,6 +472,19 @@ func anticipate(a,m,dt,guest,reserved):
 	if along>0:
 		a.slow=.54
 
+# A near miss or a lane change alone is silent. Arm on deceleration,
+# consume once at rest, and discard if the obstruction clears or we collide.
+func blocked_rider(a,blocked,previous):
+	if not blocked or a.fall!=null:
+		a.braking_for_player=false
+	elif previous>1. and a.v<previous:
+		a.braking_for_player=true
+	elif a.braking_for_player and a.v<=.05:
+		a.braking_for_player=false
+		if a.pause_line<=0.:
+			remarks.append([a.node,"blocked"])
+			a.pause_line=8.
+
 func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	# Existing circuit vehicles have priority at crossing points. Bikes brake later.
 	landed=false
@@ -515,10 +537,15 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		if a.waiting>1.55 and is_zero_approx(a.shift) and a.remaining<=0.:
 			set_pass(a,m,player)
 			a.waiting=0.
+		var player_first=range_to_car<ahead and range_to_car>0. and range_to_car<14. and absf(gap.cross(a.forward))<1.32
 		if a.remaining<=0 and gap.length_squared()<324 and range_to_car>=0 and absf(gap.cross(a.forward))<width:
 			var stand_off=3.7 if not a.bike and absf(m.speed)<.45 else 0.
 			ahead=minf(ahead,range_to_car-stand_off)
-		var desired=clampf((ahead-(4. if a.bike else 6.))*(1.5 if a.bike else .9),0,a.cruise)
+		var headway=4. if a.bike else maxf(6.,(a.size.y+next.size.y)*.5+1.)
+		var desired=clampf((ahead-headway)*(1.5 if a.bike else .9),0,a.cruise)
+		var behind_player=desired
+		if a.bike and player_first and range_to_car<4.08:
+			desired=0.
 		if not a.bike:
 			desired*=1.-.003*minf(100.,a.damage.max())
 		if a.bike:
@@ -553,6 +580,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		a.shift=move_toward(a.shift,target,dt*(2.85 if evading else (2.05 if a.filtering else 1.37)))
 		if a.remaining>0:
 			desired=minf(desired,1.3 if absf(a.shift-target)>.12 else 4.8)
+		var previous_speed=a.v
 		a.v=move_toward(a.v,desired,dt*((8.4 if a.bike else 4.9) if desired<a.v else (4.4 if a.bike else 1.8)))
 		var start=a.s
 		a.s=fposmod(start+a.v*dt,length)
@@ -585,9 +613,8 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		if not a.bike and a.remaining>0. and not stop:
 			a.node.rotation.y+=clampf((prev_shift-a.shift)/maxf(.001,dt)*.12,-.2,.2)
 		if a.bike:
-			if not stop and evading and absf(a.shift)>.96 and a.pause_line<=0.:
-				remarks.append([a.node,"swerve"])
-				a.pause_line=4.
+			var blocked=player_first and not stop and not evading and a.remaining<=0. and (desired>=behind_player or range_to_car<4.08)
+			blocked_rider(a,blocked,previous_speed)
 			if a.fall==null:
 				var lean=clampf((prev_shift-a.shift)*3.5,-.19,.19)
 				for child in a.node.get_children():

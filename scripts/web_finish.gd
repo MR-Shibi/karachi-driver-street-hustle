@@ -71,7 +71,7 @@ void fragment(){
 		if(after_dark){sky*=vec3(.45,.52,.69);}
 		color=mix(color,sky,.10+view_edge*.37)+vec3(.15,.14,.13)*skyline*band;
 	}
-	ALBEDO=mix(color,after_dark ? vec3(.23,.24,.33) : vec3(.56,.57,.69),smoothstep(16.,135.,-VERTEX.z)*.99);
+	ALBEDO=mix(color,after_dark ? vec3(.23,.24,.33) : vec3(.56,.57,.69),smoothstep(19.,100.,-VERTEX.z)*.99);
 	// GLASS
 }"""
 

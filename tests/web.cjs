@@ -134,7 +134,40 @@ server.listen(0,'127.0.0.1',async()=>{
   return ext?ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Unreported';
  }));
  await shot('title');
- if(mode==='profile'){
+ if(mode==='lessons'){
+   const phase=name=>wait(()=>v[32]===name,'lesson '+name,14000);
+   await key('l');await state('school');await phase('brief');await shot('coach');
+   for(let i=0;i<3;i++){
+     await key('e');await phase('drive');
+     const pedal=i===1?'ArrowDown':'w';
+     await page.keyboard.down(pedal);
+     await wait(()=>v[33]>[11.85,8.95,11.65][i],'braking point',12000);
+     await page.keyboard.up(pedal);await page.keyboard.down('Space');
+     if(i===2){
+       await wait(()=>v[34]===0,'stop for crossing',3500);
+       await page.waitForTimeout(1850);await shot('crossing');await page.waitForTimeout(3350);
+       await page.keyboard.up('Space');await page.keyboard.down('w');
+     }
+     await phase('passed');await page.keyboard.up('Space');await page.keyboard.up('w');
+     if(v[35]!==i+1)throw Error('progress');
+     await shot('pass'+i);
+     await key('e');
+     if(i<2)await phase('brief');
+     if(i===0){
+       await key('Escape');await state('menu');
+       v=[];await page.reload();await state('menu');
+       if(v[35]!==1)throw Error('first lesson not saved');
+       await page.locator('#arriving').waitFor({state:'detached'});
+       await click(508,564);await phase('brief');
+     }
+   }
+   await state('menu');v=[];await page.reload();await state('menu');
+   if(v[35]!==3)throw Error('progress after reload');
+   await key('q');await state('','idle');await shot('after');
+   await page.keyboard.down('s');await wait(()=>v[4]<-.5,'hold S reverses',4500);
+   await page.keyboard.up('s');await page.keyboard.down('w');await wait(()=>v[4]>.5,'W resumes drive',4500);
+   await page.keyboard.up('w');
+ }else if(mode==='profile'){
    const read=()=>page.evaluate(()=>{
      const {samples,links,longChecks}=window.gameStats;
      const deltas=samples.slice(1).map((t,i)=>t-samples[i]).sort((a,b)=>a-b);

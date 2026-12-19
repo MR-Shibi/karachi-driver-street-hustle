@@ -1,12 +1,12 @@
 # Recording the dialogue
 
-The game plays the 66 committed mono WAVs in assets/voice. Launching the game, running the tests and exporting in Godot require no speech service or separate voice download.
+The game plays the 73 committed mono WAVs in assets/voice. Launching the game, running the tests and exporting in Godot require no speech service or separate voice download.
 
 ## Cast and editing
 
 The dialogue uses original Roman Urdu writing. The two fields after role and pace in [dialogue.json](dialogue.json) contain the caption and the phonetic performance. The latter began with Hindi phonemes from eSpeak NG and was edited by ear. For example, Shoaib’s greeting uses a joined salaam and MAMA asks him to pick up milk on his way back. These are fictional characters.
 
-[The renderer](render_dialogue.py) mixes four stock Hindi styles from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) into recurring roles. Ahsan’s note and MAMA’s end of the call have a narrower bandwidth. Shoaib’s nearby voice retains its high frequencies. Some street cries sustain the first vowel with overlapping waveform grains. The final pass matches active speech levels, fades sample edges and reserves headroom. Urgent reactions and regional pronunciation still benefit from human listening.
+[The renderer](render_dialogue.py) mixes four stock Hindi styles from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) into recurring roles. Ahsan’s note and MAMA’s end of the call have a narrower bandwidth. Shoaib’s nearby voice retains its high frequencies. MAMA and Shoaib use revised conversational Urdu. Ustad Saleem shares the elder voice. The panic warning sustains a vowel with overlapping waveform grains. Six pedestrian and motorcycle impact lines mix a performed cry with a synthetic response. The two CC0 originals in tools/foley are mono 24 kHz WAV conversions of the Freesound HQ previews from [joseppujol](https://freesound.org/people/joseppujol/sounds/221544/) and [rockittt](https://freesound.org/people/rockittt/sounds/442288/). The YELLS table sets the cuts and pitch per line. Godot excludes the source effects via .gdignore. No recordings were used for voice training. The final pass matches active speech levels, fades sample edges and reserves headroom. Urgent reactions and regional pronunciation still benefit from human listening.
 
 ## Reproduce the takes
 

@@ -5,10 +5,12 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.8.1 • Voice and dialogue pass**. The 66 spoken lines have individual timing and a new offline render. The Web and Windows games play the same voice assets. Phases 3–6. The Web build shares two material programs and uses mipmaps. Shoaib and pedestrians roll through their steps. The hatch has new lenses, trim, wheel details and fictional plates. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
+**0.9.0 • Driving school**. Three guided lessons, persistent L boards, automatic reverse, revised Karachi conversations, separate motorcycle audio and heavy traffic are in release testing. The Web and Windows games play the same voice assets. Phases 3–6. The Web build shares two material programs and uses mipmaps. Shoaib and pedestrians roll through their steps. The hatch has new lenses, trim, wheel details and fictional plates. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
 
 
 ## 3. Approved Development Plan
+
+19 Dec 19:22 PKT. The owner requested three beginner lessons with a driving ustad. Practise stopping, reversing into a bay and yielding to someone crossing. Keep free driving open, persist progress and keep front and rear L boards on both owned cars until the last pass. Distinguish bike engines and brake-to-stop calls from overtakes, add heavier vehicles with Urdu verse, refine MAMA and Shoaib and compare frame times on the same drive.
 
 19 Dec 18:48 PKT. Improve the existing voices, pronunciation, conversation timing and in-game mix. Use stock styles offline, keep all text available when muted and compare the result in the game. No new gameplay systems.
 
@@ -90,7 +92,7 @@ Before detailed models, make the garage and showroom visible from the road and t
 |CRASH-02|P1|Traffic impact and reaction after CRASH-01|Two-body impulse and spin, chain impacts, traffic and lot dents, blocked recovery and handoff tests passed|impulses.gd, pileup.gd, [oncoming car](docs/traffic-impact.png)|
 |CROWD-01|P1|Witnesses and street dialogue|Temporary gestures, synthesized cries and Roman Urdu captions. Simulated and browser checks passed|reactions.gd, web.cjs witness and [street response](docs/exchange.jpg)|
 |SHOP-02|P0|Physical service bays, navigation and sales staff|Pass. Parked-only actions, repairs, purchase and vehicle selection at the right counter|services.gd, [mechanic](docs/garage-visit.jpg) and [advisers](docs/showroom.jpg)|
-|CROWD-02|P1|Warnings, spoken responses and safe movement|Pass. 66 synthetic lines across shops, street and story, 12 direct impact tests and three dodges|people.gd, [escape](docs/sidestep.jpg) and web.cjs witness|
+|CROWD-02|P1|Warnings, spoken responses and safe movement|Pass. 73 voiced lines across shops, street and story, 12 direct impact tests and three dodges|people.gd, [escape](docs/sidestep.jpg) and web.cjs witness|
 |UI-01|P1|Controls and feedback after FAM|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
 |3A–D|P1|Pehla Player|Playable. Four drivable exits, right-hand-drive starter, student and laptop, on-foot route, home GPS, first passenger and post-ride demo. Further realism pending.|chapter.gd, departure.gd, routes.gd, Web chapter and walktouch|
 |WALK-01|P0|Walk independently, enter and leave parked vehicles and find the mechanic|Pass. 6,296 checks, two vehicles, four lanes, timed work and inspection, key return, proximity and damage guards|free_walk.gd, chapter.gd, web.cjs services|
@@ -98,11 +100,15 @@ Before detailed models, make the garage and showroom visible from the road and t
 |SHOP-01|P0|Between rides|On-foot shopping and delivery implemented. 290 market and 40 morning checks passed|[Market](tests/market.gd)|
 |PHONE-02|P0|Roadside stop, safe approach and incoming calls|Pass. The car must be stationary and parallel to either kerb outside the junction. The full in-car map follows the same rule.|[Roadside checks](tests/roadside.gd), browser roadside test|
 |WALK-02|P1|Natural stride and weight shift|Pass on level ground. Feet follow distance travelled, knees bend and ankles roll through each stride.|[Gait tests](tests/gait.gd)|
+|LEARN-01|P1|Three lessons, learner boards and automatic reverse|Passed in Godot and in the Chrome preview, including reload and early departure.|
+|RUSH-03|P1|Three vehicle sizes, separate motorcycle engines, stop and pass events|Inspected Urdu lettering and tested the full circuit for each new footprint.|
 |VOICE-01|P1|Dialogue, street calls and shop audio|Re-rendered all 66 lines. Playback, cue timing, captions, queue and mixer tests passed.|[Source cues](tools/dialogue.json), [playback test](tests/dialogue.gd)|
 |QA-01|P0|QA after playable integration|34 Godot suites, packaged Web, focus and signed-out browser checks. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+- 19 Dec 19:40 PKT · Implemented Ustad Saleem’s practice range, automatic reverse, revised call and road clips, two performed impact sources, three bike engine timbres, larger vehicles and learner UI. Initial Chrome testing exposed a JSON numeric-type mismatch after reload. Corrected the progress validation and repeated the course with reloads after one and three passes. The second run retained both milestones. Verified the Urdu lettering in Godot and moved the coach into view. Next verify the packaged exports and compare live frame times.
 
 - 19 Dec 19:08 PKT · Published [the voice update](https://github.com/MR-Shibi/mind-the-van/commit/a1d3a04) in Pages revision 9b6e470. Verified all 11 files. In a fresh public Chrome session the five lines played with a peak below 0.70 each and the milk order persisted across a reload. The remote call and traffic speech still need native speaker feedback. About 26 h 52 min remained before the competition deadline at publication.
 
