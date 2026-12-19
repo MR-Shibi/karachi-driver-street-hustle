@@ -13,6 +13,24 @@ func check(ok,context):
 func _initialize():
 	call_deferred("run")
 
+# A fixture moves two actors off their usual paths. Clear any unrelated
+# starting positions first so a passing bike cannot inherit an overlap.
+func clear_queue(t,m,keep):
+	for j in t.agents.size():
+		if j in keep:
+			continue
+		var other=t.agents[j]
+		for attempt in 12:
+			if other.p.distance_to(m.pos)>16. and not t.occupied(j,t.agents.size()):
+				break
+			other.s=fposmod(other.s+18.,other.curve.get_baked_length())
+			t.place(other)
+		if other.p.distance_to(m.pos)<28.:
+			other.rest=8.
+	for j in t.agents.size():
+		check(not t.occupied(j,t.agents.size()),"no overlap in queue fixture")
+		check(not t.district.overlap(m.footprint(),t.agents[j].box),"player starts clear")
+
 func run():
 	var g=Game.new()
 	root.add_child(g)
@@ -95,6 +113,7 @@ func run():
 		other.box=g.map.box(other.p,axis.angle()+PI*.5,other.size)
 		other.rest=9.
 		m.set_pose(0,center-right*.66,axis.angle()+PI*.5)
+		clear_queue(t,m,[1,8])
 		var planning=t.filter_gap(b,m,m.footprint(),[],[])
 		check(planning==(width>3.),"respect both door clearances")
 		if planning:
@@ -112,6 +131,7 @@ func run():
 	driver.s=driver.curve.get_closest_offset(Vector2(18,-75))
 	t.place(driver)
 	m.set_pose(0,driver.p+driver.forward*7.45,driver.forward.angle()+PI*.5)
+	clear_queue(t,m,[1])
 	var calls=0
 	var pulled=false
 	for frame in 225:

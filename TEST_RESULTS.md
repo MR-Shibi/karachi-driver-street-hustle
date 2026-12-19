@@ -1,5 +1,38 @@
 # Mind The Van • local preview test report
 
+## 0.6.0 · Rush hour · 19 December 2026
+
+[Game source 5fdf984](https://github.com/MR-Shibi/mind-the-van/commit/5fdf984ef9d3dd82a725a760fa45f28a09aeb973) · [Reproduction guide](DEPLOYMENT.md). Local Web and Windows x64. Earlier reports below retain the scope of their own releases. The owner removed the wedding parking challenge in this revision.
+
+### Career and street checks
+
+All 29 Godot suites passed over the course of the revision. Ten relevant suites were repeated after the final clothing, helmet and staff adjustments. The district stress run used the same simulation with earlier visual details.
+
+- 100 family trips and 600 assertions passed. Both vehicles kept their position at drop-off. The 141 passenger checks cover seating, mass, boarding, braking and one payment. The 2,022 chapter checks cover the route home, the demo, replay and restoring older career data. Economy passed 25,175 checks.
+- The 239 shopfronts passed 5,499 checks covering entry, displays, counter clearance, car exclusion and the shopkeeper pool. Free walking and workshop key custody passed 6,296 checks. The service suite passed 201 checks for access and 59 voice clips.
+- The first staged queue had an unrelated rickshaw at the test starting position. The capture and fixtures now clear unrelated starting traffic. Rush passed 432 checks, including initial vehicle separation, the bike threading a wide gap, refusing a narrow gap, an impatient driver pulling out, horn mute, two different callouts, cooldown and an evasive swerve. The steering planner uses local clearances and can wait in a jam.
+- Passenger clearance passed 3,600 checks across 1,200 random orientations. The boundary suite passed 1,002 trials. The impulse suite passed 72,006 checks and the mixed suite passed 73,468.
+- The 108,000-tick district run simulated 1,800 seconds and 9,588 metres, passing 324,061 checks in 161.371 s wall time. The separate 135 s rendered run on RTX A2000 Laptop at 1280 × 720 produced 7,993 frames. Three impact and pause cycles completed with zero errors. Intervals measured 58.2 and 60.0 FPS with p95 frame times of 18.14 and 17.51 ms. Static engine memory stayed at 159 MiB and node count at 8,245.
+
+### Extracted release checks
+
+|Chrome route|First playable sample|Outcome|
+|---|---:|---|
+|family|34.972 s|Three passengers, 600 + 55 Cr, one receipt at Rose Marquee, 655 Cr after menu and resume|
+|controls|40.331 s|Settings, sound, fullscreen, mechanic search, key return, vehicle entry, brake, steering and help|
+|chapter|40.069 s|Voice note, home exit, parked hatch, driving, map, reload and skip|
+|homecall|50.398 s|Caller, greeting, saved bakery errand, no ride credit and peak 0.636|
+|walktouch|39.285 s|Emulated touch navigation from bedroom into the car, map and replay|
+
+Each run used a fresh local browser profile on Intel UHD. Times include initialization and can vary with concurrent work. No physical phone, human playtest, hosted page or competition submission was verified. A localhost port change starts a different Web save origin. Windows saves keep the same application name.
+
+Windows started from the extracted package in 539 ms to district construction as measured by the game, then exited cleanly. All 4 Windows and 11 Web files matched their export folders. The local Rush hour video is a staged camera review of the project assets and traffic with a slowed motorcycle pass. Game audio was aligned afterwards. Chrome decoded both tracks at 1280 × 720 for 24 seconds.
+
+|Archive|Bytes|SHA-256|
+|---|---:|---|
+|Mind The Van Web.zip|27,224,211|6D4FE290C3C6CCC69EC7793ED153752DC3E4FE986BEE2FA4A930914E456CB43C|
+|Mind The Van Windows.zip|56,130,749|3AF0B3136F48C761BA6882EA2F530685CF33C4AE8D3591A7F96024CE253BCE83|
+
 ## 0.5.0 · Morning shift · 19 December 2026
 
 [Game source 038a2b0](https://github.com/MR-Shibi/mind-the-van/commit/038a2b04f84f387e37cf5c5ccefb084722ff4488) · [Commands](DEPLOYMENT.md). Windows and Web remain local. This evidence covers the provisional title and the fictional neighbourhood.
