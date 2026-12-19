@@ -80,6 +80,12 @@ Each boarding passenger adds 68 kg to the car. Drive force is divided by total m
 
 A waiting passenger picks a free shoulder spot. Boarding checks both sides of the car and, when necessary, a route around either bumper. Each leg reserves the sweep of an 88 cm square in segments up to 16 cm long. A blocked path delays the interaction. Recovery recomputes the pickup position. A paid delivery to stop 4 in the ledger unlocks the test scene on the next home visit. The opening and demo flags are optional in version 1 saves. Older profiles with at least one completed trip go straight to Continue. The new stop 10 routes to the centre of the four-way crossing. Its vehicle spawn is offset into the first lane.
 
+## School and licence
+
+All player-facing starts in main.gd go through the menu action handler. An unqualified profile goes to lessons.gd or, after six saved passes, licence.gd. The range has its own motor, scenery and training hatch. Replay restores the previous camera, vehicle and page. Career fixtures can initialise an already qualified profile for independent tests.
+
+The version 1 local save also stores a name and date for the fictional driver's card. Restoring a profile validates the course count, then checks the name and calendar date. Invalid or missing details return the player to the form without clearing the ledger. Web saves use the same local slots as the wallet. Each dialogue lookup resolves the driver token at display time. The stock recordings contain no player-supplied names. QA traces exclude these fields.
+
 ## Career integrity
 
 Offline starts with a hatchback and zero credits. Selection enters negotiation, acceptance assigns a pickup, boarding assigns the destination and a stopped arrival permits completion. The family fare follows this same path. A receipt ending at stop 4 unlocks the home demo, including earlier completed careers. Only an eligible final state can issue the next sequential receipt. Ordinary jobs have a 370–470 Cr initial offer. A 1,050 Cr sedan is affordable after at most three of those fares. The premium offer requires the sedan to be active.
@@ -98,4 +104,4 @@ Public GitHub history is approved. Web hosting, dashboard saving or submission, 
 
 ## Counter sales
 
-Only a stationary car and on-foot player between jobs can start shopping. The counter checks position again at payment. Cancel leaves the ledger intact. A confirmed sale appends a receipt with id -2 and a stock index. Replay checks the label, price and running balance. Ride numbering and the sedan receipt stay independent. The bakery saves the debit and delivery state together. An old save already carrying milk still works. The chapter completes delivery when Shoaib uses the home door. No store runs an external payment service.
+Only a stationary car and on-foot player between jobs can start shopping. The counter checks position again at payment. Cancel leaves the ledger intact. A confirmed sale appends a receipt with id -2 and a stock index. Replay checks the label, price and running balance. Ride numbering and the sedan receipt stay independent. The bakery saves the debit and delivery state together. An old save already carrying milk still works. The chapter completes delivery when the player uses the home door. No store runs an external payment service.

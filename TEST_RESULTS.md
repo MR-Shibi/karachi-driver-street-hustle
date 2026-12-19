@@ -1,5 +1,29 @@
 # Mind The Van • Test report
 
+## 0.10.0 · First licence · 20 December 2026
+
+[Play](https://mr-shibi.github.io/mind-the-van/) · [Game source eb8ccb4](https://github.com/MR-Shibi/mind-the-van/commit/eb8ccb4) · [Pages fe76910](https://github.com/MR-Shibi/mind-the-van/commit/fe76910)
+
+### Gameplay
+
+- All 35 headless Godot suites passed across this change and the affected reruns. The old waypoint fixture used an unqualified profile and reached school instead of the map. Giving that test its own qualified driver restored all 4,801 checks. The entry gate itself is covered separately.
+- The learner suite passed 6,151 checks, including Q and Enter before qualification, pausing and retrying, each pass, the L plates, speed and light violations, a pedestrian, the dumper, invalid dates, leap days, old save progress, the saved driver name and 1,200 samples along the route of each heavy vehicle. It passed again after the final key-label edit.
+- In the first placement test a nearby stopped car trapped the dumper. A second position left another queue waiting 114.4 seconds. With the final route offset, all vehicles travelled more than 350 m over 180 simulated seconds. Maximum wait was 2 seconds, with 20 vehicles and 84 pedestrians. The separate district stress suite simulated 108,000 ticks with 324,061 checks and zero errors.
+- The 90-second rendered test on the RTX A2000 ran 5,375 frames and resumed twice after simulated interruptions without errors. The first 60 seconds averaged 59.57 fps with p95 of 17.87 ms. This is a native measurement. The full 30-minute rendered test remains outstanding for this revision.
+
+### Release
+
+- Both ZIPs were extracted and compared against their exports. The extracted Windows executable opened the district and exited cleanly. Chrome passed all six lessons on the final local Web package, with 558 QA samples, a reload after the first pass, a second reload after issue and viewing the licence on the main menu and parked phone. The loading screen no longer mentions R. The manual gear toggle remains available while stopped.
+- Edge passed the 800 × 450 touch layout, including the personalised opening, walking, pin placement, car entry, resume and replay, on c404d3b. This used emulated touch with keyboard input for school and text entry. The only subsequent gameplay change replaced unsupported arrow glyphs with words. A physical phone and its software keyboard remain unverified.
+- Live checks passed on the approved GitHub Pages URL. All 11 file hashes matched. Fresh Chrome completed school and both reloads, and displayed the saved name and date with the in-game phone available (572 samples). Fresh Edge with emulated touch passed school, licence, personalised wake-up, walking, finding the parked hatch, driving map, reload and replay (740 samples). Time to the first five QA frames was 10.65 seconds in Chrome and 12.79 seconds in Edge in these runs.
+- The local 39-second MP4 uses staged gameplay from this update, with cuts and accelerated transitions. The fictional driver and dates are test data. Synthetic Urdu narration, game voices, an original instrumental backing and English captions were added after capture. FFmpeg decoded all 936 video frames and the audio track. The vlog, save files and raw photographs are excluded from the release.
+
+| Local package | SHA-256 |
+| --- | --- |
+| Windows | `A8ADC7C0BAE08EE53EE91E562EAF5DB14AEBBE89D7CF8EC94908BE349A38BC04` |
+| Web | `A82B19C541E2C89D31FF16C4E4AAEC636BB2604472ED67E0AE096FFE37AE7795` |
+| First shift MP4 | `4AA911138C9C6E1FF7BD616C95FDC68D4693F988D1E450F12202EC895857C1CC` |
+
 ## 0.9.0 · Driving school and Karachi traffic · 19 December 2026
 
 [Play](https://mr-shibi.github.io/mind-the-van/) · [Game source 279e78c](https://github.com/MR-Shibi/mind-the-van/commit/279e78c) · [Pages 4013b1b](https://github.com/MR-Shibi/mind-the-van/commit/4013b1b)

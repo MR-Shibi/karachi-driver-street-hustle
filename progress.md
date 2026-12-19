@@ -112,6 +112,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 
 ## 6. Development History
 
+- 20 Dec, PKT · Published 0.10.0, source eb8ccb4 and Pages fe76910. Chrome passed the live six lessons and licence flow with two reloads. Edge passed the home, map and car flow with emulated touch. The same chosen name appeared on the saved licence and in Ahsan’s caption. A key-label pass removed an unsupported glyph in the Web font. The 39-second local First shift MP4 has synthetic Urdu narration, staged in-game footage and English captions. No media upload or competition submission.
+
 - 20 Dec, PKT · Added mandatory school, a fictional local licence and personalised captions. Eight voice lines no longer say the previous fixed name. Added three instructor clips. Both traffic circuits now have decorated cargo trucks and dumpers. The first dumper position jammed a stopped-car test. Moving its approach farther back reduced the longest wait in the 180-second mixed test to 2 s. Moved subtitles away from the signal and truck artwork during video review. Updated the career and waypoint fixtures to use a qualified driver.
 
 - 19 Dec 19:50 PKT · Live Chrome passed the course with two reloads, 272 samples and tested S and W from a fresh career start. The initial automation saw three saved passes but sent Q too early on the second reload and remained on the menu. The repeat waited for the Web loading overlay to disappear. Only tests/web.cjs changed in this check. Edge passed the family call and resumed the errand on the public URL, 218 samples.
@@ -246,6 +248,8 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 9. Testing Results
 
+20 Dec · 0.10.0. All 35 headless suites passed after updating the existing unlicensed waypoint fixture. The 108,000-tick district simulation and 90-second interrupted native run reported no errors. The final Windows build started normally. Chrome completed six lessons, registered the test driver, reloaded and opened the card on the phone. See [the report](TEST_RESULTS.md).
+
 0.9.0 • All 35 Godot suites passed. The 3,702 learner and fleet checks cover all three exercises, each heavy vehicle along its route, pedal behaviour, engine variety and saved progress. Chrome on the exported build completed the course across two reloads, checked all five MAMA exchange turns and heard two street encounters. Edge controls and emulated touch passed. The 108,000-step district simulation completed with no overlap faults. Windows started from the extracted release.
 
 0.8.1 • 34 Godot suites passed. The new 160 dialogue checks covered playback, natural pauses, the shop reply queue and sound levels. The 30-minute district simulation recorded 324,061 checks and zero errors. Chrome verified all five dialogue turns and errand restoration. Edge tested touch walking on the extracted game and the bakery purchase on the live site. A reload preserved the 440 Cr balance, paid milk and route home. [Audio evidence and checksums](TEST_RESULTS.md).
@@ -273,7 +277,7 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 12. Deployment Information
 
-[Play version 0.9.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [4013b1b](https://github.com/MR-Shibi/mind-the-van/commit/4013b1b). [Game source 279e78c](https://github.com/MR-Shibi/mind-the-van/commit/279e78c) produced the packages in build/279e78c. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). All 11 live files matched the extracted release. The competition form remains untouched. The voice previews, vehicle and school gallery and videos stay local.
+[Play version 0.10.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [fe76910](https://github.com/MR-Shibi/mind-the-van/commit/fe76910). [Game source eb8ccb4](https://github.com/MR-Shibi/mind-the-van/commit/eb8ccb4) produced the packages in build/eb8ccb4. All 11 files on Pages matched the Web ZIP. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The competition form remains untouched. The 39-second vlog and the First licence review gallery stay local.
 
 ## 13. Known Limitations
 
