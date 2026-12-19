@@ -1,5 +1,34 @@
 # Mind The Van • Test report
 
+## 0.8.1 · Dialogue and mixing · 19 December 2026
+
+[Play](https://mr-shibi.github.io/mind-the-van/) · [Game source a1d3a04](https://github.com/MR-Shibi/mind-the-van/commit/a1d3a04) · [Pages 9b6e470](https://github.com/MR-Shibi/mind-the-van/commit/9b6e470) · [Voice production](tools/VOICE.md)
+
+### Dialogue
+
+- Checked all 66 final WAVs for unique sample data, signed 16-bit mono format, 24,000 Hz, duration, non-silent energy and a fade to zero at both edges. The clips total 142.05 s. Loudest raw sample was 0.753 or less on a full scale of 1. RMS ranged from 0.119 to 0.173. Listened to the opening, the call, traffic, reactions, garage, bakery and home exchanges during editing. Regional authenticity and acting remain subjective.
+- The local 40-second voice preview strings selected lines together with pauses. The 13-second call preview uses the five script pauses. Both use the finished WAVs before the engine mix and remain local.
+- The new dialogue test passed 160 checks for actual clip selection, pause and resume, user mute, changing street distance, engine and horn attenuation, fast payments, the five call turns and clearing queued lines. An early test quit while the audio server still held a stream and player. The test now stops playback and waits for the audio thread before quitting. The clean rerun produced no shutdown warning.
+- The first market run failed at the parked hatch after restoring the bakery stop. The right door initially pointed away from the shop. The player now tries the door on the counter side first when clear. The successful path ran from the saved car at (−112, −138.2) through the door at (−112.34, −136.81) to (−113.5, −132.2). All 290 market checks passed. A fresh browser run also exercised a purchase.
+- 34 headless Godot suites passed including 474 kerbside checks. The district ran 108,000 physics ticks, 324,061 checks and 30 simulated minutes with zero errors. The native Windows executable started on the RTX A2000 and exited after 80 frames with status 0.
+
+### Delivery
+
+Every file matched by SHA-256 after extracting both archives. The live package matched all 11 extracted Web files. The Web data pack is 6,106,244 bytes. Only the finished audio is required at runtime.
+
+|Archive|Bytes|SHA-256|
+|---|---:|---|
+|Web|15,841,136|A53842EA7943F804340CDB5952A7850A8EBFB8C366F3B8FF96744B4C2203CB10|
+|Windows x64|44,747,675|FF42E6BD9FBF4FD6C8820177B7D6D84E91DECA9AD7B20D4FADB620A2D27D9B71|
+
+### Browser checks
+
+The extracted Web game passed Chrome’s first call, sound and errand reload path, and Edge’s touch-emulated voice note, walk, driving and waypoint tests. The browser meter samples the game’s Web Audio destination. It checks for at least three samples above 0.06 per turn and no sample at full scale. It does not measure intelligibility or the speakers on a physical phone.
+
+Public Chrome reached the first playable frames at 10.87 seconds. The five peak amplitudes seen at the Web Audio destination were 0.359, 0.691, 0.566, 0.630 and 0.533. The number of active samples in the respective turns was 6, 28, 28, 30 and 30. The driver finished the call, received directions to the bakery and retained the errand when the page reloaded. The request fit in the two caption lines.
+
+Public Edge finished the call and a trip, earned 470 Cr, walked to the bakery, paid the shopkeeper 30 Cr and reloaded with the milk, home route and 440 Cr intact. Touch was emulated on a separate run. No physical phone was tested.
+
 ## 0.8.0 · Kerbside calls, graphics and walking · 19 December 2026
 
 [Play the game](https://mr-shibi.github.io/mind-the-van/) · [Source bc2c1ff](https://github.com/MR-Shibi/mind-the-van/commit/bc2c1ff) · [Build identifier](https://mr-shibi.github.io/mind-the-van/BUILD.txt)

@@ -99,10 +99,12 @@ Before detailed models, make the garage and showroom visible from the road and t
 |PHONE-02|P0|Roadside stop, safe approach and incoming calls|Pass. The car must be stationary and parallel to either kerb outside the junction. The full in-car map follows the same rule.|[Roadside checks](tests/roadside.gd), browser roadside test|
 |WALK-02|P1|Natural stride and weight shift|Pass on level ground. Feet follow distance travelled, knees bend and ankles roll through each stride.|[Gait tests](tests/gait.gd)|
 |VOICE-01|P1|Dialogue, street calls and shop audio|Re-rendered all 66 lines. Playback, cue timing, captions, queue and mixer tests passed.|[Source cues](tools/dialogue.json), [playback test](tests/dialogue.gd)|
-|QA-01|P0|QA after playable integration|33 Godot suites, packaged Web, focus and signed-out browser checks. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
+|QA-01|P0|QA after playable integration|34 Godot suites, packaged Web, focus and signed-out browser checks. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+- 19 Dec 19:08 PKT · Published [the voice update](https://github.com/MR-Shibi/mind-the-van/commit/a1d3a04) in Pages revision 9b6e470. Verified all 11 files. In a fresh public Chrome session the five lines played with a peak below 0.70 each and the milk order persisted across a reload. The remote call and traffic speech still need native speaker feedback. About 26 h 52 min remained before the competition deadline at publication.
 
 - 19 Dec 19:03 PKT · VOICE-01. Listened to the old dry formant clips, cast stock neural voices, adjusted individual vowels and phrasing, and processed the phone, shop and street parts separately. Removed the synthesized alarm layer. Aligned captions, prices and MAMA’s pauses with the recorded lengths. The first bakery test found Shoaib facing across his parked car on a saved approach. He now tries the door facing the counter first, with the same obstruction checks. The retry passed 290 market checks. Verified 66 distinct clips and 160 playback assertions. A simple local preview concatenates the new dialogue with pauses.
 
@@ -218,11 +220,15 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 
 ## 8. Performance Measurements
 
+0.8.1 • The Web pack grew by 43,360 bytes to 6,106,244 bytes. The first playable frame measurement for the live Chrome call check was 10.87 s. The voice model runs only during development.
+
 0.8.0 • The data pack fell from 17,776,360 bytes to 6,062,884 bytes. In one clean Chrome run per build on Pages the load time fell from 57.51 s to 11.64 s. The first in-game sample improved from 30.8 to 50.6 FPS. The longest browser frame gap during a five-second drive dropped from 500 ms to 67 ms. An isolated 135-second native run on the RTX A2000 rendered 7,910 frames. Two intervals averaged 56.82 and 60.00 FPS. The node count stayed at 8,632. All three impacts and three deliberate focus interruptions passed. See TEST_RESULTS.md for live measurements and concurrent-run failures.
 
 Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
+
+0.8.1 • 34 Godot suites passed. The new 160 dialogue checks covered playback, natural pauses, the shop reply queue and sound levels. The 30-minute district simulation recorded 324,061 checks and zero errors. Chrome verified all five dialogue turns and errand restoration. Edge tested touch walking on the extracted game and the bakery purchase on the live site. A reload preserved the 440 Cr balance, paid milk and route home. [Audio evidence and checksums](TEST_RESULTS.md).
 
 0.8.0 • On the public game, Chrome passed the stopped call test and saved milk purchase with 440 Cr remaining. Edge passed the 655 Cr family booking, touch walking, locating the car, stepping inside, waypoint editing and opening replay. All 33 Godot suites passed, including 324,061 district checks in 30 simulated minutes, 474 roadside checks, 1,417 gait checks, 10 focus cycles and 100 family bookings. The extracted Windows version started and exited cleanly. Edge passed keyboard, click and emulated touch paths on the Web package. Physical phone testing remains open.
 
@@ -247,7 +253,7 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 12. Deployment Information
 
-[Play version 0.8.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [c2060ab](https://github.com/MR-Shibi/mind-the-van/commit/c2060ab). [Game source bc2c1ff](https://github.com/MR-Shibi/mind-the-van/commit/bc2c1ff) produced the Web and Windows packages in build/bc2c1ff. The hosted files matched all 11 local Web files. Older builds remain local. The editable archive includes the test driver and release notes. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). Public game hosting is authorized. The competition form is untouched. Both the development vlog and 12-second walking and car review stay local.
+[Play version 0.8.1](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [9b6e470](https://github.com/MR-Shibi/mind-the-van/commit/9b6e470). [Game source a1d3a04](https://github.com/MR-Shibi/mind-the-van/commit/a1d3a04) produced the verified packages in build/a1d3a04. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The competition form remains untouched. The game is public. The 40-second voice preview, 13-second call sample and videos are local.
 
 ## 13. Known Limitations
 
