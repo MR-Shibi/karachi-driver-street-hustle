@@ -22,13 +22,12 @@ func run():
 	g.home.options.sound=true
 	g.start()
 	var r=g.reactions
-	for sample in [g.sound.startle.stream]:
-		var data=sample.data
-		var peak=0
-		for i in range(0,data.size(),2):
-			peak=maxi(peak,absi(data.decode_s16(i)))
-		check(peak>=29000 and peak<=30000 and sample.get_length()>.5,"audible bounded PCM")
-		check(data.decode_s16(0)==0 and data.decode_s16(data.size()-2)==0,"silent edges")
+	for key in g.safety.PANIC:
+		g.sound.speak(key)
+		var sample=r.Voice.LINES[key][1]
+		check(g.sound.voice.playing and g.sound.voice.stream==sample,"audible "+key)
+		check(sample.get_length()>.5 and sample.get_length()<2.,"immediate warning "+key)
+	g.sound.stop_voice()
 	g.spawn(0,Vector2(-3,54))
 	r.notice(g,"Car",2.)
 	check(r.shouts==0,"quiet tap")

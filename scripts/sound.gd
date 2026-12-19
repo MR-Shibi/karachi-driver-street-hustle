@@ -10,18 +10,17 @@ var rumble=AudioStreamPlayer.new()
 var clatter=AudioStreamPlayer.new()
 var voice=AudioStreamPlayer.new()
 var horn=AudioStreamPlayer.new()
-var startle=AudioStreamPlayer.new()
+var queued_reply=""
+var duck_db=0.
 var last_stage=""
 var enabled=true
 
 func _ready():
-	for player in [engine,feedback,click,thud,rumble,clatter,voice,startle,horn]:
+	for player in [engine,feedback,click,thud,rumble,clatter,voice,horn]:
 		add_child(player)
 	horn.stream=horn_pair()
 	horn.volume_db=-13
-	startle.stream=scream()
-	startle.volume_db=-13
-	voice.volume_db=-6
+	voice.volume_db=-3.5
 	engine.stream=wave(49,true)
 	feedback.stream=wave(660,false)
 	click.stream=wave(385,false)
@@ -35,54 +34,20 @@ func _ready():
 	feedback.volume_db=-14
 	click.volume_db=-20
 
-# A voiced pulse train, breath and three moving vocal resonances.
-func scream():
-	var length=.53
-	var rng=RandomNumberGenerator.new()
-	rng.seed=712
-	var frames=int(length*HZ)
-	var pcm=PackedFloat32Array()
-	pcm.resize(frames)
-	var peak=.001
-	var phase=0.
-	var prev=Vector3.ZERO
-	var prev2=Vector3.ZERO
-	var radius=Vector3(.985,.979,.963)
-	for i in range(frames):
-		var t=i/float(HZ)
-		var u=t/length
-		var pitch=260.+225.*sin(pow(u,.66)*PI)+13.*sin(55*t)
-		phase=fposmod(phase+pitch/HZ,1.)
-		var breath=rng.randf_range(-1.,1.)
-		var source=sin(phase*TAU)*(.4+.6*cos(TAU*phase))+.44*(2.*phase-1.)+.065*breath
-		var formants=Vector3(883.,1340.,2850.)
-		var now=Vector3.ZERO
-		for band in range(3):
-			var r=radius[band]
-			now[band]=2*r*cos(TAU*formants[band]/HZ)*prev[band]-r*r*prev2[band]+(1.-r)*source
-		prev2=prev
-		prev=now
-		var envelope=smoothstep(0.,.055,u)*(1.-smoothstep(.66,1.,u))
-		pcm[i]=envelope*(now.dot(Vector3(1.,.94,.62))+.34*source)
-		peak=maxf(peak,absf(pcm[i]))
-	var raw=PackedByteArray()
-	raw.resize(frames*2)
-	for i in range(frames):
-		raw.encode_s16(2*i,int(pcm[i]*30000./peak))
-	var wav=AudioStreamWAV.new()
-	wav.mix_rate=HZ
-	wav.format=AudioStreamWAV.FORMAT_16_BITS
-	wav.data=raw
-	return wav
+func stop_voice():
+	queued_reply=""
+	voice.stop()
+	voice.stream_paused=false
 
-func speak(key,variation=0):
+func speak(key,distance_m=0.):
+	# Payment can be immediate. Let the seller finish quoting the price first.
+	if key in ["cash","unpaid"] and voice.playing and voice.stream in [Voice.LINES.dairy[1],Voice.LINES.quote[1]]:
+		queued_reply=key
+		return
+	queued_reply=""
+	voice.volume_db=-3.5-4.5*smoothstep(3.,22.,distance_m)
 	voice.stream=Voice.LINES[key][1]
-	voice.pitch_scale=[1.,.97,1.04,.94][variation%4]
 	voice.play()
-
-	if key in ["help","panic","alarm"]:
-		startle.pitch_scale=[.89,1.,1.06,.93][variation%4]
-		startle.play()
 
 # A short tap followed by a longer blast. Two slightly beating reeds per horn.
 func horn_pair():
@@ -146,20 +111,25 @@ func wave(base,looping):
 		snd.loop_end=n
 	return snd
 
-func mix(m,driving,stage,sound,in_shop=false):
+func mix(m,driving,stage,sound,in_shop=false,dt=1./60.):
 	enabled=sound
 	if horn.playing and (not sound or not driving):
 		horn.stop()
-	if startle.playing and (not sound or not driving):
-		startle.stop()
-	if voice.playing and (not sound or (not driving and not in_shop)):
-		voice.stop()
+	if not sound or (not driving and not in_shop):
+		if voice.playing or voice.stream_paused or queued_reply!="":
+			stop_voice()
+	elif queued_reply!="" and not voice.playing and not voice.stream_paused:
+		speak(queued_reply)
+	# Fast attack leaves room for initial consonants. The engine fades back in.
+	var talking=voice.playing and not voice.stream_paused
+	duck_db=move_toward(duck_db,6. if talking else 0.,dt*(180. if talking else 19.))
+	horn.volume_db=-13.-duck_db*1.25
 	if sound and driving:
 		if not engine.playing:
 			engine.play()
 		var pitch=[1.1,0.97,0.76][m.model]+absf(m.speed)*0.095+maxf(m.accel,0)*0.05
 		engine.pitch_scale=lerpf(engine.pitch_scale,pitch,0.14)
-		engine.volume_db=-29+minf(10,absf(m.speed)*0.72)+maxf(m.accel,0)
+		engine.volume_db=-29.-duck_db+minf(10,absf(m.speed)*0.72)+maxf(m.accel,0)
 	elif engine.playing:
 		engine.stop()
 	if stage!=last_stage:

@@ -74,10 +74,14 @@ func say(g,node,key,cry):
 	speaker=node
 	phrase=key
 	line=Voice.LINES[key][0]
-	ttl=2.45 if cry else 3.25
+	ttl=maxf(2.45 if cry else 3.25,Voice.LINES[key][1].get_length()+.08)
 	shouts+=1
 	if g.home.options.sound:
-		g.sound.speak(key,shouts)
+		var distance=0.
+		if is_instance_valid(node) and node.is_inside_tree():
+			var point=node.global_position
+			distance=g.m.pos.distance_to(Vector2(point.x,point.z))
+		g.sound.speak(key,distance)
 
 func notice(g,kind,strength,victim=null,hurt="hit"):
 	var direct=kind in ["Pedestrian","Passenger","Guest"]

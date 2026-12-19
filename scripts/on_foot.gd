@@ -71,6 +71,10 @@ func leave(g):
 	var forward=Vector2.UP.rotated(g.m.yaw)
 	var edge=g.m.SIZE[g.m.model].x*.5
 	var side=-1 if garage and across.x>0 else 1
+	# At the bakery prefer the door facing the counter, subject to the
+	# same clearance and pedestrian checks as every other exit.
+	if g.family_call.at_shop(g):
+		side=1 if across.dot(g.world.market.milk_counter-g.m.pos)>=0. else -1
 	for sign_side in [side,-side]:
 		if g.m.model==0 and g.chapter.door.clear_angle(g,sign_side)<.54:
 			continue

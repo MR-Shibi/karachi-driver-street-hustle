@@ -37,6 +37,7 @@ func run():
 	Visit.finish_door(g)
 	var spot=market.milk_counter
 	check(spot.is_finite() and g.page=="chapter","bakery exists and driver outside")
+	print("Walk from bakery resume ",g.m.pos," via ",w.p," to ",spot," heading ",w.yaw)
 	for step in 90:
 		if w.p.distance_to(spot)<.18 or w.p.y>=spot.y:
 			break

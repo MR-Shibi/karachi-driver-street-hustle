@@ -84,7 +84,7 @@ func draw(ui):
 	ui.panel(x+143,y+12,64,7,ui.SLATE,4)
 	ui.txt(x+26,y+54,"08:10    /    FAST • KARACHI",15,ui.MINT,true)
 	ui.txt(x+26,y+101,"Ahsan   •   Campus",26,ui.PAPER,true)
-	ui.txt(x+26,y+136,"Voice note   /   0:04" if awake else "1 new voice note",17,ui.MUTED)
+	ui.txt(x+26,y+136,"Voice note   /   0:%02d"%roundi(Voice.LINES.wake[1].get_length()) if awake else "1 new voice note",17,ui.MUTED)
 	ui.panel(x+22,y+162,306,75,ui.SLATE,16)
 	var t=clampf(timer/Voice.LINES.wake[1].get_length(),0.,1.) if ch.step=="note" else (1. if ch.step=="reply" else 0.)
 	for j in 41:

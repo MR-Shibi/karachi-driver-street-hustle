@@ -1,6 +1,6 @@
 # Build, verify and release
 
-[Play 0.8.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play 0.8.1 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
 
 ## Prerequisites
 
@@ -25,6 +25,9 @@ godot --headless -s tests/scene.gd
 godot --headless -s tests/career_flow.gd
 godot --headless -s tests/chapter.gd
 godot --headless -s tests/morning.gd
+godot --headless -s tests/dialogue.gd
+godot --headless -s tests/market.gd
+godot --headless -s tests/waypoints.gd
 godot --headless -s tests/roadside.gd
 godot --headless -s tests/gait.gd
 godot --headless -s tests/passengers.gd
@@ -56,7 +59,7 @@ godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800 street
 godot --headless --max-fps 60 -s tests/soak.gd -- 90 interrupt
 ```
 
-Morning covers the voice note, deferred and interrupted calls, pickup, reload and home delivery. Passengers checks both party sizes and payload physics. Rush checks passing, swerving, late impact and repeated dialogue. The browser homecall route captures the incoming screen, monitors game audio, accepts the errand and reloads.
+Morning covers the voice note, deferred and interrupted calls, pickup, reload and home delivery. Passengers checks both party sizes and payload physics. Rush checks passing, swerving, late impact and repeated dialogue. The browser homecall route captures the incoming screen, checks sustained Web Audio output for each of five turns, accepts the errand and reloads.
 
 The free walking suite checks walls, two car sizes at 16 angles in each lane, key custody, waits and repair access. The chapter suite exercises the opening walk, four resident paths, old saves, homecoming and replay. The departure test steers a fresh hatch out through each of the four lanes. It uses the same pedals, reverse gear and steering inputs as a player. The endurance test constructs the single reusable driver rig before measuring the scene node count. Every checkpoint must match that count exactly.
 
@@ -88,6 +91,8 @@ node tests/web.cjs EXTRACTED services chrome
 node tests/web.cjs EXTRACTED upgrade chrome
 node tests/web.cjs EXTRACTED roadside chrome
 node tests/web.cjs EXTRACTED profile chrome
+node tests/web.cjs EXTRACTED homecall chrome
+node tests/web.cjs EXTRACTED market chrome
 node tests/web.cjs EXTRACTED career chrome
 node tests/web.cjs EXTRACTED family chrome
 node tests/web.cjs EXTRACTED controls msedge

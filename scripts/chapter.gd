@@ -77,8 +77,7 @@ func hide(g):
 	if actor.body:
 		actor.body.visible=false
 	g.hud.held.clear()
-	g.sound.voice.stop()
-	g.sound.voice.stream_paused=false
+	g.sound.stop_voice()
 	step=""
 	walk.opening=false
 	paused=false

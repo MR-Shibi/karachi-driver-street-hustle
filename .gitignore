@@ -14,5 +14,6 @@ export_credentials.cfg
 .DS_Store
 .vscode/
 *.blend1
+__pycache__/
 docs/*.png.import
 docs/*.jpg.import

@@ -246,19 +246,33 @@ server.listen(0,'127.0.0.1',async()=>{
    await page.waitForTimeout(6700);await shot('ring');
    for(let i=0;i<10&&v[0]==='';i++){await key('y');await page.waitForTimeout(300)}
    await state('call');await shot('salaam');
-   let peak=0;
-   for(let i=0;i<40;i++){
-     peak=Math.max(peak,await page.evaluate(()=>window.readPeak()));
+   // Check sustained output for each turn, beyond any leading click.
+   const turns=['salaam','answer','fine','milk','sure'];
+   const speech=turns.map(()=>({peak:0,active:0}));
+   const deadline=Date.now()+40000;
+   let photographed=false;
+   while(v[26]!==1 && Date.now()<deadline){
+     const turn=v[31];
+     if(speech[turn]){
+       const peak=await page.evaluate(()=>window.readPeak());
+       const sample=speech[turn];
+       sample.peak=Math.max(peak,sample.peak);
+       if(peak>.06)sample.active++;
+       if(turn===3&&!photographed){await shot('request');photographed=true}
+     }
      await page.waitForTimeout(45);
    }
-   console.log('Audio peak during call',peak);
-   if(peak<.05)throw Error('Missing dialogue audio');
-   await page.waitForTimeout(7000);await shot('request');
-   await page.waitForTimeout(7200);await shot('order');
+   turns.forEach((name,i)=>{
+     console.log('Spoken turn',name,speech[i].peak,speech[i].active);
+     if(speech[i].active<3||speech[i].peak>=1)throw Error('Missing or clipped speech from '+name);
+   });
+   if(v[26]!==1)throw Error('Call did not finish');
+   await shot('order');
    await key('e');await state('','idle');
    if(v[6]||v[8]||v[10])throw Error('Family errand entered paid work');
    await shot('bakery-route');
    v=[];await page.reload();await state('menu');await key('q');await state('','idle');
+   if(v[26]!==1)throw Error('Errand missing after call reload');
    await shot('resume-errand');
  }else if(mode==='services'){
    // Drive the whole trip with an empty wallet. Nothing can be purchased remotely.

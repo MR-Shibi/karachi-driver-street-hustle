@@ -1,10 +1,10 @@
 # Mind The Van
 
-[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.8.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
+[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.8.1** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
 
 Shoaib is a FAST student building a game on his laptop. Ahsan’s voice note wakes him on his charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
-**Mind The Van** is the provisional title for Banao Express 2026. Version 0.8.0 adds kerbside phone checks, lighter Web graphics, more detailed characters and car fittings, and distance-based footsteps.
+**Mind The Van** is the provisional title for Banao Express 2026. Version 0.8.1 revises all 66 spoken lines. Listen to Ahsan’s note and MAMA’s call, then visit the bakery or ask Ustad about the car. The engine and horns get quieter during speech. All dialogue plays offline after the game loads. [Voice credits and rendering](tools/VOICE.md).
 
 ## Play locally
 
@@ -68,7 +68,7 @@ After a vehicle impact, release the accelerator and brake while the cars settle.
 
 A rear-end hit can push traffic into the next car. An off-centre impact can turn both vehicles. Mass, relative speed, angle and braking matter. Other cars, rickshaws and the parked cars at the marquee can be dented. Even the first player's car can move if the van strikes it. A damaged driver may wait near the scene before pulling forward into a clear lane. Background vehicle damage lasts for the current driving session.
 
-A person in the path of a fast car can shout “Bachao!” before impact. A walker who dodges may call back “Abay, dekh ke chala!” A direct hit can knock someone down. Give them room to stand up again. The waiting passenger must recover before boarding. A witness may approach a stopped driver and argue. The game uses synthetic speech and Roman Urdu captions that remain readable with sound off. [See a near miss](docs/sidestep.jpg).
+A person in the path of a fast car can shout “Aray, bachao!” before impact. A walker who dodges may call back “Abay, dekh ke chala!” A direct hit can knock someone down. Give them room to stand up again. The waiting passenger must recover before boarding. A witness may approach a stopped driver and argue. The game uses synthetic speech and Roman Urdu captions that remain readable with sound off. [See a near miss](docs/sidestep.jpg).
 
 A hard crash can crush panels, mark paint and darken lamps. The front, right, rear and left take separate damage. A damaged car accelerates more slowly and loses some top speed. Stop and press **I** or tap the condition meter to inspect it. Use the arrows to turn the car. Closing inspection resumes the street.
 

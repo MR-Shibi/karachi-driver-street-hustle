@@ -5,10 +5,12 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.8.0 • Kerbside calls and walking**. Phases 3–6. The Web build shares two material programs and uses mipmaps. Shoaib and pedestrians roll through their steps. The hatch has new lenses, trim, wheel details and fictional plates. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
+**0.8.1 • Voice and dialogue pass**. The 66 spoken lines have individual timing and a new offline render. The Web and Windows games play the same voice assets. Phases 3–6. The Web build shares two material programs and uses mipmaps. Shoaib and pedestrians roll through their steps. The hatch has new lenses, trim, wheel details and fictional plates. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
 
 
 ## 3. Approved Development Plan
+
+19 Dec 18:48 PKT. Improve the existing voices, pronunciation, conversation timing and in-game mix. Use stock styles offline, keep all text available when muted and compare the result in the game. No new gameplay systems.
 
 19 December, 14:19 PKT. Measure cold start separately from driving performance. Reduce Web shader stalls and texture transfer, refine the white hatch, Shoaib and residents, and keep feet planted through a stride. Allow driver phone use only when fully parked beside the road and clear of junctions. Retest both careers, saved stops, calls, walking, shopping and display performance before updating Pages.
 
@@ -88,7 +90,7 @@ Before detailed models, make the garage and showroom visible from the road and t
 |CRASH-02|P1|Traffic impact and reaction after CRASH-01|Two-body impulse and spin, chain impacts, traffic and lot dents, blocked recovery and handoff tests passed|impulses.gd, pileup.gd, [oncoming car](docs/traffic-impact.png)|
 |CROWD-01|P1|Witnesses and street dialogue|Temporary gestures, synthesized cries and Roman Urdu captions. Simulated and browser checks passed|reactions.gd, web.cjs witness and [street response](docs/exchange.jpg)|
 |SHOP-02|P0|Physical service bays, navigation and sales staff|Pass. Parked-only actions, repairs, purchase and vehicle selection at the right counter|services.gd, [mechanic](docs/garage-visit.jpg) and [advisers](docs/showroom.jpg)|
-|CROWD-02|P1|Warnings, spoken responses and safe movement|Pass. 40 synthetic lines across shops, street and story, 12 direct impact tests and three dodges|people.gd, [escape](docs/sidestep.jpg) and web.cjs witness|
+|CROWD-02|P1|Warnings, spoken responses and safe movement|Pass. 66 synthetic lines across shops, street and story, 12 direct impact tests and three dodges|people.gd, [escape](docs/sidestep.jpg) and web.cjs witness|
 |UI-01|P1|Controls and feedback after FAM|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
 |3A–D|P1|Pehla Player|Playable. Four drivable exits, right-hand-drive starter, student and laptop, on-foot route, home GPS, first passenger and post-ride demo. Further realism pending.|chapter.gd, departure.gd, routes.gd, Web chapter and walktouch|
 |WALK-01|P0|Walk independently, enter and leave parked vehicles and find the mechanic|Pass. 6,296 checks, two vehicles, four lanes, timed work and inspection, key return, proximity and damage guards|free_walk.gd, chapter.gd, web.cjs services|
@@ -96,10 +98,13 @@ Before detailed models, make the garage and showroom visible from the road and t
 |SHOP-01|P0|Between rides|On-foot shopping and delivery implemented. 290 market and 40 morning checks passed|[Market](tests/market.gd)|
 |PHONE-02|P0|Roadside stop, safe approach and incoming calls|Pass. The car must be stationary and parallel to either kerb outside the junction. The full in-car map follows the same rule.|[Roadside checks](tests/roadside.gd), browser roadside test|
 |WALK-02|P1|Natural stride and weight shift|Pass on level ground. Feet follow distance travelled, knees bend and ankles roll through each stride.|[Gait tests](tests/gait.gd)|
+|VOICE-01|P1|Dialogue, street calls and shop audio|Re-rendered all 66 lines. Playback, cue timing, captions, queue and mixer tests passed.|[Source cues](tools/dialogue.json), [playback test](tests/dialogue.gd)|
 |QA-01|P0|QA after playable integration|33 Godot suites, packaged Web, focus and signed-out browser checks. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+- 19 Dec 19:03 PKT · VOICE-01. Listened to the old dry formant clips, cast stock neural voices, adjusted individual vowels and phrasing, and processed the phone, shop and street parts separately. Removed the synthesized alarm layer. Aligned captions, prices and MAMA’s pauses with the recorded lengths. The first bakery test found Shoaib facing across his parked car on a saved approach. He now tries the door facing the counter first, with the same obstruction checks. The retry passed 290 market checks. Verified 66 distinct clips and 160 playback assertions. A simple local preview concatenates the new dialogue with pauses.
 
 - 19 Dec 14:50 PKT · 0.8.0 published to the approved GitHub Pages site. Verified all 11 live files against the extracted Web ZIP. The load test measured 11.64 s to the menu in Chrome. The local review clip shows the animated character, nearby residents and white hatch. At publication, about 31 h 13 min remained to the competition deadline. Test a physical phone next.
 
@@ -227,7 +232,7 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 0.8.0 retains the original portraits and fictional neighbourhood. The car has a new fictional registration, reflector facets, roof and window seals, wheel and tyre details, rear lighting and a deeper sill. Refined hair, cheeks, ears, collars, hands, shoes and a watch. The animation rig solves knee flexion from the desired ankle position and coordinates the hips, shoulders, arms and backpack.
 
-[Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled synthetic dialogue uses 66 original lines in tools/render_dialogue.py. Free walking, vehicle exits and on-site garage inspection are implemented. A nine-face atlas, articulated limbs and eight stocked shop types now appear on the streets. Models remain stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
+[Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled synthetic dialogue uses 66 original lines in tools/dialogue.json and the offline renderer in tools/render_dialogue.py. Free walking, vehicle exits and on-site garage inspection are implemented. A nine-face atlas, articulated limbs and eight stocked shop types now appear on the streets. Models remain stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
 
 ## 11. Technical Decisions
 

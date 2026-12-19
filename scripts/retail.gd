@@ -1,5 +1,6 @@
 extends RefCounted
 ## A counter visit owns a single quote. Recheck reach and funds on confirmation.
+const Voice=preload("res://scripts/voices.gd")
 const Kit=preload("res://scripts/forms.gd")
 const SIGNS=["FABRICS","BAKERY","OPTICS","CHAI CORNER","MOTORS","MARKET","TYRE SHOP","PHOTO STUDIO"]
 var site={}
@@ -137,7 +138,8 @@ func tick(g,dt):
 	var actor=ch.actor
 	var milk=site.kind==g.c.MILK
 	elapsed+=dt
-	if phase=="request" and elapsed>=(2.96 if milk else 1.7):
+	var request="demand" if milk else "retail"
+	if phase=="request" and elapsed>=Voice.LINES[request][1].get_length()+.19:
 		phase="quote"
 		elapsed=0.
 		ch.speak(g,"dairy" if milk else "quote")
@@ -174,7 +176,10 @@ func draw(ui):
 	ui.panel(x,y,724,157,ui.OIL,19)
 	ui.txt(x+23,y+34,SIGNS[sku]+"     /     "+str(g.c.credits)+" Cr left",16,ui.MINT,true)
 	ui.txt(x+23,y+72,item[0]+"    •    "+str(item[1])+" Cr",24,ui.PAPER,true)
-	ui.txt(x+23,y+102,g.chapter.line,17,ui.PAPER,false,671)
+	var caption=g.chapter.line
+	if g.sound.queued_reply!="":
+		caption=Voice.LINES["dairy" if sku==g.c.MILK else "quote"][0]
+	ui.txt(x+23,y+102,caption,17,ui.PAPER,false,671)
 	var hint="Shoaib is placing the order"
 	var label="Cancel"
 	var act="cancel_shop"

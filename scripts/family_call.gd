@@ -2,6 +2,8 @@ extends RefCounted
 ## Save the errand separately from paid work. An interrupted call can ring again.
 const Voice=preload("res://scripts/voices.gd")
 const SCRIPT=["salaam","answer","fine","milk","sure"]
+# A quick greeting, then a little more room before the request.
+const GAPS=[.19,.27,.37,.24,.32]
 const NAME="MAMA ❤️"
 var delay=6.
 var ring=0.
@@ -18,7 +20,7 @@ func reset():
 func play(g):
 	if idx<SCRIPT.size():
 		var key=SCRIPT[idx]
-		remaining=Voice.LINES[key][1].get_length()+.34
+		remaining=Voice.LINES[key][1].get_length()+GAPS[idx]
 		if g.home.options.sound:
 			g.sound.speak(key)
 	else:
@@ -35,7 +37,7 @@ func action(g,what):
 				g.refresh()
 			return true
 		if what=="close" and idx<SCRIPT.size():
-			g.sound.voice.stop()
+			g.sound.stop_voice()
 			g.page=""
 			delay=25.
 			idx=-1

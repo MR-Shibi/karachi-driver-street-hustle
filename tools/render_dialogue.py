@@ -1,138 +1,216 @@
-"""Rebuild the project's original Urdu lines from an offline eSpeak NG tool.
-Usage on Windows: python tools/render_dialogue.py path/to/espeakng_loader
-Only the generated audio and caption table are loaded by Godot.
-"""
-import array
-import ctypes as C
+"""Render the original Roman Urdu script locally. See tools/VOICE.md."""
+import argparse
+import hashlib
 import json
-import math
 from pathlib import Path
-import sys
 import wave
 
-# The third field is a pronunciation guide for the Hindustani speech engine.
-LINES = [
-    ["ustaad","Ustad, gaari idhar laga do. Dekhta hoon.","उस्ताद, गाड़ी इधर लगा दो। देखता हूँ।","hi+m3",156,37,57],
-    ["plug","Ustad, plug short hai. Abhi theek karta hoon.","उस्ताद, प्लग शॉर्ट है। अभी ठीक करता हूँ।","hi+m3",156,37,57],
-    ["bonnet","Ustad, bonnet naya lagega.","उस्ताद, बॉनेट नया लगेगा।","hi+m3",156,37,57],
-    ["boss","Boss, yeh cheez toh kharaab hai!","बॉस, ये चीज़ तो ख़राब है!","hi+m3",156,37,57],
-    ["bumper","Boss, peechhay ka bumper dab gaya hai.","बॉस, पीछे का बम्पर दब गया है।","hi+m3",156,37,57],
-    ["check","Ustad, plug bhi check kar liya. Sab fit hai!","उस्ताद, प्लग भी चेक कर लिया। सब फ़िट है!","hi+m3",156,37,57],
-    ["fixed","Lo boss, gaari fit hai. Aaraam se jaana!","लो बॉस, गाड़ी फ़िट है। आराम से जाना!","hi+m3",156,37,57],
-    ["side","Boss, darwaazay pe dent hai. Nikaal doon?","बॉस, दरवाज़े पे डेंट है। निकाल दूँ?","hi+m3",156,37,57],
-    ["welcome","Assalam-o-alaikum! Aaiye janab, khush aamdeed.","अस्सलामु अलैकुम! आइए जनाब, ख़ुश आमदीद।","hi+m1",151,46,48],
-    ["features","Ji, is sedan ke brakes aur pickup behtar hain.","जी, इस सिडैन के ब्रेक्स और पिक अप बेहतर हैं।","hi+m1",151,46,48],
-    ["comfort","Ji, is gaari mein Comfort ki rides bhi milengi.","जी, इस गाड़ी में कम्फ़र्ट की राइड्स भी मिलेंगी।","hi+f3",153,50,51],
-    ["price","Janab, is ki qeemat ek hazaar pachaas credits hai.","जनाब, इस की क़ीमत एक हज़ार पचास क्रेडिट्स है।","hi+f3",153,50,51],
-    ["short","Koi baat nahin janab, aap phir tashreef laaiye.","कोई बात नहीं जनाब, आप फिर तशरीफ़ लाइए।","hi+f3",153,50,51],
-    ["sold","Mubarak ho! Aap ki gaari Gul Garage mein hai.","मुबारक हो! आप की गाड़ी गुल गैराज में है।","hi+m1",151,46,48],
-    ["owned","Ji, aap ki sedan Gul Garage mein tayyar hai.","जी, आप की सिडैन गुल गैराज में तैयार है।","hi+f3",153,50,51],
-    ["hatch","Ji, chhoti gaari tang galiyon mein aasaan hai.","जी, छोटी गाड़ी तंग गलियों में आसान है।","hi+m1",151,46,48],
-    ["panic","Aah! Brake!","आह! ब्रेक!","hi+f4",218,75,92],
-    ["alarm","Aray! Ruko!","अरे! रुको!","hi+f4",218,75,92],
-    ["help","Bachao!","बचाओ!","hi+f4",218,75,92],
-    ["hit","Aah! Bhai, lagi hai!","आह! भाई, लगी है!","hi+m4",176,66,83],
-    ["ouch","Aah! Kya kar diya yaar!","आह! क्या कर दिया यार!","hi+m4",176,66,83],
-    ["pain","Aah! Meri taang!","आह! मेरी टाँग!","hi+m4",176,66,83],
-    ["avoid","Abay, dekh ke chala!","अबे, देख के चला!","hi+f3",187,56,78],
-    ["close","Bhai, baal baal bacha!","भाई, बाल बाल बचा!","hi+m4",191,61,78],
-    ["slow","Aray bhai, aahista chalao!","अरे भाई, आहिस्ता चलाओ!","hi+m2",179,51,78],
-    ["warn","Oye! Dekh ke chalao!","ओए! देख के चलाओ!","hi+m3",183,56,78],
-    ["care","Aray bhai, sambhal ke!","अरे भाई, सँभल के!","hi+f3",187,61,78],
-    ["brake","Oye! Brake lagao!","ओए! ब्रेक लगाओ!","hi+m4",191,51,78],
-    ["what","Aray! Kya kar rahe ho?","अरे! क्या कर रहे हो?","hi+m2",179,56,78],
-    ["road","Abay yaar! Road tumhare baap ki hai?","अबे यार! रोड तुम्हारे बाप की है?","hi+m3",183,61,78],
-    ["outside","Oye! Bahar aao, baat karo!","ओए! बाहर आओ, बात करो!","hi+f3",187,51,78],
-    ["plane","Bhai, gaari chala rahe ho ya jahaz?","भाई, गाड़ी चला रहे हो या जहाज़?","hi+m4",191,56,78],
-    ["problem","Kya masla hai, bhai? Aaram se chalao!","क्या मसला है भाई? आराम से चलाओ!","hi+m2",179,61,78],
-    ["stop","Abay! Brake bhi laga liya karo!","अबे! ब्रेक भी लगा लिया करो!","hi+m3",183,51,78],
-    ["lift","Aray bhai, inko uthao!","अरे भाई, इनको उठाओ!","hi+f3",187,56,78],
-    ["watch","Abay, banda nazar nahin aaya?","अबे, बंदा नज़र नहीं आया?","hi+m4",191,61,78],
-    ["demo","Shoaib, kal demo hai! Kisi aur se bhi game khelwa lena.","शोएब, कल डेमो है! किसी और से भी गेम खेलवा लेना।","hi+m2",164,51,61],
-    ["campus","Shoaib bhai, campus ke gate tak. Aap bhi games banaate hain?","शोएब भाई, कैम्पस के गेट तक। आप भी गेम्स बनाते हैं?","hi+f3",160,52,56],
-    ["again","Shoaib, ek aur round! Iss dafa bike ko raasta doon ga.","शोएब, एक और राउंड! इस दफ़ा बाइक को रास्ता दूँगा।","hi+m1",158,47,53],
-    ["chai","Shoaib! Chai pi ke jaana!","शोएब! चाय पी के जाना!","hi+m3",162,46,58],
-    ["wake","Shoaib! Uth jao. Aaj campus mein game dikhani hai!","शोएब! उठ जाओ। आज कैम्पस में गेम दिखानी है।","hi+m2",169,46,61],
-    ["reply","Achha yaar, theek hai. Dekhte hain!","अच्छा यार, ठीक है। देखते हैं!","hi+m1",150,39,43],
-    ["salaam","Assalamualaikum, Mama!","अस्सलामु अलैकुम, मामा!","hi+m1",147,40,45],
-    ["answer","Wa alaikum assalam, beta. Kya haal hai?","व अलैकुम अस्सलाम, बेटा। क्या हाल है?","hi+f3",146,46,53],
-    ["fine","Alhamdulillah, theek hoon. Aap bolain?","अल्हम्दुलिल्लाह, ठीक हूँ। आप बोलें?","hi+m1",150,41,42],
-    ["milk","Beta, waapsi pe bakery se doodh le aana.","बेटा, वापसी पे बेकरी से दूध ले आना।","hi+f3",147,45,55],
-    ["sure","Ji Mama, le aaunga. Allah hafiz!","जी मामा, ले आऊँगा। अल्लाह हाफ़िज़!","hi+m1",153,42,48],
-    ["thanks","Shukriya beta! Chai banati hoon.","शुक्रिया बेटा! चाय बनाती हूँ।","hi+f3",151,46,54],
-    ["rider1","Bhai, lagi hai! Bike toh uthwa do!","भाई, लगी है! बाइक तो उठवा दो!","hi+m2",175,64,69],
-    ["rider2","Aray, meri bike! Dekh ke chalao yaar!","अरे, मेरी बाइक! देख के चलाओ यार!","hi+m3",182,56,72],
-    ["rider3","Bhai, brake nahi hai kya?","भाई, ब्रेक नहीं है क्या?","hi+m4",182,59,78],
-    ["pass1","O bhai, itni bhi kya jaldi hai?","ओ भाई, इतनी भी क्या जल्दी है?","hi+m4",177,54,66],
-    ["pass2","Ustaad, zara faasla rakho!","उस्ताद, ज़रा फ़ासला रखो!","hi+m1",163,46,64],
-    ["pass3","Aray bhai, indicator toh do!","अरे भाई, इंडिकेटर तो दो!","hi+m3",178,54,68],
-    ["pass4","Bhai, aagay bhi traffic hai!","भाई, आगे भी ट्रैफ़िक है!","hi+m2",178,49,61],
-    ["swerve","Bach gaya yaar! Side do!","बच गया यार! साइड दो!","hi+m3",178,68,76],
-    ["hurry1","Aray bhai, jaldi niklo!","अरे भाई, जल्दी निकलो!","hi+m3",184,52,60],
-    ["hurry2","Ustaad, aagay jagah hai! Niklo!","उस्ताद, आगे जगह है! निकलो!","hi+m1",178,47,65],
-    ["hurry3","Bhai jaan, side do! Der ho rahi hai!","भाई जान, साइड दो! देर हो रही है!","hi+m4",185,55,58],
-    ["demand","Assalamualaikum bhai, ek litre doodh dena.","अस्सलामु अलैकुम भाई, एक लीटर दूध देना।","hi+m1",156,43,51],
-    ["dairy","Walaikum assalam, Shoaib! Yeh lo, tees credit.","वालेकुम अस्सलाम, शोएब! ये लो, तीस क्रेडिट।","hi+m3",162,50,59],
-    ["retail","Bhai, yeh wala de dein.","भाई, ये वाला दे दें।","hi+m1",159,43,49],
-    ["quote","Ji bilkul, yeh lijiye.","जी बिल्कुल, ये लीजिये।","hi+m3",163,51,53],
-    ["cash","Yeh lein bhai, shukriya!","ये लें भाई, शुक्रिया!","hi+m1",162,43,53],
-    ["unpaid","Bhai, paise kam hain. Baad mein aa jaana.","भाई, पैसे कम हैं। बाद में आ जाना।","hi+m3",162,50,56],
-    ["brought","Mama, doodh le aaya!","मामा, दूध ले आया!","hi+m1",156,43,52],
-]
+import numpy as np
+import onnxruntime as ort
+
+RATE = 24000
+ROOT = Path(__file__).resolve().parents[1]
+# First style, second style, amount of second style, natural playback rate.
+CAST = {
+    "Shoaib": ("hm_omega", "hm_psi", .07, 1.018),
+    "Mama": ("hf_beta", "hf_alpha", .24, .969),
+    "Rashid": ("hm_psi", "hm_omega", .04, .944),
+    "Imran": ("hm_omega", "hm_psi", .45, .964),
+    "Hina": ("hf_alpha", "hf_beta", .04, 1.01),
+    "shopkeeper": ("hm_psi", "hm_omega", .58, 1.034),
+    "Ahsan": ("hm_psi", "hm_omega", .12, 1.067),
+    "student": ("hf_alpha", "hf_beta", .45, 1.036),
+    "resident": ("hf_beta", "hf_alpha", .52, 1.018),
+    "rider": ("hm_omega", "hm_psi", .30, 1.045),
+    "elder": ("hm_psi", "hm_omega", .20, .929),
+    "driver": ("hm_psi", "hm_omega", .61, 1.004),
+    "neighbour": ("hm_psi", "hm_omega", .08, .988),
+}
+REMOTE = {"answer", "milk", "demo", "wake"}
+URGENT = {"help", "panic", "alarm", "hit", "ouch", "pain"}
+STREET = {"rider", "driver", "neighbour", "elder", "resident"}
+FILES = {
+    "hf_alpha.bin": "040be6a4425411cc01fda5fd06693c76bfa78572632852bc8cda9c99232ffb56",
+    "hf_beta.bin": "cd83ae0bb9b2e4e4fb92b4973bd8d1822ca0036d3c498bf4fc89aa8e33917cc7",
+    "hm_omega.bin": "b02d9222d9ed00ce26b302173a862c2c93f96cc40b5c422b8d14910b9ff34137",
+    "hm_psi.bin": "644daf88ba8aeb7bd08950bbdcd4453bb280864e49dc4df93fabc6be32e03f37",
+    "model_quantized.onnx": "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478",
+    "tokenizer.json": "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34",
+}
 
 
-def render(folder):
-    root = Path(__file__).resolve().parents[1]
-    out = root / "assets" / "voice"
-    out.mkdir(exist_ok=True)
-    lib = C.CDLL(str(folder / "espeak-ng.dll"))
-    hz = lib.espeak_Initialize(2, 0, str(folder / "espeak-ng-data").encode(), 0)
-    if hz <= 0:
-        raise RuntimeError("eSpeak NG data missing")
-    samples = array.array('h')
+def synthesizer(model_dir):
+    for name, expected in FILES.items():
+        with (model_dir / name).open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != expected:
+                raise ValueError("Check the model file " + name)
+    vocab = json.loads((model_dir / "tokenizer.json").read_text("utf8"))["model"]["vocab"]
+    styles = {p.stem: np.fromfile(p, "<f4").reshape(-1, 256)
+              for p in (model_dir / name for name in FILES if name.endswith(".bin"))}
+    cfg = ort.SessionOptions()
+    cfg.intra_op_num_threads = 3
+    cfg.inter_op_num_threads = 1
+    engine = ort.InferenceSession(str(model_dir / "model_quantized.onnx"), cfg,
+                                  providers=["CPUExecutionProvider"])
 
-    @C.CFUNCTYPE(C.c_int, C.c_void_p, C.c_int, C.c_void_p)
-    def capture(buf, count, _events):
-        if buf and count:
-            samples.frombytes(C.string_at(buf, count * 2))
-        return 0
+    def take(role, speed, pronunciation):
+        first, second, weight, _ = CAST[role]
+        tokens = [vocab[ch] for ch in pronunciation]
+        idx = len(tokens) - 1
+        style = (1 - weight) * styles[first][idx] + weight * styles[second][idx]
+        feed = {"input_ids": np.array([[0, *tokens, 0]], np.int64),
+                "style": style[None, :], "speed": np.array([speed], np.float32)}
+        return engine.run(None, feed)[0].reshape(-1)
+    return take
 
-    lib.espeak_SetSynthCallback(capture)
-    captions = ['extends RefCounted', '## Generated by tools/render_dialogue.py', 'const LINES={']
-    for key, caption, pronunciation, variant, tempo, pitch, spread in LINES:
-        del samples[:]
-        if lib.espeak_SetVoiceByName(variant.encode()):
-            raise ValueError(variant)
-        for parameter, value in enumerate([tempo, 100, pitch, spread], 1):
-            if lib.espeak_SetParameter(parameter, value, 0):
-                raise ValueError(parameter)
-        words = pronunciation.encode('utf-8')
-        if lib.espeak_Synth(words, len(words)+1, 0, 1, 0, 1, None, None):
-            raise RuntimeError(key)
-        start = max(0, next(i for i, v in enumerate(samples) if abs(v)>85)-240)
-        end = len(samples) - next(i for i, v in enumerate(reversed(samples)) if abs(v)>85)+520
-        audio = samples[start:end]
-        peak = max(map(abs,audio))
-        if len(audio) < hz*.22 or peak<450:
-            raise ValueError(key)
-        # Gentle peak compression, including the quiet consonants.
-        for i, value in enumerate(audio):
-            env = min(1, i/120, (len(audio)-i-1)/165)
-            audio[i] = int(30600 * env * math.tanh(2.05 * value / peak))
-        if len(sys.argv)>2 and key not in sys.argv[2:]:
-            line = json.dumps(caption, ensure_ascii=False)
-            captions.append(f'\t"{key}":[{line},preload("res://assets/voice/{key}.wav")],')
+
+def cry(y, key):
+    """Extend the opening vowel of four reactions with pitch-synchronous grains."""
+    # Take lengths are seconds from the start of voiced audio to the first gap.
+    ends = {"hit": .24, "pain": .26, "ouch": .18, "panic": .25}
+    if key not in ends:
+        return y
+    end = int(RATE * ends[key])
+    segment = y[:end]
+    # Estimate the glottal period near the sustained vowel. Keep the original
+    # formants by replaying local waveform cycles with a shorter spacing.
+    mid = end // 2
+    voiced = segment[mid - 1152:mid + 1152]
+    corr = np.correlate(voiced, voiced, "full")[len(voiced)-1:]
+    low, high = (68, 151) if key == "panic" else (104, 268)
+    period = int(low + np.argmax(corr[low:high]))
+    if corr[period] < .3 * corr[0]:
+        return y
+    start = period + int(np.argmax(abs(segment[period:2*period])))
+    marks = [start]
+    while marks[-1] + 2.25 * period < end:
+        center = marks[-1] + period
+        # Track consecutive local pulses of the same polarity.
+        pad = period // 5
+        delta = np.argmax(segment[center-pad:center+pad] * np.sign(segment[start]))
+        marks.append(center - pad + int(delta))
+    new_len = int(RATE * (.405 if key == "panic" else .348))
+    buf = np.zeros(new_len)
+    win = np.hanning(2 * period)
+    pos = period
+    while pos < new_len - period:
+        t = pos / new_len
+        mark = marks[round(t * (len(marks)-1))]
+        rise = np.interp(t, [0, .18, .37, .70, 1], [1.01, 1.32, 1.37, 1.17, .99])
+        buf[pos-period:pos+period] += segment[mark-period:mark+period] * win / rise
+        pos += round(period / (rise + .022 * np.sin(40*t)))
+    buf *= np.interp(np.linspace(0, 1, new_len), [0, .1, .28, .79, 1], [0, .97, 1.22, .8, 0])
+    # Air left in the tail of the cry, shaped by the same envelope.
+    breath = np.random.default_rng(341).normal(size=new_len + 1)
+    buf += np.diff(breath) * .005 * np.sin(np.linspace(0, np.pi, new_len))
+    tail = y[end:].copy()
+    tail[:180] *= np.linspace(0, 1, 180)
+    return np.r_[buf, tail]
+
+
+def edit(y, role, key):
+    """Cut padding without touching soft attacks. Keep natural breaths inside a line."""
+    if not np.isfinite(y).all() or abs(y).max() < .05:
+        raise ValueError(key + ": invalid take")
+    nz = np.flatnonzero(abs(y) > abs(y).max() * .006)
+    y = y[max(0, nz[0] - 700):nz[-1] + 1100].astype(np.float64)
+    y = cry(y, key)
+    # Intonation is rendered once. Keep repeat performances at the same pitch.
+    curve = [1, 1, 1, 1, 1]
+    if key in URGENT:
+        curve = [1.105, 1.13, 1.025, 1.075, 1.01]
+    elif key.startswith("hurry") or key in {"warn", "brake", "watch", "outside", "road"}:
+        curve = [1.025, 1.07, 1., 1.04, .97]
+    elif key in {"wake", "again"}:
+        curve = [1.01, 1.035, .995, 1., .99]
+    elif key == "reply":
+        curve = [.975, .973, .999, 1., .98]
+    t = np.arange(len(y))
+    rate = CAST[role][3] * np.interp(t, np.linspace(0, len(y), len(curve)), curve)
+    x = np.cumsum(1 / rate)
+    y = np.interp(np.arange(x[-1]), x, y)
+
+    # High-pass rumble. For the remote end only, gently roll off the telephone
+    # bandwidth. Padded FFT avoids folding the tail back onto the first word.
+    remote = key in REMOTE
+    street = role in STREET
+    lo, hi = (205, 4650) if remote else ((105, 8200) if street else (68, 10200))
+    nfft = 1 << (len(y) + 4095).bit_length()
+    f = np.fft.rfftfreq(nfft, 1 / RATE)
+    eq = 1 / np.sqrt((1 + (lo / np.maximum(f, 1))**6) * (1 + (f / hi)**12))
+    if remote or street:
+        eq *= 1 + (.32 if remote else .2) * np.exp(-((f - 2150) / 1200)**2)
+    y = np.fft.irfft(np.fft.rfft(y, nfft) * eq, nfft)[:len(y)]
+    if not remote:
+        # Very quiet early reflections, with a longer return along the street.
+        room = [(17, .053), (42, -.031), (78, .022)] if street else [(11, .04), (22, -.025)]
+        direct = y.copy()
+        for ms, gain in room:
+            lag = ms * RATE // 1000
+            y[lag:] += gain * direct[:-lag]
+
+    # Match active speech, leaving space above the voice for engine and horns.
+    blocks = y[:len(y) // 480 * 480].reshape(-1, 480)
+    rms = np.sqrt(np.mean(blocks**2, axis=1))
+    reference = np.sqrt(np.mean(rms[rms > .08 * rms.max()]**2))
+    target = .203 if key in URGENT else .172
+    y = .875 * np.tanh(y * target / (.875 * reference))
+    fade = 264
+    y[:fade] *= np.linspace(0, 1, fade)
+    y[-fade:] *= np.linspace(1, 0, fade)
+    return np.rint(y * 32767).astype("<i2")
+
+
+def write_clip(dest, pcm):
+    with wave.open(str(dest), "wb") as w:
+        w.setparams((1, 2, RATE, 0, "NONE", "NONE"))
+        w.writeframes(pcm.tobytes())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", type=Path)
+    parser.add_argument("work", type=Path)
+    parser.add_argument("--only", nargs="+")
+    parser.add_argument("--publish", action="store_true", help="Update the local Godot assets")
+    parser.add_argument("--remix", action="store_true", help="Reuse cached dry speech")
+    args = parser.parse_args()
+    args.work.mkdir(exist_ok=True, parents=True)
+    folder = args.work / "takes"
+    folder.mkdir(exist_ok=True)
+    lines = ["extends RefCounted", "## Generated by tools/render_dialogue.py", "const LINES={"]
+    clips = {}
+    if args.publish and args.only:
+        parser.error("Publish a complete set so that captions and sound always match")
+    data = json.loads(Path(__file__).with_name("dialogue.json").read_text("utf8"))
+    take = None if args.remix else synthesizer(args.model)
+    for key, (role, pace, caption, phonemes) in data.items():
+        if args.only and key not in args.only:
             continue
-        with wave.open(str(out / (key+'.wav')), 'wb') as wavefile:
-            wavefile.setparams((1, 2, hz, 0, 'NONE', 'NONE'))
-            wavefile.writeframes(audio.tobytes())
-        print(key, len(audio)/hz, max(map(abs, audio)))
-        line = json.dumps(caption, ensure_ascii=False)
-        captions.append(f'\t"{key}":[{line},preload("res://assets/voice/{key}.wav")],')
-    captions.append('}')
-    (root / 'scripts' / 'voices.gd').write_text('\n'.join(captions)+'\n', encoding='utf8')
-    lib.espeak_Terminate()
+        identity = json.dumps([role, CAST[role], pace, phonemes])
+        stem = key + "-" + hashlib.sha256(identity.encode()).hexdigest()[:12]
+        dry = args.work / (stem + ".npy")
+        if take:
+            np.save(dry, take(role, pace, phonemes))
+        y = np.load(dry, allow_pickle=False)
+        pcm = edit(y, role, key)
+        length = len(pcm) / RATE
+        print(key, role, round(length, 3), round(pcm.std() / 32768, 3), flush=True)
+        if not .30 < length < 5 or pcm.std() < 1900 or not caption:
+            raise ValueError("Check duration, audio level and caption for " + key)
+        clips[key] = pcm
+        write_clip(folder / (key + ".wav"), pcm)
+        text = json.dumps(caption, ensure_ascii=False)
+        lines.append(f'\t"{key}":[{text},preload("res://assets/voice/{key}.wav")],')
+    if args.publish:
+        asset_dir = ROOT / "assets" / "voice"
+        if set(clips) != {p.stem for p in asset_dir.glob("*.wav")}:
+            raise ValueError("Unexpected cue list")
+        for key, pcm in clips.items():
+            write_clip(asset_dir / (key + ".wav"), pcm)
+        lines.append("}")
+        (ROOT / "scripts" / "voices.gd").write_text("\n".join(lines) + "\n", "utf8", newline="\n")
 
 
-if __name__ == '__main__':
-    render(Path(sys.argv[1]).resolve())
+if __name__ == "__main__":
+    main()

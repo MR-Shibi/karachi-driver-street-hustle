@@ -107,7 +107,7 @@ func _ready():
 	world.web.prepare(world)
 	settings()
 	title()
-	print("Mind The Van 0.8.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.8.1 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -169,8 +169,7 @@ func reset_doors():
 
 func spawn(id,p,angle=0.0):
 	safety.reset(self)
-	sound.voice.stop()
-	sound.startle.stop()
+	sound.stop_voice()
 	# Re-evaluate the waiting spot against the recovered car and the reset traffic.
 	guest.visible=false
 	walking=0.
@@ -286,7 +285,7 @@ func action(a):
 	if family_call.action(self,a):
 		return
 	if a in ["close","menu","shop_nav","garage_nav","hatch","sedan"] and page in ["shop","garage"]:
-		sound.voice.stop()
+		sound.stop_voice()
 		if page=="garage" and a in ["close","shop_nav","garage_nav"]:
 			services.work.reset_job()
 			if a=="close":
@@ -761,7 +760,7 @@ func _process(dt):
 		party.pose(self)
 	if page!="chapter":
 		chapter.driver(self,dt)
-	sound.mix(m,page=="",c.stage,home.options.sound,page in ["shop","garage","chapter","call"])
+	sound.mix(m,page=="",c.stage,home.options.sound,page in ["shop","garage","chapter","call"],dt)
 	hud.queue_redraw()
 	if inspect_run:
 		trace(dt)
@@ -772,7 +771,7 @@ func trace(dt):
 	trace_time-=dt
 	frame_ms.append(dt*1000)
 	if trace_time<=0:
-		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance,can_phone(),family_call.ring>0.]))
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance,can_phone(),family_call.ring>0.,family_call.idx]))
 		trace_time=0.11
 	if run_time>=report_due:
 		frame_ms.sort()
