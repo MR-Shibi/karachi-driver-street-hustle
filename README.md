@@ -1,10 +1,10 @@
 # Mind The Van
 
-[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.9.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
+[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.10.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
 
-Shoaib is a FAST student building a game on his laptop. Ahsan’s voice note wakes him on his charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
+You’re a FAST student building a game on your laptop. Ahsan’s voice note wakes you on your charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
-**Mind The Van** is the provisional title for Banao Express 2026. Version 0.9.0 introduces Ustad Saleem and three practical lessons. Listen to Ahsan’s note and MAMA’s call, then visit the bakery or ask Ustad about the car. The engine and horns get quieter during speech. All dialogue plays offline after the game loads. [Voice credits and rendering](tools/VOICE.md).
+**Mind The Van** is the provisional title for Banao Express 2026. Pass six practical lessons with Ustad Saleem to get your in-game licence. Listen to Ahsan’s note and MAMA’s call, then visit the bakery or ask Ustad about the car. The engine and horns get quieter during speech. All dialogue plays offline after the game loads. [Voice credits and rendering](tools/VOICE.md).
 
 ## Play locally
 
@@ -12,13 +12,18 @@ For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside 
 
 ## Driving school
 
-Choose **Driving school** on the title or pause screen. Press **L** when stopped to visit from your career. Practice uses a separate hatchback. Your car, bookings and wallet stay where you left them.
+Choose **Start driving school** on the title screen. The story, free drive and bookings unlock after your licence is issued. Press **L** when stopped to visit from your career. Practice uses a separate hatchback. Your car, bookings and wallet stay where you left them.
 
 1. **Start and stop.** Press **E** to begin. Use **W** or Up to drive. Ease off as you approach the green bay. Centre the whole car in it and stop.
 2. **Reverse parking.** Check behind you. Hold **S** or Down to reverse. The camera faces the bay. Hold **Space** to stop there.
 3. **Zebra crossing.** Stop in the bay before the white line. Hold still while the pedestrian crosses. When the prompt turns green, drive through.
+4. **School zone.** Tap the accelerator and coast. Stay at or below 20 km/h and stop in the bay.
+5. **Traffic lights.** Stop in the bay before the white line. Wait three seconds for green, then drive through.
+6. **Heavy traffic.** Leave a gap behind the dumper. Brake before you reach the end of the bay.
 
-Each pass saves immediately. Red L boards stay on the front and rear of both career vehicles through the third test. Completing the course removes the boards permanently on that save. You can replay all three. Older saves keep their career records and begin at lesson one.
+Each pass saves immediately. The red L plates come off after the sixth pass. Choose **Get licence**. Enter a fictional name (up to 18 characters) and a fictional birthdate (DD/MM/YYYY or eight digits). Select **Issue licence** to unlock the rest of the game. Find the card on the main menu or on the parked driver's phone while offline. Your details stay in this device’s local save. Anyone using the same save can see them. The captions use your name. Recorded speech uses general forms of address.
+
+Returning players keep their wallet, vehicles, story flags and completed lessons. Finish any remaining lessons and create a licence to continue. You can replay the course from Pause.
 
 The course simplifies the controls for a game. The observation and crossing prompts draw on the [NHMP practical driving guide](https://dla.nhmp.gov.pk/GUIDE-FOR-PRACTICAL-DRIVING-TEST-P1-PII-Final.pdf#page=15). In-game progress has no licensing effect.
 
@@ -28,7 +33,7 @@ Brake with **S** or **Down**. Release at zero or use **Space** to stay stopped. 
 
 ## First ride
 
-1. Choose **Start at home**. Press **E** to check your phone, then **E** to play Ahsan’s note. After Shoaib replies, press **E** to take the keys. Hold **W** to walk downstairs. Press **E** at the gate, walk around the corner and press **E** at the white hatchback. Start offline with 0 Cr. Explore for as long as you like.
+1. Choose **Start at home**. Press **E** to check your phone, then **E** to play Ahsan’s note. After you reply, press **E** to take the keys. Hold **W** to walk downstairs. Press **E** at the gate, walk around the corner and press **E** at the white hatchback. Start offline with 0 Cr. Explore for as long as you like.
 2. Park parallel to either kerb away from a junction. Stop fully, press **P**, go online and select the first request. Accept or make a counteroffer.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
 4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Buy the sedan there, then press **G** and drive to Gul Garage to switch. The sedan opens Comfort requests.
@@ -36,7 +41,7 @@ Brake with **S** or **Down**. Release at zero or use **Space** to stay stopped. 
 
 ## Pehla Player
 
-Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop the hatch or sedan and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. The white hatchback needs room for the door to swing. Try the opposite side if the first one is blocked. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. **Q** from the menu loads the career directly, starting at the garage on a fresh save.
+Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop the hatch or sedan and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. The white hatchback needs room for the door to swing. Try the opposite side if the first one is blocked. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. After licensing, **Q** from the menu loads the career directly, starting at the garage on a fresh save.
 
 **MAMA ❤️** calls after you leave home. Pull over and stop completely beside the kerb. Wait for **Pull over** to change to **Phone**, then press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Milk costs **30 fictional credits**. Earn a fare first if you need to, then tap Mama’s banner to resume the route.
 
@@ -44,7 +49,7 @@ Walk freely with **WASD**. Drag on the world or use **← / →** to turn the ca
 2. Walk inside to the counter. Press **E** to ask for one litre of milk. Wait for the price, then press **E** to pay or **Esc** to cancel.
 3. Leave the counter with **E**, get back in the car and follow GPS home. Park, get out and walk to the small brown door. Press **E** to give Mama the milk. The paid order survives a reload.
 
-![Shoaib buying milk at the bakery](docs/bakery.jpg)
+![A driver buying milk at the bakery](docs/bakery.jpg)
 
 The first offer runs from Chai corner to Campus gate. Finishing the Ali family fare unlocks the final scene. Choose **Continue career** and follow Home GPS, or press **H** between fares. Park near the crossing, get out and walk to the small brown door. Press **E** there to go upstairs and test the demo on the laptop.
 
@@ -70,7 +75,7 @@ The garage and showroom buttons set GPS directions when you are away. Finish or 
 
 The first fare covers 147 m after pickup. Later city trips reach 495 m. The request card shows the trip distance. The map and mint route also guide you to the pickup. Leave enough room on the passenger side for boarding. If the path is blocked, wait for traffic or move a little.
 
-Seven regular cars, a cargo truck, a dumper, a large family 4×4, four rickshaws, six bikes and 84 people share the neighbourhood. When you pass close by, the other driver can call out. Riders can try a clear escape or brake. The near-miss shout requires a rider to brake to a stop behind your car. A completed overtake has a separate pool of lines. Listen for three bike engine types and look for Urdu verse on the larger vehicles. Sudden hits can still knock them down.
+Five regular cars, two cargo trucks, two dumpers, a large family 4×4, four rickshaws, six bikes and 84 people share the neighbourhood. When you pass close by, the other driver can call out. Riders can try a clear escape or brake. The near-miss shout requires a rider to brake to a stop behind your car. A completed overtake has a separate pool of lines. Listen for three bike engine types and look for Urdu verse on the larger vehicles. Watch the intersection just ahead of Gul Garage for an orange dumper, and the road past Chai corner for a red cargo truck. Sudden hits can still knock them down.
 
 Watch for motorcycles squeezing between lanes, pedestrians at the kerb and dark, broken patches of asphalt. Crossing a deep pothole quickly shakes the car and costs a little speed. The sedan smooths these out. Thin cracks are visual.
 
@@ -102,7 +107,7 @@ Stop, press **X** and walk into one of the 239 open shopfronts. Look for bread t
 
 |Action|Control|
 |---|---|
-|Start or continue, bypass the opening|Enter, Q on menu|
+|Start school or continue, skip opening once licensed|Enter, Q on menu|
 |Walk freely, turn the view|WASD, drag or ← / →|
 |Exit a stopped car, get back in beside a front door|X, E|
 |Interact at home, skip to car|E, Space during the opening|

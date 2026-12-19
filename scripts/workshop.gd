@@ -107,7 +107,7 @@ func talk(g):
 		ch.walk.face=atan2(reach.x,reach.y)
 		via=true
 		g.services.say(g,0,"ustaad")
-		ch.line="Shoaib   •   Ustad, yeh chaabi. Zara gaari dekh lein."
+		ch.line=g.c.display_name()+"   •   Ustad, yeh chaabi. Zara gaari dekh lein."
 		ch.remaining=3.
 	elif duty=="report" and valid(g):
 		g.services.enter(g,false)

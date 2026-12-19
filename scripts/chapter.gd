@@ -24,7 +24,7 @@ func prepare(g):
 		actor.body.visible=false
 
 func speak(g,key):
-	line=Voice.LINES[key][0]
+	line=g.c.caption(key)
 	remaining=6.
 	if g.home.options.sound:
 		g.sound.speak(key)
@@ -203,12 +203,12 @@ func draw(ui):
 		walk.draw(ui)
 		return
 	var label="SHAH LATIF TOWN    /    KARACHI"
-	var title="Shoaib   •   Game developer"
+	var title=ui.g.c.display_name()+"   •   Game developer"
 	var detail="FAST student by day. One game to share with the world."
 	var verb="Check laptop"
 	match step:
 		"laptop":
-			label="SHOAIB’S LAPTOP    /    BUILD 01"
+			label=ui.g.c.display_name()+"’s LAPTOP    /    BUILD 01"
 			title="Pehla Player"
 			detail="My goal? Someone who asks to play a second round."
 			verb="Take keys"
@@ -228,7 +228,7 @@ func draw(ui):
 			verb="Take keys"
 	ui.panel(28,24,392,51,ui.CARD,14)
 	ui.dot(Vector2(53,49),5,ui.MINT)
-	ui.txt(70,55,label,16,ui.PAPER,true)
+	ui.txt(70,55,label,16,ui.PAPER,true,340)
 	if walk.opening:
 		ui.button(w-326,24,186,50,"Skip to car    Space","skip",4,16)
 	ui.button(w-130,24,102,50,"Pause","pause",4,17)

@@ -21,6 +21,8 @@ func run():
 	var prefix="user://test-ownership-"+str(Time.get_ticks_usec())
 	first.file=prefix
 	g.home=first
+	g.home.lessons=6
+	g.home.issue_licence("Zara","29/02/2000")
 	g.action("career")
 	check(not g.c.online and g.c.credits==0 and g.m.model==0,"new career")
 	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")

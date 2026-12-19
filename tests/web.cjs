@@ -134,39 +134,64 @@ server.listen(0,'127.0.0.1',async()=>{
   return ext?ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Unreported';
  }));
  await shot('title');
- if(mode==='lessons'){
+ if(v[35]!==0)throw Error('Browser profile was not fresh');
+ {
    const phase=name=>wait(()=>v[32]===name,'lesson '+name,14000);
-   await key('l');await state('school');await phase('brief');await shot('coach');
-   for(let i=0;i<3;i++){
+   await key('q');await state('school');await phase('brief');await shot('coach');
+   for(let i=0;i<6;i++){
      await key('e');await phase('drive');
      const pedal=i===1?'ArrowDown':'w';
      await page.keyboard.down(pedal);
-     await wait(()=>v[33]>[11.85,8.95,11.65][i],'braking point',12000);
+     if(i===3){
+       await wait(()=>v[34]>=4.35,'school speed',5000);
+       await page.keyboard.up(pedal);
+     }
+     await wait(()=>v[33]>[11.85,8.95,11.65,15.65,11.65,11.85][i],'braking point',12000);
      await page.keyboard.up(pedal);await page.keyboard.down('Space');
-     if(i===2){
+     if(i===2||i===4){
        await wait(()=>v[34]===0,'stop for crossing',3500);
-       await page.waitForTimeout(1850);await shot('crossing');await page.waitForTimeout(3350);
+       await page.waitForTimeout(1850);await shot(i===2?'crossing':'signal');await page.waitForTimeout(i===2?3550:1700);
        await page.keyboard.up('Space');await page.keyboard.down('w');
      }
      await phase('passed');await page.keyboard.up('Space');await page.keyboard.up('w');
      if(v[35]!==i+1)throw Error('progress');
      await shot('pass'+i);
      await key('e');
-     if(i<2)await phase('brief');
-     if(i===0){
+     if(i<5)await phase('brief');
+     if(mode==='lessons'&&i===0){
        await key('Escape');await state('menu');
        v=[];await page.reload();await state('menu');
        if(v[35]!==1)throw Error('first lesson not saved');
        await page.locator('#arriving').waitFor({state:'detached'});
-       await click(508,564);await phase('brief');
+       await click(508,495);await phase('brief');
      }
    }
-   await state('menu');v=[];await page.reload();await state('menu');
-   if(v[35]!==3)throw Error('progress after reload');
+   await state('licence');
+   await shot('form');
+   await click(505,277);
+   await page.keyboard.type('Zara Khan',{delay:55});
+   await click(505,382);
+   await page.keyboard.type('29022000',{delay:55});
+   await click(514,572);
+   await shot('issued');
+   await click(779,570);
+   await state('menu');
+   if(mode==='lessons'){
+     v=[];await page.reload();await state('menu');
+     if(v[35]!==6)throw Error('progress after reload');
+     await page.locator('#arriving').waitFor({state:'detached'});
+     await click(200,626);await state('licence');await shot('saved-card');
+     await key('Escape');await state('menu');
+   }
+ }
+ if(mode==='lessons'){
    // The first menu state arrives before the Web loading overlay is gone.
    await page.locator('#arriving').waitFor({state:'detached'});
    await shot('graduated');
    await key('q');await state('','idle');await shot('after');
+   await page.waitForTimeout(4350);await shot('dumper');
+   await key('p');await state('phone');await click(618,318);await state('licence');
+   await key('Escape');await state('phone');await key('Escape');await state('','idle');
    await page.keyboard.down('s');await wait(()=>v[4]<-.5,'hold S reverses',4500);
    await page.keyboard.up('s');await page.keyboard.down('w');await wait(()=>v[4]>.5,'W resumes drive',4500);
    await page.keyboard.up('w');

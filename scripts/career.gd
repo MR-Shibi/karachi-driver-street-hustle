@@ -155,10 +155,49 @@ func switch_car(which):
 func has_family_fare():
 	return ledger.any(func(row): return row.id>0 and row.get("place",-1)==4)
 
+const COURSE_SIZE=6
 var lessons=0
+var driver_name=""
+var birthdate=""
+
+func licensed():
+	return lessons==COURSE_SIZE and driver_name!="" and birthdate!=""
+
+func display_name():
+	return driver_name if licensed() else "Driver"
+
+func caption(key):
+	return preload("res://scripts/voices.gd").LINES[key][0].replace("{driver}",display_name())
+
+# The licence is a local role-play prop. No real-world age or ID check.
+func issue_licence(who,dob):
+	if lessons!=COURSE_SIZE or licensed():
+		return "Pass the full course first."
+	if typeof(who)!=TYPE_STRING or typeof(dob)!=TYPE_STRING:
+		return "Enter a driver name and date."
+	who=who.strip_edges()
+	var name_rule=RegEx.create_from_string("^[\\p{L}][\\p{L}\\p{M} .’'-]{0,17}$")
+	if not name_rule.search(who):
+		return "Use 1–18 letters, spaces or name punctuation."
+	dob=dob.strip_edges()
+	if dob.length()==8 and dob.is_valid_int():
+		dob=dob.left(2)+"/"+dob.substr(2,2)+"/"+dob.right(4)
+	if not RegEx.create_from_string("^[0-9]{2}/[0-9]{2}/[0-9]{4}$").search(dob):
+		return "Enter the birthdate as DD/MM/YYYY."
+	var d=int(dob.left(2))
+	var m=int(dob.substr(3,2))
+	var y=int(dob.right(4))
+	var today=Time.get_date_dict_from_system()
+	var leap=y%4==0 and (y%100!=0 or y%400==0)
+	var days=[0,31,29 if leap else 28,31,30,31,30,31,31,30,31,30,31]
+	if m<1 or m>12 or d<1 or d>days[m] or y<1900 or y*10000+m*100+d>today.year*10000+today.month*100+today.day:
+		return "Use a valid date from 1900 through today."
+	driver_name=who
+	birthdate=dob
+	return ""
 
 func snapshot():
-	return {"version":1,"lessons":lessons,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.slice(0,2,1,true)}
+	return {"version":1,"lessons":lessons,"driver_name":driver_name,"birthdate":birthdate,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.slice(0,2,1,true)}
 
 func restore(data):
 	if typeof(data) != TYPE_DICTIONARY or data.get("version") != 1 or typeof(data.get("transactions")) != TYPE_ARRAY:
@@ -207,7 +246,11 @@ func restore(data):
 		panels[id]=condition[id].map(func(v):return int(v))
 	panels[2]=[0,0,0,0]
 	var learned=data.get("lessons",0)
-	lessons=int(learned) if typeof(learned) in [TYPE_INT,TYPE_FLOAT] and learned>=0 and learned<=3 and learned==int(learned) else 0
+	lessons=int(learned) if typeof(learned) in [TYPE_INT,TYPE_FLOAT] and learned>=0 and learned<=COURSE_SIZE and learned==int(learned) else 0
+	driver_name=""
+	birthdate=""
+	if lessons==COURSE_SIZE:
+		issue_licence(data.get("driver_name",""),data.get("birthdate",""))
 	serial = int(data.serial)
 	active = int(data.active)
 	last_place = int(data.place)

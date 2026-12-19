@@ -93,7 +93,7 @@ func draw(ui):
 	if ch.step in ["room","mobile"]:
 		ui.button(x+22,y+259,306,64,"Play voice note    E" if awake else "Check phone    E","use",1,21)
 	else:
-		ui.txt(x+32,y+300,"Ahsan   /   Playing" if ch.step=="note" else "Shoaib   /   Reply",19,ui.MINT,true)
+		ui.txt(x+32,y+300,"Ahsan   /   Playing" if ch.step=="note" else ui.g.c.display_name()+"   /   Reply",19,ui.MINT,true,289)
 		ui.panel(ui.W/2-413,ui.H-110,826,63,ui.OIL,17)
 		ui.txt(ui.W/2-413,ui.H-70,ch.line,22,ui.PAPER,true,826,HORIZONTAL_ALIGNMENT_CENTER)
 	ui.button(ui.W-326,24,186,50,"Skip to car    Space","skip",4,16)

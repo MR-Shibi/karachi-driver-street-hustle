@@ -11,6 +11,8 @@ func _initialize():
 
 func test_exit(g,dir):
 	g.home=Game.Career.new()
+	g.home.lessons=6
+	g.home.issue_licence("Zara","29/02/2000")
 	g.home.options.sound=false
 	g.action("menu")
 	g.action("chapter")

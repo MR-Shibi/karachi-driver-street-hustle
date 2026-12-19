@@ -178,9 +178,9 @@ func draw(ui):
 	ui.txt(x+23,y+72,item[0]+"    •    "+str(item[1])+" Cr",24,ui.PAPER,true)
 	var caption=g.chapter.line
 	if g.sound.queued_reply!="":
-		caption=Voice.LINES["dairy" if sku==g.c.MILK else "quote"][0]
+		caption=g.c.caption("dairy" if sku==g.c.MILK else "quote")
 	ui.txt(x+23,y+102,caption,17,ui.PAPER,false,671)
-	var hint="Shoaib is placing the order"
+	var hint=g.c.display_name()+" is placing the order"
 	var label="Cancel"
 	var act="cancel_shop"
 	if phase=="quote":

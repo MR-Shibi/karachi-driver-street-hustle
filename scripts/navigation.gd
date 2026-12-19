@@ -129,7 +129,7 @@ func draw_map(ui):
 	var here=g.chapter.walk.p if foot else g.m.pos
 	ui.panel(col,y+75,308,119,ui.CARD,16)
 	ui.dot(Vector2(col+26,y+105),6,ui.PAPER)
-	ui.txt(col+46,y+112,"Shoaib   /   On foot" if foot else "Shoaib   /   Driving",19,ui.PAPER,true)
+	ui.txt(col+46,y+112,ui.g.c.display_name()+("   /   On foot" if foot else "   /   Driving"),19,ui.PAPER,true,307)
 	car_icon(ui,Vector2(col+26,y+142))
 	ui.txt(col+46,y+149,"My car   •   %d m"%ceili(here.distance_to(g.m.pos)) if foot else g.m.TITLES[g.m.model],19,ui.AMBER,true,253)
 	ui.txt(col+46,y+178,"Mint line shows the route",16,ui.MINT)

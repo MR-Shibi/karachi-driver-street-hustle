@@ -20,6 +20,8 @@ func run():
 	var g=Game.new()
 	root.add_child(g)
 	g.home=Career.new()
+	g.home.lessons=6
+	g.home.issue_licence("Zara","29/02/2000")
 	g.start()
 	var objects=get_node_count()
 	for i in range(100):

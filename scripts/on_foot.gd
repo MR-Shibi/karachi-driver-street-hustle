@@ -221,7 +221,7 @@ func draw(ui):
 	var w=ui.W
 	var h=ui.H
 	var command=verb(g)
-	var title="Shoaib   /   On foot"
+	var title=g.c.display_name()+"   /   On foot"
 	var help="WASD   Walk     •     Drag to look     •     E   Interact"
 	target=g.m.pos
 	if inside:

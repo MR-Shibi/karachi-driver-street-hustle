@@ -43,6 +43,14 @@ func run():
 	save.lessons=3.1
 	check(g.home.restore(save) and g.home.lessons==0,"invalid save")
 	var at=g.m.pos
+	check(g.home.issue_licence("Zara","01/02/2000")!="" and not g.home.licensed(),"no early licence")
+	for key in [KEY_Q,KEY_ENTER]:
+		var shortcut=InputEventKey.new()
+		shortcut.keycode=key
+		shortcut.pressed=true
+		g._unhandled_input(shortcut)
+		check(g.page=="school","no quick drive bypass")
+		g.action("leave")
 	g.action("school")
 	check(g.page=="school" and sc.index==0 and sc.phase=="brief","from menu")
 	g.action("use")
@@ -55,41 +63,71 @@ func run():
 		sc.tick(g,DT,0,true,false,false)
 	check(sc.phase=="retry" and g.home.lessons==0,"no award for overshoot")
 	g.action("use")
-	for i in 3:
+	for i in 6:
 		check(sc.index==i and sc.phase=="brief","correct briefing")
 		g.action("use")
-		for k in 600:
-			var slow=sc.distance()>[12.7,9.,12.7][i]
-			sc.tick(g,DT,0,i!=1 and not slow,i==1 and not slow,slow)
-			if sc.phase!="drive" or sc.walk_time>0.:
-				break
-		if i==2:
-			check(sc.walk_time>0 and sc.motor.speed==0.,"stopped for walker")
-			sc.tick(g,DT,0,true,false,false)
-			check(sc.phase=="retry" and g.home.lessons==2,"never run crossing")
-			g.action("use")
-			g.action("use")
-			for k in 600:
-				var slow=sc.distance()>12.7
-				sc.tick(g,DT,0,not slow,false,slow)
-				if sc.walk_time>=5.:
-					break
-			check(sc.walker.position.x>7. and sc.motor.speed==0.,"wait until clear")
-			for k in 240:
+		if i in [3,4,5]:
+			for k in 300:
 				sc.tick(g,DT,0,true,false,false)
+			check(sc.phase=="retry" and g.home.lessons==i,"speed / red / tailgating")
+			g.action("use")
+			g.action("use")
+		for attempt in (2 if i in [2,4] else 1):
+			for k in 660:
+				var slow=sc.distance()>[12.7,9.,12.7,16.2,12.7,12.7][i]
+				var coast=i==3 and sc.motor.speed>4.5
+				sc.tick(g,DT,0,i!=1 and not slow and not coast,i==1 and not slow,slow)
+				if sc.phase!="drive" or sc.walk_time>0.:
+					break
+			if i in [2,4]:
+				check(sc.walk_time>0 and sc.motor.speed==0.,"stopped at line")
+				if attempt==0:
+					sc.tick(g,DT,0,true,false,false)
+					check(sc.phase=="retry" and g.home.lessons==i,"never move early")
+					g.action("use")
+					g.action("use")
+					continue
+				for k in 310:
+					sc.tick(g,DT,0,false,false,true)
+				check((sc.walker.position.x>7. if i==2 else sc.green.visible) and sc.motor.speed==0.,"wait until clear")
+				for k in 240:
+					sc.tick(g,DT,0,true,false,false)
 		check(sc.phase=="passed" and g.home.lessons==i+1,"pass "+str(i)+" "+sc.phase+" at "+str(sc.distance()))
 		var copy=Game.Career.new()
 		check(copy.restore(JSON.parse_string(JSON.stringify(g.home.snapshot()))) and copy.lessons==i+1,"persistent")
 		for pair in sc.boards:
-			check(pair.visible==(i<2),"L on every car")
+			check(pair.visible==(i<5),"L on every car")
 		g.action("use")
+	check(g.page=="licence" and not g.home.licensed(),"licence required")
+	g.action("close")
+	g.action("career")
+	check(g.page=="licence","cannot skip details")
+	var fields=g.licence.fields
+	fields[0].text="   "
+	fields[1].text="29/02/2000"
+	g.action("use")
+	check(not g.home.licensed(),"no blank name")
+	fields[0].text="  Zara Khan  "
+	for invalid in ["28/13/2020","29/02/1900","01/01/2999","31/04/2007","xyz","00/00/0000"]:
+		fields[1].text=invalid
+		g.action("use")
+		check(not g.home.licensed(),"invalid date")
+	fields[1].text="29022000"
+	g.action("use")
+	check(g.home.licensed() and g.home.driver_name=="Zara Khan" and g.home.birthdate=="29/02/2000","issued")
+	var saved=Game.Career.new()
+	var data=JSON.parse_string(JSON.stringify(g.home.snapshot()))
+	check(saved.restore(data) and saved.licensed() and "Zara Khan" in saved.caption("answer"),"persistent name")
+	data.lessons=3
+	check(saved.restore(data) and not saved.licensed() and saved.lessons==3 and saved.driver_name=="","legacy progress")
+	g.action("menu")
 	check(g.page=="menu" and g.m.pos==at and g.c.credits==0,"back to career unmodified")
 	g.start()
 	g.action("pause")
 	g.action("school")
 	check(sc.index==0,"replay")
 	g.action("leave")
-	check(g.page=="pause" and g.c.lessons==3,"back to pause")
+	check(g.page=="pause" and g.c.lessons==6,"back to pause")
 	g.action("close")
 	var spot=g.m.pos
 	g.hud.held[0]="brake"
@@ -102,7 +140,7 @@ func run():
 	check(g.m.speed==0,"touch stop")
 	g.hud.held.clear()
 	var t=g.traffic
-	for i in [14,15,17]:
+	for i in [14,15,17,18,19]:
 		var a=t.agents[i]
 		check(a.mass>2000. and a.size.y>5. and a.node.find_children("*","Label3D",true,false).size()==2,"heavy body and verse")
 		for j in 1200:

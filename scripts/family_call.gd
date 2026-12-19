@@ -140,12 +140,12 @@ func draw(ui):
 	contact(ui,x+162,y+241)
 	if idx<SCRIPT.size():
 		ui.panel(x+18,y+263,394,142,ui.DARK,17)
-		ui.txt(x+36,y+300,"MAMA" if listening else "SHOAIB",16,accent,true)
+		ui.txt(x+36,y+300,"MAMA" if listening else ui.g.c.display_name(),16,accent,true,248)
 		for j in SCRIPT.size():
 			ui.panel(x+293+j*20,y+287,15,5,accent if j<=idx else ui.SLATE,2)
 		var row=""
 		var top=y+337
-		for word in Voice.LINES[SCRIPT[idx]][0].split(" "):
+		for word in ui.g.c.caption(SCRIPT[idx]).split(" "):
 			var proposed=word if row=="" else row+" "+word
 			if ui.font.get_string_size(proposed,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x>354:
 				ui.txt(x+36,top,row,20,ui.PAPER)

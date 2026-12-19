@@ -17,6 +17,8 @@ func run():
 	var g=Game.new()
 	root.add_child(g)
 	g.home=Game.Career.new()
+	g.home.lessons=6
+	g.home.issue_licence("Zara","29/02/2000")
 	g.home.options.sound=false
 	g.home.options.quality=0
 	g.title()
@@ -104,7 +106,7 @@ func run():
 	g.m.pos=g.c.STOPS[1]
 	g.m.yaw=0
 	g.action("use")
-	verify(g.c.stage=="drive" and "Shoaib" in g.note,"campus passenger")
+	verify(g.c.stage=="drive" and "Zara" in g.note,"campus passenger")
 	g.m.pos=g.c.STOPS[3]
 	g.action("use")
 	verify(g.c.rides==1 and not g.c.has_family_fare(),"ordinary trip")

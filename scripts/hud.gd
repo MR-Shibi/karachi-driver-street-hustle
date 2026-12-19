@@ -39,7 +39,13 @@ func panel(x,y,w,h,color,r=14):
 	draw_style_box(shape,Rect2(x,y,w,h))
 
 func txt(x,y,s,sz=20,col=PAPER,heavy=false,limit=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
-	draw_string(bold if heavy else font,Vector2(x,y),str(s),align,limit,sz,col)
+	var face=bold if heavy else font
+	# Keep long driver names and dialogue inside their panels.
+	if limit>0 and str(s).length()>=12:
+		var width=face.get_string_size(str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
+		if width>limit:
+			sz=maxi(12,floori(sz*limit/width))
+	draw_string(face,Vector2(x,y),str(s),align,limit,sz,col)
 
 func button(x,y,w,h,s,action,style=0,sz=19):
 	var rect=Rect2(x,y,w,h)
@@ -125,6 +131,9 @@ func _draw():
 	origin=Vector2.ZERO
 	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
 	buttons.clear()
+	if g.page=="licence":
+		g.licence.draw(self)
+		return
 	if g.page=="school":
 		g.school.draw(self)
 		return
@@ -169,14 +178,22 @@ func menu():
 	txt(57,top+375,"Drive the city. Name your fare.",25,PAPER,true)
 	txt(57,top+409,"Beat the rush. Get your game ready.",24,PAPER)
 	var seen=g.home.intro_seen
-	button(57,top+461,358,63,"Continue career" if seen else "Start at home","career" if seen else "chapter",1,24)
-	button(429,top+461,204,63,"Replay opening" if seen else "Quick drive    Q","chapter" if seen else "career",4,19)
+	var count=g.home.lessons
+	if g.home.licensed():
+		button(57,top+461,358,63,"Continue career" if seen else "Start at home","career" if seen else "chapter",1,24)
+		button(429,top+461,204,63,"Replay opening" if seen else "Quick drive    Q","chapter" if seen else "career",4,19)
+		button(429,top+541,204,46,"Driving school    L","school",2,18)
+		button(57,top+606,358,46,"Licence   /   "+g.home.display_name(),"licence",4,17)
+	else:
+		var next="Get your licence" if count==6 else ("Start driving school" if count==0 else "Resume lesson "+str(count+1))
+		button(57,top+461,576,63,next+"    →","school",1,24)
+		panel(429,top+541,204,46,OIL,12)
+		txt(429,top+571,"%d / 6   PASSED"%count,17,MINT,true,204,HORIZONTAL_ALIGNMENT_CENTER)
+		for i in 6:
+			panel(57+97*i,top+606,90,5,MINT if i<count else SLATE,2)
+		txt(57,top+647,"Your licence unlocks the story, free drive and bookings.",17,PAPER,true)
 	button(57,top+541,171,46,"How to play","help",4)
 	button(239,top+541,176,46,"Settings","settings",4)
-	button(429,top+541,204,46,"Driving school    L","school",2,18)
-	for i in 3:
-		panel(435+66*i,top+598,60,4,MINT if i<g.home.lessons else SLATE,2)
-	txt(57,top+633,"Ustad Saleem    /    %d of 3 lessons complete"%g.home.lessons,17,MINT,true)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
 	txt(W-301,H-47,"DRIVER CAREER     "+str(ProjectSettings.get_setting("application/config/version")),16,PAPER,true)
@@ -313,12 +330,12 @@ func hud(c):
 	var velocity=absf(g.m.speed)
 	for step in 18:
 		panel(41+10*step,y+74,8,4,(MINT if step<14 else AMBER) if velocity>step*.93 else SLATE,2)
-	if c.lessons<3:
+	if c.lessons<6:
 		panel(248,y,44,44,PAPER,9)
 		txt(248,y+32,"L",30,Color("cd2635"),true,44,HORIZONTAL_ALIGNMENT_CENTER)
 		buttons.append([Rect2(248,y,44,44),"school"])
 		if not touch:
-			txt(248,y+68,"%d / 3"%c.lessons,15,PAPER,true,44,HORIZONTAL_ALIGNMENT_CENTER)
+			txt(248,y+68,"%d / 6"%c.lessons,15,PAPER,true,44,HORIZONTAL_ALIGNMENT_CENTER)
 	txt(43,y+59,"%02d"%roundi(absf(g.m.speed)*3.6),45,PAPER,true)
 	txt(114,y+56,"km/h",16,MUTED)
 	button(167,y+18,52,53,"D" if g.m.gear==1 else "R","gear",2 if g.m.gear==1 else 1,24)
@@ -366,7 +383,7 @@ func phone(c):
 	panel(left-5,t-5,w+10,680,Color("859796"),39)
 	panel(left,t,w,670,OIL,36)
 	panel(left+w/2-42,t+11,84,8,SLATE,4)
-	txt(x,t+58,{"phone":"Shoaib   /   Driver","fare":"Ride offer","wallet":"Wallet","map":"City map"}[g.page],30,PAPER,true)
+	txt(x,t+58,{"phone":c.display_name(),"fare":"Ride offer","wallet":"Wallet","map":"City map"}[g.page],27,PAPER,true,340)
 	button(left+w-80,t+26,55,44,"×","close",0,28)
 	if g.page=="phone":
 		panel(x,t+83,412,80,SLATE)
@@ -383,10 +400,8 @@ func phone(c):
 		elif not c.online:
 			panel(x,t+179,412,156,DARK,16)
 			txt(x+18,t+214,"DRIVING SCHOOL    /    USTAD SALEEM",15,MINT,true)
-			txt(x+18,t+257,("Lesson %d   ·   "%(c.lessons+1))+g.school.TITLES[c.lessons] if c.lessons<3 else "All three lessons passed",20,PAPER,true)
-			for part in 3:
-				panel(x+18+part*127,t+273,118,5,MINT if part<c.lessons else SLATE,2)
-			txt(x+18,t+313,"Open from Pause or press L when stopped.",16,MUTED)
+			txt(x+18,t+251,"6 of 6 lessons passed",20,PAPER,true)
+			button(x+18,t+270,376,49,"View driver licence","licence",2,18)
 			txt(x,t+368,"CAR SERVICES    /    GPS",16,MINT,true)
 			button(x,t+389,412,64,"Gul Garage    •    Repair & switch","garage_nav",2,19)
 			button(x,t+466,412,64,"Clifton showroom    •    Buy a car","shop_nav",1,19)

@@ -5,10 +5,12 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.9.0 • Driving school**. Three guided lessons, persistent L boards, automatic reverse, revised Karachi conversations, separate motorcycle audio and heavy traffic are live on GitHub Pages. The Web and Windows games play the same voice assets. Phases 3–6. The Web build shares two material programs and uses mipmaps. Shoaib and pedestrians roll through their steps. The hatch has new lenses, trim, wheel details and fictional plates. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
+**0.10.0 • First licence**. The title remains provisional at the owner's request. Pass six driving lessons and issue a local fictional licence to start or resume a career. The player's chosen name appears in the story, captions, on-foot HUD, navigation, calls, phone, workshop and shops. Recordings use general forms of address. The district has a second pair of heavy vehicles and the last lesson features both types. The wedding parking mode remains retired. GitHub Pages is the approved public fallback. Videos and competition submission stay local.
 
 
 ## 3. Approved Development Plan
+
+20 Dec, PKT. The owner requested mandatory school before other gameplay, followed by a personalised licence. Keep three prior passes, add school-zone speed, lights and safe stopping behind a dumper, then store a role-play name and birthdate locally with the career. Remove the loading-screen R hint. Make decorated trucks easier to find, check the player can finish school on Web, check the save on reload and make a local 30–40 second gameplay vlog.
 
 19 Dec 19:22 PKT. The owner requested three beginner lessons with a driving ustad. Practise stopping, reversing into a bay and yielding to someone crossing. Keep free driving open, persist progress and keep front and rear L boards on both owned cars until the last pass. Distinguish bike engines and brake-to-stop calls from overtakes, add heavier vehicles with Urdu verse, refine MAMA and Shoaib and compare frame times on the same drive.
 
@@ -70,6 +72,7 @@ Before detailed models, make the garage and showroom visible from the road and t
 - [x] 2A Cab career baseline
 - [x] 2B Ownership and persistence baseline
 - [x] 2C Family ride, direct payment and demo route
+- [x] 2D Six required lessons, personalised licence and career unlock
 - [ ] 3 Environment and realism
 - [ ] 4 Visual and gameplay polish
 - [ ] 5 Stress testing and remediation
@@ -79,6 +82,7 @@ Before detailed models, make the garage and showroom visible from the road and t
 
 |ID|Priority|Description and dependency|Acceptance and status|Evidence|
 |---|---|---|---|---|
+|LICENCE|P0|Require six practical passes, name and date|Pass. Keyboard gates, invalid dates, saved name, mobile controls and legacy passes|lessons.gd, web.cjs|
 |BASE|P0|Fresh history, engine and matching templates|Pass. HTTP Web start, native start|[Build guide](DEPLOYMENT.md)|
 |WORLD-01, CAR-01/02/03|P0|Metric map, steering and obstacles after BASE|Pass baseline. Drive, brake, reverse and steer all three profiles in simulation|driving.gd, scene.gd, street.png|
 |CAREER-01, PHONE-01, CAB-01/02/03/04, GPS-01|P0|Request, fare and navigation after WORLD|Pass. Stay offline, receive multiple offers, accept or counter, stop to board, receive one payout|economy.gd, web.cjs career|
@@ -107,6 +111,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+- 20 Dec, PKT · Added mandatory school, a fictional local licence and personalised captions. Eight voice lines no longer say the previous fixed name. Added three instructor clips. Both traffic circuits now have decorated cargo trucks and dumpers. The first dumper position jammed a stopped-car test. Moving its approach farther back reduced the longest wait in the 180-second mixed test to 2 s. Moved subtitles away from the signal and truck artwork during video review. Updated the career and waypoint fixtures to use a qualified driver.
 
 - 19 Dec 19:50 PKT · Live Chrome passed the course with two reloads, 272 samples and tested S and W from a fresh career start. The initial automation saw three saved passes but sent Q too early on the second reload and remained on the menu. The repeat waited for the Web loading overlay to disappear. Only tests/web.cjs changed in this check. Edge passed the family call and resumed the errand on the public URL, 218 samples.
 

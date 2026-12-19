@@ -1,6 +1,6 @@
 # Build, verify and release
 
-[Play 0.9.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play 0.10.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
 
 ## Prerequisites
 
@@ -15,6 +15,8 @@ Use Godot 4.8 Standard with exact matching Web and Windows templates. The runtim
 Use the packaging script for the Web build. Its loading page includes the immediate save backup used by the reload checks. The script imports resources, generates engine and dependency notices, exports both formats and prints checksums. It puts outputs in a build subfolder named after the Git revision. Builds from a working tree with changes receive a dev suffix. A source archive without Git metadata is labeled local. Omit -Windows for a browser-only export. On Windows, use the console executable of the Godot editor for automated builds.
 
 ## Local QA
+
+A fresh browser context must pass all six classes. The browser suite uses the real pedals, fills a fictional licence, and in lessons mode checks two reloads and views the saved card from the menu and phone. The other career test fixtures start with an issued licence. No names or birthdates appear in the QA trace.
 
 ```powershell
 godot --headless --import

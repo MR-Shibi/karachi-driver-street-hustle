@@ -2,11 +2,14 @@ extends RefCounted
 ## A separate driving range. The career vehicle, fare and world stay frozen.
 const Kit=preload("res://scripts/forms.gd")
 const Voice=preload("res://scripts/voices.gd")
-const TITLES=["Start & stop","Reverse parking","Zebra crossing"]
+const TITLES=["Start & stop","Reverse parking","Zebra crossing","School zone","Traffic lights","Heavy traffic"]
 const RULES=[
 	["Fasten your belt and check the mirrors.","Keep left. Speed adds stopping distance."],
 	["Check behind and both blind spots.","Reverse slowly. Stop if anyone steps behind you."],
-	["A zebra crossing gives people a safe path.","Stop before the stripes. Wait until everyone is clear."]]
+	["A zebra crossing gives people a safe path.","Stop before the stripes. Wait until everyone is clear."],
+	["Stay at or below 20 km/h the whole way.","Tap the accelerator. Coast, then brake into the bay."],
+	["Stop behind the line on red. Hold still.","On green, check the junction and drive across."],
+	["Give the dumper room to roll back.","Stop in the bay with a clear gap to the truck."]]
 const ORIGIN=Vector3(-550,0,0)
 var motor=preload("res://scripts/motor.gd").new()
 var phase=""
@@ -28,6 +31,14 @@ var cue=""
 var remaining=0.
 var prompted=false
 var boards=[]
+var limit_sign
+var lights
+var red
+var green
+var lorry
+var tipper
+const BAYS=[-17.,10.,-16.8,-17.,-16.8,-17.]
+const Haulers=preload("res://scripts/haulers.gd")
 
 func mark(world,car,id,passed):
 	if id>1:
@@ -43,7 +54,7 @@ func mark(world,car,id,passed):
 		kit.put(Vector3(.009,-.085,.015),Vector3(.175,.05,.011),"e00019")
 	kit.flush()
 	boards.append(pair)
-	pair.visible=passed<3
+	pair.visible=passed<TITLES.size()
 
 func build(g):
 	var w=g.world
@@ -123,7 +134,38 @@ func build(g):
 	student.body.position=Vector3(.36,-.255,.21)
 	student.body.rotation.y=PI
 	student.animate("drive",0.)
+	build_exercises(w)
 	w.web.prepare(yard)
+
+func build_exercises(w):
+	limit_sign=w.part(yard,Vector3(-3.53,0,-13.))
+	var k=Kit.new(limit_sign)
+	k.put(Vector3(0,1.35,0),Vector3(.1,2.7,.1),"424852")
+	k.put(Vector3(0,2.55,0),Vector3(1.33,1.33,.08),"c63529",k.rounded)
+	k.put(Vector3(0,2.55,.05),Vector3(1.12,1.12,.04),"fff5e1",k.rounded)
+	w.label3(limit_sign,"20",Vector3(0,2.55,.09),0,.5,"17243a")
+	k.flush()
+	lights=w.part(yard,Vector3(0,0,-21.))
+	k=Kit.new(lights)
+	k.put(Vector3(2,.024,0),Vector3(9.63,.02,.31),"ffffff")
+	k.put(Vector3(-3.48,2.,0),Vector3(.13,4.,.13),"272f36")
+	k.put(Vector3(-1.83,4.,0),Vector3(3.42,.14,.14),"272f36")
+	k.put(Vector3(-.16,3.18,0),Vector3(.82,1.96,.29),"171f22",k.rounded)
+	for j in 3:
+		k.put(Vector3(-.16,3.79-j*.61,.15),Vector3(.53,.53,.07),"47474a",k.egg)
+	k.flush()
+	red=w.part(lights)
+	green=w.part(lights)
+	for lamp in [red,green]:
+		k=Kit.new(lamp)
+		k.put(Vector3(-.16,3.79 if lamp==red else 2.57,.18),Vector3(.54,.54,.1),"ff2e30" if lamp==red else "18ff8e",k.egg)
+		k.flush()
+	lorry=Haulers.build(w,0)
+	tipper=Haulers.build(w,1)
+	lorry.reparent(yard,false)
+	tipper.reparent(yard,false)
+	tipper.position=Vector3(0,0,-25.5)
+	lorry.position=Vector3(4.38,0,-22.)
 
 func enter(g):
 	return_to=g.page # return without dropping an active fare
@@ -138,12 +180,18 @@ func enter(g):
 		build(g)
 	g.world.lighting(false)
 	yard.show()
-	index=g.home.lessons%3
+	index=g.home.lessons%TITLES.size()
 	setup(g)
 
 func setup(g):
 	motor.set_pose(0,Vector2.ZERO)
-	stop_zone.position.z=[-17.,10.,-16.8][index]
+	stop_zone.position.z=BAYS[index]
+	limit_sign.visible=index==3
+	lights.visible=index==4
+	red.show()
+	green.hide()
+	lorry.visible=index in [3,5]
+	tipper.visible=index==5
 	zebra.visible=index==2
 	walker.position=Vector3(-3.12,0,0)
 	phase="brief"
@@ -183,8 +231,10 @@ func action(g,key):
 	if key=="again" or (key=="use" and phase=="retry"):
 		setup(g)
 	elif key=="use" and phase=="passed":
-		if index==2:
+		if index==TITLES.size()-1:
 			action(g,"leave")
+			if not g.home.licensed():
+				g.action("licence")
 		else:
 			index+=1
 			setup(g)
@@ -213,6 +263,23 @@ func tick(g,dt,axis,gas,brake,hand):
 	if d< -1.:
 		fail_attempt(g,"Reverse into the bay." if index==1 else "Use drive to move forward.")
 		return
+	if index==3 and motor.speed*3.6>20.:
+		fail_attempt(g,"Over 20 km/h. Tap the pedal, then coast.")
+		return
+	if index==4 and walk_time>0.:
+		if walk_time<3.:
+			if motor.speed!=0.:
+				fail_attempt(g,"Still red. Hold your stop until the light turns green.")
+				return
+			walk_time+=dt
+			if walk_time>=3.:
+				red.hide()
+				green.show()
+				stop_zone.hide()
+				speak(g,"learnclear")
+		elif d>=29.:
+			pass_lesson(g)
+		return
 	if index==2 and walk_time>0:
 		if walk_time<5.:
 			if motor.speed!=0.:
@@ -230,15 +297,16 @@ func tick(g,dt,axis,gas,brake,hand):
 			pass_lesson(g)
 		return
 	if d>target+2.:
-		fail_attempt(g,"Stop before the stripes." if index==2 else "Brake earlier and stop inside the mint bay.")
+		var why={2:"Stop before the stripes.",4:"Red light. Stop behind the line.",5:"Too close to the dumper. Leave a bigger gap."}
+		fail_attempt(g,why.get(index,"Brake earlier and stop inside the mint bay."))
 		return
-	if not prompted and d>=target-(3.7 if index==1 else 6.4):
+	if not prompted and d>=target-(3.7 if index in [1,3] else 6.4):
 		prompted=true
 		speak(g,"learnstop")
 	var parked=absf(d-target)<=2. and absf(motor.pos.x)<=.82 and absf(motor.yaw)<.15
 	settled=settled+dt if parked and motor.speed==0. else 0.
 	if settled>=.47:
-		if index==2:
+		if index in [2,4]:
 			walk_time=.001
 		else:
 			pass_lesson(g)
@@ -249,8 +317,8 @@ func pass_lesson(g):
 		g.home.lessons+=1
 		g.home.save()
 	for pair in boards:
-		pair.visible=g.home.lessons<3
-	message="All three passed. Learner plates removed." if index==2 else "Good control. Next up  •  "+TITLES[index+1]
+		pair.visible=g.home.lessons<TITLES.size()
+	message="All six passed. Learner plates removed." if index==5 else "Good control. Next up  •  "+TITLES[index+1]
 	speak(g,"learnpass")
 
 func render(g,dt):
@@ -285,6 +353,8 @@ func draw(u):
 		var cmd="Hold S / ↓ to reverse" if index==1 else "W / ↑ to move     •     Keep left"
 		if u.g.touch():
 			cmd="Hold Brake to reverse" if index==1 else "Go slowly and keep left"
+		if index==3:
+			cmd="Tap Go  •  Maximum 20 km/h" if u.g.touch() else "Tap W and coast  •  Maximum 20 km/h"
 		if prompted:
 			cmd="Roll a little farther into the bay" if motor.speed==0. and gap>2. else "Brake and stop in the mint bay"
 			if gap<=2.:
@@ -293,12 +363,14 @@ func draw(u):
 			cmd="Straighten up inside the mint bay"
 		if walk_time>0.:
 			cmd="Wait for the pedestrian" if walk_time<5. else "Clear  •  Drive past the crossing"
+			if index==4:
+				cmd="Stay stopped until green" if red.visible else "Green  •  Check and drive ahead"
 		u.txt(44,97,cmd,23,u.PAPER,true)
 		u.panel(u.W-312,22,215,102,u.CARD)
-		u.txt(u.W-294,54,"TO BAY" if walk_time==0 else "CROSSING",15,u.MUTED,true)
+		u.txt(u.W-294,54,"20 km/h MAX" if index==3 else ("TO BAY" if walk_time==0 else ("SIGNAL" if index==4 else "CROSSING")),15,u.MUTED,true)
 		var status="%.1f m"%maxf(0.,gap) if gap>2. else "STOP"
 		if walk_time>0:
-			status="WAIT" if walk_time<5. else "GO"
+			status="WAIT" if walk_time<(3. if index==4 else 5.) else "GO"
 		u.txt(u.W-294,98,status,30,u.AMBER if status in ["WAIT","STOP"] else u.MINT,true)
 		u.button(u.W-83,22,60,55,"II","close",4)
 		u.panel(x-105,y-94,210,64,u.CARD)
@@ -309,17 +381,18 @@ func draw(u):
 			u.panel(24,y-91,308,56,u.CARD)
 			u.txt(44,y-56,"S   Brake / reverse     Space   Stop",16,u.PAPER,true)
 		if remaining>0:
-			u.panel(x-295,141,590,46,u.CARD,22)
-			u.txt(x-295,171,cue,18,u.AMBER,true,590,HORIZONTAL_ALIGNMENT_CENTER)
+			# Leave the signal, pedestrian and truck artwork unobstructed.
+			u.panel(23,132,533,46,u.CARD,15)
+			u.txt(44,162,cue,17,u.AMBER,true,498)
 		return
 	var left=u.W-611
 	var top=y*.5-258
 	u.panel(left,top,573,516,u.CARD,24)
 	left+=30
 	u.txt(left,top+49,"KARACHI   /   DRIVING SCHOOL",16,u.MINT,true)
-	u.txt(left+438,top+49,"%d / 3"%count,18,u.PAPER,true)
-	for j in 3:
-		u.panel(left+j*173,top+74,163,6,u.MINT if j<count else (u.AMBER if j==index else u.SLATE),3)
+	u.txt(left+438,top+49,"%d / 6"%count,18,u.PAPER,true)
+	for j in TITLES.size():
+		u.panel(left+j*86,top+74,80,6,u.MINT if j<count else (u.AMBER if j==index else u.SLATE),3)
 	u.txt(left,top+137,TITLES[index],34,u.PAPER,true)
 	u.txt(left,top+176,"USTAD SALEEM    /    "+{"brief":"LESSON 0"+str(index+1),"retry":"TRY AGAIN","paused":"PAUSED","passed":"PASSED"}[phase],17,u.AMBER,true)
 	var rules=RULES[index]
@@ -331,12 +404,14 @@ func draw(u):
 		hint="Hold Brake to reverse. Park inside the mint bay."
 	if index==2:
 		hint="Stop in the bay. Move off only when clear."
+	if index>=3:
+		hint=["Stay under the limit and park in the bay.","Stop on red. Wait for green, then drive on.","Stop in the mint bay behind the dumper."][index-3]
 	u.txt(left+15,top+314,message if message else hint,17,u.RED if phase=="retry" else u.MINT,true)
 	u.txt(left+15,top+348,"Go   /   Brake & reverse   /   Stop" if u.g.touch() else "W   Drive      S   Brake & reverse      Space   Stop",17,u.PAPER)
-	var label={"brief":"Start lesson","passed":"Finish" if index==2 else "Next lesson","retry":"Try again","paused":"Resume"}[phase]
+	var label={"brief":"Start lesson","passed":("Finish" if u.g.home.licensed() else "Get licence") if index==5 else "Next lesson","retry":"Try again","paused":"Resume"}[phase]
 	u.button(left,top+391,313,57,label+("" if u.g.touch() else "    E"),"use",1,20)
 	u.button(left+325,top+391,188,57,"Leave school","leave",0,18)
-	u.txt(left,top+487,"Complete all three lessons to remove the red L." if count<3 else "Course complete   •   Replay anytime",16,u.MUTED,true)
+	u.txt(left,top+487,"Pass six lessons to remove the L and get your licence." if count<6 else "Course complete   •   6 of 6 passed",16,u.MUTED,true)
 	if phase=="brief":
 		u.panel(28,y-101,583,65,u.CARD)
 		u.txt(46,y-61,cue,18,u.AMBER,true)

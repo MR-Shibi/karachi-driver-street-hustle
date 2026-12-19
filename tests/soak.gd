@@ -22,6 +22,8 @@ func load_game():
 	g=Game.new()
 	root.add_child(g)
 	g.home=Game.Career.new()
+	g.home.lessons=6
+	g.home.issue_licence("Zara","29/02/2000")
 	g.home.options.sound=false
 	g.home.options.quality=1
 	g.settings()

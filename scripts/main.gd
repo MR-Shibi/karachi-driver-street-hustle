@@ -4,6 +4,7 @@ const District=preload("res://scripts/district.gd")
 const Career=preload("res://scripts/career.gd")
 const Art=preload("res://scripts/art.gd")
 const HUD=preload("res://scripts/hud.gd")
+var licence=preload("res://scripts/licence.gd").new()
 var school=preload("res://scripts/lessons.gd").new()
 var nav=preload("res://scripts/navigation.gd").new()
 var family_call=preload("res://scripts/family_call.gd").new()
@@ -110,7 +111,7 @@ func _ready():
 	world.web.prepare(world)
 	settings()
 	title()
-	print("Mind The Van 0.9.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.10.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -248,7 +249,12 @@ func _notification(what):
 
 func _unhandled_input(ev):
 	if ev is InputEventKey and ev.pressed and not ev.echo:
-		if page=="school":
+		if page=="licence":
+			if ev.keycode==KEY_ESCAPE:
+				action("close")
+			elif ev.keycode==KEY_ENTER:
+				action("use")
+		elif page=="school":
 			if ev.keycode in [KEY_E,KEY_ENTER,KEY_ESCAPE,KEY_TAB]:
 				action("use" if ev.keycode in [KEY_E,KEY_ENTER] else "close")
 		elif page in ["menu","pause",""] and ev.keycode==KEY_L:
@@ -285,6 +291,22 @@ func phone_blocked():
 		notify("Park along the kerb, clear of the chowk.")
 
 func action(a):
+	if page=="licence":
+		licence.action(self,a)
+		return
+	if page=="menu" and not home.licensed():
+		if a in ["chapter","career","school","licence"]:
+			if home.lessons==Career.COURSE_SIZE:
+				licence.open(self)
+			else:
+				school.enter(self)
+			return
+		if a not in ["settings","help","menu"]:
+			return
+	if a=="licence":
+		if home.licensed() and page in ["menu","phone"]:
+			licence.open(self)
+		return
 	if page=="school":
 		school.action(self,a)
 		return
@@ -516,7 +538,7 @@ func use():
 					page="result"
 				if pickup:
 					if c.ride.to==3 and c.rides==0:
-						notify(preload("res://scripts/voices.gd").LINES["campus"][0])
+						notify(c.caption("campus"))
 						note_life=5.3
 						if home.options.sound:
 							sound.speak("campus")
@@ -753,8 +775,11 @@ func _process(dt):
 		boot_frames+=1
 		if boot_frames==3 and OS.has_feature("web"):
 			JavaScriptBridge.eval("window.mtvReady?.()",true)
-	if page=="school":
-		school.render(self,dt)
+	if page in ["school","licence"]:
+		if page=="school":
+			school.render(self,dt)
+		else:
+			licence.layout(hud)
 		hud.queue_redraw()
 		if inspect_run:
 			trace(dt)

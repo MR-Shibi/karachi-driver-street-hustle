@@ -65,7 +65,7 @@ func _init(art,layout=null):
 	for i in [0,1,2,3,4,6]:
 		var original=agents[i]
 		var a=original.duplicate()
-		var heavy=[0,1,3].find(i)
+		var heavy={0:0,1:1,3:2,4:0,6:1}.get(i,-1)
 		a.rick=false
 		if heavy>=0:
 			a.node=Haulers.build(world,heavy)
@@ -79,6 +79,9 @@ func _init(art,layout=null):
 		a.damage=[0,0,0,0]
 		a.finish=a.node.get_meta("finish")
 		a.home=fposmod(a.home+a.curve.get_baked_length()*.125,a.curve.get_baked_length())
+		# First encounter at the garage junction, still behind agent 2.
+		if i==1:
+			a.home=a.curve.get_closest_offset(Vector2(17.,75.))
 		original.next=agents.size()
 		agents.append(a)
 	reset()
