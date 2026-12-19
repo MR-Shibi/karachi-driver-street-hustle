@@ -4,6 +4,7 @@ const Forms=preload("res://scripts/forms.gd")
 const AMBER="ffcb7b"
 const GOODS=["b83f31","ebaf4a","16857f","345476","809d5a","d46b54","915279","dfdac1"]
 const INK="28272b"
+var milk_counter=Vector2.INF
 var fronts=[]
 var by_cell={}
 var staff=[]
@@ -38,6 +39,7 @@ func register_shop(w,p,a,kind,accent,wall):
 				by_cell[cell]=[]
 			if not by_cell[cell].has(entry):
 				by_cell[cell].append(entry)
+	var featured=door.distance_to(Vector2(-113.5,-135))<.1
 	var rot=Vector3(0,a,0)
 	# Recess the ground floor, leaving two piers, a soffit and a tiled apron.
 	w.piece(w,p-out*5.39+Vector3.UP*1.65,Vector3(8.85,3.,.2),"ecc593",rot)
@@ -75,7 +77,27 @@ func register_shop(w,p,a,kind,accent,wall):
 						for h in 3:
 							k.put(at+Vector3(0,.05+h*.115,0),Vector3(.39,.096,.39),GOODS[(j+h+row)%8])
 					1,3:
-						k.put(at+Vector3(0,.077,0),Vector3(.423,.139,.32),"db8a39" if j%3 else "f1be6b",k.egg)
+						if featured and row==1:
+							k.put(at+Vector3.UP*.018,Vector3(.384,.036,.384),"fff7ee",k.rod)
+							var frosting=["e99890","542924","f3e6c9"][(j+side+1)%3]
+							k.put(at+Vector3.UP*.123,Vector3(.332,.18,.332),frosting,k.rod)
+							k.put(at+Vector3.UP*.127,Vector3(.334,.032,.334),"edce98",k.rod)
+							for n in 8:
+								var cherry=Vector3(0,.222,.129).rotated(Vector3.UP,n*PI*.25)
+								k.put(at+cherry,Vector3.ONE*.058,"fff4dd",k.egg)
+								if n%2:
+									k.put(at+cherry+Vector3.UP*.026,Vector3.ONE*.04,"a51e26",k.egg)
+						elif featured and row==2:
+							var tint=["1d655e","c46738","cba464"][(j+side+1)%3]
+							k.put(at+Vector3.UP*.125,Vector3(.359,.24,.31),tint,k.rounded)
+							k.put(at+Vector3.UP*.244,Vector3(.372,.04,.322),"fbddb5")
+							k.put(at+Vector3(0,.129,.156),Vector3(.177,.105,.009),"f9f0e2",k.egg)
+							k.put(at+Vector3(0,.129,.161),Vector3(.096,.019,.006),tint)
+						else:
+							k.put(at+Vector3(0,.077,0),Vector3(.413,.16,.32),"db8a39" if j%3 else "f1be6b",k.egg)
+							if featured:
+								for n in [-1,0,1]:
+									k.put(at+Vector3(n*.085,.127,.079),Vector3(.024,.045,.143),"ffe1a3",k.egg,Vector3(.43,.2,0))
 					_:
 						var height=.21+.043*((j+row)%4)
 						k.put(at+Vector3.UP*height*.5,Vector3(.32,height,.27),col)
@@ -107,6 +129,22 @@ func register_shop(w,p,a,kind,accent,wall):
 					for i in 6:
 						k.put(at+Vector3(.184*i-.47,.23,.06),Vector3(.215,.21,.235),col,k.egg)
 						k.put(at+Vector3(.171*i-.45,.313,-.073),Vector3(.216,.20,.198),col,k.egg)
+	if featured:
+		for s in [-1,1]:
+			k.put(Vector3(s*.97,1.56,-4.794),Vector3(.08,2.18,.62),"a17853")
+			k.put(Vector3(s*2.55,2.45,-4.74),Vector3(3.17,.045,.51),"845033")
+			k.put(Vector3(s*2.55,2.41,-4.56),Vector3(3.07,.023,.024),tube)
+			for row in 3:
+				k.put(Vector3(s*2.55,.821+.446*row,-4.555),Vector3(3.16,.032,.046),"563f30")
+		k.put(Vector3(0,1.15,-3.79),Vector3(1.12,.009,.59),"69442d")
+		k.put(Vector3(0,1.155,-3.79),Vector3(1.09,.004,.56),"d4bb87")
+		k.put(Vector3(0,1.158,-3.79),Vector3(1.075,.002,.545),"69442d")
+		for i in range(3):
+			var q=Vector3(-1.21+i*.21,1.147,-3.92)
+			k.put(q+Vector3.UP*.135,Vector3(.19,.27,.19),"bf874d",k.rod)
+			k.put(q+Vector3.UP*.145,Vector3(.192,.118,.192),"efe3bf",k.rod)
+			k.put(q+Vector3.UP*.281,Vector3(.196,.034,.196),"21615a",k.rod)
+		w.label3(w,"FRESH  DAILY",p-out*5.245+Vector3.UP*2.32,a,.174,"713826")
 	if kind==3:
 		k.put(Vector3(1.5,1.30,-3.81),Vector3(.37,.34,.37),"b2b2ad",k.rod)
 		k.line(Vector3(1.64,1.24,-3.81),Vector3(1.84,1.44,-3.81),.073,"ddd3be")
@@ -120,6 +158,13 @@ func register_shop(w,p,a,kind,accent,wall):
 		k.put(Vector3(-2.56+.214*i,1.32,-3.77),Vector3(.14,.35,.14),GOODS[(i+kind)%8],k.rod)
 		k.put(Vector3(-2.56+.214*i,1.516,-3.77),Vector3(.079,.049,.079),"d4a441",k.rod)
 
+func counter(q):
+	for front in by_cell.get(Vector2i((q/12.).floor()),[]):
+		var d=q-front.p
+		if -d.dot(front.f)>1.96 and -d.dot(front.f)<3.2 and absf(d.cross(front.f))<1.85:
+			return front
+	return {}
+
 func accessible(q,r):
 	for front in by_cell.get(Vector2i((q/12.).floor()),[]):
 		var d=q-front.p
@@ -132,6 +177,17 @@ func hire(w):
 	for col in ["ae6846","4a6277","417061","ab4974","d2bd8c","e3dabd","8d513a","506a87","815769","30615c","996939","887364"]:
 		var body=w.human(col)
 		body.hide()
+		var apron=Forms.new(body,18.)
+		var dye="224e4c" if staff.size()%2 else "703e31"
+		apron.put(Vector3(0,1.052,.144),Vector3(.31,.355,.046),dye,apron.rounded)
+		for s in [-1,1]:
+			apron.line(Vector3(s*.114,1.212,.153),Vector3(s*.113,1.336,.077),.032,dye)
+			apron.put(Vector3(s*.113,1.208,.166),Vector3.ONE*.019,"e7b56a",apron.egg)
+		apron.put(Vector3(0,.975,.171),Vector3(.23,.116,.012),dye,apron.rounded)
+		apron.put(Vector3(0,1.029,.179),Vector3(.229,.009,.004),"d7b16a")
+		apron.put(Vector3(.061,1.143,.169),Vector3(.118,.049,.006),"fff2d9")
+		apron.put(Vector3(.06,1.144,.173),Vector3(.077,.01,.004),dye)
+		apron.flush()
 		var light=OmniLight3D.new()
 		body.add_child(light)
 		light.position=Vector3(0.,2.19,1.15)

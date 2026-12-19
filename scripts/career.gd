@@ -1,6 +1,9 @@
 extends RefCounted
 ## Pure ride state. Persist the ledger, derive both money and titles from receipts.
 const PRICE = 1050
+const MILK=1
+# Stable stock IDs and prices for replaying receipts in version 1 saves.
+const GOODS=[["Cotton scarf",55],["Milk  •  1 litre",30],["Glasses case",40],["Chai & paratha",25],["Car freshener",45],["Fresh flowers",35],["Tyre gauge",60],["Photo prints",20]]
 const NAMES = ["Gul garage", "Chai corner", "Clifton cars", "Campus gate", "Rose marquee", "Saddar bazaar", "Palm court", "Bakery", "Seaview café", "Station road", "Home"]
 # Stable stop IDs preserve save and receipt compatibility with 0.1.0.
 const STOPS = [Vector2(-3,91),Vector2(-3,35),Vector2(36,69),Vector2(-3,-112),Vector2(-3,-151),Vector2(120,-3),Vector2(-141,38),Vector2(-112,-141),Vector2(141,-95),Vector2(-112,141),Vector2(-108,108)]
@@ -119,6 +122,19 @@ func settle(id):
 	save()
 	return true
 
+func purchase(sku:int):
+	if stage!="idle" or sku<0 or sku>=GOODS.size() or credits<GOODS[sku][1]:
+		return false
+	if sku==MILK and errand==2:
+		return false
+	var product=GOODS[sku]
+	ledger.append({"id":-2,"sku":sku,"label":product[0],"amount":-product[1]})
+	credits-=product[1]
+	if sku==MILK and errand==1:
+		errand=2
+	save()
+	return true
+
 func buy():
 	if owns_sedan or credits < PRICE or stage != "idle":
 		return false
@@ -156,6 +172,13 @@ func restore(data):
 				return false
 		if row.id == -1 and not owned and row.amount == -PRICE:
 			owned = true
+		elif row.id == -2:
+			var sku=row.get("sku")
+			if typeof(sku) not in [TYPE_INT,TYPE_FLOAT] or sku!=int(sku) or sku<0 or sku>=GOODS.size():
+				return false
+			var product=GOODS[int(sku)]
+			if row.label!=product[0] or row.amount!=-product[1]:
+				return false
 		elif row.id == count+1 and row.amount > 0 and row.amount <= 2070:
 			count += 1
 		else:

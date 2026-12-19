@@ -103,7 +103,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.6.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.7.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -208,6 +208,9 @@ func start():
 		spawn(c.active,map.START,PI*.5)
 	else:
 		spawn(c.active,p,PI if c.last_place==4 else 0)
+	if c.errand in [1,2]:
+		custom=7 if c.errand==1 else 10
+		refresh()
 	note_life=0
 
 func notify(message):
@@ -225,7 +228,7 @@ func _notification(what):
 func _unhandled_input(ev):
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		if page=="chapter":
-			var choice={KEY_E:"use",KEY_ENTER:"use",KEY_ESCAPE:"pause",KEY_TAB:"pause",KEY_SPACE:"skip"}.get(ev.keycode,"")
+			var choice={KEY_E:"use",KEY_ENTER:"use",KEY_ESCAPE:"close" if chapter.retail.phase!="" else "pause",KEY_TAB:"pause",KEY_SPACE:"skip"}.get(ev.keycode,"")
 			if choice!="":
 				action(choice)
 		elif page=="call" and ev.keycode in [KEY_E,KEY_ENTER]:
@@ -390,9 +393,9 @@ func objective():
 		"pickup": return ["Pick up "+c.ride.name,d+c.NAMES[c.ride.from]+"   /   "+("Stop and press E" if distance<=18 else instruction)]
 		"drive": return ["Drop off at "+c.NAMES[c.ride.to],d+stop]
 	if custom==7 and c.errand==1:
-		return ["Bakery   /   Milk for Mama",d+stop]
+		return ["Bakery   /   Milk for Mama   •   30 Cr",d+("Park, exit and walk inside" if distance<=18 else instruction)]
 	if custom==10:
-		return ["Head home   /   Pehla Player",d+("Park, exit and walk to the brown door" if distance<=18 else instruction)]
+		return ["Bring milk to Mama" if c.errand==2 else "Head home   /   Pehla Player",d+("Park, exit and walk to the brown door" if distance<=18 else instruction)]
 	if custom>=0:
 		var service="Stop in the bay and tap the gold button" if touch() else "Park in the marked bay and press E"
 		if custom==0:
@@ -408,7 +411,7 @@ func context():
 			return ("Pick up passenger" if c.stage=="pickup" else "Drop off") if c.at_stop(m.pos,m.speed) else ""
 		"idle":
 			if family_call.at_shop(self):
-				return "Collect milk for Mama"
+				return "Exit for bakery"
 			if m.pos.distance_to(map.CHOWK)<=5.5:
 				return "Walk home"
 			for i in [0,2]:
@@ -423,9 +426,7 @@ func use():
 		return
 	match c.stage:
 		"idle":
-			if act=="Collect milk for Mama":
-				family_call.collect(self)
-			elif act in ["Walk home","Exit to find Ustad"]:
+			if act in ["Exit for bakery","Walk home","Exit to find Ustad"]:
 				chapter.walk.leave(self)
 			else:
 				services.enter(self,act=="Visit showroom")

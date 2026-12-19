@@ -2,7 +2,7 @@
 
 Shoaib is a FAST student building a game on his laptop. Ahsan’s voice note wakes him on his charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
-**Mind The Van** is the provisional title for Banao Express 2026. The 0.6.0 build is for local review.
+**Mind The Van** is the provisional title for Banao Express 2026. Version 0.7.0 adds a walk-in bazaar and an errand for Mama.
 
 ## Play locally
 
@@ -20,7 +20,13 @@ For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside 
 
 Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop the hatch or sedan and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. The white hatchback needs room for the door to swing. Try the opposite side if the first one is blocked. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. **Q** from the menu loads the career directly, starting at the garage on a fresh save.
 
-**MAMA ❤️** calls after you leave home. Stop and press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Stop at the bakery, press **E** to collect the milk and drive back to the crossing. Get out and use the small brown door. You can return to the errand by tapping its banner between fares. Mama’s request stays separate from your wallet.
+**MAMA ❤️** calls after you leave home. Stop and press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Milk costs **30 fictional credits**. Earn a fare first if you need to, then tap Mama’s banner to resume the route.
+
+1. Park at **Bombay Bakers**. Stop completely and use **X** or **Exit for bakery**.
+2. Walk inside to the counter. Press **E** to ask for one litre of milk. Wait for the price, then press **E** to pay or **Esc** to cancel.
+3. Leave the counter with **E**, get back in the car and follow GPS home. Park, get out and walk to the small brown door. Press **E** to give Mama the milk. The paid order survives a reload.
+
+![Shoaib buying milk at the bakery](docs/bakery.jpg)
 
 The first offer runs from Chai corner to Campus gate. Finishing the Ali family fare unlocks the final scene. Choose **Continue career** and follow Home GPS, or press **H** between fares. Park near the crossing, get out and walk to the small brown door. Press **E** there to go upstairs and test the demo on the laptop.
 
@@ -64,7 +70,7 @@ A sufficient hit can tip a motorcycle and its rider. The bike slides and stays o
 
 When a queue backs up nearby, a driver may give two short blasts and shout “Aray bhai, jaldi niklo!” Check beside the car before pulling out. Riders check the space between slow vehicles and can pass through a safe gap. A driver can ease around a stationary car.
 
-Stop, press **X** and walk into one of the 239 open shopfronts. Look for bread trays, tea mugs, fabric rolls and tyre racks. The ordinary shops are scenery with staffed counters. Vehicle purchases and repairs still use Clifton Cars and Gul Garage.
+Stop, press **X** and walk into one of the 239 open shopfronts. Look for bread trays, tea mugs, fabric rolls and tyre racks. You can ask for one signature item per shop type, from a scarf to a tyre gauge. Shopping is available between fares. The wallet keeps each receipt. Only the milk order affects the story. Vehicle purchases and repairs still use Clifton Cars and Gul Garage.
 
 ## Controls
 

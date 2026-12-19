@@ -93,10 +93,16 @@ The traffic route drives from Gul garage into the path of an oncoming car, verif
 
 The boundary route also checks panel inspection, damage retention after reload, free garage service and persistence of the repair. These tests create disposable browser contexts. A #qa fragment enables local state logs for assertions. No remote analytics are sent. For the Windows package, extract the full archive and keep the .exe and .pck together.
 
+## Shop checks and live verification
+
+Run `godot --headless -s tests/market.gd` and `godot --headless -s tests/morning.gd` from the project root. Check the full logs for engine errors as well as the final failure counts.
+
+The owner approved GitHub Pages as a fallback on 19 December. Publish only the extracted Web package at the root of the gh-pages branch with an empty .nojekyll. Compare BUILD.txt and every file with the extracted release. Set the environment variable MTV_PAGES to 1 for tests/web.cjs to visit the public project in a fresh browser context. Leave it unset for localhost.
+
 ## Publication checklist
 
 1. Record the approved commit, ZIP checksum and build ID. Confirm separate owner authorization before hosting.
 2. On itch.io use HTML game, browser play, a responsive 16:9 viewport with fullscreen, click to start, and public visibility only when authorized. Upload the complete Web ZIP with index.html at its root.
-3. Verify the actual public link signed out with a cold cache in Chrome and Edge, including iframe focus, audio after interaction, network errors, full career, wedding, replay, fullscreen, storage and mobile. Test on a physical phone if available. Identify any unverified device explicitly.
+3. Verify the actual public link signed out with a cold cache in Chrome and Edge, including iframe focus, audio after interaction, network errors, full career, family drop-off, bakery, replay, fullscreen, storage and mobile. Test on a physical phone if available. Identify any unverified device explicitly.
 4. Use a second browser profile and compare the build ID. If the game needs repair, reproduce locally and retest the exact replacement within approved publication scope.
 5. Keep the Banao submission text offline. A complete saved draft can auto-submit at the deadline. Obtain separate explicit authorization before saving or submitting. Keep the public game available through results.

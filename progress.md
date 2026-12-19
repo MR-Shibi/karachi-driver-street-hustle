@@ -5,13 +5,14 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**Local review • 0.6.0 • 5fdf984**. Phase 3, street life and character detail. The owner removed wedding parking from scope on 19 December. The Ali family now pays at Rose Marquee. This replaces every earlier instruction to require parking, a driver handoff or a trolley after this fare. The existing receipt and home demo remain available. The working name is provisional.
+**0.7.0 • Milk for Mama**. Phase 3 street life and phase 6 release checks. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
 
-Five of nine baseline milestones are complete. Local tests have been brought forward from phase 5. Final optimization, physical phone checks, public hosting and live verification are pending. See [current evidence](TEST_RESULTS.md).
 
 ## 3. Approved Development Plan
 
-19 December, 12:15 PKT. Keep the whole driver career and Pehla Player. Retire the parking challenge, check both vehicles and old receipts, improve Shoaib and the residents, let riders filter safely, add queue dialogue and open the shopfronts. Review local renders before export. No public playable hosting or competition dashboard changes.
+19 December, 12:44 PKT. Add the on-foot purchase, named dialogue, save validation and delivery first. Review the bakery scene, record a local development vlog, package both platforms, verify the extracted ZIP and publish the tested Web build. Check the public URL in clean browsers.
+
+Earlier plan, 19 December, 12:15 PKT. Keep the whole driver career and Pehla Player. Retire the parking challenge, check both vehicles and old receipts, improve Shoaib and the residents, let riders filter safely, add queue dialogue and open the shopfronts. Review local renders before export. No public playable hosting or competition dashboard changes.
 
 1. Rebuild the starter silhouette, lamps, glazing, hinged front doors and cabin. Verify access on both sides, seated poses, collision clearance, interruption and return to driving. Tie steps to ground distance.
 2. Extend Pehla Player with a wake-up voice note, Shoaib’s response and a family call with a return-home errand. Check sound off, subtitles, repeat play and older saves.
@@ -87,8 +88,9 @@ Before detailed models, make the garage and showroom visible from the road and t
 |UI-01|P1|Controls and feedback after FAM|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
 |3A–D|P1|Pehla Player|Playable. Four drivable exits, right-hand-drive starter, student and laptop, on-foot route, home GPS, first passenger and post-ride demo. Further realism pending.|chapter.gd, departure.gd, routes.gd, Web chapter and walktouch|
 |WALK-01|P0|Walk independently, enter and leave parked vehicles and find the mechanic|Pass. 6,296 checks, two vehicles, four lanes, timed work and inspection, key return, proximity and damage guards|free_walk.gd, chapter.gd, web.cjs services|
+|SHOP-01|P0|Between rides|On-foot shopping and delivery implemented. 290 market and 40 morning checks passed|[Market](tests/market.gd)|
 |QA-01|P0|QA after playable integration|29 Godot suites, five Chrome routes on 0.6.0 and a 135 s rendered interruption test. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
-|REL-01|P0|Packaging after QA|Local preview verified. Public deployment on hold by owner|[Instructions](DEPLOYMENT.md)|
+|REL-01|P0|Packaging after QA|GitHub Pages fallback approved. Release checks in progress|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
 
@@ -270,3 +272,5 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 - 19 Dec 11:45 PKT · Verified 0.5.0 game source 038a2b0 and the extracted Web and Windows releases. Added regression checks for the seated position, opening and blocking both doors, and speech in all twelve motorcycle collisions. Local review only. Next work is cold start, focus stability and visual refinements within the approved scope.
 
 - 19 Dec 12:24 PKT · [5fdf984](https://github.com/MR-Shibi/mind-the-van/commit/5fdf984ef9d3dd82a725a760fa45f28a09aeb973) · Phase 3 local release 0.6.0. The family booking pays once at the marquee. Tested all entrances and updated resident faces, clothing, poses and horns. Verified the Windows and Web archives, five Chrome flows and a local 24 s staged video. See TEST_RESULTS.md for hashes, limitations and the new fixture regression. 33 h 36 m remaining. Next improve Web startup and test on a physical phone. Keep the title provisional and public hosting on hold.
+
+- 19 Dec 12:44 PKT · Phase 3. Replaced the old nickname in speech and captions. Added 8 products, counter interaction and receipt checks. Fixed the view on exit after a straight walk reached a pier. Tested the connected walk again and captured the shop, payment, bag and home in Godot. Next verify both packages and the public URL.

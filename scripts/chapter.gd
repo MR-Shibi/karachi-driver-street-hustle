@@ -5,6 +5,7 @@ const Student=preload("res://scripts/student.gd")
 const Voice=preload("res://scripts/voices.gd")
 var opening=preload("res://scripts/opening.gd").new()
 var door=preload("res://scripts/door_motion.gd").new()
+var retail=preload("res://scripts/retail.gd").new()
 var walk=preload("res://scripts/on_foot.gd").new()
 var flat=Flat.new()
 var actor=Student.new()
@@ -17,6 +18,7 @@ var remaining=0.
 func prepare(g):
 	if not actor.body:
 		actor.build(g.world)
+		retail.build(g.world)
 		actor.body.visible=false
 
 func speak(g,key):
@@ -29,6 +31,7 @@ func begin(g,returning=false):
 	prepare(g)
 	if not flat.room:
 		flat.build(g.world)
+	retail.reset()
 	var visit=returning
 	if not visit:
 		g.start()
@@ -60,6 +63,7 @@ func begin(g,returning=false):
 	tick(g,0.)
 
 func hide(g):
+	retail.reset()
 	door.reset(g)
 	if opening.handset:
 		opening.handset.visible=false
@@ -90,6 +94,9 @@ func depart(g):
 	g.notify("P   •   Go online for fares     /     M   •   Map     /     H   •   Home")
 
 func respond(g,a):
+	if retail.phase!="" and not paused and a in ["close","use","cancel_shop"]:
+		retail.respond(g,a)
+		return
 	if a in ["pause","close"]:
 		g.hud.held.clear()
 		paused=not paused
@@ -127,7 +134,11 @@ func lens(g,eye,aim,fov):
 func tick(g,dt):
 	if paused:
 		return
+	if retail.phase!="":
+		retail.tick(g,dt)
+		return
 	if door.active:
+		retail.stand.hide()
 		door.tick(g,dt)
 		return
 	var base=flat.room.position if flat.room else Vector3.ZERO
@@ -171,6 +182,9 @@ func draw(ui):
 		ui.txt(w/2-169,h/2-58,"Pehla Player",31,ui.PAPER,true)
 		ui.button(w/2-169,h/2-26,338,55,"Resume    Esc","pause",1)
 		ui.button(w/2-169,h/2+42,338,49,"Main menu","menu")
+		return
+	if retail.phase!="":
+		retail.draw(ui)
 		return
 	if door.active:
 		ui.button(w-130,24,102,50,"Pause","pause",4,17)

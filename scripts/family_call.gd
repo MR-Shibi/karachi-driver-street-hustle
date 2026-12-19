@@ -93,15 +93,6 @@ func tick(g,dt):
 func at_shop(g):
 	return g.c.errand==1 and g.c.stage=="idle" and g.m.pos.distance_to(g.c.STOPS[7])<5.5 and absf(g.m.speed)<.15
 
-func collect(g):
-	if not at_shop(g):
-		return
-	g.c.errand=2
-	g.c.save()
-	g.custom=10
-	g.refresh()
-	g.notify("Milk collected   •   Take it home to Mama")
-
 func contact(ui,x,y):
 	# Draw the heart independently of system emoji fonts, including on Web.
 	ui.txt(x,y,NAME.split(" ")[0],23,ui.PAPER,true)
@@ -149,6 +140,6 @@ func draw(ui):
 		ui.button(x+45,y+436,340,58,"End call    Esc","close",3)
 	else:
 		ui.txt(x+32,y+310,"Bring milk home",26,ui.PAPER,true)
-		ui.txt(x+32,y+350,"Pick up the order at the bakery.",19,ui.MUTED)
+		ui.txt(x+32,y+350,"Park and walk inside. Milk costs 30 Cr." if ui.g.c.credits>=30 else "Earn 30 Cr from a ride to pay for milk.",17,ui.MUTED)
 		ui.button(x+32,y+388,366,56,"Route to bakery     E","route",2)
 		ui.button(x+32,y+454,366,53,"Later","close",4)

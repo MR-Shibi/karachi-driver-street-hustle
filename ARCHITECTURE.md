@@ -8,6 +8,7 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 |---|---|
 |scenes/main.tscn and scripts/main.gd|Session orchestration, fixed physics steps, mode changes, cameras and passenger transitions|
 |scripts/door_motion.gd|Hatch hinge clearance, shoulder camera, hand target, sit and reverse transition|
+|scripts/bazaar.gd, scripts/retail.gd|Spatial counter lookup, shopkeeper pool, timed requests, quotes, payment animation and a hand-carried parcel|
 |scripts/opening.gd, scripts/family_call.gd|Phone poses, per-clip timing, incoming call and persistent milk errand|
 |scripts/passengers.gd|Kerb queue, staggered approach, seat poses and live mass|
 |scripts/fleet.gd|Unindexed deformable traffic panels, canopy, cabins and fittings|
@@ -83,3 +84,7 @@ The bazaar indexes the 239 pedestrian entrances by spatial cell. Openings relax 
 ## Integration boundaries
 
 Public GitHub history is approved. Web hosting, dashboard saving or submission, clips and external messages each require separate approval. Keep the pre-event prototype completely isolated. The working title remains under the owner's control. Future scenarios should reuse vehicle parameters and booking states. Keep the launch district small until performance supports additional locations.
+
+## Counter sales
+
+Only a stationary car and on-foot player between jobs can start shopping. The counter checks position again at payment. Cancel leaves the ledger intact. A confirmed sale appends a receipt with id -2 and a stock index. Replay checks the label, price and running balance. Ride numbering and the sedan receipt stay independent. The bakery saves the debit and delivery state together. An old save already carrying milk still works. The chapter completes delivery when Shoaib uses the home door. No store runs an external payment service.

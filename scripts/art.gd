@@ -229,7 +229,12 @@ func block(r):
 			piece(self,p-f*2.26+Vector3.UP*3,Vector3(9.1,0.27,1.92),accent,Vector3(0.18,a,0))
 			piece(self,p-f*1.31+Vector3.UP*3.26,Vector3(8.94,0.91,0.15),accent,rot)
 			var kind=posmod(int(base.x+base.y)+side+i,8)
-			if absf(p.x)<86 and absf(p.z)<154 and i%2==0:
+			if p.distance_to(Vector3(-113.5,0,-135))<.1:
+				kind=1
+				label3(self,"BOMBAY  BAKERS",p-f*1.21+Vector3.UP*3.27,a,.55)
+				label3(self,"MILK   •   30 Cr",p-f*2.50+Vector3.UP*2.67,a,.21)
+				market.milk_counter=Vector2(p.x-f.x*2.8,p.z-f.z*2.8)
+			elif absf(p.x)<86 and absf(p.z)<154 and i%2==0:
 				kind=rng.randi_range(0,7)
 				var store=["GUL • FABRICS","BOMBAY BAKERS","NAZ  OPTICS","CHAI   &   PARATHA","SADDAR   MOTORS","KARACHI   MART","SALIM   TYRES","ROSHAN  STUDIO"][kind]
 				label3(self,store,p-f*1.21+Vector3.UP*3.27,a,0.55)

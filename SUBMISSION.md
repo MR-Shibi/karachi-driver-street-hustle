@@ -1,6 +1,6 @@
 # Mind The Van • competition notes
 
-Working title. This material is for review. The playable build is local. No public hosting, dashboard entry or video upload has been made.
+Working title. This material is for review. GitHub Pages is the approved fallback host. Dashboard entry and video uploads remain separate.
 
 ## One line
 
@@ -8,7 +8,7 @@ Drive a cab through Karachi’s rush hour to get a student game developer back t
 
 ## Short description
 
-Ahsan’s voice note wakes Shoaib on the morning of their campus demo. There’s a laptop on the charpai, a white hatchback outside and zero credits in the wallet. Walk out through the neighbourhood, negotiate rides and find a way through a queue of impatient drivers. A family fare puts extra weight on the brakes. Get everyone to Rose Marquee, then head home to put the game in Ahsan’s hands.
+Ahsan’s voice note wakes Shoaib on the morning of their campus demo. There’s a laptop on the charpai, a white hatchback outside and zero credits in the wallet. Walk out through the neighbourhood, negotiate rides and find a way through a queue of impatient drivers. When Mama calls, walk to the bakery counter, pay for milk with your earnings and take it home. A family fare puts extra weight on the brakes. Get everyone to Rose Marquee, then head home to put the game in Ahsan’s hands.
 
 ## What a player learns
 

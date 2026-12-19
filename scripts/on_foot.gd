@@ -88,7 +88,7 @@ func leave(g):
 			g.page="chapter"
 			g.hud.held.clear()
 			opening=false
-			place(door,-PI*.5 if garage else g.m.yaw,false)
+			place(door,-PI*.5 if garage else ((g.world.market.milk_counter-door).angle()+PI*.5 if g.family_call.at_shop(g) else g.m.yaw),false)
 			if garage:
 				g.services.work.arrive(g)
 			g.chapter.door.begin(g,false)
@@ -113,7 +113,10 @@ func verb(g):
 	if by_door(g) and not work.holds_keys():
 		return "Get in"
 	if at_home(g):
-		return "Go upstairs"
+		return "Give milk to Mama" if g.c.errand==2 else "Go upstairs"
+	var shop=g.chapter.retail.nearby(g)
+	if not shop.is_empty():
+		return "Ask for milk" if shop.kind==g.c.MILK else "Talk to shopkeeper"
 	return ""
 
 func use(g):
@@ -136,9 +139,10 @@ func use(g):
 			ch.line="The lane is blocked. Try the gate again."
 			ch.remaining=2.
 		"Get in": ch.door.begin(g,true)
-		"Go upstairs": ch.begin(g,true)
+		"Go upstairs","Give milk to Mama": ch.begin(g,true)
+		"Ask for milk","Talk to shopkeeper": ch.retail.begin(g)
 		"":
-			ch.line="Move closer to the gate." if inside else "Walk alongside the car or approach Ustad at the garage."
+			ch.line="Move closer to the gate." if inside else "Walk up to the counter, your car or the mechanic."
 			ch.remaining=2.
 		_: g.services.work.talk(g)
 
@@ -186,6 +190,7 @@ func tick(g,dt):
 	ch.actor.body.position=at
 	ch.actor.body.rotation=Vector3(0,face,0)
 	ch.actor.animate("walk" if moving else "idle",distance*.48 if moving else dt,g.home.options.motion)
+	ch.retail.carry(g)
 	var forward=Vector2.UP.rotated(yaw)
 	var boom=1.85 if inside else (2.51 if g.services.work.in_bay(p) else 3.38)
 	var reach=.0
@@ -225,12 +230,22 @@ func draw(ui):
 	elif work.in_bay(p):
 		title="Gul Garage    /    Park your car outside"
 		help="Return to your car. Use G for directions when off duty."
+	elif g.c.errand==1 and p.distance_to(g.world.market.milk_counter)<24.:
+		title="Bombay Bakers   /   Milk for Mama"
+		help="Walk inside to the counter. Milk costs 30 Cr."
+		target=g.world.market.milk_counter
 	elif g.custom==10 and p.distance_to(g.map.LANDING)<30. and p.distance_to(g.map.LANDING)>1.25:
 		title="Walk to the small brown door"
 		target=g.map.LANDING
+	elif g.c.errand==2:
+		title="Milk for Mama   /   Return to the car"
 	elif opening:
 		title="Your car is around the corner"
-	if command=="Get in" and not g.services.present(g,0):
+	if command in ["Talk to shopkeeper","Ask for milk"]:
+		var sku=ch.retail.nearby(g).kind
+		title=ch.retail.SIGNS[sku]+"   /   "+g.c.GOODS[sku][0]+"   •   "+str(g.c.GOODS[sku][1])+" Cr"
+		help="Press E to ask. Check the price before paying."
+	if command=="Get in" and not g.services.present(g,0) and target==g.m.pos:
 		title="Parked    /    "+g.m.TITLES[g.m.model]
 	ui.panel(25,22,563,86,ui.CARD,16)
 	ui.txt(46,58,title,23,ui.PAPER,true,528)
@@ -247,8 +262,9 @@ func draw(ui):
 	ui.button(w-130,24,102,50,"Pause","pause",4,17)
 	if ch.remaining>0:
 		var width=clampf(ui.font.get_string_size(ch.line,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+54,300.,w-100)
-		ui.panel((w-width)/2,h-226,width,48,ui.OIL,18)
-		ui.txt((w-width)/2,h-195,ch.line,19,ui.PAPER,false,width,HORIZONTAL_ALIGNMENT_CENTER)
+		var y=194 if g.c.errand==2 and not inside else h-226
+		ui.panel((w-width)/2,y,width,48,ui.OIL,18)
+		ui.txt((w-width)/2,y+31,ch.line,19,ui.PAPER,false,width,HORIZONTAL_ALIGNMENT_CENTER)
 	for b in [[0,-1,"W","gas"],[-1,0,"A","left"],[0,0,"S","brake"],[1,0,"D","right"]]:
 		ui.button(109+b[0]*82,h-99+b[1]*79,76,72,b[2],b[3],4,23)
 	if command != "":
