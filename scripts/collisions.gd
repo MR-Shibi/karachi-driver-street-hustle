@@ -4,7 +4,6 @@ const Body=preload("res://scripts/impulse.gd")
 const District=preload("res://scripts/district.gd")
 var active={}
 var integrating={}
-var family=null
 var recent={}
 var player=null
 var impacts=0
@@ -14,15 +13,8 @@ func reset(g):
 	integrating.clear()
 	player=null
 	recent.clear()
-	family=null
 	for a in g.map.lot:
 		a.hit=false
-	if g.m.model==2 and not g.parked.is_empty():
-		var id=g.c.active
-		family={"node":g.cars[id].node,"p":g.first_pos,"forward":Vector2.UP.rotated(g.first_yaw),
-			"size":g.m.SIZE[id],"box":g.parked.duplicate(),"v":0.,"bike":false,"rick":false,
-			"mass":float(g.m.MASS[id]),"stationary":true,"hit":false,"damage":g.c.panels[id],
-			"finish":g.cars[id].finish}
 
 func new_session(g):
 	for a in g.map.lot:
@@ -68,7 +60,7 @@ func label(a):
 	if a==null:
 		return "Your car"
 	if a.stationary:
-		return "Parked car" if family!=null and a.node==family.node else "Parked vehicle"
+		return "Parked vehicle"
 	return "Rickshaw" if a.rick else "Car"
 
 func collide(g,a,b,normal,driver_caused=true):
@@ -92,7 +84,7 @@ func collide(g,a,b,normal,driver_caused=true):
 			if body.panel(normal if body==a else -normal,lost*.5):
 				if other!=null:
 					other.finish.apply_damage(other.damage,g.world)
-				if (other==null and g.m.model!=2) or (other!=null and family!=null and other.node==family.node):
+				if other==null and g.m.model!=2:
 					save=true
 		if save:
 			g.c.save()
@@ -175,10 +167,6 @@ func project(g,b):
 		a.box=b.box
 		a.node.position=Vector3(b.p.x,0,b.p.y)
 		a.node.rotation.y=-b.angle
-		if family!=null and family.node==a.node:
-			g.first_pos=b.p
-			g.first_yaw=b.angle
-			g.parked=b.box.duplicate()
 
 func advance(g,dt,guest,reserved,brake):
 	for id in recent.keys():
@@ -211,8 +199,6 @@ func advance(g,dt,guest,reserved,brake):
 			for other in g.map.lot:
 				if not b.stop and press(g,b,other):
 					b.stop=true
-			if not b.stop and family!=null and press(g,b,family):
-				b.stop=true
 		# Propagate rejected moves back through a queue until every pair is safe.
 		for pass_id in range(participants.size()):
 			var changed=false

@@ -16,7 +16,7 @@ var time=0.
 var check_count=0
 
 func present(g,stop):
-	return not g.practice and g.c.stage=="idle" and g.m.model==g.c.active and g.walking<=0 and g.crashes.player==null and absf(g.m.speed)<.05 and g.m.pos.distance_to(g.c.STOPS[stop])<=RADIUS
+	return g.c.stage=="idle" and g.m.model==g.c.active and g.walking<=0 and g.crashes.player==null and absf(g.m.speed)<.05 and g.m.pos.distance_to(g.c.STOPS[stop])<=RADIUS
 
 func at_counter(g,stop):
 	return g.page==("shop" if stop==SHOP else "garage") and present(g,stop) and (stop==SHOP or (work.duty=="report" and work.valid(g)))
@@ -100,22 +100,22 @@ func person(world,parent,id,p,yaw):
 		node.reparent(parent,false)
 	node.position=p
 	node.rotation.y=yaw
+	var head=node.get_meta("head")
+	var kit=preload("res://scripts/forms.gd").new(node,23.)
 	if id==0:
-		world.piece(node,Vector3(0,1.7,0),Vector3(.36,.135,.383),"1c3b50",Vector3.ZERO,world.tube)
-		world.piece(node,Vector3(0,1.655,.225),Vector3(.34,.04,.16),"1c3b50")
-		world.piece(node,Vector3(0,.70,.22),Vector3(.49,.20,.07),"a56a3e")
+		kit.mesh_node(head,kit.egg,Vector3(0,.117,-.013),Vector3(.233,.127,.261),"1c3b50")
+		kit.mesh_node(head,kit.egg,Vector3(0,.089,.122),Vector3(.20,.014,.152),"17394c",Vector3(.10,0,0))
+		kit.put(Vector3(0,.79,.156),Vector3(.403,.168,.053),"975e3e",kit.rounded)
 		for dx in [-.13,.08]:
-			world.piece(node,Vector3(dx,.82,.255),Vector3(.04,.22,.04),"cdd6dd")
+			kit.put(Vector3(dx,.923,.176),Vector3(.023,.156,.026),"cdd6dd",kit.rod)
 	elif id==1:
-		world.piece(node,Vector3(0,1.17,.202),Vector3(.16,.29,.023),"fff7ec")
-		world.piece(node,Vector3(0,1.093,.225),Vector3(.066,.378,.024),"bc5942")
-	else:
-		world.piece(node,Vector3(0,1.515,-.085),Vector3(.369,.53,.387),"451f36",Vector3.ZERO,world.ball)
-		world.piece(node,Vector3(0,1.318,.04),Vector3(.52,.16,.391),"dd965e",Vector3.ZERO,world.ball)
-	world.piece(node,Vector3(-.146,1.14,.212),Vector3(.136,.075,.021),"fff2ce")
-	world.piece(node,Vector3(-.146,1.143,.226),Vector3(.092,.022,.01),"11645c")
-	var lips=world.piece(node,Vector3(0,1.448,.18),Vector3(.088,.015,.021),"64302a")
-	return {"node":node,"limbs":world.joints(node),"mouth":lips}
+		kit.put(Vector3(0,1.267,.132),Vector3(.098,.135,.023),"fff7ec",kit.rounded,Vector3(-.31,0,0))
+		kit.put(Vector3(0,1.172,.157),Vector3(.045,.278,.014),"963e36",kit.rounded)
+		kit.put(Vector3(0,1.303,.151),Vector3(.043,.032,.027),"bc5942",kit.rounded)
+	kit.put(Vector3(-.111,1.176,.141),Vector3(.091,.044,.009),"fff2ce",kit.box,Vector3(0,-.32,0))
+	kit.put(Vector3(-.111,1.175,.147),Vector3(.056,.01,.01),"11645c",kit.box,Vector3(0,-.32,0))
+	kit.flush()
+	return {"node":node,"limbs":world.joints(node),"head":head}
 
 func street(g,shop):
 	var w=g.world
@@ -181,7 +181,8 @@ func animate(page,dt):
 		var worker=staff[i]
 		var talking=i==speaker and time<3.2
 		var wave=sin(time*6.) if talking else 0.
-		worker.mouth.scale.y=.015+(.041*absf(sin(time*15.)) if talking else 0.)
+		worker.head.rotation.x=.053*sin(time*7.1) if talking else .012*wave
+		worker.head.rotation.y=.078*wave
 		worker.limbs[1].rotation.x=-.24-(.85+.38*wave if talking else 0.)
 		worker.limbs[3].rotation.x=-.13-.21*wave
 		worker.node.rotation.z=.026*wave

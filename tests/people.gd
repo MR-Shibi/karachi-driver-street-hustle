@@ -124,7 +124,7 @@ func run():
 	check(g.c.stage=="pickup" and g.c.credits==0,"no phantom payment")
 	g.action("recover")
 	check(g.guest.visible and g.map.fallen.is_empty() and absf(g.guest.rotation.x)<.001,"reset passenger pose")
-	g.start(true)
+	g.start()
 	drive(0,false,Vector2(-6,-157),6.)
 	for i in range(50):
 		g._physics_process(DT)

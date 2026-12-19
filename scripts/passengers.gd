@@ -101,8 +101,7 @@ func advance(g):
 		actor.position=Vector3(point.x,.012+.026*absf(sin(4.4*travel)),point.y)
 		actor.rotation.y=PI*.5-tangent.angle()
 		var limbs=g.world.joints(actor)
-		for j in 4:
-			limbs[j].rotation.x=sin(travel*4.4)*(.4 if j in [0,3] else -.4)
+		preload("res://scripts/portraits.gd").stride(limbs,travel*4.4,true)
 	g.m.load_kg=68*aboard
 
 func pose(g):

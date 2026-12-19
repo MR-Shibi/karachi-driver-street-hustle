@@ -26,10 +26,8 @@ var exhibits=[]
 var exhibit=0
 var rotation_view=0.
 var marker
-var cross
 var party=preload("res://scripts/passengers.gd").new()
 var guest
-var trolley
 var dots=[]
 var page="menu"
 var last="menu"
@@ -41,17 +39,6 @@ var path=[]
 var route_tick=0.0
 var distance=0
 var instruction=""
-var practice=false
-var parked=PackedVector2Array()
-var first_pos=Vector2.ZERO
-var first_yaw=0.
-var before_car=[]
-var before_van=[]
-var first_issue=""
-var blocker=""
-var trail=[]
-var open_angle=0.
-var progress=0.
 var safe_pos=Vector2.ZERO
 var safe_yaw=0.
 var safe_age=0.
@@ -99,23 +86,10 @@ func _ready():
 	party.build(self)
 	guest=party.people[0]
 	guest.visible=false
-	trolley=world.part(world)
-	world.piece(trolley,Vector3(0,0.39,0),Vector3(0.76,0.47,0.83),"243347")
-	for h in [0.21,0.51,0.89]:
-		world.piece(trolley,Vector3(0,h,0),Vector3(0.79,0.043,0.86),"ffc254")
-	world.piece(trolley,Vector3(0,0.75,0),Vector3(0.69,0.33,0.78),"683e36")
-	for s in [-1,1]:
-		for k in [-1,1]:
-			world.piece(trolley,Vector3(0.31*s,0.11,0.31*k),Vector3(0.108,0.23,0.23),"151827",Vector3(0,0,PI/2),world.tube)
-	trolley.visible=false
 	marker=world.part(world)
 	for i in range(28):
 		var a=i*TAU/28
 		world.piece(marker,Vector3(sin(a)*4.5,0.04,cos(a)*4.5),Vector3(0.76,0.05,0.18),"ffbc3e",Vector3(0,a,0))
-	cross=world.part(world)
-	for s in [-1,1]:
-		world.piece(cross,Vector3.ZERO,Vector3(1.1,0.17,0.13),"ff3136",Vector3(0,0,0.79*s))
-	cross.visible=false
 	for i in range(34):
 		var obj=world.piece(world.part(world),Vector3.ZERO,Vector3(0.24,0.042,1.17),"54ffba")
 		dots.append(obj)
@@ -129,7 +103,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.5.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.6.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -147,11 +121,9 @@ func title():
 	safety.reset(self)
 	reactions.reset(traffic.street.people)
 	page="menu"
-	parked.clear()
 	c=home
 	c.cancel()
 	c.online=false
-	practice=false
 	var hub=map.CHOWK
 	m.set_pose(0,hub+Vector2(-1.14,1.39),-.555)
 	world.pose(cars[0],m,false)
@@ -177,11 +149,6 @@ func clear_gps():
 func reset_doors():
 	party.clear(self)
 	chapter.door.reset(self)
-	trolley.visible=false
-	cross.visible=false
-	open_angle=0
-	for door in cars[2].doors:
-		door.rotation.y=0
 
 func spawn(id,p,angle=0.0):
 	safety.reset(self)
@@ -191,7 +158,7 @@ func spawn(id,p,angle=0.0):
 	guest.visible=false
 	walking=0.
 	# A previously safe point can now be occupied by a displaced parked car.
-	var extra=[parked] if id==2 and not parked.is_empty() else []
+	var extra=[]
 	if map.blocked(map.box(p,angle,m.SIZE[id]),p,extra):
 		var clear=false
 		for radius in range(1,15):
@@ -212,47 +179,36 @@ func spawn(id,p,angle=0.0):
 	safe_yaw=angle
 	camera_mode=0
 	for i in range(3):
-		cars[i].node.visible=i==id or (id==2 and i==c.active)
+		cars[i].node.visible=i==id
 	reset_doors()
 	reactions.reset(traffic.street.people)
 	traffic.street.has_visitors=false
 	traffic.reset(m)
 	crashes.reset(self)
 	world.pose(cars[id],m,false)
-	if c.stage=="drive" and not practice:
+	if c.stage=="drive":
 		party.count=c.ride.get("seats",1)
 		party.pose(self)
 	page=""
 	update_camera(1,true)
 	refresh()
 
-func start(special=false):
+func start():
 	family_call.reset()
 	crashes.new_session(self)
-	practice=special
-	c=Career.new() if practice else home
+	c=home
 	c.stage="idle"
 	c.ride={}
 	c.turn=0
 	guest.visible=false
 	walking=0
-	parked.clear()
 	clear_gps()
-	before_car=[]
-	before_van=[]
-	first_issue=""
-	trail=[]
-	if practice:
-		c.ride=c.request("The Ali family",1,4,600,"Wedding")
-		c.stage="drive"
-		spawn(0,Vector2(-3,-143))
+	var p=c.STOPS[c.last_place]
+	if c.last_place==10:
+		spawn(c.active,map.START,PI*.5)
 	else:
-		var p=c.STOPS[c.last_place]
-		if c.last_place==10:
-			spawn(c.active,map.START,PI*.5)
-		else:
-			spawn(c.active,p,PI if c.last_place==4 else 0)
-		note_life=0
+		spawn(c.active,p,PI if c.last_place==4 else 0)
+	note_life=0
 
 func notify(message):
 	note=message
@@ -325,7 +281,6 @@ func action(a):
 		"career":
 			home.intro_seen=true
 			start()
-		"practice": start(true)
 		"pause": page="pause"
 		"help","settings":
 			last=page
@@ -338,12 +293,11 @@ func action(a):
 					page="phone"
 				"wallet": page="phone"
 				"result": action("finish")
-				"handoff": action("retry")
 				_: page=""
 		"phone","map":
 			if absf(m.speed)>0.25:
 				notify("Stop before opening "+("your phone." if a=="phone" else "the map."))
-			elif c.stage not in ["doors","trolley"]:
+			else:
 				page=a
 		"wallet": page="wallet"
 		"online":
@@ -371,13 +325,10 @@ func action(a):
 			page="phone"
 		"abandon": page="abandon"
 		"end":
-			if practice:
-				title()
-			else:
-				c.cancel()
-				start()
+			c.cancel()
+			start()
 		"home_nav":
-			if practice or c.stage!="idle":
+			if c.stage!="idle":
 				notify("Finish your current ride first.")
 			else:
 				custom=10
@@ -386,7 +337,7 @@ func action(a):
 				notify("Home   •   Stop at the crossing to go upstairs")
 		"shop_nav","garage_nav":
 			var stop=2 if a=="shop_nav" else 0
-			if practice or c.stage!="idle":
+			if c.stage!="idle":
 				notify("Finish your current ride first.")
 			elif stop==2 and services.present(self,stop):
 				services.enter(self,stop==2)
@@ -402,45 +353,26 @@ func action(a):
 		"inspect":
 			if absf(m.speed)>.05 or walking>0:
 				notify("Stop first to inspect the bodywork.")
-			elif page=="" and c.stage not in ["doors","trolley"]:
+			elif page=="":
 				page="inspect"
 				exhibit=m.model
 				rotation_view=PI+.28+PI*.5*m.damage.find(m.damage.max())
 		"finish","deal_after":
+			if c.stage!="result":
+				return
 			party.clear(self)
 			walking=0.
-			if practice:
-				start()
-			else:
-				var wedding=c.ride.kind=="Wedding"
-				c.cancel()
-				parked.clear()
-				if wedding:
-					spawn(c.active,first_pos,first_yaw)
-					if not c.demo_played and a=="finish":
-						custom=10
-						notify("An idea for the demo! Follow GPS home, then press E.")
-				else:
-					page=""
-				before_car=[]
-				before_van=[]
-				first_issue=""
-				trail=[]
-				if a=="deal_after":
-					custom=2
-				refresh()
-		"retry":
-			c.panels[2].fill(0)
-			c.stage="van"
-			spawn(2,Vector2(3,-145))
-		"repark":
-			c.stage="park"
-			parked.clear()
-			spawn(c.active,first_pos,first_yaw)
+			var family=c.ride.kind=="Family"
+			c.cancel()
+			page=""
+			if a=="deal_after":
+				custom=2
+			elif family and not c.demo_played:
+				custom=10
+				notify("Ahsan wants to try the demo. Follow GPS home.")
+			refresh()
 		"recover":
 			spawn(m.model,safe_pos,safe_yaw)
-			if c.stage in ["trolley","doors"]:
-				action("retry")
 		"camera","overhead":
 			camera_mode=2 if a=="overhead" else (camera_mode+1)%4
 			update_camera(1,true)
@@ -457,10 +389,6 @@ func objective():
 	match c.stage:
 		"pickup": return ["Pick up "+c.ride.name,d+c.NAMES[c.ride.from]+"   /   "+("Stop and press E" if distance<=18 else instruction)]
 		"drive": return ["Drop off at "+c.NAMES[c.ride.to],d+stop]
-		"park": return ["Park inside the wedding courtyard","Leave the gate clear. The photographer is next."]
-		"van": return ["Park the photographer’s van","Leave 2.3 m at the rear, then open the doors."]
-		"doors": return ["Doors open","Press E to unload the photography trolley."]
-		"trolley": return ["Deliver equipment","Hold W or Go to push the trolley along the path."]
 	if custom==7 and c.errand==1:
 		return ["Bakery   /   Milk for Mama",d+stop]
 	if custom==10:
@@ -473,18 +401,15 @@ func objective():
 	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
 
 func context():
-	if absf(m.speed)>0.25 or crashes.player!=null or party.blocked(self) or (c.stage=="van" and not map.fallen.is_empty()):
+	if absf(m.speed)>0.25 or crashes.player!=null or party.blocked(self):
 		return ""
 	match c.stage:
 		"pickup","drive":
 			return ("Pick up passenger" if c.stage=="pickup" else "Drop off") if c.at_stop(m.pos,m.speed) else ""
-		"park": return "Confirm parking" if map.COURT.has_point(m.pos) else ""
-		"van": return "Open rear doors" if map.COURT.has_point(m.pos) else ""
-		"doors": return "Unload equipment"
 		"idle":
 			if family_call.at_shop(self):
 				return "Collect milk for Mama"
-			if not practice and m.pos.distance_to(map.CHOWK)<=5.5:
+			if m.pos.distance_to(map.CHOWK)<=5.5:
 				return "Walk home"
 			for i in [0,2]:
 				if services.present(self,i):
@@ -528,8 +453,6 @@ func use():
 				party.start(self,pickup,route)
 				if c.stage=="result":
 					page="result"
-				if c.stage=="park":
-					notify("Family dropped off. Drive into the courtyard.")
 				if pickup:
 					if c.ride.to==3 and c.rides==0:
 						notify(preload("res://scripts/voices.gd").LINES["campus"][0])
@@ -539,53 +462,6 @@ func use():
 					else:
 						notify("Passenger aboard   •   Follow the mint route")
 			refresh()
-		"park":
-			for corner in m.footprint():
-				if not map.COURT.has_point(corner):
-					notify("Move fully into the courtyard.")
-					return
-			if map.overlap(m.footprint(),map.box(map.GATE,0,Vector2(4.3,4.6))):
-				notify("Leave the carpet clear for guests.")
-				return
-			first_pos=m.pos
-			first_yaw=m.yaw
-			parked=m.footprint()
-			world.pose(cars[m.model],m,false)
-			c.stage="handoff"
-			page="handoff"
-		"van":
-			for corner in m.footprint():
-				if not map.COURT.has_point(corner):
-					notify("Bring the whole van into the courtyard.")
-					return
-			if not crashes.active.is_empty():
-				notify("Wait until both vehicles stop.")
-				return
-			var result=map.unloading(m.pos,m.yaw,parked)
-			if before_car.is_empty():
-				before_car=parked.duplicate()
-				before_van=m.footprint()
-				first_issue=result.error
-			if result.error!="":
-				blocker=result.error
-				page="blocked"
-				camera_mode=2
-				cross.visible=result.has("point")
-				cross.rotation.x=-PI/2
-				if cross.visible:
-					cross.position=Vector3(result.point.x,2.7,result.point.y)
-				return
-			cross.visible=false
-			trail=result.path
-			c.stage="doors"
-			camera_mode=2
-			progress=0
-			refresh()
-		"doors":
-			c.stage="trolley"
-			trolley.visible=true
-			progress=0
-			refresh()
 
 func refresh():
 	route_tick=0.32
@@ -593,10 +469,6 @@ func refresh():
 	if goal<0 and c.stage=="idle":
 		goal=custom
 	path=map.route(m.pos,c.STOPS[goal]) if goal>=0 else []
-	if c.stage in ["park","van"]:
-		path=[m.pos,Vector2(m.pos.x,-164)]
-	if c.stage in ["doors","trolley"]:
-		path=trail
 	marker.visible=goal>=0
 	if goal>=0:
 		var target=c.STOPS[goal]
@@ -644,20 +516,6 @@ func gas():
 func _physics_process(dt):
 	if page!="":
 		return
-	if c.stage in ["doors","trolley"]:
-		open_angle=move_toward(open_angle,deg_to_rad(105),dt*2)
-		for j in range(2):
-			cars[2].doors[j].rotation.y=open_angle*(2*j-1)
-		if c.stage=="trolley":
-			if gas() and open_angle>=deg_to_rad(104):
-				progress=minf(trail.size()-1,progress+dt*4)
-			var idx=int(progress)
-			var p=trail[idx].lerp(trail[mini(idx+1,trail.size()-1)],progress-idx)
-			trolley.position=Vector3(p.x,0,p.y)
-			if progress>=trail.size()-1:
-				c.settle(c.ride.id,true)
-				page="result"
-		return
 	var left=Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) or hud.pressed("left")
 	var right=Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or hud.pressed("right")
 	brake_light=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or hud.pressed("brake")
@@ -671,8 +529,6 @@ func _physics_process(dt):
 	var extra=traffic.advance(dt,m,person_box,reserved if walking>0 else party.extra)
 	for remark in traffic.remarks:
 		reactions.road(self,remark[0],remark[1])
-	if c.stage=="van":
-		extra.append(parked)
 	if guest.visible and walking<=0:
 		extra.append_array(party.extra)
 		extra.append(person_box)
@@ -688,8 +544,6 @@ func _physics_process(dt):
 			var target=m.parking_hit
 			if m.struck>=0 and m.struck<traffic.near_agents.size():
 				target=traffic.near_agents[m.struck]
-			elif m.struck>=0 and extra[m.struck]==parked:
-				target=crashes.family
 			if target!=null and not target.bike:
 				vehicle_hit=crashes.strike(self,target,m.normal,m.incoming,null,true)
 	var driving_impact=m.impact and not vehicle_hit
@@ -716,9 +570,7 @@ func _physics_process(dt):
 		if m.struck>=0:
 			var body=extra[m.struck]
 			impact_text=traffic.labels[m.struck] if m.struck<traffic.labels.size() else "Traffic"
-			if body==parked:
-				impact_text="Parked car"
-			elif guest.visible and (body==extra.back() or body in party.extra):
+			if guest.visible and (body==extra.back() or body in party.extra):
 				impact_text="Passenger"
 		var agent=traffic.near_agents[m.struck] if m.struck>=0 and m.struck<traffic.near_agents.size() else null
 		var velocity=m.incoming
@@ -804,19 +656,6 @@ func update_camera(dt,snap=false):
 			camera.fov=78
 		2:
 			var altitude=15.0
-			if page=="blocked":
-				# Keep the doors and the obstruction visible beside the retry panel.
-				center.x-=7.6
-				center.z+=cos(m.yaw)*1.8
-			if c.stage in ["trolley","doors"]:
-				# Fit the complete trolley path in the portion above the action button.
-				var extents=Rect2(m.pos,Vector2.ZERO)
-				for pt in trail:
-					extents=extents.expand(pt)
-				for pt in m.footprint():
-					extents=extents.expand(pt)
-				altitude=maxf(18,maxf(extents.size.y+4,extents.size.x*0.7+5)*1.25)
-				center=Vector3(extents.get_center().x,0,extents.get_center().y+0.5)
 			camera.position=center+Vector3(0,altitude,0.01)
 			camera.look_at(center,Vector3.FORWARD)
 		3:
@@ -847,6 +686,7 @@ func _process(dt):
 		boot_frames+=1
 		if boot_frames==3 and OS.has_feature("web"):
 			JavaScriptBridge.eval("window.mtvReady?.()",true)
+	world.market.update(camera.position,dt if home.options.motion else 0.)
 	family_call.tick(self,dt)
 	note_life-=dt
 	bump_flash=maxf(0,bump_flash-dt)
@@ -872,7 +712,7 @@ func _process(dt):
 	elif page=="chapter":
 		chapter.tick(self,dt)
 	elif page not in ["menu","settings","help"] and is_node_ready():
-		world.pose(cars[m.model],m,brake_light,camera_mode==1 and page!="handoff")
+		world.pose(cars[m.model],m,brake_light,camera_mode==1)
 		update_camera(dt,was_preview)
 		if walking>0 and page in ["","result"]:
 			walk_guest(dt)
@@ -880,7 +720,7 @@ func _process(dt):
 		party.pose(self)
 	if page!="chapter":
 		chapter.driver(self,dt)
-	sound.mix(m,page=="" and c.stage not in ["doors","trolley"],c.stage,home.options.sound,page in ["shop","garage","chapter","call"])
+	sound.mix(m,page=="",c.stage,home.options.sound,page in ["shop","garage","chapter","call"])
 	hud.queue_redraw()
 	if inspect_run:
 		trace(dt)

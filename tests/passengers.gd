@@ -23,7 +23,7 @@ func run():
 		g.c.active=id
 		g.c.owns_sedan=id==1
 		g.c.online=true
-		g.c.ride=g.c.request("The Ali family",1,4,600,"Wedding")
+		g.c.ride=g.c.request("The Ali family",1,4,600,"Family")
 		g.c.stage="pickup"
 		g.spawn(id,g.c.STOPS[1])
 		g.refresh()
@@ -60,10 +60,12 @@ func run():
 		check(full.speed>solo.speed,"braking with passengers")
 		g.spawn(id,g.c.STOPS[4])
 		check(g.m.load_kg==68*n,"recover with riders")
+		var balance=g.c.credits
 		g.action("use")
-		check(g.c.stage=="park" and g.walking>0.,"family gets out")
+		check(g.c.stage=="result" and g.walking>0.,"family gets out")
 		g.walk_guest(g.walk_duration+.01)
-		check(g.m.load_kg==0 and g.c.credits==0,"unloaded before parking and settlement")
+		check(g.m.load_kg==0 and g.c.credits==balance+670,"family paid at destination")
+		g.action("finish")
 		for actor in g.party.people+g.party.seated:
 			check(not actor.visible,"no ghost riders")
 	print("Family seats and payload ",count," checks, ",errors," failures")

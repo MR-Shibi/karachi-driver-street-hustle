@@ -102,9 +102,11 @@ func run():
 		check(seated.distance_to(Vector3(.36,-.255,.21))<.012,"settles at driving position")
 		preload("res://tests/visit.gd").finish_door(g)
 		check(g.page=="" and is_zero_approx(car.hinges[index].rotation.y),"latch before driving")
-	g.start(true)
+	g.start()
+	g.c.ride=g.c.request("Ali",1,4,600,"Family")
+	g.c.stage="pickup"
 	fc.tick(g,50.)
-	check(fc.ring==0,"practice")
+	check(fc.ring==0,"no calls during pickup")
 	g.queue_free()
 	await process_frame
 	print("Morning ",checks," checks, ",failed," failures")

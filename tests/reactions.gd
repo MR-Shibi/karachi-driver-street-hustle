@@ -75,7 +75,7 @@ func run():
 		g._physics_process(DT)
 		if g.m.impact:
 			break
-	check(r.fixed_guest==g.world.venue_people[0] and r.line.begins_with("Aah!"),"wedding guest cries out")
+	check(r.fixed_guest==g.world.venue_people[0] and r.line.begins_with("Aah!"),"marquee guest cries out")
 	check(not r.confrontation,"some residents only cry out")
 	g.spawn(0,Vector2(144,144))
 	r.notice(g,"Car",13.)

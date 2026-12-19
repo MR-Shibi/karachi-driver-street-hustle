@@ -43,7 +43,7 @@ func clear_at(g,q,eye=false):
 	if work.in_bay(q):
 		if not work.clear_at(q,.10 if eye else .235):
 			return false
-	elif g.map.blocked(g.map.box(q,0,Vector2.ONE*.19 if eye else FEET),q):
+	elif g.map.blocked(g.map.box(q,0,Vector2.ONE*.19 if eye else FEET),q) and not g.world.market.accessible(q,.10 if eye else .235):
 		return false
 	if eye:
 		return true
@@ -59,7 +59,7 @@ func clear_at(g,q,eye=false):
 	return true
 
 func can_exit(g):
-	return g.page=="" and not g.practice and g.m.model==g.c.active and g.c.stage in ["idle","pickup","drive"] and absf(g.m.speed)<.05 and g.walking<=0 and g.crashes.player==null and g.crashes.active.is_empty()
+	return g.page=="" and g.m.model==g.c.active and g.c.stage in ["idle","pickup","drive"] and absf(g.m.speed)<.05 and g.walking<=0 and g.crashes.player==null and g.crashes.active.is_empty()
 
 func leave(g):
 	if not can_exit(g):
@@ -180,6 +180,8 @@ func tick(g,dt):
 		g.services.work.tick(g,dt)
 	var base=ch.flat.room.position if inside else Vector3.ZERO
 	var height=Flat.floor_height(p.y) if inside else g.services.work.floor_at(p)
+	if not inside and g.world.market.accessible(p,.18):
+		height=.209
 	var at=base+Vector3(p.x,height,p.y)
 	ch.actor.body.position=at
 	ch.actor.body.rotation=Vector3(0,face,0)

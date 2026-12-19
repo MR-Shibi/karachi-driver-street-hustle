@@ -16,29 +16,21 @@ func run():
 	g.home=Game.Career.new()
 	g.home.options.sound=false
 	for i in range(10):
-		g.action("practice")
-		g.m.pos=g.c.STOPS[4]
-		g.action("use")
-		g.m.pos=Vector2(-3,-163)
-		g.action("use")
-		g.action("retry")
-		g.m.pos=Vector2(3,-165)
-		g.action("use")
-		g.action("use")
+		g.start()
 		g.hud.held[0]="gas"
 		for k in range(100+i*40):
 			g._physics_process(1./60)
-		var saved=g.progress
+		var saved=g.m.pos
 		g.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 		validate(g.page=="pause" and g.hud.held.is_empty(),"focus release")
 		for k in range(720):
 			g._physics_process(1./60)
-		validate(g.c.stage=="trolley" and saved==g.progress,"frozen")
+		validate(g.m.pos==saved,"frozen")
 		g.action("close")
 		g.hud.held[0]="gas"
-		for k in range(720):
+		for k in range(12):
 			g._physics_process(1./60)
-		validate(g.c.stage=="result" and g.c.rides==1 and g.home.credits==0,"resume")
+		validate(g.m.pos!=saved and g.home.credits==0,"resume")
 		g.hud.held.clear()
 		g.action("menu")
 	g.action("career")
@@ -69,12 +61,5 @@ func run():
 	validate(g.page=="pause" and g.hud.held.is_empty(),"multi-touch interruption")
 	g.action("recover")
 	validate(g.page=="" and g.m.speed==0 and g.m.pos==g.safe_pos,"reset pose")
-	g.action("practice")
-	g.m.pos=g.c.STOPS[4]
-	g.action("use")
-	for bad in [Vector2(-3,-148),Vector2(-3,-151),Vector2(0,-176)]:
-		g.m.pos=bad
-		g.action("use")
-		validate(g.c.stage=="park" and g.parked.is_empty(),"outside, partial or gate parking")
-	print("Focus interruption tests 10 cycles, storage, spawn, input and parking, ",failures," failures")
+	print("Focus interruption tests 10 cycles, storage, spawn, input, ",failures," failures")
 	quit(1 if failures else 0)

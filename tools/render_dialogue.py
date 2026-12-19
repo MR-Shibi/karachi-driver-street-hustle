@@ -50,7 +50,7 @@ LINES = [
     ["watch","Abay, banda nazar nahin aaya?","अबे, बंदा नज़र नहीं आया?","hi+m4",191,61,78],
     ["demo","Shibi Ustaad, kal demo hai! Kisi aur se bhi game khelwa lena.","शिबी उस्ताद, कल डेमो है! किसी और से भी गेम खेलवा लेना।","hi+m2",164,51,61],
     ["campus","Shoaib bhai, campus ke gate tak. Aap bhi games banaate hain?","शोएब भाई, कैम्पस के गेट तक। आप भी गेम्स बनाते हैं?","hi+f3",160,52,56],
-    ["again","Shibi Ustaad, ek aur round! Iss dafa van pehle lagata hoon.","शिबी उस्ताद, एक और राउंड! इस दफ़ा वैन पहले लगाता हूँ।","hi+m1",158,47,53],
+    ["again","Shibi Ustaad, ek aur round! Iss dafa bike ko raasta doon ga.","शिबी उस्ताद, एक और राउंड! इस दफ़ा बाइक को रास्ता दूँगा।","hi+m1",158,47,53],
     ["chai","Shibi Ustaad! Chai pi ke jaana!","शिबी उस्ताद! चाय पी के जाना!","hi+m3",162,46,58],
     ["wake","Shibi Ustaad! Uth jao. Aaj campus mein game dikhani hai!","शिबी उस्ताद! उठ जाओ। आज कैम्पस में गेम दिखानी है।","hi+m2",169,46,61],
     ["reply","Achha yaar, theek hai. Dekhte hain!","अच्छा यार, ठीक है। देखते हैं!","hi+m1",150,39,43],
@@ -67,9 +67,11 @@ LINES = [
     ["pass2","Ustaad, zara faasla rakho!","उस्ताद, ज़रा फ़ासला रखो!","hi+m1",163,46,64],
     ["pass3","Aray bhai, indicator toh do!","अरे भाई, इंडिकेटर तो दो!","hi+m3",178,54,68],
     ["pass4","Bhai, aagay bhi traffic hai!","भाई, आगे भी ट्रैफ़िक है!","hi+m2",178,49,61],
-    ["swerve","Bach gaya yaar! Side do!","बच गया यार! साइड दो!","hi+m3",178,68,76]
+    ["swerve","Bach gaya yaar! Side do!","बच गया यार! साइड दो!","hi+m3",178,68,76],
+    ["hurry1","Aray bhai, jaldi niklo!","अरे भाई, जल्दी निकलो!","hi+m3",184,52,60],
+    ["hurry2","Ustaad, aagay jagah hai! Niklo!","उस्ताद, आगे जगह है! निकलो!","hi+m1",178,47,65],
+    ["hurry3","Bhai jaan, side do! Der ho rahi hai!","भाई जान, साइड दो! देर हो रही है!","hi+m4",185,55,58],
 ]
-
 
 def render(folder):
     root = Path(__file__).resolve().parents[1]
@@ -109,6 +111,10 @@ def render(folder):
         for i, value in enumerate(audio):
             env = min(1, i/120, (len(audio)-i-1)/165)
             audio[i] = int(30600 * env * math.tanh(2.05 * value / peak))
+        if len(sys.argv)>2 and key not in sys.argv[2:]:
+            line = json.dumps(caption, ensure_ascii=False)
+            captions.append(f'\t"{key}":[{line},preload("res://assets/voice/{key}.wav")],')
+            continue
         with wave.open(str(out / (key+'.wav')), 'wb') as wavefile:
             wavefile.setparams((1, 2, hz, 0, 'NONE', 'NONE'))
             wavefile.writeframes(audio.tobytes())

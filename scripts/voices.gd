@@ -39,7 +39,7 @@ const LINES={
 	"watch":["Abay, banda nazar nahin aaya?",preload("res://assets/voice/watch.wav")],
 	"demo":["Shibi Ustaad, kal demo hai! Kisi aur se bhi game khelwa lena.",preload("res://assets/voice/demo.wav")],
 	"campus":["Shoaib bhai, campus ke gate tak. Aap bhi games banaate hain?",preload("res://assets/voice/campus.wav")],
-	"again":["Shibi Ustaad, ek aur round! Iss dafa van pehle lagata hoon.",preload("res://assets/voice/again.wav")],
+	"again":["Shibi Ustaad, ek aur round! Iss dafa bike ko raasta doon ga.",preload("res://assets/voice/again.wav")],
 	"chai":["Shibi Ustaad! Chai pi ke jaana!",preload("res://assets/voice/chai.wav")],
 	"wake":["Shibi Ustaad! Uth jao. Aaj campus mein game dikhani hai!",preload("res://assets/voice/wake.wav")],
 	"reply":["Achha yaar, theek hai. Dekhte hain!",preload("res://assets/voice/reply.wav")],
@@ -57,4 +57,7 @@ const LINES={
 	"pass3":["Aray bhai, indicator toh do!",preload("res://assets/voice/pass3.wav")],
 	"pass4":["Bhai, aagay bhi traffic hai!",preload("res://assets/voice/pass4.wav")],
 	"swerve":["Bach gaya yaar! Side do!",preload("res://assets/voice/swerve.wav")],
+	"hurry1":["Aray bhai, jaldi niklo!",preload("res://assets/voice/hurry1.wav")],
+	"hurry2":["Ustaad, aagay jagah hai! Niklo!",preload("res://assets/voice/hurry2.wav")],
+	"hurry3":["Bhai jaan, side do! Der ho rahi hai!",preload("res://assets/voice/hurry3.wav")],
 }

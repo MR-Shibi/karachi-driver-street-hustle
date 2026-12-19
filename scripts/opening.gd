@@ -56,6 +56,7 @@ func tick(g,dt):
 	var pelvis=Vector3(-.818,.688,-.135).lerp(Vector3(-1.14,.624,-.34),up)
 	var angle=lerpf(-1.43,0.,up)
 	a.animate("idle",0.,false)
+	a.close_eyes(1.-smoothstep(.03,.39,rise))
 	a.body.rotation=Vector3(angle,0,0)
 	a.body.position=base+pelvis-Basis(Vector3.RIGHT,angle)*Vector3(0,.881,0)
 	a.spine.rotation.x=.055+.032*sin(timer*2.)+.26*up

@@ -152,8 +152,6 @@ func space(g,body,area,guest,reserved):
 		return false
 	if not guest.is_empty() and body.node!=g.guest and Map.overlap(area,guest):
 		return false
-	if not g.parked.is_empty() and Map.overlap(area,g.parked):
-		return false
 	for rect in map.blocks+map.edges+map.fixtures:
 		if not rect.grow(3.4).has_point(body.at):
 			continue

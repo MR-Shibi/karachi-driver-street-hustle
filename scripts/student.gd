@@ -23,6 +23,8 @@ var jeans
 var shadow
 var keyring
 var handover=0.
+var eyelids=[]
+var blink_clock=0.
 
 func pivot(parent,p):
 	var joint=Node3D.new()
@@ -42,7 +44,7 @@ func build(parent):
 		cloth.roughness=.92
 	shadow=k.contact(body,Vector3(.68,1.,.42),.5)
 	k.mesh_node(spine,Kit.loft([[-.08,.372,-.123,.129],[-.038,.39,-.142,.134],[-.012,.379,-.131,.123],[.013,.394,-.127,.137],[.035,.364,-.119,.128],[.06,.373,-.122,.134],[.14,.352,-.105,.127],[.28,.377,-.12,.131],[.39,.421,-.134,.139],[.47,.457,-.116,.118],[.505,.393,-.094,.099],[.554,.173,-.081,.078]],.93,24,true,true,true),Vector3.ZERO,Vector3.ONE,shirt)
-	k.put(Vector3(0,.554,0),Vector3(.127,.221,.128),SKIN,k.rod)
+	k.mesh_node(spine,Kit.loft([[.492,.179,-.091,.082],[.548,.136,-.065,.064],[.584,.121,-.06,.062],[.633,.132,-.064,.076],[.689,.159,-.06,.086]],.95,24,true,true,true),Vector3.ZERO,Vector3.ONE,"a56442")
 	var trim=k.texture(preload("res://assets/surfaces/plaster.png"),.11,"b39e83")
 	trim.uv1_world_triplanar=false
 	k.put(Vector3(0,.546,-.012),Vector3(.173,.059,.164),trim,k.rod)
@@ -77,11 +79,16 @@ func build(parent):
 	for s in [-1,1]:
 		k.put(Vector3(.182*s,.123,-.196),Vector3(.065,.19,.149),"232738",k.rounded)
 		k.put(Vector3(.182*s,.212,-.196),Vector3(.071,.017,.154),"131724",k.rounded)
-		k.line(Vector3(.142*s,.5,-.154),Vector3(.153*s,.533,.048),.049,"222635")
-		k.put(Vector3(.153*s,.533,.048),Vector3(.049,.049,.049),"222635",k.egg)
-		k.put(Vector3(.155*s,.371,.119),Vector3(.045,.045,.045),"242836",k.egg)
-		k.line(Vector3(.153*s,.533,.048),Vector3(.155*s,.371,.119),.044,"242836")
-		k.line(Vector3(.155*s,.371,.119),Vector3(.201*s,.133,-.022),.044,"242836")
+		# Flat webbing curves over the shoulder and returns to the bag.
+		var route=[Vector3(.133*s,.416,-.14),Vector3(.149*s,.517,-.055),Vector3(.146*s,.524,.046),Vector3(.144*s,.477,.101),Vector3(.145*s,.362,.119),Vector3(.17*s,.185,.07),Vector3(.204*s,.136,-.008),Vector3(.17*s,.099,-.154)]
+		for j in range(1,route.size()):
+			var edge=route[j]-route[j-1]
+			var span=edge.length()
+			var turn=Vector3(atan2(edge.z,edge.y),0,-asin(edge.x/span))
+			k.put((route[j]+route[j-1])*.5,Vector3(.047,span+.011,.016),"222738",k.box,turn)
+		k.put(Vector3(s*.147,.351,.129),Vector3(.055,.042,.015),"10161f",k.rounded)
+		k.put(Vector3(s*.147,.351,.139),Vector3(.038,.019,.007),"46515c",k.box)
+		k.put(Vector3(s*.155,.315,.119),Vector3(.022,.056,.014),"303849",k.box,Vector3(.2,0,s*.15))
 		limbs(s)
 	k.flush()
 	keyring=k.mesh_node(hands[1],k.rounded,Vector3(-.031,-.062,.021),Vector3(.044,.067,.03),"ffb44c")
@@ -101,13 +108,16 @@ func face():
 		for i in COLS+1:
 			var u=float(i)/COLS
 			var angle=asin((u-.5)*1.94)
-			var x=sin(angle)*(.091-.03*jaw)
+			var x=sin(angle)*(.092-.025*jaw)
 			var y=.116-.227*v+.018*jaw*pow(sin(angle),2)
 			var z=.011+.102*cos(angle)-.014*pow(2.*v-1.,2)+.036*jaw*(1.-cos(angle))
 			z+=.024*exp(-pow(x/.018,2)-pow((v-.622)/.128,2))
 			z-=.005*exp(-pow((absf(x)-.035)/.021,2)-pow((v-.427)/.058,2))
 			z+=.008*exp(-pow((absf(x)-.048)/.025,2)-pow((v-.574)/.105,2))
 			z+=.006*exp(-pow(x/.033,2)-pow((v-.802)/.041,2))
+			z+=.006*exp(-pow((absf(x)-.014)/.007,2)-pow((v-.668)/.032,2))
+			z+=.005*exp(-pow(x/.031,2)-pow((v-.916)/.053,2))
+			z+=.005*exp(-pow((absf(x)-.035)/.028,2)-pow((v-.33)/.055,2))
 			st.set_uv(Vector2(u,v))
 			st.add_vertex(Vector3(x,y,z))
 			if j>0 and i>0:
@@ -120,6 +130,14 @@ func face():
 	skin.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	skin.albedo_texture=preload("res://assets/surfaces/visage.png")
 	k.mesh_node(neck,st.commit(),Vector3.ZERO,Vector3.ONE,skin)
+	# Pivot at the upper eyelid, with the lash following the curved eye surface.
+	for side in [-1.,1.]:
+		var lid=pivot(neck,Vector3(side*.036,.027,.102))
+		eyelids.append(lid)
+		lid.rotation.y=side*.42
+		k.mesh_node(lid,k.egg,Vector3(0,-.008,.0),Vector3(.041,.019,.008),"b26e4b")
+		k.mesh_node(lid,k.egg,Vector3(0,-.013,.0028),Vector3(.035,.0018,.0025),"472b20")
+		lid.hide()
 	k.put(Vector3(0,.022,-.014),Vector3(.186,.245,.161),SKIN,k.egg)
 	var hair=k.texture(preload("res://assets/surfaces/plaster.png"),.13,"211d21")
 	hair.uv1_world_triplanar=false
@@ -128,18 +146,24 @@ func face():
 	k.put(Vector3(-.007,.123,.023),Vector3(.202,.085,.147),HAIR,k.egg,Vector3(-.18,0,.113))
 	for s in [-1,1]:
 		k.put(Vector3(.093*s,.005,.003),Vector3(.038,.064,.026),SKIN,k.egg)
-		k.put(Vector3(.094*s,.006,.014),Vector3(.02,.037,.01),"864630",k.egg)
+		k.put(Vector3(.094*s,.006,.014),Vector3(.017,.032,.009),"894c34",k.egg)
+		for i in 8:
+			var a=PI*i/8.
+			var b=PI*(i+1)/8.
+			k.line(Vector3(s*(.092+.012*sin(a)),.006+.025*cos(a),.011),Vector3(s*(.092+.012*sin(b)),.006+.025*cos(b),.011),.006,SKIN)
+		k.put(Vector3(.008*s,-.034,.128),Vector3(.007,.0024,.003),"633422",k.egg)
 		k.put(Vector3(.081*s,.025,.028),Vector3(.02,.111,.034),HAIR,k.egg,Vector3(.03,0,-s*.06))
 	# A short tapered beard follows the lower cheeks and returns under the chin.
 	k.mesh_node(neck,Kit.loft([[-.121,.051,.036,.08],[-.113,.087,.008,.097],[-.10,.117,-.009,.098],[-.081,.129,-.023,.089],[-.057,.147,-.024,.071],[-.023,.163,-.014,.047],[-.006,.166,.012,.041]],.92,32,true,true,true),Vector3.ZERO,Vector3.ONE,hair)
 	# Tapered locks follow the parting. Keep the forehead and hairline visible.
+	var tuft=Kit.loft([[-.039,.002,-.004,.003,-.024],[-.023,.021,-.013,.012,-.013],[.0,.034,-.024,.019],[.022,.027,-.022,.013,.015],[.032,.014,-.016,.0,.028],[.035,.001,-.014,-.011,.042]],.86,12,true,true,true)
 	for i in 26:
 		var f=i/25.
 		var x=-.094+.179*f
 		var sweep=sin(f*PI)
 		var loc=Vector3(x,.114+.021*sweep+.008*sin(11*f),.042+.041*sweep+.004*sin(31*f))
 		var turn=-.71-.22*sweep+.23*sin(i*15.)
-		k.put(loc,Vector3(.033+.009*sweep,.057+.023*sweep,.026+.007*sweep),hair,k.egg,Vector3(-.41,.31,turn))
+		k.put(loc,Vector3(.94,1.+.13*sweep,1.),hair,tuft,Vector3(-.31,.31,turn*.21))
 		var curl=Vector3(.024,.021+.009*sweep,-.018)
 		for j in 5:
 			var strand=func(n):
@@ -177,7 +201,16 @@ func limbs(s):
 		k.mesh_node(hand,k.egg,Vector3((i-1.5)*.018,-.094,.006),Vector3(.018,.065-.008*absf(i-1.),.021),SKIN)
 	k.mesh_node(hand,k.egg,Vector3(-s*.043,-.044,.011),Vector3(.026,.065,.032),SKIN,Vector3(0,0,-s*.38))
 
+func close_eyes(t):
+	for lid in eyelids:
+		lid.visible=t>.06
+		lid.scale.y=maxf(.025,t)
+
 func animate(mode,dt,motion=true):
+	if motion:
+		blink_clock+=dt
+	var blink=fmod(blink_clock,8.71)
+	close_eyes(clampf(1.-minf(absf(blink-3.26),absf(blink-7.93))/.088,0.,1.) if motion else 0.)
 	var seated=mode=="work"
 	var drive=mode=="drive"
 	var moving=mode=="walk"
@@ -191,7 +224,7 @@ func animate(mode,dt,motion=true):
 	keyring.visible=handover>.43 and not drive and not seated
 	pack.visible=not seated and not drive
 	spine.rotation=Vector3(.315 if seated else (-.07 if drive else (.079 if moving else .023)),.095*sway if moving else 0.,.024*sway if moving else 0.)
-	neck.rotation=Vector3(.238+.03*sway if seated else .025*sway,-.052*sway if moving else 0.,0.)
+	neck.rotation=Vector3(.238+.03*sway if seated else .025*sway,-.052*sway if moving else (.10*sin(blink_clock*1.65) if motion and not drive else 0.),0.)
 	spine.position.y=.925+.004*sway+(.032*absf(sway)-.025 if moving else 0.)
 	for i in range(2):
 		var s=i*2-1

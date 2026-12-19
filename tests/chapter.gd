@@ -107,7 +107,7 @@ func run():
 	verify(g.c.stage=="drive" and "Shoaib" in g.note,"campus passenger")
 	g.m.pos=g.c.STOPS[3]
 	g.action("use")
-	verify(g.c.rides==1 and not g.c.has_wedding(),"ordinary trip")
+	verify(g.c.rides==1 and not g.c.has_family_fare(),"ordinary trip")
 	g.action("finish")
 	g.action("home_nav")
 	verify(g.goal==10 and g.path.size()>1,"GPS to chowk")
@@ -120,14 +120,13 @@ func run():
 	verify(ch.step=="home","no early finale")
 	g.action("menu")
 	g.start()
-	g.c.ride=g.c.request("Family",1,4,600,"Wedding")
-	g.c.stage="trolley"
-	verify(g.c.settle(g.c.ride.id,true),"complete family trip")
+	g.c.ride=g.c.request("Family",1,4,600,"Family")
+	g.c.stage="drive"
+	verify(g.c.interact(g.c.STOPS[4],0.),"complete family trip")
 	var balance=g.c.credits
 	g.page="result"
-	g.first_pos=Vector2(-3,-161)
 	g.action("finish")
-	verify(g.goal==10 and g.c.has_wedding(),"new demo route")
+	verify(g.goal==10 and g.c.has_family_fare(),"new demo route")
 	g.spawn(0,g.map.CHOWK)
 	g.action("use")
 	preload("res://tests/visit.gd").finish_door(g)
@@ -158,7 +157,7 @@ func run():
 		verify(g.page=="menu" and not ch.flat.room.visible and not ch.actor.body.visible,"clean replay")
 		verify(get_node_count()==stable,"room and rig reused on replay")
 	g.action("practice")
-	verify(g.practice and g.c!=saved and saved.credits==balance,"practice isolated")
+	verify(g.page=="menu" and saved.credits==balance,"retired mode unavailable")
 	g.queue_free()
 	await process_frame
 	print("Pehla Player checks ",checks,", failures ",failures)

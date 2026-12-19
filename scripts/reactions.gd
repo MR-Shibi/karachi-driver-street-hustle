@@ -21,6 +21,7 @@ var fixed_limbs=[]
 var elapsed=0.
 var visitor=null
 var incident=0
+var hurry_count=0
 var road_delay=0.
 var pass_count=0
 var rider_count=0
@@ -33,7 +34,15 @@ func road(g,node,kind):
 		rider_count+=1
 		road_delay=3.
 	elif road_delay<=0 and ttl<=0 and not g.sound.voice.playing:
-		if kind=="pass":
+		if kind=="hurry":
+			if g.family_call.ring>0.:
+				return
+			if g.home.options.sound:
+				g.sound.horn.pitch_scale=[1.,.9,1.11][hurry_count%3]
+				g.sound.horn.play()
+			say(g,node,"hurry"+str(hurry_count%3+1),true)
+			hurry_count+=1
+		elif kind=="pass":
 			say(g,node,"pass"+str(pass_count%4+1),true)
 			pass_count+=1
 		else:
@@ -138,8 +147,6 @@ func argument_start(g,direct,closest,candidates,strength,victim,hurt):
 func safe(g,p,at,guest,reserved):
 	var box=Map.box(at,0,Vector2.ONE*.86)
 	if g.map.blocked(box,at,[g.m.footprint()]) or (not guest.is_empty() and Map.overlap(box,guest)):
-		return false
-	if g.c.stage=="van" and Map.overlap(box,g.parked):
 		return false
 	for other in g.traffic.street.people:
 		if other.node!=p.node and at.distance_squared_to(other.p)<2. and Map.overlap(box,other.box):

@@ -31,7 +31,7 @@ func _init(world):
 
 func add(world,spot,unit,facing,waiting,span=14.5,alley=false):
 	var id=people.size()
-	var node=world.human(palettes[(id*3+id/4)%palettes.size()])
+	var node=world.human(palettes[(id*3+id/4)%palettes.size()],id/3)
 	var limbs=world.joints(node)
 	var person={"node":node,"anchor":spot,"axis":unit,"face":facing,"still":waiting,
 		"step":float((id*29)%24)-12,"dir":1 if id%3==1 else -1,"pause":0.,
@@ -92,6 +92,7 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 			var target=-face.angle()+PI/2
 			person.node.rotation.y=lerp_angle(person.node.rotation.y,target,minf(1,dt*9))
 			person.node.position=Vector3(person.p.x,.01+(.024*absf(sin(person.stride)) if walking else 0.),person.p.y)
-			var swing=sin(person.stride)*.44 if walking else 0.
-			for k in range(4):
-				person.limbs[k].rotation.x=swing*(1 if k==0 or k==3 else -1)
+			preload("res://scripts/portraits.gd").stride(person.limbs,person.stride,walking)
+			var head=person.node.get_meta("head")
+			head.rotation.y=.16*sin(elapsed*1.37+person.anchor.x) if not walking else .052*sin(person.stride)
+			head.rotation.x=.03*sin(elapsed*2.+person.anchor.y)

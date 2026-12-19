@@ -79,6 +79,59 @@ func run():
 	m.speed=20.
 	t.anticipate(b,m,.016,[],[])
 	check(b.evade_time==0 and t.topple(b,b.forward,b.forward*12.,m.mass()),"no impossible escape after a late hit")
+	# Construct a two-car queue on the straight. The centreline is obstructed,
+	# but 1.5 metres between the doors is enough for a rider.
+	for width in [3.35,2.28]:
+		t.reset()
+		b.s=b.curve.get_closest_offset(Vector2(1,-55))
+		t.place(b)
+		var anchor=b.p
+		var axis=b.forward
+		var right=axis.orthogonal()
+		var center=anchor+axis*8.
+		var other=t.agents[1]
+		other.p=center+right*(width-.66)
+		other.forward=axis
+		other.box=g.map.box(other.p,axis.angle()+PI*.5,other.size)
+		other.rest=9.
+		m.set_pose(0,center-right*.66,axis.angle()+PI*.5)
+		var planning=t.filter_gap(b,m,m.footprint(),[],[])
+		check(planning==(width>3.),"respect both door clearances")
+		if planning:
+			check(b.detour>.74 and b.detour<1.22,"choose the gap")
+			var through=false
+			for frame in 250:
+				t.advance(1./60,m)
+				check(not g.map.overlap(b.box,other.box) and not g.map.overlap(b.box,m.footprint()),"no contact while filtering")
+				if (b.p-center).dot(axis)>3.2:
+					through=true
+					break
+			check(through,"clear the rear of both cars")
+	t.reset()
+	var driver=t.agents[1]
+	driver.s=driver.curve.get_closest_offset(Vector2(18,-75))
+	t.place(driver)
+	m.set_pose(0,driver.p+driver.forward*7.45,driver.forward.angle()+PI*.5)
+	var calls=0
+	var pulled=false
+	for frame in 225:
+		t.advance(1./60,m)
+		pulled=pulled or absf(driver.shift)>.3
+		for event in t.remarks:
+			if event[1]=="hurry":
+				calls+=1
+				r.ttl=0.
+				r.road_delay=0.
+				r.road(g,event[0],event[1])
+	check(calls==1 and "jaldi niklo" in r.line and not g.sound.horn.playing,"queue caption and cooldown while muted")
+	check(pulled,"driver pulls around stationary traffic")
+	g.home.options.sound=true
+	r.road_delay=0.
+	r.ttl=0.
+	r.road(g,driver.node,"hurry")
+	check(g.sound.voice.playing and g.sound.horn.playing and r.phrase=="hurry2","horn and different voice")
+	g.sound.mix(m,false,"idle",false)
+	check(not g.sound.horn.playing,"no lingering horn")
 	print("Rush hour ",count," checks, ",errors," failures, lateral escape ",max_shift)
 	g.action("menu")
 	g.sound.engine.stop()

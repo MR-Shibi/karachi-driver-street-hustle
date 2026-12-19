@@ -191,6 +191,8 @@ func palm(x,z,h):
 		piece(self,top+vec*0.88+Vector3.UP*0.37,Vector3(0.76,0.21,2.34),shade,rot,ball)
 		piece(self,top+vec*2.16+Vector3.UP*0.17,Vector3(0.67,0.15,1.85),shade,Vector3(0.61,a,0),ball)
 
+var market=preload("res://scripts/bazaar.gd").new()
+
 func block(r):
 	var base=r.get_center()
 	piece(self,Vector3(base.x,0.085,base.y),Vector3(54,0.17,54),"bba88d")
@@ -201,6 +203,7 @@ func block(r):
 		var mid=Vector3(base.x,0,base.y)+f*27
 		for i in range(18):
 			piece(self,mid+right*(i*3-25.5)+Vector3.UP*0.12,Vector3(3,0.24,0.24),"f3d598" if i%2==0 else "484854",Vector3(0,a,0))
+		market.begin(self)
 		for i in range(4):
 			var p=mid+right*(i*11-16.5)
 			var height=3.7+rng.randi_range(0,3)*3.05
@@ -211,15 +214,11 @@ func block(r):
 				# Leave the street-facing ground floor open for Gul Garage.
 				piece(self,p-f*7+Vector3.UP*5.58,Vector3(10.93,3.2,8),wall,rot)
 				continue
-			# The neighbouring storefront shares the back wall of the workshop.
-			if p.distance_to(Vector3(-19.5,0,81))<.1:
-				piece(self,p-f*5.2+Vector3.UP*height/2,Vector3(10.93,height,4.4),wall,rot)
-			else:
-				piece(self,p-f*7+Vector3.UP*height/2,Vector3(10.93,height,8),wall,rot)
+			var shallow=p.distance_to(Vector3(-19.5,0,81))<.1
+			if not shallow:
+				piece(self,p-f*8.16+Vector3.UP*1.53,Vector3(10.93,3.06,5.68),wall,rot)
+			piece(self,p-f*7+Vector3.UP*(height+3.)*.5,Vector3(10.93,height-3.,8.),wall,rot)
 			piece(self,p-f*7+Vector3.UP*height,Vector3(11.1,0.3,8.6),WHITE,rot)
-			piece(self,p-f*2.94+Vector3.UP*1.5,Vector3(8.3,2.7,0.2),accent,rot)
-			for w in [-1,0,1]:
-				piece(self,p-f*2.78+right*w*2.63+Vector3.UP*1.46,Vector3(2.43,2.47,0.12),GLASS,rot)
 			for j in range(1,int(height/3)):
 				var up=Vector3.UP*(j*3+1.75)
 				for w in [-1,0,1]:
@@ -229,12 +228,18 @@ func block(r):
 				piece(self,p-f*1.89+up-Vector3.UP*0.55,Vector3(9,0.7,0.1),wall,rot)
 			piece(self,p-f*2.26+Vector3.UP*3,Vector3(9.1,0.27,1.92),accent,Vector3(0.18,a,0))
 			piece(self,p-f*1.31+Vector3.UP*3.26,Vector3(8.94,0.91,0.15),accent,rot)
+			var kind=posmod(int(base.x+base.y)+side+i,8)
 			if absf(p.x)<86 and absf(p.z)<154 and i%2==0:
-				var store=["GUL • FABRICS","BOMBAY BAKERS","NAZ  OPTICS","CHAI   &   PARATHA","SADDAR   MOTORS","KARACHI   MART","SALIM   TYRES","ROSHAN  STUDIO"][rng.randi_range(0,7)]
+				kind=rng.randi_range(0,7)
+				var store=["GUL • FABRICS","BOMBAY BAKERS","NAZ  OPTICS","CHAI   &   PARATHA","SADDAR   MOTORS","KARACHI   MART","SALIM   TYRES","ROSHAN  STUDIO"][kind]
 				label3(self,store,p-f*1.21+Vector3.UP*3.27,a,0.55)
 			elif i%2==1 and absf(p.x)<85 and absf(p.z)<135:
-				var urdu_store=["کراچی بازار","چائے خانہ","شیرمال ہاؤس","کپڑے کی دکان","پھول والے"][posmod(int(base.x+base.y)+side+i,5)]
+				var id=posmod(int(base.x+base.y)+side+i,5)
+				kind=[5,3,1,0,5][id]
+				var urdu_store=["کراچی بازار","چائے خانہ","شیرمال ہاؤس","کپڑے کی دکان","پھول والے"][id]
 				urdu(urdu_store,p-f*1.21+Vector3.UP*3.32,a,0.505)
+			market.register_shop(self,p,a,kind,accent,wall)
+		market.near_goods.flush()
 		var plant = mid+right*23-f*1.65
 		palm(plant.x,plant.z,rng.randf_range(5.0,8.0))
 		var lamp=mid-right*16-f*0.52
@@ -347,6 +352,7 @@ func district(map):
 			"box":map.box(pos,PI*.5,size),"stationary":true,"bike":false,"rick":false,
 			"v":0.,"mass":1280.,"damage":[0,0,0,0],"finish":traffic_finish(n,panel,size),"hit":false})
 	bake()
+	market.hire(self)
 	for i in range(map.guests.size()):
 		var pos=Vector3(map.guests[i].x,0,map.guests[i].y)
 		var guest=human(["b44449","166c65","a14c76","d89240"][i%4])
@@ -383,7 +389,7 @@ func venue():
 			piece(self,p,Vector3(0.19,0.27,0.19),"ffe497",Vector3.ZERO,ball)
 	label3(self,"R O S E    M A R Q U E E",Vector3(0,8.95,-178.55),0,1.04,"703439")
 	urdu("خوش آمدید",Vector3(0,5.27,-178.1),0,1.07)
-	label3(self,"MEHNDI    •    WELCOME",Vector3(0,3.66,-178.1),0,0.39)
+	label3(self,"FAMILY    •    ENTRANCE",Vector3(0,3.66,-178.1),0,0.39)
 	for side in [-1,1]:
 		for x in [6.8,11.5]:
 			piece(self,Vector3(x*side,3.65,-178.89),Vector3(2.24,5.65,0.13),"924349")
@@ -401,59 +407,86 @@ func venue():
 # Shared tailored silhouettes keep the animated limb pivots used by pedestrian physics.
 const Tailor=preload("res://scripts/forms.gd")
 var clothes={}
+var fabrics={}
 
-func human(col):
+func fabric(node,col):
+	if not fabrics.has(col):
+		var m=StandardMaterial3D.new()
+		m.albedo_color=Color(col).lightened(.04)
+		m.albedo_texture=preload("res://assets/surfaces/plaster.png")
+		m.uv1_triplanar=true
+		m.uv1_scale=Vector3.ONE*2.5
+		m.roughness=.92
+		fabrics[col]=m
+	node.material_override=fabrics[col]
+var portraits=preload("res://scripts/portraits.gd").new()
+
+func human(col,variant=0):
 	if clothes.is_empty():
-		clothes.tunic=Tailor.loft([[.49,.486,-.172,.179],[.527,.49,-.175,.18],[.74,.425,-.134,.147],[.91,.393,-.138,.161],[1.18,.422,-.153,.159],[1.262,.487,-.132,.15],[1.331,.412,-.109,.115],[1.375,.176,-.086,.069]],.83,14)
-		clothes.sleeve=Tailor.loft([[-.567,.119,-.067,.066],[-.54,.128,-.068,.068],[-.304,.154,-.088,.077],[-.059,.163,-.091,.1],[.017,.163,-.083,.086],[.063,.075,-.035,.039]],.9,10)
-		clothes.trouser=Tailor.loft([[-.48,.115,-.06,.076],[-.40,.164,-.069,.086],[-.33,.198,-.11,.094],[-.07,.201,-.124,.127],[.045,.157,-.096,.093]],.9,10)
-		clothes.face=Tailor.loft([[1.374,.089,.023,.131],[1.404,.163,-.039,.157],[1.45,.217,-.091,.162],[1.502,.244,-.106,.167],[1.544,.251,-.12,.149],[1.605,.253,-.124,.151],[1.681,.212,-.089,.117],[1.702,.124,-.067,.079]],.875,20,true,true,true)
-		clothes.hair=Tailor.loft([[1.518,.21,-.13,-.049],[1.563,.266,-.139,.065],[1.608,.268,-.136,.163],[1.661,.276,-.139,.156],[1.702,.23,-.101,.137],[1.738,.14,-.055,.081],[1.747,.036,.004,.036]],.91,18,true,true,true)
+		clothes.tunic=Tailor.loft([[.55,.474,-.159,.162],[.567,.474,-.165,.16],[.79,.424,-.138,.146],[.91,.377,-.137,.152],[1.09,.393,-.135,.141],[1.19,.42,-.149,.153],[1.27,.45,-.131,.133],[1.324,.39,-.108,.107],[1.377,.164,-.078,.063]],.85,18,true,true,true)
+		clothes.shirt=Tailor.loft([[.847,.406,-.146,.144],[.892,.395,-.145,.147],[.91,.387,-.14,.145],[.94,.394,-.139,.148],[1.09,.393,-.135,.141],[1.19,.42,-.149,.153],[1.27,.45,-.131,.133],[1.324,.39,-.108,.107],[1.377,.164,-.078,.063]],.85,18,true,true,true)
+		clothes.sleeve=Tailor.loft([[-.339,.117,-.061,.056],[-.283,.142,-.075,.071],[-.237,.132,-.069,.08],[-.065,.152,-.083,.089],[.021,.152,-.085,.083],[.063,.082,-.048,.043]],.91,12,true,true,true)
+		clothes.forearm=Tailor.loft([[-.278,.097,-.054,.05],[-.227,.114,-.058,.054],[-.083,.133,-.066,.066],[-.044,.131,-.064,.061],[.02,.116,-.062,.053]],.92,12,true,true,true)
+		clothes.trouser=Tailor.loft([[-.439,.149,-.074,.084],[-.354,.171,-.088,.093],[-.173,.184,-.103,.11],[.0,.205,-.122,.126],[.055,.172,-.094,.102]],.94,12,true,true,true)
+		clothes.shin=Tailor.loft([[-.378,.137,-.088,.067],[-.348,.151,-.088,.076],[-.314,.135,-.078,.064],[-.161,.173,-.101,.081],[-.044,.15,-.085,.074],[.041,.153,-.067,.085]],.88,12,true,true,true)
+		clothes.shoe=Tailor.loft([[-.004,.132,-.084,.197],[.044,.134,-.088,.197],[.071,.126,-.087,.18],[.11,.103,-.075,.079],[.123,.093,-.057,.045]],.68,14,true,true,true)
 	var body=part(self)
 	var limbs=[]
-	var complexion=["ad6843","be7752","955538","bc8157"][col.hex_to_int()%4]
-	piece(body,Vector3.ZERO,Vector3.ONE,col,Vector3.ZERO,clothes.tunic)
-	piece(body,Vector3(0,1.35,0),Vector3(.16,.166,.159),complexion,Vector3.ZERO,tube)
-	piece(body,Vector3.ZERO,Vector3.ONE,complexion,Vector3.ZERO,clothes.face)
-	var style=col.hex_to_int()%5
 	var scarf=col in ["9e4064","ab4974","784a87","a14c76","d2bd8c"]
-	var trim=["ddbd96","b7d9d7","ecbd7a","a8b8ce","f4dcca"][style]
-	var hair=["261d18","282021","4f413b","241c1c","20191b"][style]
-	var detail=Tailor.new(body,29.)
-	var casual=style in [1,3] and not scarf
-	var lower="273444" if casual else ("ded1bc" if style!=0 else col)
-	piece(body,Vector3.ZERO,Vector3.ONE,trim if scarf else hair,Vector3(.02,0,0),clothes.hair)
+	var index=(6+posmod(col.hex_to_int()+variant,3)) if scarf else posmod(col.hex_to_int()+variant,6)
+	if col in ["506a87","996939","ae6846","4a6277","8d513a"]:
+		index={"506a87":1,"996939":2,"ae6846":3,"4a6277":4,"8d513a":5}[col]
+	if col=="9e4064":
+		index=6
+	if col in ["326783","c48c35","406553"]:
+		index={"326783":4,"c48c35":1,"406553":2}[col]
+	var complexion=portraits.COMPLEXION[index]
+	var casual=index in [0,4]
+	var lower="273444" if casual else ("ded1bc" if index%3 else col)
+	var trim=["ddbd96","b7d9d7","ecbd7a","a8b8ce","f4dcca"][col.hex_to_int()%5]
+	fabric(piece(body,Vector3.ZERO,Vector3.ONE,col,Vector3.ZERO,clothes.shirt if casual else clothes.tunic),col)
+	piece(body,Vector3.ZERO,Vector3.ONE,complexion,Vector3.ZERO,portraits.neck)
+	portraits.build(self,body,index,trim)
+	var detail=Tailor.new(body,24.)
 	if scarf:
-		piece(body,Vector3(0,1.491,-.079),Vector3(.353,.571,.318),trim,Vector3(-.142,0,0),ball)
-		piece(body,Vector3(0,1.289,.046),Vector3(.518,.185,.335),trim,Vector3(.28,0,0),ball)
-		piece(body,Vector3(.135,1.022,.138),Vector3(.127,.638,.057),trim,Vector3(.02,0,.069),detail.rounded)
-	elif style in [0,2,4]:
-		detail.put(Vector3(0,1.41,.118),Vector3(.173,.102,.128),hair,detail.egg)
-		for side in [-1,1]:
-			detail.line(Vector3(.116*side,1.506,.042),Vector3(.068*side,1.407,.14),.037,hair)
-			detail.put(Vector3(side*.032,1.46,.161),Vector3(.076,.026,.024),hair,detail.egg,Vector3(0,0,-.23*side))
-	detail.put(Vector3(0,1.507,.164),Vector3(.042,.077,.048),complexion,detail.egg)
-	detail.put(Vector3(0,1.443,.173),Vector3(.079,.014,.015),"6a342c",detail.egg)
-	for j in 3:
-		detail.put(Vector3(0,1.237-j*.071,.157),Vector3.ONE*.016,trim,detail.egg)
+		detail.put(Vector3(.119,1.041,.145),Vector3(.126,.597,.039),trim,detail.rounded,Vector3(0,0,.104))
+		for j in 3:
+			detail.put(Vector3(.15,.766+j*.015,.17),Vector3(.116,.007,.008),col)
+	elif casual:
+		detail.put(Vector3(0,.861,.007),Vector3(.397,.033,.292),"252224",detail.egg)
+		detail.put(Vector3(0,.869,.153),Vector3(.057,.034,.01),"b2a68b")
+	else:
+		detail.put(Vector3(0,1.358,.002),Vector3(.177,.059,.169),col,detail.rod)
+		detail.put(Vector3(-.093,1.131,.127),Vector3(.114,.114,.011),col,detail.box,Vector3(0,-.29,0))
+		detail.line(Vector3(-.14,1.183,.121),Vector3(-.049,1.183,.154),.004,trim)
+		detail.line(Vector3(-.123,1.19,.132),Vector3(-.122,1.137,.136),.009,INK)
+	for j in 4:
+		detail.put(Vector3(0,1.241-j*.067,.156-.003*j),Vector3.ONE*.012,trim,detail.egg)
 	for s in [-1,1]:
-		var leg=part(body,Vector3(s*.115,.55,0))
-		var arm=part(body,Vector3(s*.241,1.256,0))
+		var leg=part(body,Vector3(s*.092,.862,0))
+		var knee=part(leg,Vector3(0,-.406,0))
+		var shoe=part(knee,Vector3(0,-.444,0))
+		var arm=part(body,Vector3(s*.209,1.25,0))
+		var elbow=part(arm,Vector3(s*.032,-.306,0))
+		leg.set_meta("knee",knee)
+		leg.set_meta("shoe",shoe)
+		arm.set_meta("elbow",elbow)
+		elbow.rotation.x=-.18
 		limbs.append(leg)
 		limbs.append(arm)
-		piece(leg,Vector3.ZERO,Vector3.ONE,lower,Vector3.ZERO,clothes.trouser)
-		piece(leg,Vector3(0,-.485,.047),Vector3(.173,.149,.303),INK,Vector3.ZERO,ball)
-		piece(arm,Vector3.ZERO,Vector3.ONE,col,Vector3(0,0,s*.118),clothes.sleeve)
-		piece(arm,Vector3(s*.065,-.603,0),Vector3(.105,.163,.123),complexion,Vector3.ZERO,ball)
-		detail.put(Vector3(s*.05,1.539,.143),Vector3(.046,.019,.018),"d8c6a9",detail.egg)
-		detail.put(Vector3(s*.049,1.539,.15),Vector3(.019,.019,.013),"27191a",detail.egg)
-		detail.put(Vector3(s*.05,1.562,.141),Vector3(.069,.013,.022),hair,detail.egg,Vector3(0,.24*s,-.056*s))
-		detail.put(Vector3(s*.123,1.502,.017),Vector3(.034,.081,.046),complexion,detail.egg)
-		if scarf:
-			detail.put(Vector3(s*.134,1.515,.039),Vector3(.059,.293,.17),trim,detail.egg,Vector3(-.27,0,0))
+		fabric(piece(leg,Vector3.ZERO,Vector3.ONE,lower,Vector3.ZERO,clothes.trouser),lower)
+		fabric(piece(knee,Vector3.ZERO,Vector3.ONE,lower,Vector3.ZERO,clothes.shin),lower)
+		piece(shoe,Vector3.ZERO,Vector3.ONE,"332820" if not casual else INK,Vector3.ZERO,clothes.shoe)
+		fabric(piece(arm,Vector3.ZERO,Vector3.ONE,col,Vector3(0,0,s*.11),clothes.sleeve),col)
+		var sleeve=piece(elbow,Vector3.ZERO,Vector3.ONE,complexion if casual else col,Vector3.ZERO,clothes.forearm)
+		if not casual:
+			fabric(sleeve,col)
+		piece(elbow,Vector3(0,-.334,0),Vector3(.082,.156,.101),complexion,Vector3.ZERO,detail.egg)
+		piece(elbow,Vector3(-s*.025,-.316,.044),Vector3(.045,.079,.045),complexion,Vector3(.3,0,0),detail.egg)
+		if casual:
+			detail.put(Vector3(s*.054,1.323,.092),Vector3(.115,.03,.038),lower,detail.egg,Vector3(0,0,s*.71))
 		else:
-			detail.put(Vector3(s*.057,1.312,.111),Vector3(.145,.036,.053),lower if casual else trim,detail.egg,Vector3(0,0,s*.71))
-		piece(arm,Vector3(s*.058,-.532,0),Vector3(.116,.032,.129),trim,Vector3(0,0,s*.118),tube)
+			piece(elbow,Vector3(0,-.26,0),Vector3(.109,.029,.111),trim,Vector3.ZERO,tube)
 	detail.flush()
 	body.set_meta("joints",limbs)
 	return body

@@ -25,6 +25,7 @@ godot --headless -s tests/chapter.gd
 godot --headless -s tests/morning.gd
 godot --headless -s tests/passengers.gd
 godot --headless -s tests/rush.gd
+godot --headless -s tests/bazaar.gd
 godot --headless -s tests/free_walk.gd
 godot --headless -s tests/departure.gd
 godot --headless -s tests/clearance.gd
@@ -55,7 +56,7 @@ Morning covers the voice note, deferred and interrupted calls, pickup, reload an
 
 The free walking suite checks walls, two car sizes at 16 angles in each lane, key custody, waits and repair access. The chapter suite exercises the opening walk, four resident paths, old saves, homecoming and replay. The departure test steers a fresh hatch out through each of the four lanes. It uses the same pedals, reverse gear and steering inputs as a player. The endurance test constructs the single reusable driver rig before measuring the scene node count. Every checkpoint must match that count exactly.
 
-The district stress script advances 108,000 physics ticks at 1/60 second across 60 driving segments, with a camera update every 12 ticks. It measures simulated driving time. The soak runs against the wall clock and records stage deadlines, held inputs and memory. Headless runs omit graphics. Keep the windowed test focused. An operating system focus loss intentionally pauses the game and clears held controls. The separate interrupt mode simulates a pause at second 37 of each 45-second cycle, explicitly resumes and presses the accelerator again. Use a whole number of cycles in that mode. Street mode alternates driving fixtures in the hatch and sedan. It places a traffic vehicle in the first block, checks both vehicles for damage and separation, then enters wedding practice. It builds the district again after every eight cycles. All modes require the result by second 40. Run the 30-minute test off screen with --position 32000,32000 on Windows to reduce interruptions.
+The district stress script advances 108,000 physics ticks at 1/60 second across 60 driving segments, with a camera update every 12 ticks. It measures simulated driving time. The soak runs against the wall clock and records stage deadlines, held inputs and memory. Headless runs omit graphics. Keep the windowed test focused. An operating system focus loss intentionally pauses the game and clears held controls. The separate interrupt mode simulates a pause at second 37 of each 45-second cycle, explicitly resumes the drive. Use a whole number of cycles in that mode. Street mode alternates driving fixtures in the hatch and sedan. It places a traffic vehicle in the first block, checks both vehicles for damage and separation, then runs a paid family booking. It builds the district again after every eight cycles. All modes require the result by second 40. Run the 30-minute test off screen with --position 32000,32000 on Windows to reduce interruptions.
 
 Unzip the browser package into a new empty directory. Check that index.html, JS, PCK, WASM, worklets, BUILD.txt and NOTICES.txt are present at the root. Serve that folder over HTTP with WebAssembly MIME support. Opening index.html by double-click is unsupported. Use the included Node.js server from the project root with the path to the extracted Web directory.
 
@@ -81,7 +82,6 @@ node tests/web.cjs EXTRACTED traffic chrome
 node tests/web.cjs EXTRACTED services chrome
 node tests/web.cjs EXTRACTED upgrade chrome
 node tests/web.cjs EXTRACTED career chrome
-node tests/web.cjs EXTRACTED wedding chrome
 node tests/web.cjs EXTRACTED family chrome
 node tests/web.cjs EXTRACTED controls msedge
 node tests/web.cjs EXTRACTED touch msedge

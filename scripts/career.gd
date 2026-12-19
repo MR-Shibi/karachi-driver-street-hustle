@@ -22,7 +22,7 @@ var serial = 0
 var mirror = null
 var roughness = 0.0
 var bumps = 0
-# Front, right, rear and left. The studio van belongs to the job.
+# Front, right, rear and left. Keep the third slot for vehicle stress tests.
 var panels=[[0,0,0,0],[0,0,0,0],[0,0,0,0]]
 var last_place = 0
 var intro_seen = false
@@ -40,11 +40,11 @@ func offers():
 		result.append(request(RIDERS[(n+i)%RIDERS.size()], route[0], route[1], 370+25*((n+i)%5), "City"))
 	if active == 1:
 		result.append(request("Daniyal", 2, 9, 655, "Comfort"))
-	result.append(request("The Ali family", 1, 4, 600, "Wedding"))
+	result.append(request("The Ali family", 1, 4, 600, "Family"))
 	return result
 
 func request(who, start, finish, price, kind):
-	return {"seats":(3+active if kind=="Wedding" else 1),"name":who,"from":start,"to":finish,"price":price,"kind":kind,
+	return {"seats":(3+active if kind=="Family" else 1),"name":who,"from":start,"to":finish,"price":price,"kind":kind,
 		"cap":price+50+25*((start+rides)%3),"rounds":0,"id":rides+1}
 
 func select(index):
@@ -98,8 +98,6 @@ func interact(pos, speed):
 		return false
 	if stage == "pickup":
 		stage = "drive"
-	elif ride.kind == "Wedding":
-		stage = "park"
 	else:
 		return settle(ride.id)
 	return true
@@ -107,10 +105,10 @@ func interact(pos, speed):
 func bonus():
 	return maxi(0, 70 - bumps*30 - int(roughness / (1.6 if active == 1 else 1.0)))
 
-func settle(id, delivered=false):
-	if stage != "drive" and stage != "trolley":
+func settle(id):
+	if stage != "drive":
 		return false
-	if ride.id != id or id != rides+1 or (ride.kind == "Wedding" and (stage != "trolley" or not delivered)):
+	if ride.id != id or id != rides+1:
 		return false
 	var tip = bonus()
 	ledger.append({"id":id,"label":ride.name,"fare":ride.price,"bonus":tip,"amount":ride.price+tip,"place":ride.to})
@@ -138,7 +136,7 @@ func switch_car(which):
 	save()
 	return true
 
-func has_wedding():
+func has_family_fare():
 	return ledger.any(func(row): return row.id>0 and row.get("place",-1)==4)
 
 func snapshot():
@@ -193,7 +191,7 @@ func restore(data):
 	var saved_errand=data.get("errand",0)
 	errand=int(saved_errand) if typeof(saved_errand) in [TYPE_INT,TYPE_FLOAT] and saved_errand in [0.,1.,2.,3.,0,1,2,3] else 0
 	intro_seen = data.get("intro",count>0)==true if typeof(data.get("intro",true))==TYPE_BOOL else count>0
-	demo_played = has_wedding() and typeof(data.get("demo"))==TYPE_BOOL and data.demo
+	demo_played = has_family_fare() and typeof(data.get("demo"))==TYPE_BOOL and data.demo
 	if typeof(data.get("settings")) == TYPE_DICTIONARY:
 		for key in options:
 			var v = data.settings.get(key)

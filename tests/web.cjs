@@ -259,7 +259,7 @@ server.listen(0,'127.0.0.1',async()=>{
      }
    }
  }else if(mode==='controls'){
-   await click(315,632);await state('settings');await shot('settings');
+   await click(315,564);await state('settings');await shot('settings');
    await click(551,189);await click(551,313);
    await wait(()=>v[12]===true,'touch enabled');
    await click(655,608);await state('menu');
@@ -286,7 +286,7 @@ server.listen(0,'127.0.0.1',async()=>{
    console.log('Audio peak',peak,'heading',v[5]);
    if(peak===0)throw Error('silent engine');
    await key('Tab');await state('pause');await click(585,450);await state('menu');
-   await click(130,638);await state('help');await shot('help');await key('Escape');await state('menu');
+   await click(130,564);await state('help');await shot('help');await key('Escape');await state('menu');
  }else if(mode==='boundary'){
    // No teleport or save injection. Drive from the garage into the north perimeter.
    await key('q');await state('','idle');
@@ -332,9 +332,9 @@ server.listen(0,'127.0.0.1',async()=>{
    v=[];await page.reload();await state('menu');await key('q');await state('','idle');
    if(v[13]!==100||v[6]!==0)throw Error('repair save failed');
    console.log('Condition after front, rear and repair',condition,damaged,v[13]);
- }else if(mode==='wedding'||mode==='family'||mode==='upgrade'){
+ }else if(mode==='family'||mode==='upgrade'){
    if(mode==='upgrade'){
-     // One negotiated city job followed by a paid wedding. Keep the same save.
+     // One negotiated city job followed by a paid family. Keep the same save.
      await key('q');await state('','idle');await key('p');await state('phone');
      await click(735,150);await wait(()=>v[10],'online');
      await click(626,271);await state('fare','offer');await click(536,515);await state('','pickup');
@@ -356,21 +356,13 @@ server.listen(0,'127.0.0.1',async()=>{
      await key('q');await state('','idle');
      await key('p');await state('phone');
      await click(735,150);await wait(()=>v[10],'online');
-     await click(626,459);await state('fare','offer');await shot('wedding-offer');
+     await click(626,459);await state('fare','offer');await shot('family-offer');
      if(v[11]!==600)throw Error('expected family request');
      await click(540,433);await state('','pickup');
      await drive(35,6.2);await key('e');await state('','drive');
      await page.waitForTimeout(1400);
-   }else{
-     await click(205,563);await state('','drive');
    }
-   await shot('venue');
-   await drive(-151,6.2);await key('e');await state('','park');
-   await page.waitForTimeout(1400);await drive(-165,6.2);await key('e');await state('handoff');await shot('handoff');
-   await click(645,517);await state('','van');await shot('van-arrival');
-   await drive(-165,5.4);await key('e');await state('','doors');await shot('unload');
-   await key('e');await state('','trolley');
-   await page.keyboard.down('w');await state('result');await page.keyboard.up('w');await shot('delivered');
+   await shot('family-aboard');await drive(-151,5.72);await key('e');await state('result');await shot('family-receipt');
    const paid=v[6];
    if(mode==='upgrade'){
      if(paid<1070||paid>1210||v[8]!==2||v[9])throw Error('two receipts');
@@ -407,14 +399,12 @@ server.listen(0,'127.0.0.1',async()=>{
      if(v[11]!==655)throw Error('missing Comfort offer');
      console.log('Upgrade receipts',paid,'remaining',v[6],'active',v[7],'Comfort',v[11]);
    }else if(mode==='family'){
-     if(paid<600||paid>670||v[8]!==1)throw Error('wedding settlement');
-     await click(750,550);await state('','drive');
+     if(paid<600||paid>670||v[8]!==1)throw Error('family settlement');
+     await click(590,612);await state('','idle');if(v[6]!==paid)throw Error('wrong family payout');
      await key('Escape');await state('pause');
      await click(575,450);await state('menu');
      await key('q');await state('','idle');
      if(v[6]!==paid||v[8]!==1)throw Error('replay changed payment');
-   }else{
-     await click(590,612);await state('','idle');if(v[6]!==0)throw Error('practice credited career');
    }
  }else{
    await click(529,493);await state('','idle');await shot('streets');

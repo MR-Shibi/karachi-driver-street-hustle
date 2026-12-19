@@ -1,17 +1,17 @@
 # Mind The Van — Development Progress
 
 ## 1. Project Overview
-A browser-first Karachi cab career with a cooperative wedding delivery. Banao Express 2026. Godot 4.8 Standard, Compatibility, GDScript. Web and Windows x64. [Repository](https://github.com/MR-Shibi/mind-the-van). Work began 17 Dec 2026 at 22:57 PKT after approval. Deadline 20 Dec 2026 at 22:00 PKT.
+A browser-first Karachi cab career with an open neighbourhood. Banao Express 2026. Godot 4.8 Standard, Compatibility, GDScript. Web and Windows x64. [Repository](https://github.com/MR-Shibi/mind-the-van). Work began 17 Dec 2026 at 22:57 PKT after approval. Deadline 20 Dec 2026 at 22:00 PKT.
 
 ## 2. Current Status
 
-**Local review • 0.5.0 • 038a2b0**. The opening starts with a voice note from Ahsan. The hatch has two working front doors. Mama calls with a saved errand. Family bookings load three or four passengers. Riders react to danger and overtakes. Mind The Van remains provisional. The owner approved the revised chapter and all nine concepts. Shoaib now walks freely after the laptop interaction, leaves either stopped career car, and gives the keys to Ustad Rashid for an inspection. Pehla Player links the charpai, laptop, hallway, gate, four lanes, white hatchback, cab career and wedding payoff. The build, footage and concept sheets remain local. No public playable hosting, submission, video upload or large installation approved.
+**Local review • 0.6.0**. Phase 3, street life and character detail. The owner removed wedding parking from scope on 19 December. The Ali family now pays at Rose Marquee. This replaces every earlier instruction to require parking, a driver handoff or a trolley after this fare. The existing receipt and home demo remain available. The working name is provisional.
 
-At 11:44 PKT on 19 December, 34h 16m remained. Five of nine baseline milestones met (56% by count). Phase 3 is in progress. Phase 5 tests have been brought forward for street gameplay. Detailed art, final optimization and live distribution are outstanding. See [current evidence](TEST_RESULTS.md).
+Five of nine baseline milestones are complete. Local tests have been brought forward from phase 5. Final optimization, physical phone checks, public hosting and live verification are pending. See [current evidence](TEST_RESULTS.md).
 
 ## 3. Approved Development Plan
 
-19 December, 02:47 PKT. Continue Phase 3 on the owner's requested realism work. Preserve all career, garage and wedding checks. Local 0.5.0 review complete. Retain the older packages for comparison.
+19 December, 12:15 PKT. Keep the whole driver career and Pehla Player. Retire the parking challenge, check both vehicles and old receipts, improve Shoaib and the residents, let riders filter safely, add queue dialogue and open the shopfronts. Review local renders before export. No public playable hosting or competition dashboard changes.
 
 1. Rebuild the starter silhouette, lamps, glazing, hinged front doors and cabin. Verify access on both sides, seated poses, collision clearance, interruption and return to driving. Tie steps to ground distance.
 2. Extend Pehla Player with a wake-up voice note, Shoaib’s response and a family call with a return-home errand. Check sound off, subtitles, repeat play and older saves.
@@ -19,7 +19,7 @@ At 11:44 PKT on 19 December, 34h 16m remained. Five of nine baseline milestones 
 4. Inspect real rendered views, run local regression tests and verify fresh packages. Keep any unrelated additions subject to approval.
 
 19 December revision for the approved art and walking work. Keep the home chapter and entire cab career. Verify free movement, exits from both owned vehicles, waiting for Rashid, key custody, inspection and repairs before packaging the revised room, student, hatch and four lanes. Ask before expanding feature scope.
-Estimates in active hours. Each phase depends on the preceding playable milestone. Preserve 12h flexible allowance and 4h final reserve. Protect career and wedding systems before optional polish.
+Estimates in active hours. Protect the driver career and free exploration.
 
 |Phase|Hours|Acceptance|
 |---|---:|---|
@@ -27,21 +27,21 @@ Estimates in active hours. Each phase depends on the preceding playable mileston
 |1 Driving|5|Connected district, two distinct stable vehicles, cameras, steering, braking and collisions measured|
 |2A Cab career|6|Start offline with zero credits, explore, go online, negotiate, navigate, board, deliver and earn|
 |2B Ownership|4|Buy a better sedan after 2–3 introductory fares, garage, premium jobs, saves and recovery verified|
-|2C Wedding|5|Handoff preserves car, door arcs and trolley path reflect parking, retries, comparison and single reward|
+|2C Family fare|Revised|Direct drop-off in either car, one settlement and a route back home|
 |3 Environment|9|Karachi landmarks, guests, traffic, lighting, audio and cockpit reviewed in motion|
 |4 Polish|6|Onboarding, responsive controls, assistance and replay checked with and without sound|
 |5 QA|12|1,000 geometry, 100 loops, 30 min soak where possible, economy stress and no known P0/P1|
 |6 Delivery|6|Reproducible web and desktop packages, evidence, release notes, live signed-out run after authorization|
 
-The first competition build requires all 2A, 2B and 2C features. Keep them when trading off detail or map size. A starter hatch with zero credits, voluntary free roam, a persistent upgrade and paid wedding are required together. No real transaction system.
+The first competition build requires the cab career, a zero-credit hatchback start, voluntary free roam, persistent upgrades and a paid family trip. Currency remains fictional.
 
 ### 18 December street gameplay update
 
-Before detailed art, improve ride length, show worn roads, add tyre response, fast motorcycles and roadside people. Protect the existing economy and cooperative wedding. Verify end barriers from both directions, corner clearance, actual actor contact, pickup, recovery and stable mixed traffic. Keep temporary models while the owner reviews the proposed characters and cars.
+Before detailed art, improve ride length, show worn roads, add tyre response, fast motorcycles and roadside people. Protect the existing economy and family trip. Verify end barriers from both directions, corner clearance, actual actor contact, pickup, recovery and stable mixed traffic. Keep temporary models while the owner reviews the proposed characters and cars.
 
 The owner added vehicle damage and motorcycle falls before the modelling decision. Track physical wear per vehicle, inspect and repair without changing the wallet, handle both impact directions and keep other traffic clear during the fall and recovery.
 
-Before any asset overhaul the owner also requested two-way crash damage, movement based on speed and angle, and audible street reactions with occasional verbal arguments. Exercise rear, side, oncoming, queue and wedding impacts, check safe recovery and rerun the 30-minute rendered test.
+Before any asset overhaul the owner also requested two-way crash damage, movement based on speed and angle, and audible street reactions with occasional verbal arguments. Exercise rear, side, oncoming, queue and venue impacts, check safe recovery and rerun the 30-minute rendered test.
 
 ### 18 December service and pedestrian update
 
@@ -52,7 +52,7 @@ Before detailed models, make the garage and showroom visible from the road and t
 1. **3A** Build the crossing inside a fictional Shah Latif Town block. Open all four lanes to the existing district, with kerbs, parked vehicles, surface detail, gates, wires, route finding and collision checks.
 2. **3B** Model the white compact five-door starter with right-hand drive and damage support. Keep the 1,050 Cr sedan, driver phone, rides, service counters and workshop.
 3. **3C** Introduce the student and the walk from his charpai past the hall and down to the street. Use the laptop with one cooling fan. Allow skipping, replay and old career continuation. Keep source photos, private artwork and real identifiers out of the repository.
-4. **3D** Connect the first campus passenger, optional free roaming and the wedding payoff. Verify geometry, movement, save compatibility, wallet, local Web and Windows builds. Keep hosting and submission separate.
+4. **3D** Connect the first campus passenger, optional free roaming and the paid family ride. Verify geometry, movement, save compatibility, wallet, local Web and Windows builds. Keep hosting and submission separate.
 
 ## 4. Phase Completion Checklist
 
@@ -60,7 +60,7 @@ Before detailed models, make the garage and showroom visible from the road and t
 - [x] 1 Driving and district baseline
 - [x] 2A Cab career baseline
 - [x] 2B Ownership and persistence baseline
-- [x] 2C Cooperative wedding baseline
+- [x] 2C Family ride, direct payment and demo route
 - [ ] 3 Environment and realism
 - [ ] 4 Visual and gameplay polish
 - [ ] 5 Stress testing and remediation
@@ -74,7 +74,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 |WORLD-01, CAR-01/02/03|P0|Metric map, steering and obstacles after BASE|Pass baseline. Drive, brake, reverse and steer all three profiles in simulation|driving.gd, scene.gd, street.png|
 |CAREER-01, PHONE-01, CAB-01/02/03/04, GPS-01|P0|Request, fare and navigation after WORLD|Pass. Stay offline, receive multiple offers, accept or counter, stop to board, receive one payout|economy.gd, web.cjs career|
 |ECO-01/02, SHOP-01, OWN-01, GAR-01/02, SAVE-01, CAB-05|P0|Persistent wallet and sedan after CAREER|Pass. Buy by third city ride, prevent double spending, reload both titles, switch and unlock Comfort|economy.gd, career_flow.gd|
-|WED-01/02|P0|Family request, parking and handoff after CAB and CAR|Pass baseline. Preserve real pose, check doors and trolley, retry and pay once|clearance.gd, loops.gd, web.cjs family|
+|FAM-01|P0|Family fare after CAB and CAR|Drop off three or four riders, pay once, retain the active car|passengers.gd, loops.gd, web.cjs family|
+|RUSH-02|P1|Congestion and shops|Gap checks, honking, subtitle and mute, open counters, merchant pool|rush.gd, bazaar.gd|
 |ENV-01|P1|Characters and traffic after WORLD|Street gameplay implemented. 14 moving vehicles, 68 people on the shoulders, waiting passenger, checked boarding paths. Temporary models remain|mixed.gd, encounters.gd and [render](docs/roads.png)|
 |ROAD-01|P1|Street conditions and longer trips after GPS|61 depressions and 574 crack traces. 147–495 m city routes. Tyre and stop-pair checks pass|pavement.gd and routes.gd|
 |WALL-01|P0|Stop and recover at end walls, corners, people and vehicles|1,002 crash trials and 1,248 camera and escape checks pass. Forward post and reverse wall stops in exported Chrome build|bounds.gd, impact.gd, web.cjs boundary|
@@ -83,13 +84,15 @@ Before detailed models, make the garage and showroom visible from the road and t
 |CROWD-01|P1|Witnesses and street dialogue|Temporary gestures, synthesized cries and Roman Urdu captions. Simulated and browser checks passed|reactions.gd, web.cjs witness and [street response](docs/exchange.jpg)|
 |SHOP-02|P0|Physical service bays, navigation and sales staff|Pass. Parked-only actions, repairs, purchase and vehicle selection at the right counter|services.gd, [mechanic](docs/garage-visit.jpg) and [advisers](docs/showroom.jpg)|
 |CROWD-02|P1|Warnings, spoken responses and safe movement|Pass. 40 synthetic lines across shops, street and story, 12 direct impact tests and three dodges|people.gd, [escape](docs/sidestep.jpg) and web.cjs witness|
-|UI-01|P1|Controls and feedback after WED|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
-|3A–D|P1|Pehla Player|Playable. Four drivable exits, right-hand-drive starter, student and laptop, on-foot route, home GPS, first passenger and post-wedding demo. Further realism pending.|chapter.gd, departure.gd, routes.gd, Web chapter and walktouch|
+|UI-01|P1|Controls and feedback after FAM|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
+|3A–D|P1|Pehla Player|Playable. Four drivable exits, right-hand-drive starter, student and laptop, on-foot route, home GPS, first passenger and post-ride demo. Further realism pending.|chapter.gd, departure.gd, routes.gd, Web chapter and walktouch|
 |WALK-01|P0|Walk independently, enter and leave parked vehicles and find the mechanic|Pass. 6,296 checks, two vehicles, four lanes, timed work and inspection, key return, proximity and damage guards|free_walk.gd, chapter.gd, web.cjs services|
 |QA-01|P0|QA after playable integration|28 deterministic suites, five Chrome routes on 0.5.0 and a 135 s rendered interruption test. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|Local preview verified. Public deployment on hold by owner|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+- 19 Dec 12:15 PKT · Phase 3 · Removed the old parking stages. Reused the existing family receipt. Three new queue remarks ship with a two-tone horn and a cooldown. Nine fictional faces, more articulated walkers, revised student details and 239 shopfronts are in local review. First inspection caught shadowed counters and overlapping facial accessories. Added pooled counter lights and refitted uniforms. Restored the service test after updating its expected clip count to 59.
 
 Each linked change includes its technical diff. All times are PKT. Earlier status statements below describe their own revision.
 

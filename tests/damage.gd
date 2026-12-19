@@ -61,8 +61,6 @@ func run():
 	check(reload.load_slots(path) and reload.panels[0]==m.damage,"disk roundtrip")
 	g.action("recover")
 	check(m.condition_percent()==after,"cannot recover to repair")
-	g.start(true)
-	check(m.condition_percent()==100,"practice isolation")
 	g.start()
 	check(m.condition_percent()==after,"return to damaged car")
 	g.action("repair")

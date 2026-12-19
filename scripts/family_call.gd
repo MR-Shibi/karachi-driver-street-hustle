@@ -39,7 +39,7 @@ func action(g,what):
 			delay=25.
 			idx=-1
 		return true
-	if g.page!="" or g.practice or g.c.stage!="idle":
+	if g.page!="" or g.c.stage!="idle":
 		return false
 	if what=="route" and g.c.errand in [1,2]:
 		g.custom=7 if g.c.errand==1 else 10
@@ -72,7 +72,7 @@ func tick(g,dt):
 				idx+=1
 				play(g)
 		return
-	if g.page!="" or g.practice or g.c.stage!="idle" or g.c.errand!=0 or not g.c.intro_seen or g.walking>0:
+	if g.page!="" or g.c.stage!="idle" or g.c.errand!=0 or not g.c.intro_seen or g.walking>0:
 		return
 	if ring<=0:
 		delay-=dt
@@ -114,7 +114,7 @@ func contact(ui,x,y):
 
 func badge(ui):
 	var g=ui.g
-	if g.c.stage!="idle" or g.practice:
+	if g.c.stage!="idle":
 		return
 	var x=(ui.W-390)/2
 	if ring>0. and g.c.errand==0:

@@ -1,0 +1,106 @@
+extends RefCounted
+## Each head has the same neck pivot. Nine indexed face surfaces share a single atlas.
+const Kit=preload("res://scripts/forms.gd")
+const COMPLEXION=["af6e4e","a06343","a6684d","bb7a52","ba7451","995e44","cc906d","a0654b","b67855"]
+const HAIR=["221c1b","2d2521","8b8580","201919","241c1b","595352","211912","2c2320","544b44"]
+var faces={}
+var skin=StandardMaterial3D.new()
+var crown
+var back
+var wrap
+var tuft
+var neck
+
+func _init():
+	skin.albedo_texture=preload("res://assets/surfaces/residents.png")
+	skin.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	skin.roughness=.74
+	skin.emission_enabled=true
+	skin.emission_texture=skin.albedo_texture
+	skin.emission_energy_multiplier=.066
+	back=Kit.loft([[-.117,.052,.027,.075],[-.101,.103,-.015,.082],[-.07,.146,-.064,.08],[-.038,.17,-.089,.062],[.017,.181,-.111,.052],[.066,.18,-.106,.045],[.123,.126,-.072,.038]],.89,22,true,true,true)
+	neck=Kit.loft([[1.279,.181,-.08,.073],[1.346,.13,-.064,.059],[1.397,.115,-.063,.063],[1.43,.133,-.061,.074],[1.485,.156,-.068,.085]],.88,18,true,true,true)
+	crown=Kit.loft([[-.048,.116,-.102,-.046],[-.013,.168,-.127,-.018],[.045,.202,-.132,.028],[.076,.204,-.127,.084],[.107,.188,-.112,.1],[.133,.151,-.088,.084],[.147,.086,-.05,.058],[.15,.044,-.019,.03]],.89,22,true,true,true)
+	wrap=Kit.loft([[-.305,.402,-.161,-.01],[-.255,.437,-.18,.047],[-.169,.319,-.158,.052],[-.071,.264,-.141,.043],[.03,.236,-.147,.053],[.085,.225,-.145,.104],[.127,.195,-.123,.108],[.155,.113,-.073,.088],[.166,.044,-.05,.051]],.95,24,true,true,true)
+	tuft=Kit.loft([[-.03,.008,-.005,.004,-.02],[.002,.049,-.019,.018],[.03,.036,-.019,.011,.016],[.043,.003,-.007,-.005,.026]],.92,9,true,true,true)
+
+func surface(index):
+	if faces.has(index):
+		return faces[index]
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tile=Vector2(index%3,index/3)
+	var eyes=[.319,.307,.313,.277,.278,.276,.317,.288,.3][index]
+	var brow=eyes-.08
+	var nose=[.584,.586,.60,.54,.55,.55,.625,.61,.58][index]
+	var mouth=[.78,.765,.76,.724,.733,.733,.825,.81,.8][index]
+	var key=[.017,brow,eyes,nose,mouth,.984]
+	var rows=[.0,.295,.42,.66,.81,1.]
+	for j in 21:
+		var v=j*.05
+		var row=0
+		while rows[row+1]<v:
+			row+=1
+		var t=lerpf(key[row],key[row+1],inverse_lerp(rows[row],rows[row+1],v))
+		var jaw=smoothstep(.6,1.,v)
+		for i in 21:
+			var u=i*.05
+			var sine=(u-.5)*1.96
+			var x=sine*(.092-.03*jaw)
+			var y=.11-.222*v+.018*jaw*sine*sine
+			var z=.01+.103*sqrt(1.-sine*sine)-.012*pow(2.*v-1.,2)+.03*jaw*(1.-sqrt(1.-sine*sine))
+			z+=.025*exp(-pow(x/.018,2)-pow((v-.611)/.127,2))
+			z-=.006*exp(-pow((absf(x)-.04)/.02,2)-pow((v-.42)/.06,2))
+			z+=.007*exp(-pow((absf(x)-.045)/.023,2)-pow((v-.55)/.093,2))
+			z+=.006*exp(-pow(x/.031,2)-pow((v-.8)/.041,2))
+			st.set_uv((tile+Vector2(.024+.952*u,t))/3.)
+			st.add_vertex(Vector3(x,y,z))
+			if j>0 and i>0:
+				var q=j*21+i
+				for n in [q-22,q-21,q,q-22,q,q-1]:
+					st.add_index(n)
+	st.generate_normals()
+	faces[index]=st.commit()
+	return faces[index]
+
+func build(w,body,index,trim):
+	var head=w.part(body,Vector3(0,1.543,.017))
+	head.name="Head"
+	body.set_meta("head",head)
+	var kit=Kit.new(head,26.)
+	var col=COMPLEXION[index]
+	kit.mesh_node(head,back,Vector3.ZERO,Vector3.ONE,col)
+	kit.mesh_node(head,surface(index),Vector3.ZERO,Vector3.ONE,skin)
+	if index>=6:
+		w.piece(head,Vector3.ZERO,Vector3.ONE,trim,Vector3.ZERO,wrap)
+		kit.put(Vector3(0,-.207,.065),Vector3(.44,.134,.282),trim,kit.egg,Vector3(.28,0,.26))
+		for s in [-1,1]:
+			kit.put(Vector3(.103*s,-.018,.028),Vector3(.046,.275,.151),trim,kit.egg,Vector3(-.22,0,-s*.10))
+			kit.line(Vector3(.092*s,.079,.076),Vector3(.095*s,-.115,.082),.011,"dcc5a2")
+	else:
+		var hair=HAIR[index]
+		var h=[1.08,1.03,.99,1.02,1.06,1.][index]
+		w.piece(head,Vector3.ZERO,Vector3(1,h,1),hair,Vector3(0,0,.026),crown)
+		for s in [-1,1]:
+			kit.put(Vector3(.09*s,0,.006),Vector3(.031,.058,.025),col,kit.egg)
+			kit.put(Vector3(.086*s,.034,.021),Vector3(.018,.086,.03),hair,kit.egg)
+		if index in [0,3,4]:
+			for j in 15:
+				var f=j/14.
+				kit.put(Vector3(.16*f-.08,.105+.018*sin(PI*f)+.006*sin(j*17),.05+.035*sin(PI*f)),Vector3(.85,.91+.18*cos(15*f),1.),hair,tuft,Vector3(-.41,.2,.36*sin(7.*f)+.11*sin(j*11.)))
+	kit.flush()
+
+static func stride(limbs,phase,moving,weight=1.):
+	for i in 2:
+		var a=phase+PI*i
+		var swing=sin(a)*weight if moving else 0.
+		var lift=maxf(0.,cos(a))*weight if moving else 0.
+		var leg=limbs[i*2]
+		var arm=limbs[i*2+1]
+		var knee=leg.get_meta("knee")
+		var elbow=arm.get_meta("elbow")
+		leg.rotation.x=-.372*swing-.291*lift
+		knee.rotation.x=.052+.69*lift
+		leg.get_meta("shoe").rotation.x=-leg.rotation.x-knee.rotation.x+.30*lift
+		arm.rotation.x=.312*swing
+		elbow.rotation.x=-.221+.127*swing

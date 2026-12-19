@@ -36,7 +36,7 @@ func _init():
 	# The entrances to all four alleys stay open.
 	for p in [Vector2(-2.96,-11),Vector2(2.96,-18),Vector2(-17,2.96),Vector2(17,-2.96)]:
 		fixtures.append(Rect2(CHOWK+p-Vector2(.16,.16),Vector2(.32,.32)))
-	# Curbs and outer walls leave an opening to the wedding forecourt.
+	# Curbs and outer walls leave an opening to the marquee forecourt.
 	edges = [Rect2(-158,-191,139,38),Rect2(19,-191,139,38),Rect2(-19,-190,38,11),
 		Rect2(-160,-190,7,350),Rect2(153,-190,7,350),Rect2(-153,153,306,7)]
 	for x in [-13,13]:
@@ -352,61 +352,3 @@ func doorway(pos,yaw,size,nearby,origin,pickup):
 			if not reserved.is_empty():
 				return {"points":points_on_path,"reserved":reserved}
 	return {}
-
-func unloading(pos,yaw,car):
-	var van = box(pos,yaw,Vector2(2.04,5.1))
-	if blocked(van,pos,[car]):
-		return {"error":"Van overlaps an obstacle"}
-	var back = Vector2.DOWN.rotated(yaw)
-	var right = Vector2.RIGHT.rotated(yaw)
-	var rear = pos+back*2.55
-	# At 3 degree increments the tip moves < 5.4 cm. Extra thickness covers the sweep.
-	for side in [-1,1]:
-		var hinge = rear+right*side
-		for degree in range(0,106,3):
-			var dir = (-right*side).rotated(-side*deg_to_rad(degree))
-			var mid = hinge+dir*0.5
-			if blocked(box(mid,dir.angle(),Vector2(1.04,0.16)),mid,[car]):
-				return {"error":("Left" if side < 0 else "Right")+" rear door blocked","point":mid,"angle":degree}
-	var start = rear+back*1.85
-	if blocked(box(rear+back*1.15,yaw,Vector2(1.54,2.3)),rear+back,[car]):
-		return {"error":"Leave 2.3 m behind the van","point":start}
-	var obs = [van,car]
-	for side in [-1,1]:
-		var axis = (-right*side).rotated(-side*deg_to_rad(105))
-		obs.append(box(rear+right*side+axis*0.5,axis.angle(),Vector2(1.0,0.11)))
-	var path = trolley_path(start,obs)
-	if path.is_empty():
-		return {"error":"No clear trolley route to the arch","point":start}
-	return {"error":"","path":path}
-
-func trolley_path(start, obstacles):
-	# Flood-fill at 0.5 m. A square footprint includes a clearance margin.
-	if blocked(box(start,0,Vector2(1.4,1.4)),start,obstacles):
-		return []
-	var queue = [Vector2i.ZERO]
-	var visited = {Vector2i.ZERO:Vector2i.ZERO}
-	var j = 0
-	while j < queue.size():
-		var key = queue[j]
-		j += 1
-		var p = start+Vector2(key)*0.5
-		if p.distance_to(GATE)<0.55:
-			var path = []
-			while true:
-				path.push_front(start+Vector2(key)*0.5)
-				if key==Vector2i.ZERO:
-					break
-				key = visited[key]
-			return path
-		for d in [Vector2i.UP,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.DOWN]:
-			var k = key+d
-			if k in visited:
-				continue
-			var q = start+Vector2(k)*0.5
-			if absf(q.x)>18.3 or q.y> -149 or q.y< -178.3:
-				continue
-			visited[k]=key
-			if not blocked(box(q,0,Vector2(1.4,1.4)),q,obstacles):
-				queue.append(k)
-	return []

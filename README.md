@@ -1,8 +1,8 @@
 # Mind The Van
 
-Shoaib is a FAST student making a game on a laptop balanced on his charpai. Ahsan’s voice note wakes him on the morning of a campus demo. He takes his keys and steps out into a fictional Shah Latif Town. Drive for fares, help a wedding photographer and take an idea back home.
+Shoaib is a FAST student building a game on his laptop. Ahsan’s voice note wakes him on his charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
-The local 0.5.0 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
+**Mind The Van** is the provisional title for Banao Express 2026. The 0.6.0 build is for local review.
 
 ## Play locally
 
@@ -14,7 +14,7 @@ For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside 
 2. Stop, press **P**, go online and select the first request. Accept or make a counteroffer.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
 4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Buy the sedan there, then press **G** and drive to Gul Garage to switch. The sedan opens Comfort requests.
-5. Accept the Ali family booking to play the full wedding trip. Three people ride in the hatch and four in the sedan. Wait for everyone to board and brake a little earlier with the family aboard. The main menu's **Wedding challenge** begins near the venue for a quicker, separate practice run.
+5. Pick up the Ali family at Chai corner. Three ride in the hatch, four in the sedan. Stop at Rose Marquee and press **E** to drop everyone off and collect one fare.
 
 ## Pehla Player
 
@@ -22,7 +22,7 @@ Walk freely with **WASD**. Drag on the world or use **← / →** to turn the ca
 
 **MAMA ❤️** calls after you leave home. Stop and press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Stop at the bakery, press **E** to collect the milk and drive back to the crossing. Get out and use the small brown door. You can return to the errand by tapping its banner between fares. Mama’s request stays separate from your wallet.
 
-The first offer runs from Chai corner to Campus gate. The Ali family’s paid wedding booking unlocks the final scene. After the handoff and delivery, return to your car and follow Home GPS, or press **H** between fares. Park near the crossing, get out and walk to the small brown door. Press **E** there to go upstairs and test the demo on the laptop. Practice leaves the story and wallet untouched.
+The first offer runs from Chai corner to Campus gate. Finishing the Ali family fare unlocks the final scene. Choose **Continue career** and follow Home GPS, or press **H** between fares. Park near the crossing, get out and walk to the small brown door. Press **E** there to go upstairs and test the demo on the laptop.
 
 ## Visiting the garage and showroom
 
@@ -60,9 +60,11 @@ A sufficient hit can tip a motorcycle and its rider. The bike slides and stays o
 
 ![Inspection after the north post impact](docs/condition.png)
 
-## Wedding
+## Rush hour and the bazaar
 
-After drop-off, park entirely inside the courtyard, clear of the carpet. Press **E** to commit the exact car position. Change seats or pass the controls. Park the van with space for its doors, 2.3 m of working room and a route to the gate. Press **E** to open, then **E** to unload. Hold **W** to push the trolley. The comparison shows the first and final arrangements. Use Pause to retry the van or move the first car.
+When a queue backs up nearby, a driver may give two short blasts and shout “Aray bhai, jaldi niklo!” Check beside the car before pulling out. Riders check the space between slow vehicles and can pass through a safe gap. A driver can ease around a stationary car.
+
+Stop, press **X** and walk into one of the 239 open shopfronts. Look for bread trays, tea mugs, fabric rolls and tyre racks. The ordinary shops are scenery with staffed counters. Vehicle purchases and repairs still use Clifton Cars and Gul Garage.
 
 ## Controls
 
@@ -72,7 +74,7 @@ After drop-off, park entirely inside the courtyard, clear of the carpet. Press *
 |Walk freely, turn the view|WASD, drag or ← / →|
 |Exit a stopped car, get back in beside a front door|X, E|
 |Interact at home, skip to car|E, Space during the opening|
-|Accelerate or push trolley|W / Up|
+|Accelerate|W / Up|
 |Brake|S / Down|
 |Steer|A D / Left Right|
 |Handbrake|Space|
@@ -95,12 +97,4 @@ Fictional credits only. Completed earnings, car ownership, story milestones and 
 
 Open project.godot in Godot 4.8 Standard. Use matching export templates. See [setup and tests](DEPLOYMENT.md), [architecture](ARCHITECTURE.md), [progress](progress.md), [asset credits](ASSET_LICENSES.md), [test results](TEST_RESULTS.md), [demo script](SUBMISSION.md) and [current limitations](KNOWN_ISSUES.md). This project uses original Codex-assisted game code, model geometry, sounds and test automation. It is an entertainment game with simplified driving assumptions.
 
-![Hatchback on the revised streets in 0.2.0](docs/roads.png)
-
-Older preview views of the wedding, dealership and obstruction check follow.
-
-![Wedding challenge](docs/wedding.png)
-
-![Comparing vehicles in Clifton cars](docs/dealership.png)
-
-![The hatchback obstructs the van door](docs/blocked.png)
+![Comparing vehicles in Clifton cars in an earlier preview](docs/dealership.png)

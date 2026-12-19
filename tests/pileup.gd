@@ -111,24 +111,6 @@ func run():
 	g.safe_pos=parked.p
 	g.action("recover")
 	check(not g.map.blocked(g.m.footprint(),g.m.pos),"recover clear of displaced car")
-	g.start(true)
-	g.m.pos=g.c.STOPS[4]
-	g.action("use")
-	g.m.pos=Vector2(-3,-167)
-	g.action("use")
-	g.action("retry")
-	g.spawn(2,Vector2(3,-167),-PI*.5)
-	var family=g.crashes.family
-	check(family!=null and g.c.stage=="van","shared car enabled")
-	if family!=null:
-		launch(10.,[family])
-		check(g.first_pos.x< -3.4 and g.first_pos==family.p and g.parked==family.box,"shared car pushed")
-		check(g.c.panels[0][1]>0 and g.c.panels[2][0]>0,"side and front dents")
-		var moved=g.first_pos
-		g.action("retry")
-		check(g.crashes.family.p==moved and g.c.panels[0][1]>0,"handoff keeps car state")
-		g.action("repark")
-		check(g.m.pos==moved and g.m.damage[1]>0,"repark after push")
 	# The traffic controller reaches the player before the player's own tick.
 	# Compare a stationary rear-end strike with an oncoming player.
 	var rear_damage=0
@@ -154,5 +136,5 @@ func run():
 			g._physics_process(1./60)
 			check(not g.map.overlap(g.m.footprint(),a.box),"incoming separation")
 		check((g.m.pos-pos).dot(axis)>.2 and not a.hit and g.crashes.player==null,"incoming deflection and rest")
-	print("Traffic, courtyard and handoff checks ",checks," failures ",fails)
+	print("Traffic and courtyard checks ",checks," failures ",fails)
 	quit(0 if fails.is_empty() else 1)

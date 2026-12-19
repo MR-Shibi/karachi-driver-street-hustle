@@ -56,10 +56,6 @@ func _init():
 			print("Seed 5127 sample ",n," ",a," ",b)
 			check(false)
 	var car = d.box(Vector2(-3,-164),0,Vector2(1.7,3.82))
-	for x in [0,3,7]:
-		check(d.unloading(Vector2(x,-165),0,car).error=="")
-	var bad = d.unloading(Vector2(-3,-169),0,car)
-	print("Rear door case ",bad.error)
-	check("door" in bad.error)
+	check(d.exit_clear(Vector2(-1.4,-164),0,Vector2(1.7,3.82),[car])==1)
 	print("Driving and geometry failures ",errors)
 	quit(1 if errors else 0)

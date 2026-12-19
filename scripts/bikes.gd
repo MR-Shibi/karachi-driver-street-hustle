@@ -49,8 +49,15 @@ static func rig(world,id):
 	var k=preload("res://scripts/forms.gd").new(n,65.)
 	k.put(Vector3(0,1.096,.09),Vector3(.485,.693,.362),shirt,k.egg,Vector3(-.235,0,0))
 	k.put(Vector3(0,1.368,.018),Vector3(.178,.167,.199),"a86544",k.rod)
-	world.piece(n,Vector3(0,1.575,-.04),Vector3(.424,.46,.44),rubber,Vector3.ZERO,world.ball)
-	world.piece(n,Vector3(0,1.59,-.18),Vector3(.368,.19,.205),"586a73",Vector3.ZERO,world.ball)
+	var helmet=["2e3440","7e3030","d3c7ad","1e232f","27425c","902c26"][id]
+	k.put(Vector3(0,1.559,-.04),Vector3(.314,.345,.368),helmet,k.egg)
+	k.put(Vector3(0,1.566,-.143),Vector3(.314,.191,.24),rubber,k.egg)
+	k.put(Vector3(0,1.581,-.154),Vector3(.309,.133,.239),k.material("425760",.22,.46),k.egg)
+	k.put(Vector3(0,1.487,-.134),Vector3(.273,.121,.219),helmet,k.egg)
+	k.put(Vector3(0,1.488,-.24),Vector3(.101,.019,.014),rubber)
+	for side in [-1,1]:
+		k.put(Vector3(side*.15,1.566,-.11),Vector3(.024,.052,.052),"bab9b1",k.egg)
+		k.line(Vector3(side*.152,1.571,-.036),Vector3(side*.082,1.595,.113),.011,"e9daba")
 	for s in [-1,1]:
 		var elbow=Vector3(.302*s,1.066,-.136)
 		var hand=Vector3(.292*s,.978,-.491)

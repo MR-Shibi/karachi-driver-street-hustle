@@ -11,6 +11,7 @@ const Fall=preload("res://scripts/bike_fall.gd")
 var landed=false
 var bike_contacts=[]
 var remarks=[]
+var horn_delay=0.
 var car_contacts=[]
 var street
 const Bikes=preload("res://scripts/bikes.gd")
@@ -96,6 +97,7 @@ func place(agent):
 	agent.box=District.box(pos,-agent.node.rotation.y,agent.size)
 
 func reset(m=null):
+	horn_delay=0.
 	for i in range(agents.size()):
 		var agent=agents[i]
 		if agent.bike:
@@ -115,6 +117,10 @@ func reset(m=null):
 		agent.detour=0.
 		agent.remaining=0.
 		agent.waiting=0.
+		agent.look_gap=0.
+		agent.filtering=false
+		agent.impatient=0.
+		agent.horn_wait=0.
 		agent.s=agent.home
 		agent.v=0
 		place(agent)
@@ -151,6 +157,70 @@ func physical_boxes(pos,radius=10.):
 		if pos.distance_squared_to(person.p)<radius*radius:
 			close.append(person.box)
 	return close
+
+# Project slow queues onto the lateral axis. Prefer a gap bounded by two
+# vehicles, then a clear shoulder. Validate the approach and exit at bike scale.
+func filter_gap(a,m,player,guest,reserved):
+	var side=a.forward.orthogonal()
+	var bands=[]
+	var lead=INF
+	var reach=0.
+	for i in range(-1,agents.size()):
+		var o=agents[i] if i>=0 else null
+		if i>=0 and (o.bike or o.v>3.6 or o.forward.dot(a.forward)<.78):
+			continue
+		if i<0 and (absf(m.speed)>3.6 or Vector2.UP.rotated(m.yaw).dot(a.forward)<.78):
+			continue
+		var delta=(m.pos if i<0 else o.p)-a.p
+		var along=delta.dot(a.forward)
+		if along<2.9 or along>12. or absf(delta.dot(side))>5.:
+			continue
+		var lo=INF
+		var hi=-INF
+		for corner in (player if i<0 else o.box):
+			var x=(corner-a.p).dot(side)
+			lo=minf(lo,x)
+			hi=maxf(hi,x)
+		bands.append(Vector2(lo-.54,hi+.54))
+		lead=minf(lead,along)
+		reach=maxf(reach,along+4.)
+	if bands.is_empty():
+		return false
+	var tight=false
+	var choices=[]
+	for band in bands:
+		if band.x<.38 and band.y>-.38:
+			tight=true
+		for other in bands:
+			if other.x>band.y and other.x-band.y<2.7:
+				choices.append((other.x+band.y)*.5)
+	if not tight and choices.is_empty():
+		return false
+	if choices.is_empty():
+		# Don't dive across another lane when a pair is too close.
+		if bands.size()>1:
+			return false
+		var band=bands[0]
+		choices=[band.x-.18,band.y+.18]
+		if absf(choices[0])>absf(choices[1]):
+			choices.reverse()
+	for shift in choices:
+		if absf(shift)>2.85:
+			continue
+		var clear=true
+		var yaw=a.forward.angle()+PI*.5
+		for k in range(1,ceili(reach/.55)+1):
+			var distance=.55*k
+			var p=a.p+a.forward*distance+side*shift*clampf(distance/maxf(.6,lead-3.25),0.,1.)
+			if not fall_clear(a,p,District.box(p,yaw,a.size+Vector2(.20,.08)),player,guest,reserved):
+				clear=false
+				break
+		if clear:
+			a.detour=shift
+			a.remaining=reach
+			a.filtering=true
+			return true
+	return false
 
 func set_pass(a,m,player):
 	# Try a short, low-speed path around a parked car. Either side may be obstructed.
@@ -396,6 +466,7 @@ func anticipate(a,m,dt,guest,reserved):
 func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	# Existing circuit vehicles have priority at crossing points. Bikes brake later.
 	landed=false
+	horn_delay=maxf(0.,horn_delay-dt)
 	remarks.clear()
 	bike_contacts.clear()
 	car_contacts.clear()
@@ -426,7 +497,22 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		var gap=m.pos-a.p
 		var range_to_car=gap.dot(a.forward)
 		var width=1.48 if a.bike else 3.95
-		if a.waiting>1.55 and is_zero_approx(a.shift):
+		if a.bike:
+			a.look_gap-=dt
+			if a.remaining<=0.:
+				a.filtering=false
+				if a.look_gap<=0. and absf(a.shift)<.02 and a.evade_time<=0.:
+					a.look_gap=.24
+					filter_gap(a,m,player,guest,reserved)
+		else:
+			a.horn_wait=maxf(0.,a.horn_wait-dt)
+			var queued=a.v<1.6 and (ahead<8.5 or (range_to_car>0 and range_to_car<12. and absf(gap.cross(a.forward))<2.55 and absf(m.speed)<2.))
+			a.impatient=(a.impatient+dt) if queued else 0.
+			if a.impatient>.85 and a.horn_wait<=0 and horn_delay<=0 and gap.length_squared()<22.*22.:
+				remarks.append([a.node,"hurry"])
+				a.horn_wait=16.
+				horn_delay=6.
+		if a.waiting>1.55 and is_zero_approx(a.shift) and a.remaining<=0.:
 			set_pass(a,m,player)
 			a.waiting=0.
 		if a.remaining<=0 and gap.length_squared()<324 and range_to_car>=0 and absf(gap.cross(a.forward))<width:
@@ -451,6 +537,8 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 						desired=minf(desired,maxf(0.,(distance-9.)*1.3))
 				if delta.length_squared()>225 or distance<=0:
 					continue
+				if a.filtering and not other.bike and other.forward.dot(a.forward)>.78:
+					continue
 				if absf(delta.cross(a.forward))<(1.44 if not other.bike else .93):
 					if i>j or other.forward.dot(a.forward)>.5:
 						desired=minf(desired,maxf(0.,(distance-3.8)*1.4))
@@ -462,7 +550,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		if evading:
 			target=a.escape
 		var prev_shift=a.shift
-		a.shift=move_toward(a.shift,target,dt*(2.85 if evading else 1.37))
+		a.shift=move_toward(a.shift,target,dt*(2.85 if evading else (2.05 if a.filtering else 1.37)))
 		if a.remaining>0:
 			desired=minf(desired,1.3 if absf(a.shift-target)>.12 else 4.8)
 		a.v=move_toward(a.v,desired,dt*((8.4 if a.bike else 4.9) if desired<a.v else (4.4 if a.bike else 1.8)))
@@ -494,6 +582,8 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 			place(a)
 		elif a.remaining>0:
 			a.remaining=maxf(0.,a.remaining-a.v*dt)
+		if not a.bike and a.remaining>0. and not stop:
+			a.node.rotation.y+=clampf((prev_shift-a.shift)/maxf(.001,dt)*.12,-.2,.2)
 		if a.bike:
 			if not stop and evading and absf(a.shift)>.96 and a.pause_line<=0.:
 				remarks.append([a.node,"swerve"])

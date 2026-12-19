@@ -95,12 +95,9 @@ func run():
 	g.m.pos=g.c.STOPS[4]
 	g.action("use")
 	g.walk_guest(g.walk_duration+.01)
-	g.m.pos=Vector2(-6,-167)
-	g.action("use")
-	g.action("retry")
-	check(g.cars[1].node.visible and not g.cars[0].node.visible and g.c.active==1 and g.m.model==2,"sedan handoff")
-	g.action("repark")
-	check(g.m.model==1 and g.m.pos==Vector2(-6,-167),"sedan repark")
+	check(g.page=="result" and g.m.model==1,"direct family payment")
+	g.action("finish")
+	check(g.m.model==1 and g.m.pos==g.c.STOPS[4] and g.c.stage=="idle","sedan kept at destination")
 	for i in range(60):
 		g.action("camera")
 		g.action("gear")

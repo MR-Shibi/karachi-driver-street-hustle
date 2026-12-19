@@ -97,44 +97,31 @@ func _process(_dt):
 						failures+=1
 				g.action("phone")
 			16: g.action("close")
-			17: g.action("practice")
+			17: g.start()
 			18:
-				g.m.pos=g.c.STOPS[4]
+				g.c.online=true
+				g.action("phone")
+				g.action("select"+str(g.c.offers().size()-1))
+				g.action("accept")
+				g.spawn(0,g.c.STOPS[1])
+				g.refresh()
 				g.action("use")
-			20:
-				g.m.pos=Vector2(-3,-163)
-				g.action("use")
-			22: g.action("retry")
-			23: g.hud.held[0]="gas"
-			25: g.hud.held[0]="brake"
-			27:
-				g.hud.held.clear()
-				g.m.pos=Vector2(3,-165)
-				g.m.speed=0
-				g.action("use")
-			28:
-				g.action("use")
-				g.hud.held[0]="gas"
 			37:
 				if interrupt:
-					# Reproduce the lost input seen shortly before the normal result deadline.
-					var before=g.progress
-					if g.page!="" or g.c.stage!="trolley" or not g.hud.pressed("gas"):
-						print("Unexpected state before focus interruption ",g.page," ",g.c.stage)
+					var before=g.m.pos
+					if g.page!="" or g.c.stage!="drive":
 						failures+=1
 					g.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-					if g.page!="pause" or not g.hud.held.is_empty() or g.progress!=before:
-						print("Focus pause failed")
+					if g.page!="pause" or not g.hud.held.is_empty() or g.m.pos!=before:
 						failures+=1
 					g.action("close")
-					g.hud.held[0]="gas"
 					resumed+=1
-					print("Resumed after simulated focus loss at progress ",before)
 			39:
-				print("Checkpoint t ",t," stage ",g.c.stage," page ",g.page," progress ",g.progress," / ",g.trail.size()," held ",g.hud.held)
+				g.spawn(0,g.c.STOPS[4])
+				g.action("use")
 			40:
 				if g.c.stage!="result" or get_node_count()!=base_nodes:
-					print("Unexpected stage ",g.c.stage," page ",g.page," progress ",g.progress," / ",g.trail.size()," nodes ",get_node_count()," expected ",base_nodes," t ",t," held ",g.hud.held)
+					print("Unexpected stage ",g.c.stage," page ",g.page," nodes ",get_node_count()," expected ",base_nodes," t ",t," held ",g.hud.held)
 					failures+=1
 				g.hud.held.clear()
 				g.action("menu")

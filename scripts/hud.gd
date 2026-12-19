@@ -154,16 +154,15 @@ func menu():
 	txt(52,top+212,"Mind The",83,PAPER,true)
 	txt(49,top+324,"Van",126,AMBER,true)
 	txt(57,top+375,"Drive the city. Name your fare.",25,PAPER,true)
-	txt(57,top+409,"Leave room for the next driver.",24,PAPER)
+	txt(57,top+409,"Beat the rush. Get your game ready.",24,PAPER)
 	var seen=g.home.intro_seen
 	button(57,top+461,358,63,"Continue career" if seen else "Start at home","career" if seen else "chapter",1,24)
 	button(429,top+461,204,63,"Replay opening" if seen else "Quick drive    Q","chapter" if seen else "career",4,19)
-	button(57,top+537,358,57,"Wedding challenge","practice",0,21)
-	button(57,top+608,171,46,"How to play","help",4)
-	button(239,top+608,176,46,"Settings","settings",4)
+	button(57,top+541,171,46,"How to play","help",4)
+	button(239,top+541,176,46,"Settings","settings",4)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"SOLO   /   PASS & PLAY     0.5.0",16,PAPER,true)
+	txt(W-301,H-47,"DRIVER CAREER     0.6.0",16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)
@@ -203,10 +202,10 @@ func mini_map(x,y,extent,zoom,focus,c):
 	txt(x+12,y+23,"N",15,MINT,true)
 
 func guides():
-	if not g.home.options.assist or g.c.stage in ["doors","trolley"]:
+	if not g.home.options.assist:
 		return
 	var m=g.m
-	if absf(m.speed)>4.5 or (g.camera_mode not in [2,3] and m.gear>0 and g.c.stage not in ["park","van"]):
+	if absf(m.speed)>4.5 or (g.camera_mode not in [2,3] and m.gear>0):
 		return
 	var direction=-1 if g.camera_mode==3 else m.gear
 	var size_m=m.SIZE[m.model]
@@ -216,8 +215,6 @@ func guides():
 	var step=direction*0.25
 	var turn=tan(m.steer)*step/m.BASE[m.model]
 	var extras=g.traffic.physical_boxes(m.pos,13.)
-	if g.c.stage=="van":
-		extras.append(g.parked)
 	if g.guest.visible:
 		extras.append(g.map.box(Vector2(g.guest.position.x,g.guest.position.z),0,Vector2.ONE*.88))
 	var prev=[]
@@ -268,7 +265,7 @@ func hud(c):
 	txt(W-320,58,"ONLINE" if c.online else "OFFLINE",16,MINT if c.online else MUTED,true)
 	mini_map(W-216,103,186,1.35,g.m.pos,c)
 	button(W-218,306,191,42,"Map   M","map",4,17)
-	if c.stage=="idle" and not g.practice:
+	if c.stage=="idle":
 		for k in range(2):
 			var idx=k*2
 			var near=g.services.present(g,idx)
@@ -297,7 +294,7 @@ func hud(c):
 		panel(41,by+34,178,6,SLATE,3)
 		if health>0:
 			panel(41,by+34,1.78*health,6,tint,3)
-	if not g.practice and c.stage in ["idle","drive","pickup"]:
+	if c.stage in ["idle","drive","pickup"]:
 		button(25,399 if touch else y-201,210,50,"Exit car    X","exit_car",4,18)
 	if g.walking>0. and g.party.count>1:
 		txt(260,H-127,"Family    •    %d / %d seated"%[int(g.m.load_kg/68),g.party.count],19,MINT,true)
@@ -312,9 +309,6 @@ func hud(c):
 		button(159,H-143,120,115,">","right",4,36)
 		button(W-287,H-143,117,115,"Brake","brake",4,23)
 		button(W-154,H-165,129,137,"Go","gas",2,25)
-	if g.practice:
-		panel(25,126,310,33,CARD,10)
-		txt(38,149,"PRACTICE   •   No career credits",16,AMBER,true)
 
 func phone(c):
 	var wide=g.page=="map"
@@ -361,7 +355,7 @@ func phone(c):
 			for job in c.offers():
 				var id="select"+str(index)
 				panel(x,row,412,88,SLATE if hover!=id else Color("3a5658"))
-				txt(x+13,row+28,(job.name+"   /   "+job.kind if job.seats==1 else "Ali family   •   %d riders"%job.seats),18,AMBER if job.kind=="Wedding" else PAPER,true)
+				txt(x+13,row+28,(job.name+"   /   "+job.kind if job.seats==1 else "Ali family   •   %d riders"%job.seats),18,AMBER if job.kind=="Family" else PAPER,true)
 				txt(x+273,row+28,str(job.price)+" Cr  ›",18,MINT,true,123,HORIZONTAL_ALIGNMENT_RIGHT)
 				txt(x+13,row+63,c.NAMES[job.from]+"  to  "+c.NAMES[job.to],17,PAPER,false,314)
 				var trip_m=g.map.metres(c.STOPS[job.from],c.STOPS[job.to])
@@ -395,21 +389,6 @@ func phone(c):
 			txt(x+248,t+279+i*44,"%+d Cr"%int(r.amount),19,MINT if r.amount>0 else RED,true,154,HORIZONTAL_ALIGNMENT_RIGHT)
 		button(x,t+531,412,50,"Find showroom","shop_nav",1)
 		button(x,t+595,412,50,"Find my garage","garage_nav",0)
-
-func layouts(x,y,parked,van,route,title):
-	panel(x,y,263,167,SLATE,12)
-	txt(x+12,y+22,title,15,PAPER,true)
-	var center=Vector2(x+131,y+94)
-	var offset=Vector2(0,-165)
-	draw_line(center+Vector2(-19,-56),center+Vector2(19,-56),AMBER,5)
-	for pos in [parked,van]:
-		if not pos.is_empty():
-			var pts=PackedVector2Array()
-			for point in pos:
-				pts.append(center+(point-offset)*4.5)
-			draw_colored_polygon(pts,AMBER if pos==parked else PAPER)
-	for point in route:
-		dot(center+(point-offset)*4.5,2,MINT)
 
 func service_panel(c,page):
 	var shop=page=="shop"
@@ -493,9 +472,9 @@ func modal(c):
 			panel(220,row-13,maxf(2.,1.88*(100-amount)),9,RED if amount>35 else AMBER if amount else MINT,4)
 			txt(426,row,"Intact" if amount==0 else "Damaged",17,AMBER if amount else MINT,true)
 		txt(74,y+386,"Engine power   %d%%"%roundi(g.m.power()*100),20,MINT,true)
-		var hint="Retry the van to replace it." if id==2 else ("Practice only. Your cars are safe." if g.practice else "Free repairs at Gul garage when off duty.")
+		var hint="Free repairs at Gul Garage when off duty."
 		txt(74,y+429,hint,18,MUTED)
-		if c.stage=="idle" and not g.practice:
+		if c.stage=="idle":
 			button(74,y+476,222,57,"Garage & repairs","garage_nav",2,18)
 			button(308,y+476,228,57,"Back to street","close",0,18)
 		else:
@@ -503,26 +482,21 @@ func modal(c):
 		button(center-124,y+492,106,57,"<","turn_left",4,24)
 		button(center+18,y+492,106,57,">","turn_right",4,24)
 		return
-	if page=="blocked":
-		x=50
 	if page in ["shop","garage"]:
 		service_panel(c,page)
 		return
-	var names={"pause":"Paused","settings":"Settings","help":"How to play","handoff":"Pass the controls","shop":"Clifton cars","garage":"Gul garage","result":"Ride complete","blocked":"Check the clearance","abandon":"Leave this booking?"}
+	var names={"pause":"Paused","settings":"Settings","help":"How to play","shop":"Clifton cars","garage":"Gul garage","result":"Ride complete","abandon":"Leave this booking?"}
 	panel(x-32,y-24,618,615,CARD,29)
 	txt(x,y+39,names.get(page,"Mind The Van"),36,PAPER,true)
-	if page not in ["result","handoff","blocked"]:
+	if page!="result":
 		button(x+497,y-1,54,49,"×","close",0,25)
 	if page=="pause":
 		var list=[["Resume","close"],["How to play","help"],["Settings","settings"],["Return to last clear spot","recover"]]
-		if c.stage in ["van","doors","trolley"]:
-			list.append(["Retry van","retry"])
-			list.append(["Move the first car","repark"])
 		list.append(["Main menu","menu"])
 		for i in range(list.size()):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else 0)
 	elif page=="help":
-		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","At the marquee, leave room for both rear","doors and the trolley. Retry via Pause."]
+		var lines=["W / ↑    Accelerate      S / ↓    Brake","A D / ← →    Steer      Space    Handbrake","R    Reverse / drive when stopped","P    Phone      M    Map      C    Camera","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)
@@ -534,41 +508,18 @@ func modal(c):
 			button(x,y+78+j*69,553,56,{"sound":"Sound","assist":"Parking guides","touch":"Show touch controls","motion":"Camera smoothing","quality":"Graphics","night":"Night lighting"}[key]+"     /     "+value,"set_"+key)
 			j+=1
 		button(x,y+504,553,57,"Save settings","close",1)
-	elif page=="handoff":
-		txt(x,y+102,"Photographer's turn",26,MINT,true)
-		txt(x,y+154,"That first car stays exactly where you left it.",21)
-		txt(x,y+192,"Bring the van into the courtyard. Leave 2.3 m",21)
-		txt(x,y+230,"at the back for both doors and the equipment.",21)
-		txt(x,y+295,"Park, then press E to open the doors.",21,AMBER)
-		txt(x,y+335,"Play solo or hand over to a friend.",21)
-		button(x,y+411,553,66,"Drive the van","retry",1)
-		button(x,y+492,553,54,"Reposition first car","repark")
-	elif page=="blocked":
-		txt(x,y+103,g.blocker,25,RED,true)
-		txt(x,y+153,"Leave room behind the doors for the trolley.",20)
-		txt(x,y+188,"Adjust your angle or move the first car.",20)
-		button(x,y+258,553,64,"Adjust van","close",1)
-		button(x,y+339,553,64,"Retry van approach","retry")
-		button(x,y+420,553,64,"Move first car","repark")
 	elif page=="abandon":
 		txt(x,y+140,"This unfinished trip will earn no credits.",22)
 		button(x,y+255,553,64,"Return to trip","close",2)
 		button(x,y+345,553,64,"Leave booking","end")
 	elif page=="result":
 		var pay=c.ledger.back()
-		var wedding=c.ride.kind=="Wedding"
-		txt(x,y+95,"Equipment delivered" if wedding else c.ride.name+" reached "+c.NAMES[c.ride.to],23,MINT,true)
-		txt(x,y+143,"Practice   /   Career wallet unchanged" if g.practice else "Fare %d     +     Safe driving %d     =     %d Cr"%[pay.fare,pay.bonus,pay.amount],21,AMBER,true)
-		if wedding:
-			layouts(x,y+172,g.before_car,g.before_van,[],"FIRST ATTEMPT")
-			layouts(x+288,y+172,g.parked,g.m.footprint(),g.trail,"DELIVERY")
-			txt(x,y+373,"Gold car   /   Ivory van   /   Mint trolley path    •    %.1f m"%((g.trail.size()-1)*0.5),17,MUTED)
-			txt(x,y+412,"Earlier   •   "+g.first_issue if g.first_issue!="" else "The doors and trolley had a clear path.",18)
-			button(x,y+446,256,55,"Swap roles","practice")
-			button(x+270,y+446,283,55,"Replay wedding","practice")
-		else:
-			txt(x,y+221,"Wallet   /   "+str(c.credits)+" Cr",29,PAPER,true)
-			if not c.owns_sedan:
-				txt(x,y+281,str(maxi(0,c.PRICE-c.credits))+" Cr to unlock the touring sedan",20)
-				button(x,y+382,553,62,"Navigate to dealership","deal_after",2)
+		txt(x,y+95,c.ride.name+" reached "+c.NAMES[c.ride.to],23,MINT,true)
+		txt(x,y+143,"Fare %d     +     Safe driving %d     =     %d Cr"%[pay.fare,pay.bonus,pay.amount],21,AMBER,true)
+		txt(x,y+221,"Wallet   /   "+str(c.credits)+" Cr",29,PAPER,true)
+		if not c.owns_sedan:
+			txt(x,y+281,str(maxi(0,c.PRICE-c.credits))+" Cr to unlock the touring sedan",20)
+			button(x,y+382,553,62,"Navigate to dealership","deal_after",2)
+		if c.ride.kind=="Family":
+			txt(x,y+333,"All %d passengers dropped off."%c.ride.seats,20,MINT)
 		button(x,y+511,553,55,"Continue career","finish",1)

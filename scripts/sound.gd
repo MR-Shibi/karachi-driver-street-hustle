@@ -9,13 +9,16 @@ var thud=AudioStreamPlayer.new()
 var rumble=AudioStreamPlayer.new()
 var clatter=AudioStreamPlayer.new()
 var voice=AudioStreamPlayer.new()
+var horn=AudioStreamPlayer.new()
 var startle=AudioStreamPlayer.new()
 var last_stage=""
 var enabled=true
 
 func _ready():
-	for player in [engine,feedback,click,thud,rumble,clatter,voice,startle]:
+	for player in [engine,feedback,click,thud,rumble,clatter,voice,startle,horn]:
 		add_child(player)
+	horn.stream=horn_pair()
+	horn.volume_db=-13
 	startle.stream=scream()
 	startle.volume_db=-13
 	voice.volume_db=-6
@@ -81,6 +84,27 @@ func speak(key,variation=0):
 		startle.pitch_scale=[.89,1.,1.06,.93][variation%4]
 		startle.play()
 
+# A short tap followed by a longer blast. Two slightly beating reeds per horn.
+func horn_pair():
+	var sample=AudioStreamWAV.new()
+	var rate=22050
+	var pcm=PackedByteArray()
+	pcm.resize(rate*2)
+	for i in range(rate):
+		var t=float(i)/rate
+		var local=t if t<.19 else t-.19
+		var duration=.115 if t<.19 else .29
+		var envelope=clampf(minf(local/.009,(duration-local)/.038),0.,1.)
+		var value=0.
+		for hz in [399.,504.]:
+			var phase=TAU*hz*(local+.00055*(1.-exp(-local*71.)))
+			value+=sin(phase)+.46*sin(2.01*phase)+.29*sin(3.*phase)
+		pcm.encode_s16(2*i,int(26300*envelope*tanh(value*.72)))
+	sample.mix_rate=rate
+	sample.format=AudioStreamWAV.FORMAT_16_BITS
+	sample.data=pcm
+	return sample
+
 func clank():
 	var sample=AudioStreamWAV.new()
 	var data=PackedByteArray()
@@ -124,6 +148,8 @@ func wave(base,looping):
 
 func mix(m,driving,stage,sound,in_shop=false):
 	enabled=sound
+	if horn.playing and (not sound or not driving):
+		horn.stop()
 	if startle.playing and (not sound or not driving):
 		startle.stop()
 	if voice.playing and (not sound or (not driving and not in_shop)):
@@ -138,6 +164,6 @@ func mix(m,driving,stage,sound,in_shop=false):
 		engine.stop()
 	if stage!=last_stage:
 		last_stage=stage
-		if sound and stage in ["result","drive","pickup","trolley"]:
+		if sound and stage in ["result","drive","pickup"]:
 			feedback.pitch_scale=1.33 if stage=="result" else 0.88
 			feedback.play()

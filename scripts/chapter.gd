@@ -49,7 +49,7 @@ func begin(g,returning=false):
 	flat.room.visible=true
 	actor.body.visible=true
 	step="home" if visit else "room"
-	if visit and g.c.has_wedding() and not g.c.demo_played:
+	if visit and g.c.has_family_fare() and not g.c.demo_played:
 		step="test"
 	if not visit:
 		opening.start(g)
@@ -193,13 +193,13 @@ func draw(ui):
 			verb="Take keys"
 		"home":
 			title="Back on the charpai"
-			detail="Try the wedding fare. A photographer needs help parking."
+			detail="Take the Ali family fare. Ahsan will test my game later."
 			if ui.g.c.demo_played:
 				detail="My first player came back for another round."
 			verb="Take keys"
 		"test":
-			title="One car. One van. One gate."
-			detail="That wedding gave me an idea. Time to test it."
+			title="Rush hour on my street"
+			detail="Can Ahsan find a gap through the bikes like I did?"
 			verb="Run demo"
 		"again":
 			title="My first player"

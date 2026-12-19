@@ -25,7 +25,7 @@ func run():
 		check(not line[0].is_empty() and line[1].get_length()>.3 and line[1].get_length()<5.,key+" clip")
 		check(not streams.has(line[1].resource_path),key+" separate recording")
 		streams[line[1].resource_path]=true
-	check(streams.size()==56,"all lines present")
+	check(streams.size()==59,"all lines present")
 	check(s.present(g,0) and not s.present(g,2),"garage at first spawn")
 	for i in range(3):
 		c.online=true
@@ -93,9 +93,8 @@ func run():
 	var prior=g.goal
 	g.action("garage_nav")
 	check(g.goal==prior and g.page=="" and not s.present(g,0),"passenger takes priority")
-	g.start(true)
 	g.action("shop_nav")
-	check(g.page=="" and g.custom==-1,"practice has no sales")
+	check(g.goal==prior and g.page=="","passenger route kept")
 	g.action("menu")
 	for p in g.sound.get_children():
 		p.stop()
