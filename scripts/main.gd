@@ -111,7 +111,7 @@ func _ready():
 	world.web.prepare(world)
 	settings()
 	title()
-	print("Mind The Van 0.10.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.11.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -149,8 +149,9 @@ func title():
 	var hub=map.CHOWK
 	m.set_pose(0,hub+Vector2(-1.14,1.39),-.555)
 	world.pose(cars[0],m,false)
-	for i in 3:
-		cars[i].node.visible=i==0
+	for i in cars.size():
+		if cars[i]!=null:
+			cars[i].node.visible=i==0
 	reset_doors()
 	guest.visible=false
 	walking=0
@@ -173,7 +174,19 @@ func reset_doors():
 	party.clear(self)
 	chapter.door.reset(self)
 
+# Build the two performance models on first use, once for each view.
+func ensure_model(id,display):
+	var pool=exhibits if display else cars
+	if pool.size()<=id:
+		pool.resize(id+1)
+	if pool[id]==null:
+		pool[id]=world.car(id)
+		if display:
+			pool[id].node.reparent(showroom,false)
+		world.web.prepare(pool[id].node)
+
 func spawn(id,p,angle=0.0):
+	ensure_model(id,false)
 	safety.reset(self)
 	sound.stop_voice()
 	# Re-evaluate the waiting spot against the recovered car and the reset traffic.
@@ -200,8 +213,9 @@ func spawn(id,p,angle=0.0):
 	safe_pos=p
 	safe_yaw=angle
 	camera_mode=0
-	for i in range(3):
-		cars[i].node.visible=i==id
+	for i in cars.size():
+		if cars[i]!=null:
+			cars[i].node.visible=i==id
 	reset_doors()
 	reactions.reset(traffic.street.people)
 	traffic.street.has_visitors=false
@@ -328,7 +342,7 @@ func action(a):
 		nav.reset()
 	if family_call.action(self,a):
 		return
-	if a in ["close","menu","shop_nav","garage_nav","hatch","sedan"] and page in ["shop","garage"]:
+	if a in ["close","menu","shop_nav","garage_nav","hatch","sedan","turbo","gt"] and page in ["shop","garage"]:
 		sound.stop_voice()
 		if page=="garage" and a in ["close","shop_nav","garage_nav"]:
 			services.work.reset_job()
@@ -429,7 +443,7 @@ func action(a):
 				notify("GPS   •   "+c.NAMES[stop]+"   /   Park in the marked bay")
 		"turn_left": rotation_view-=0.66
 		"turn_right": rotation_view+=0.66
-		"buy","repair","hatch","sedan","compare","specs","price","diagnose":
+		"buy","repair","hatch","sedan","turbo","gt","compare","show1","show3","show4","specs","price","diagnose":
 			services.handle(self,a)
 		"inspect":
 			if absf(m.speed)>.05 or walking>0:
@@ -798,13 +812,15 @@ func _process(dt):
 	var was_preview=showroom.visible
 	showroom.visible=page in ["shop","garage","inspect"]
 	if showroom.visible:
-		services.animate(page,dt)
+		services.animate(self,dt)
 		if home.options.motion:
 			rotation_view+=dt*0.105
-		for i in range(exhibits.size()):
-			exhibits[i].finish.apply_damage([0,0,0,0] if page=="shop" else c.panels[i],world)
-			exhibits[i].node.visible=exhibit==i
-			exhibits[i].node.rotation.y=rotation_view
+		ensure_model(exhibit,true)
+		for i in exhibits.size():
+			if exhibits[i]!=null:
+				exhibits[i].node.visible=exhibit==i
+		exhibits[exhibit].finish.apply_damage([0,0,0,0] if page=="shop" else c.panels[exhibit],world)
+		exhibits[exhibit].node.rotation.y=rotation_view
 		var shift=3.1*maxf(1.0,get_viewport().get_visible_rect().size.aspect()/(16.0/9.0))
 		camera.position=Vector3(390.0-shift,3.13,10.0)
 		camera.look_at(Vector3(390.0-shift,0.8,0))
@@ -831,7 +847,7 @@ func trace(dt):
 	trace_time-=dt
 	frame_ms.append(dt*1000)
 	if trace_time<=0:
-		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance,can_phone(),family_call.ring>0.,family_call.idx,school.phase,school.distance(),school.motor.speed,home.lessons]))
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance,can_phone(),family_call.ring>0.,family_call.idx,school.phase,school.distance(),school.motor.speed,home.lessons,exhibit,snappedf(sound.voice.stream.get_length(),.001) if sound.voice.playing else 0.,sound.spoken_key]))
 		trace_time=0.11
 	if run_time>=report_due:
 		frame_ms.sort()

@@ -1,14 +1,19 @@
 extends RefCounted
 const District = preload("res://scripts/district.gd")
-const TITLES = ["White hatch","Touring sedan","Studio van"]
-const SIZE = [Vector2(1.70,3.82),Vector2(1.81,4.54),Vector2(2.04,5.10)]
-const BASE = [2.45,2.72,3.10]
-const MASS = [975,1280,2160]
-const ENGINE = [3100,5260,5700]
-const BRAKE = [6.2,7.6,5.4]
-const LOCK = [0.61,0.59,0.63]
-const SPEED = [13.9,16.7,12.5]
+const TITLES = ["White hatch","Touring sedan","Studio van","Sahil Turbo","Falcon GT"]
+const SIZE = [Vector2(1.70,3.82),Vector2(1.81,4.54),Vector2(2.04,5.10),Vector2(1.84,4.36),Vector2(1.92,4.78)]
+const BASE = [2.45,2.72,3.10,2.65,2.86]
+const MASS = [975,1280,2160,1230,1500]
+const ENGINE = [3100,5260,5700,7350,10350]
+const BRAKE = [6.2,7.6,5.4,8.6,9.6]
+const LOCK = [0.61,0.59,0.63,.64,.565]
+const SPEED = [13.9,16.7,12.5,23.33,29.17]
 var load_kg=0.
+
+# Time integral of the full-throttle acceleration curve, unloaded on level asphalt.
+func time_to_forty(id):
+	var k=.55/SPEED[id]
+	return -log(1.-k*40./3.6)*MASS[id]/(ENGINE[id]*k)
 
 func mass():
 	return float(MASS[model])+load_kg
@@ -140,8 +145,8 @@ func follow_road(road,dt):
 	rough_hit=peak>.043 and absf(speed)>5. and rattle==0.
 	if rough_hit:
 		rattle=.68
-		speed*=.962 if model!=1 else .977
-	var filter=1.-exp(-dt*(12. if model==1 else 18.))
+		speed*=[.962,.977,.962,.97,.982][model]
+	var filter=1.-exp(-dt*[18.,12.,18.,16.,10.][model])
 	var front=dips[0]+dips[1]
 	var rear=dips[2]+dips[3]
 	drop=lerpf(drop,(front+rear)*.25,filter)
@@ -157,7 +162,7 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 		stopped_gear=0
 	var before = speed
 	var max_angle = LOCK[model] / (1+0.009*speed*speed)
-	steer = move_toward(steer,axis*max_angle,dt*(1.8 if axis==0 else [1.37,1.58,1.06][model]))
+	steer = move_toward(steer,axis*max_angle,dt*(1.8 if axis==0 else [1.37,1.58,1.06,1.82,1.64][model]))
 	var target = 0.0
 	var rate = 0.42+speed*speed*0.004
 	wait = maxf(0,wait-dt)
@@ -211,4 +216,4 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 		pos=next
 		yaw=wrapf(yaw+turn,-PI,PI)
 		distance+=absf(travel)
-		spin-=travel/0.32
+		spin-=travel/(.32 if model==0 else .334)

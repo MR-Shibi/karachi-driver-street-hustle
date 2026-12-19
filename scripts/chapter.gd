@@ -25,7 +25,7 @@ func prepare(g):
 
 func speak(g,key):
 	line=g.c.caption(key)
-	remaining=6.
+	remaining=maxf(6.,g.sound.line(key).get_length()+.2)
 	if g.home.options.sound:
 		g.sound.speak(key)
 
@@ -167,13 +167,22 @@ func tick(g,dt):
 	walk.tick(g,minf(.12,dt))
 
 func driver(g,dt):
-	if g.m.model in [0,1] and g.camera_mode!=1 and g.page not in ["menu","settings","help","inspect","shop","garage"]:
+	if g.m.model in g.c.STOCK and g.camera_mode!=1 and g.page not in ["menu","settings","help","inspect","shop","garage"]:
 		prepare(g)
 		actor.body.visible=true
 		var shell=g.cars[g.m.model].shell
 		var hip=Vector3(.36,-.255,.21) if g.m.model==0 else Vector3(.387,-.295,-.06)
 		actor.body.global_transform=shell.global_transform*Transform3D(Basis(Vector3.UP,PI),hip)
 		actor.animate("drive",dt,g.home.options.motion)
+		if g.home.options.motion:
+			var turn=clampf(g.m.steer*2.,-1.,1.)
+			var lean=clampf(g.m.accel*.009,-.073,.073)
+			actor.neck.rotation.y=-.28*turn
+			actor.spine.rotation.z=.057*turn
+			actor.spine.rotation.x-=lean
+			for i in 2:
+				actor.shoulders[i].rotation.x+=turn*(.29 if i==0 else -.29)+lean
+				actor.elbows[i].rotation.x-=turn*(.18 if i==0 else -.18)
 	elif actor.body:
 		actor.body.visible=false
 

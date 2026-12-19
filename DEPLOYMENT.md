@@ -1,6 +1,6 @@
 # Build, verify and release
 
-[Play 0.10.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play 0.11.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
 
 ## Prerequisites
 
@@ -28,6 +28,7 @@ godot --headless -s tests/career_flow.gd
 godot --headless -s tests/chapter.gd
 godot --headless -s tests/morning.gd
 godot --headless -s tests/dialogue.gd
+godot --headless -s tests/upgrades.gd
 godot --headless -s tests/market.gd
 godot --headless -s tests/waypoints.gd
 godot --headless -s tests/roadside.gd
@@ -103,7 +104,7 @@ node tests/web.cjs EXTRACTED controls msedge
 node tests/web.cjs EXTRACTED touch msedge
 ```
 
-The services route checks workshop speech, sets showroom GPS, lets crossing traffic clear, drives to the dealer and attempts to buy without funds. The longer upgrade route earns two fares, buys the sedan, reloads, visits the garage, switches, reloads again and checks the Comfort offer. Browser steering is timing-sensitive. Inspect the last state and screenshot before diagnosing a failed route. Each route starts with fresh local storage.
+The lessons route checks a saved licence, audio output from Hear MAMA and different playback lengths after entering a pronunciation. The services route checks workshop speech, sets showroom GPS, lets crossing traffic clear, drives to the dealer and attempts to buy all three models without funds. The longer upgrade route earns two fares, buys the sedan, reloads, visits the garage, switches, reloads again and checks the Comfort offer. Browser steering is timing-sensitive. Inspect the last state and screenshot before diagnosing a failed route. Each route starts with fresh local storage.
 
 The traffic route drives from Gul garage into the path of an oncoming car, verifies displacement after a dent, waits for rest and opens the inspector. The witness route uses keyboard steering at two locations on the first block. It measures the Web Audio output in two time windows and saves screenshots. The first location may have no bystander within approach range. The second must produce both a cry and a reply. The impulse suite exercises the numerical solver in isolation. The pileup suite covers actual traffic, the venue and both impact directions.
 

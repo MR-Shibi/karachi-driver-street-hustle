@@ -471,27 +471,29 @@ func service_panel(c,page):
 	txt(x+32,y+148,svc.line,fs,PAPER,false,w-44)
 	panel(right-207,y-4,414,76,CARD,17)
 	txt(right-207,y+26,g.m.TITLES[id],24,PAPER,true,414,HORIZONTAL_ALIGNMENT_CENTER)
-	txt(right-207,y+54,"%.2f m   /   %d kg   /   %s"%[g.m.SIZE[id].y,g.m.MASS[id],"Comfort" if id==1 else "City"],16,accent,true,414,HORIZONTAL_ALIGNMENT_CENTER)
+	txt(right-207,y+54,"%.2f m   /   %d kg   /   %s"%[g.m.SIZE[id].y,g.m.MASS[id],c.CLASSES[id]],16,accent,true,414,HORIZONTAL_ALIGNMENT_CENTER)
 	button(right-183,y+476,63,52,"‹","turn_left",4,27)
 	button(right+120,y+476,63,52,"›","turn_right",4,27)
 	if shop:
 		button(right-105,y+476,210,52,"Compare hatch" if id else "Compare sedan","compare",0,17)
-		txt(x,y+223,"Touring sedan",23,PAPER,true)
-		txt(x,y+223,"Owned" if c.owns_sedan else "1,050 Cr",22,AMBER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
-		txt(x,y+258,"Stronger brakes and quicker acceleration.",18,PAPER)
-		txt(x,y+286,"Unlocks higher-paying Comfort requests.",18,MUTED)
-		button(x,y+310,245,48,"Ask about Comfort","specs",0,17)
+		for slot in 3:
+			var choice=[1,3,4][slot]
+			button(x+slot*171,y+196,163,44,["Touring","Sahil Turbo","Falcon GT"][slot],"show"+str(choice),2 if id==choice else 0,17)
+		var cost=c.PRICES[id]
+		var stats="%d km/h    •    %.1f s to 40    •    %.1f m/s² braking"%[roundi(g.m.SPEED[id]*3.6),g.m.time_to_forty(id),g.m.BRAKE[id]]
+		txt(x,y+267,stats,17,PAPER,true,w)
+		var offer=c.CLASSES[id]+" rides   /   "+str(c.PREMIUM[id])+" Cr base fare" if id else "Starter car   /   City rides"
+		txt(x,y+293,offer,17,MUTED)
+		button(x,y+310,245,48,"Ask about "+(c.CLASSES[id] if id else "Comfort"),"specs",0,17)
 		button(x+258,y+310,247,48,"Ask about price","price",0,17)
 		var balance="Wallet   %d Cr"%c.credits
-		if not c.owns_sedan and c.credits<c.PRICE:
-			balance+="     /     %d Cr left to earn"%(c.PRICE-c.credits)
+		if not c.owns(id) and c.credits<cost:
+			balance+="     /     %d Cr left to earn"%(cost-c.credits)
 		txt(x,y+401,balance,19,MINT,true)
-		if c.owns_sedan:
-			button(x,y+424,w,59,"Drive to garage to switch","garage_nav",2)
-		elif id==0:
-			button(x,y+424,w,59,"View touring sedan","compare",1)
+		if c.owns(id):
+			button(x,y+424,w,59,"Owned   •   Drive to garage to switch","garage_nav",2,19)
 		else:
-			button(x,y+424,w,59,"Buy touring sedan    •    1,050 Cr","buy",1)
+			button(x,y+424,w,59,"Buy "+g.m.TITLES[id]+"    •    %d Cr"%cost,"buy",1)
 		button(x,y+499,w,52,"Back to the street","close",0,18)
 	else:
 		var health=g.m.condition_percent()
@@ -507,9 +509,12 @@ func service_panel(c,page):
 		button(x,y+308,w,46,"Ask about the inspection","diagnose",0,18)
 		txt(x,y+397,"MY CARS",16,MINT,true)
 		txt(x,y+397,"Wallet   %d Cr"%c.credits,17,PAPER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
-		button(x,y+412,243,57,"Hatch  •  Active" if c.active==0 else "Drive hatch","hatch",2 if c.active==0 else 0,17)
-		var label="Visit showroom" if not c.owns_sedan else ("Sedan  •  Active" if c.active==1 else "Drive sedan")
-		button(x+255,y+412,250,57,label,"sedan" if c.owns_sedan else "shop_nav",2 if c.active==1 else 0,17)
+		for slot in 4:
+			var choice=c.STOCK[slot]
+			var label=["Hatch","Touring","Turbo","GT"][slot]
+			var action=["hatch","sedan","turbo","gt"][slot] if c.owns(choice) else "shop_nav"
+			var suffix="  ✓" if choice==c.active else ("  ↗" if not c.owns(choice) else "")
+			button(x+slot*128,y+412,121,57,label+suffix,action,2 if choice==c.active else 0,17)
 		button(x,y+495,266,56,"Repair car    •    Free" if health<100 else "No repairs needed","repair" if health<100 else "diagnose",1 if health<100 else 3,18)
 		button(x+278,y+495,227,56,"Back on foot","close",0,18)
 
@@ -577,8 +582,10 @@ func modal(c):
 		txt(x,y+95,c.ride.name+" reached "+c.NAMES[c.ride.to],23,MINT,true)
 		txt(x,y+143,"Fare %d     +     Safe driving %d     =     %d Cr"%[pay.fare,pay.bonus,pay.amount],21,AMBER,true)
 		txt(x,y+221,"Wallet   /   "+str(c.credits)+" Cr",29,PAPER,true)
-		if not c.owns_sedan:
-			txt(x,y+281,str(maxi(0,c.PRICE-c.credits))+" Cr to unlock the touring sedan",20)
+		var next=c.STOCK.filter(func(id):return not c.owns(id))
+		if next:
+			var due=maxi(0,c.PRICES[next[0]]-c.credits)
+			txt(x,y+281,("%d Cr to unlock "%due if due else "Ready to buy   /   ")+g.m.TITLES[next[0]],20)
 			button(x,y+382,553,62,"Navigate to dealership","deal_after",2)
 		if c.ride.kind=="Family":
 			txt(x,y+333,"All %d passengers dropped off."%c.ride.seats,20,MINT)

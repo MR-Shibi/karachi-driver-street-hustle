@@ -38,7 +38,7 @@ func use(g):
 func tick(g,dt):
 	var ch=g.chapter
 	timer+=dt
-	if ch.step=="note" and timer>=Voice.LINES.wake[1].get_length()+.22:
+	if ch.step=="note" and timer>=g.sound.line("wake").get_length()+.22:
 		ch.step="reply"
 		timer=0.
 		ch.speak(g,"reply")
@@ -84,9 +84,9 @@ func draw(ui):
 	ui.panel(x+143,y+12,64,7,ui.SLATE,4)
 	ui.txt(x+26,y+54,"08:10    /    FAST • KARACHI",15,ui.MINT,true)
 	ui.txt(x+26,y+101,"Ahsan   •   Campus",26,ui.PAPER,true)
-	ui.txt(x+26,y+136,"Voice note   /   0:%02d"%roundi(Voice.LINES.wake[1].get_length()) if awake else "1 new voice note",17,ui.MUTED)
+	ui.txt(x+26,y+136,"Voice note   /   0:%02d"%roundi(ui.g.sound.line("wake").get_length()) if awake else "1 new voice note",17,ui.MUTED)
 	ui.panel(x+22,y+162,306,75,ui.SLATE,16)
-	var t=clampf(timer/Voice.LINES.wake[1].get_length(),0.,1.) if ch.step=="note" else (1. if ch.step=="reply" else 0.)
+	var t=clampf(timer/ui.g.sound.line("wake").get_length(),0.,1.) if ch.step=="note" else (1. if ch.step=="reply" else 0.)
 	for j in 41:
 		var height=9.+30.*absf(sin(j*.54)*cos(j*1.8))
 		ui.panel(x+36+j*6.9,y+199-height*.5,3.6,height,ui.MINT if j<41*t else ui.MUTED,2)

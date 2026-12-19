@@ -12,6 +12,16 @@ var voice=AudioStreamPlayer.new()
 var horn=AudioStreamPlayer.new()
 var bike_channels=[]
 var queued_reply=""
+var spoken_key=""
+var names=preload("res://scripts/spoken_name.gd").new()
+
+func line(key):
+	var base=Voice.LINES[key][1]
+	var g=get_parent()
+	if key in names.CUES and g!=null and "home" in g and g.home.licensed():
+		return names.compose(key,g.home.voice_name(),base)
+	return base
+
 var duck_db=0.
 var last_stage=""
 var enabled=true
@@ -48,12 +58,13 @@ func stop_voice():
 
 func speak(key,distance_m=0.):
 	# Payment can be immediate. Let the seller finish quoting the price first.
-	if key in ["cash","unpaid"] and voice.playing and voice.stream in [Voice.LINES.dairy[1],Voice.LINES.quote[1]]:
+	if key in ["cash","unpaid"] and voice.playing and spoken_key in ["dairy","quote"]:
 		queued_reply=key
 		return
 	queued_reply=""
 	voice.volume_db=-3.5-4.5*smoothstep(3.,22.,distance_m)
-	voice.stream=Voice.LINES[key][1]
+	spoken_key=key
+	voice.stream=line(key)
 	voice.play()
 
 # A short tap followed by a longer blast. Two slightly beating reeds per horn.
@@ -134,7 +145,10 @@ func mix(m,driving,stage,sound,in_shop=false,dt=1./60.):
 	if sound and driving:
 		if not engine.playing:
 			engine.play()
-		var pitch=[1.1,0.97,0.76][m.model]+absf(m.speed)*0.095+maxf(m.accel,0)*0.05
+		var pitch=[1.1,.97,.76,1.16,.83][m.model]+absf(m.speed)*.095+maxf(m.accel,0)*.05
+		if m.model>=3:
+			# Lower the revs with each upshift.
+			pitch-=minf(3.,floorf(absf(m.speed)/7.))*.34
 		engine.pitch_scale=lerpf(engine.pitch_scale,pitch,0.14)
 		engine.volume_db=-29.-duck_db+minf(10,absf(m.speed)*0.72)+maxf(m.accel,0)
 	elif engine.playing:

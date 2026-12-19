@@ -104,3 +104,12 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 			var head=person.node.get_meta("head")
 			head.rotation.y=.16*sin(elapsed*1.37+person.anchor.x) if not walking else .052*sin(person.stride)
 			head.rotation.x=.03*sin(elapsed*2.+person.anchor.y)
+			if gap<144:
+				preload("res://scripts/portraits.gd").express(head,elapsed+person.anchor.x,false)
+			if walking:
+				person.node.rotation.y+=.026*sin(person.stride)
+				person.node.rotation.z=.022*sin(person.stride-.4)
+				head.rotation.z=-person.node.rotation.z*.64
+			else:
+				person.node.rotation.z=.009*sin(elapsed*1.83+person.anchor.y)
+				head.rotation.z=.012*sin(elapsed*.97+person.anchor.x)

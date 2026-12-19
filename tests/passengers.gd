@@ -19,15 +19,15 @@ func run():
 	root.add_child(g)
 	g.home=Game.Career.new()
 	g.start()
-	for id in 2:
+	for id in g.c.STOCK:
 		g.c.active=id
-		g.c.owns_sedan=id==1
+		g.c.titles=g.c.STOCK.duplicate()
 		g.c.online=true
 		g.c.ride=g.c.request("The Ali family",1,4,600,"Family")
 		g.c.stage="pickup"
 		g.spawn(id,g.c.STOPS[1])
 		g.refresh()
-		var n=3+id
+		var n=mini(4,3+id)
 		check(g.party.count==n and g.party.queue.size()==n,"family waiting")
 		check(g.party.extra.size()==n-1,"waiting footprints")
 		g.action("use")

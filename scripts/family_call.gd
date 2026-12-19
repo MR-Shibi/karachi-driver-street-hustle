@@ -20,7 +20,7 @@ func reset():
 func play(g):
 	if idx<SCRIPT.size():
 		var key=SCRIPT[idx]
-		remaining=Voice.LINES[key][1].get_length()+GAPS[idx]
+		remaining=g.sound.line(key).get_length()+GAPS[idx]
 		if g.home.options.sound:
 			g.sound.speak(key)
 	else:

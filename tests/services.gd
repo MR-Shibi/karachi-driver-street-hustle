@@ -25,7 +25,7 @@ func run():
 		check(not line[0].is_empty() and line[1].get_length()>.3 and line[1].get_length()<5.,key+" clip")
 		check(not streams.has(line[1].resource_path),key+" separate recording")
 		streams[line[1].resource_path]=true
-	check(streams.size()==76,"all lines present")
+	check(streams.size()==80,"all lines present")
 	check(s.present(g,0) and not s.present(g,2),"garage at first spawn")
 	for i in range(3):
 		c.online=true
@@ -45,7 +45,7 @@ func run():
 		check(g.page=="garage" and s.line==Voice.LINES[["bonnet","boss","bumper","boss"][j]][0],"diagnosis")
 		g.action("diagnose")
 		g.action("repair")
-		check(g.m.condition_percent()==100 and c.credits==cash and s.line==Voice.LINES.fixed[0],"free physical repair")
+		check(g.m.condition_percent()==100 and c.credits==cash and s.line=="Lo boss, gaari fit hai. Aaraam se jaana!","free physical repair")
 		g.action("close")
 		g.action("menu")
 		g.spawn(0,c.STOPS[0])

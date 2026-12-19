@@ -115,9 +115,9 @@ func pose(g):
 			seated[i].visible=true
 		if seated[i].visible:
 			var p=[Vector3(-.369,0.,.135),Vector3(-.404,0.,.987),Vector3(.402,0.,.987),Vector3(0,0.,.987)][i]
-			if g.m.model==1:
+			if g.m.model in [1,3,4]:
 				p.z-=.19
-			var scale=.82 if g.m.model==1 else .87
+			var scale=.82 if g.m.model in [1,3,4] else .87
 			p.y=-.038
 			seated[i].global_transform=shell.global_transform*Transform3D(Basis(Vector3.UP,PI).scaled(Vector3.ONE*scale),p)
 	if g.walking<=0:

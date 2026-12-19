@@ -161,6 +161,7 @@ func tick(g,dt):
 	note.position=stand.to_local(actor.hands[1].global_position).lerp(Vector3(-.2,1.165,-4.08),pay)
 	for person in g.world.market.staff:
 		if person.visible and person.get_meta("site",Vector2.INF)==site.p:
+			preload("res://scripts/portraits.gd").express(person.get_meta("head"),elapsed,g.sound.voice.playing and g.sound.spoken_key in ["dairy","quote","cash","unpaid"])
 			person.get_meta("head").rotation.y=clampf(stand.to_local(actor.body.position).x*.42,-.6,.6)
 			person.get_meta("joints")[3].rotation.x=-.45-.77*sin(slide*PI)
 			person.get_meta("joints")[1].rotation.x=-.48-.69*reach

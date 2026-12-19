@@ -5,10 +5,12 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.10.0 • First licence**. The title remains provisional at the owner's request. Pass six driving lessons and issue a local fictional licence to start or resume a career. The player's chosen name appears in the story, captions, on-foot HUD, navigation, calls, phone, workshop and shops. Recordings use general forms of address. The district has a second pair of heavy vehicles and the last lesson features both types. The wedding parking mode remains retired. GitHub Pages is the approved public fallback. Videos and competition submission stay local.
+**0.11.0 • Spoken names and performance cars**. Mind The Van remains provisional. The six-lesson licence unlocks the career. MAMA, Ahsan, the campus passenger, a neighbour, the shopkeeper, the mechanic and the dealer use spoken names. The showroom adds the Sahil Turbo and Falcon GT. The wedding mode stays retired. GitHub Pages is the approved host. Videos and competition submission stay local.
 
 
 ## 3. Approved Development Plan
+
+20 Dec, PKT. The owner requested audible licence names, more realism for cars and people and faster showroom choices. Keep voice generation offline, test alternate spellings and timing on real dialogue, verify each title, price, fare class, brake response and saved condition. Inspect the models in the game. Check both exports before publishing the Web release.
 
 20 Dec, PKT. The owner requested mandatory school before other gameplay, followed by a personalised licence. Keep three prior passes, add school-zone speed, lights and safe stopping behind a dumper, then store a role-play name and birthdate locally with the career. Remove the loading-screen R hint. Make decorated trucks easier to find, check the player can finish school on Web, check the save on reload and make a local 30–40 second gameplay vlog.
 
@@ -111,6 +113,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+- 20 Dec, 0.11.0. Added local spoken-name assembly and licence playback, two performance cars and four new sales recordings. The original sedan and both additions use new bodywork, interior, wheels, lights and glazing. Added close-range blinking, talking gestures, jaw motion, walking sway and steering movement. Kept the previous save and receipt format, reserving ID 2 for the test van. Extra models load on first use.
 
 - 20 Dec, PKT · Published 0.10.0, source eb8ccb4 and Pages fe76910. Chrome passed the live six lessons and licence flow with two reloads. Edge passed the home, map and car flow with emulated touch. The same chosen name appeared on the saved licence and in Ahsan’s caption. A key-label pass removed an unsupported glyph in the Web font. The 39-second local First shift MP4 has synthetic Urdu narration, staged in-game footage and English captions. No media upload or competition submission.
 
@@ -281,14 +285,14 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 13. Known Limitations
 
-See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Gate transitions, instant sedan entry, articulated limbs and the timed inspection remain visible simplifications. The driving school uses a practice course. Belt and mirror checks are prompts. Speaker delivery is synthetic apart from the performed impact effects. Web distant crowds switch to a single silhouette per person. The local Morning shift gallery has 24 in-engine views. The 54-second clip uses captured gameplay and game audio aligned afterwards. The garage demonstration uses timed inputs and game audio aligned after capture. Live mirrors, complex traffic signals, broader city, additional purchasable cars, online multiplayer and polished character animation are deferred to protect the career and family trip. The 0.7.1 vlog uses staged game footage with synthetic Urdu narration and cuts between locations. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
+See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Gate transitions, instant entry for the three upgrades, articulated limbs and the timed inspection remain visible simplifications. The driving school uses a practice course. Belt and mirror checks are prompts. Speaker delivery is synthetic apart from the performed impact effects. Web distant crowds switch to a single silhouette per person. The local Morning shift gallery has 24 in-engine views. The 54-second clip uses captured gameplay and game audio aligned afterwards. The garage demonstration uses timed inputs and game audio aligned after capture. Live mirrors, complex traffic signals, broader city, online multiplayer and polished character animation are deferred to protect the career and family trip. The 0.7.1 vlog uses staged game footage with synthetic Urdu narration and cuts between locations. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
 
 ## 14. Next Session Instructions
 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
 2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.4.0 controlled focus test passed. Keep new features subject to explicit owner approval.
 3. Monitor Web shader and frame times using the profile test. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
-4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. The authorized 0.8.0 game is live on Pages. Keep recordings local.
+4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. The authorized game is live on Pages. Keep recordings local.
 
 - 18 Dec 19:58 PKT · 3A • Approved scope recorded and three original material textures imported. All three drivetrains passed the scene test.
 

@@ -35,7 +35,7 @@ server.listen(0,'127.0.0.1',async()=>{
      requestAnimationFrame(tick);
    });
  }
- if(mode==='controls'||mode==='witness'||mode==='services'||mode==='homecall'){
+ if(mode==='lessons'||mode==='controls'||mode==='witness'||mode==='services'||mode==='homecall'){
    await page.addInitScript(()=>{
      // Passively monitor audio samples sent to the local Web Audio destination.
      const meters=[];
@@ -181,6 +181,21 @@ server.listen(0,'127.0.0.1',async()=>{
      if(v[35]!==6)throw Error('progress after reload');
      await page.locator('#arriving').waitFor({state:'detached'});
      await click(200,626);await state('licence');await shot('saved-card');
+     await click(502,487);
+     await wait(()=>v[37]>2.65&&v[38]==='answer','MAMA speaks the saved name',5000);
+     const duration=v[37];
+     let peak=0;
+     for(let n=0;n<14;n++){
+       await page.waitForTimeout(55);
+       peak=Math.max(peak,await page.evaluate(()=>window.readPeak()));
+     }
+     if(peak<.05)throw Error('Silent licence preview');
+     console.log('Licence preview seconds, peak',duration,peak);
+     await click(758,484);await shot('pronunciation');
+     await click(501,273);await page.keyboard.type('Ali',{delay:70});
+     await click(550,425);
+     await wait(()=>v[37]>2.3&&v[37]<duration-.1,'pronunciation preview',5000);
+     await click(515,570);
      await key('Escape');await state('menu');
    }
  }
@@ -349,7 +364,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await key('q');await state('','idle');
    await key('g');await state('','idle');await inspectCar();await checkSpeech('Rashid');await shot('garage');
    await click(170,407);await checkSpeech('inspection');
-   await click(436,518);await state('','idle');await shot('showroom-route');
+   await click(244,518);await state('','idle');await shot('showroom-route');
    // Give the car on the cross street space to clear the bay.
    const depart=frames+46;
    await wait(()=>frames>=depart,'clear junction',15000);
@@ -367,6 +382,14 @@ server.listen(0,'127.0.0.1',async()=>{
    await shot('showroom-door');
    await key('e');await state('shop');await checkSpeech('Imran');await shot('showroom');
    await click(446,410);await checkSpeech('Hina');await shot('price');
+   for(const [x,id,car] of [[313,3,'Turbo'],[478,4,'GT']]){
+     await click(x,291);await wait(()=>v[36]===id,car+' on display',5000);
+     await checkSpeech(car);await shot(car);
+     await click(446,410);await checkSpeech(car+' price');
+     await click(262,529);await checkSpeech('balance');
+     if(v[6]!==0||v[7]!==0)throw Error('unexpected debit or switch');
+   }
+   await click(140,291);
    await click(262,529);await checkSpeech('balance');await shot('insufficient');
    if(v[0]!=='shop'||v[9]||v[6]!==0||v[7]!==0)throw Error('unexpected sale');
    await key('Escape');await state('','idle');

@@ -23,7 +23,10 @@ func at_counter(g,stop):
 
 func say(g,id,key):
 	speaker=id
-	line=Voice.LINES[key][0]
+	line=g.c.caption(key)
+	if not g.home.licensed() and Voice.LINES[key][0].begins_with("{driver}, "):
+		line=Voice.LINES[key][0].trim_prefix("{driver}, ")
+		line=line.left(1).to_upper()+line.substr(1)
 	time=0.
 	if g.home.options.sound:
 		g.sound.speak(key)
@@ -74,22 +77,32 @@ func handle(g,a):
 				say(g,0,"fixed")
 				if g.home.options.sound:
 					g.sound.clatter.play()
-		"hatch","sedan":
-			if garage and g.c.switch_car(0 if a=="hatch" else 1):
+		"hatch","sedan","turbo","gt":
+			var id={"hatch":0,"sedan":1,"turbo":3,"gt":4}[a]
+			if garage and g.c.switch_car(id):
 				work.reset_job()
 				g.spawn(g.c.active,g.map.parking_pose(g.c.STOPS[GARAGE])[0])
 				g.notify("Now driving the "+g.m.TITLES[g.c.active])
 		"compare":
 			if shop:
-				g.exhibit=1-g.exhibit
+				g.exhibit=1 if g.exhibit==0 else 0
 				say(g,1,"hatch" if g.exhibit==0 else "features")
+		"show1","show3","show4":
+			if shop:
+				g.exhibit=int(a.right(1))
+				say(g,1,{1:"features",3:"turbo",4:"gt"}[g.exhibit])
 		"specs","price":
 			if shop:
-				g.exhibit=1
-				say(g,2,"price" if a=="price" else "comfort")
+				if g.exhibit==0:
+					g.exhibit=1
+				var id=g.exhibit
+				if a=="price":
+					say(g,2,{1:"price",3:"turbo_price",4:"gt_price"}[id])
+				else:
+					say(g,2 if id==1 else 1,{1:"comfort",3:"turbo",4:"gt"}[id])
 		"buy":
-			if shop and g.exhibit==1 and not g.c.owns_sedan:
-				if g.c.buy():
+			if shop and not g.c.owns(g.exhibit):
+				if g.c.buy(g.exhibit):
 					say(g,1,"sold")
 				else:
 					say(g,1,"short")
@@ -109,9 +122,12 @@ func person(world,parent,id,p,yaw):
 		for dx in [-.13,.08]:
 			kit.put(Vector3(dx,.923,.176),Vector3(.023,.156,.026),"cdd6dd",kit.rod)
 	elif id==1:
-		kit.put(Vector3(0,1.267,.132),Vector3(.098,.135,.023),"fff7ec",kit.rounded,Vector3(-.31,0,0))
-		kit.put(Vector3(0,1.172,.157),Vector3(.045,.278,.014),"963e36",kit.rounded)
-		kit.put(Vector3(0,1.303,.151),Vector3(.043,.032,.027),"bc5942",kit.rounded)
+		kit.put(Vector3(0,1.27,.128),Vector3(.118,.153,.014),"fff7ec",kit.rounded,Vector3(-.39,0,0))
+		for s in [-1,1]:
+			kit.put(Vector3(.063*s,1.308,.122),Vector3(.05,.119,.015),"f1e8d8",kit.rounded,Vector3(-.38,0,-s*.61))
+			kit.line(Vector3(.109*s,1.324,.086),Vector3(.036*s,1.199,.164),.007,"667189")
+		kit.put(Vector3(0,1.172,.157),Vector3(.042,.269,.011),"963e36",kit.rounded)
+		kit.put(Vector3(0,1.303,.151),Vector3(.039,.031,.021),"bc5942",kit.rounded)
 	kit.put(Vector3(-.111,1.176,.141),Vector3(.091,.044,.009),"fff2ce",kit.box,Vector3(0,-.32,0))
 	kit.put(Vector3(-.111,1.175,.147),Vector3(.056,.01,.01),"11645c",kit.box,Vector3(0,-.32,0))
 	kit.flush()
@@ -173,16 +189,22 @@ func build(g):
 			for k in range(4):
 				w.piece(room,Vector3(2.44,.32+k*.23,-2.335),Vector3(2.27,.036,.04),"eab979")
 
-func animate(page,dt):
+func animate(g,dt):
+	var page=g.page
 	time+=dt
 	rooms[0].visible=page=="garage"
 	rooms[1].visible=page=="shop"
 	for i in range(staff.size()):
 		var worker=staff[i]
-		var talking=i==speaker and time<3.2
-		var wave=sin(time*6.) if talking else 0.
-		worker.head.rotation.x=.053*sin(time*7.1) if talking else .012*wave
-		worker.head.rotation.y=.078*wave
-		worker.limbs[1].rotation.x=-.24-(.85+.38*wave if talking else 0.)
-		worker.limbs[3].rotation.x=-.13-.21*wave
-		worker.node.rotation.z=.026*wave
+		var talking=i==speaker and g.sound.voice.playing
+		var breath=sin(time*2.13+i*1.6)
+		var wave=sin(time*5.1+i)*sin(time*2.24) if talking else 0.
+		var lift=smoothstep(.05,.5,time)*(1.-smoothstep(1.16,2.26,time)) if i==speaker else 0.
+		preload("res://scripts/portraits.gd").express(worker.head,time+i*1.82,talking)
+		worker.head.rotation.x=.037*wave+.014*breath
+		worker.head.rotation.y=.078*wave+.056*sin(time*1.43+i)
+		worker.limbs[1].rotation.x=-.085-.62*lift+.026*breath
+		worker.limbs[1].get_meta("elbow").rotation.x=-.16-.47*lift+.14*wave
+		worker.limbs[1].rotation.z=-.056-.27*lift
+		worker.limbs[3].rotation.x=-.113-.105*wave
+		worker.node.rotation.z=.011*wave+.008*breath

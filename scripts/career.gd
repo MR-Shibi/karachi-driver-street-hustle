@@ -1,6 +1,10 @@
 extends RefCounted
 ## Pure ride state. Persist the ledger, derive both money and titles from receipts.
 const PRICE = 1050
+const STOCK=[0,1,3,4] # Slot 2 belongs to the studio van.
+const PRICES=[0,PRICE,0,2100,3500]
+const CLASSES=["City","Comfort","","Express","VIP"]
+const PREMIUM=[0,655,0,825,1050]
 const MILK=1
 # Stable stock IDs and prices for replaying receipts in version 1 saves.
 const GOODS=[["Cotton scarf",55],["Milk  •  1 litre",30],["Glasses case",40],["Chai & paratha",25],["Car freshener",45],["Fresh flowers",35],["Tyre gauge",60],["Photo prints",20]]
@@ -14,7 +18,9 @@ var online = false
 var active = 0
 var credits = 0
 var rides = 0
-var owns_sedan = false
+var titles=[0]
+var owns_sedan:
+	get: return 1 in titles
 var ledger = []
 var ride = {}
 var stage = "idle"
@@ -26,7 +32,7 @@ var mirror = null
 var roughness = 0.0
 var bumps = 0
 # Front, right, rear and left. Keep the third slot for vehicle stress tests.
-var panels=[[0,0,0,0],[0,0,0,0],[0,0,0,0]]
+var panels=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
 var last_place = 0
 var intro_seen = false
 var demo_played = false
@@ -41,13 +47,14 @@ func offers():
 		var n = (rides + turn + i * 2) % ROUTES.size()
 		var route = ROUTES[n]
 		result.append(request(RIDERS[(n+i)%RIDERS.size()], route[0], route[1], 370+25*((n+i)%5), "City"))
-	if active == 1:
-		result.append(request("Daniyal", 2, 9, 655, "Comfort"))
+	if PREMIUM[active]>0:
+		var route=[[],[2,9],[],[7,8],[9,3]][active]
+		result.append(request(["","Daniyal","","Aiman","Farhan"][active],route[0],route[1],PREMIUM[active],CLASSES[active]))
 	result.append(request("The Ali family", 1, 4, 600, "Family"))
 	return result
 
 func request(who, start, finish, price, kind):
-	return {"seats":(3+active if kind=="Family" else 1),"name":who,"from":start,"to":finish,"price":price,"kind":kind,
+	return {"seats":(mini(4,3+active) if kind=="Family" else 1),"name":who,"from":start,"to":finish,"price":price,"kind":kind,
 		"cap":price+50+25*((start+rides)%3),"rounds":0,"id":rides+1}
 
 func select(index):
@@ -106,7 +113,7 @@ func interact(pos, speed):
 	return true
 
 func bonus():
-	return maxi(0, 70 - bumps*30 - int(roughness / (1.6 if active == 1 else 1.0)))
+	return maxi(0, 70 - bumps*30 - int(roughness / [1.,1.6,1.,1.35,1.85][active]))
 
 func settle(id):
 	if stage != "drive":
@@ -135,17 +142,21 @@ func purchase(sku:int):
 	save()
 	return true
 
-func buy():
-	if owns_sedan or credits < PRICE or stage != "idle":
+func owns(which):
+	return typeof(which)==TYPE_INT and which in titles
+
+func buy(which=1):
+	if typeof(which)!=TYPE_INT or which not in STOCK or owns(which) or credits<PRICES[which] or stage!="idle":
 		return false
-	ledger.append({"id":-1,"label":"Touring sedan","amount":-PRICE})
-	credits -= PRICE
-	owns_sedan = true
+	var label=preload("res://scripts/motor.gd").TITLES[which]
+	ledger.append({"id":-1,"vehicle":which,"label":label,"amount":-PRICES[which]})
+	credits-=PRICES[which]
+	titles.append(which)
 	save()
 	return true
 
 func switch_car(which):
-	if stage != "idle" or (which != 0 and (which != 1 or not owns_sedan)):
+	if stage!="idle" or not owns(which):
 		return false
 	active = which
 	last_place = 0
@@ -159,6 +170,19 @@ const COURSE_SIZE=6
 var lessons=0
 var driver_name=""
 var birthdate=""
+var pronunciation=""
+
+func voice_name():
+	return pronunciation if pronunciation else display_name()
+
+func set_pronunciation(value):
+	if not licensed() or typeof(value)!=TYPE_STRING:
+		return false
+	value=value.strip_edges()
+	if value!="" and not RegEx.create_from_string("^[A-Za-z][A-Za-z '-]{0,25}$").search(value):
+		return false
+	pronunciation=value
+	return true
 
 func licensed():
 	return lessons==COURSE_SIZE and driver_name!="" and birthdate!=""
@@ -197,22 +221,27 @@ func issue_licence(who,dob):
 	return ""
 
 func snapshot():
-	return {"version":1,"lessons":lessons,"driver_name":driver_name,"birthdate":birthdate,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.slice(0,2,1,true)}
+	return {"version":1,"lessons":lessons,"driver_name":driver_name,"pronunciation":pronunciation,"birthdate":birthdate,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.duplicate(true)}
 
 func restore(data):
 	if typeof(data) != TYPE_DICTIONARY or data.get("version") != 1 or typeof(data.get("transactions")) != TYPE_ARRAY:
 		return false
 	var cash = 0
 	var count = 0
-	var owned = false
+	var owned = [0]
 	for row in data.transactions:
 		if typeof(row) != TYPE_DICTIONARY or typeof(row.get("label")) != TYPE_STRING:
 			return false
 		for key in ["amount","id"]:
 			if typeof(row.get(key)) not in [TYPE_FLOAT,TYPE_INT] or row[key] != int(row[key]):
 				return false
-		if row.id == -1 and not owned and row.amount == -PRICE:
-			owned = true
+		if row.id == -1:
+			var id=row.get("vehicle",1)
+			if typeof(id) not in [TYPE_INT,TYPE_FLOAT] or id!=int(id) or int(id) not in STOCK or int(id) in owned:
+				return false
+			if row.amount!=-PRICES[int(id)] or row.label!=preload("res://scripts/motor.gd").TITLES[int(id)]:
+				return false
+			owned.append(int(id))
 		elif row.id == -2:
 			var sku=row.get("sku")
 			if typeof(sku) not in [TYPE_INT,TYPE_FLOAT] or sku!=int(sku) or sku<0 or sku>=GOODS.size():
@@ -227,14 +256,14 @@ func restore(data):
 		cash += int(row.amount)
 		if cash < 0:
 			return false
-	if typeof(data.get("active")) not in [TYPE_FLOAT, TYPE_INT] or (data.active != 0 and (data.active != 1 or not owned)):
+	if typeof(data.get("active")) not in [TYPE_FLOAT, TYPE_INT] or data.active!=int(data.active) or int(data.active) not in owned:
 		return false
 	if typeof(data.get("place")) not in [TYPE_FLOAT,TYPE_INT] or int(data.place) < 0 or int(data.place) >= STOPS.size():
 		return false
 	if typeof(data.get("serial")) not in [TYPE_FLOAT,TYPE_INT] or data.serial < 0:
 		return false
 	var condition=data.get("panels",[[0,0,0,0],[0,0,0,0]])
-	if typeof(condition)!=TYPE_ARRAY or condition.size()!=2:
+	if typeof(condition)!=TYPE_ARRAY or condition.size() not in [2,5]:
 		return false
 	for car in condition:
 		if typeof(car)!=TYPE_ARRAY or car.size()!=4:
@@ -242,21 +271,23 @@ func restore(data):
 		for value in car:
 			if typeof(value) not in [TYPE_INT,TYPE_FLOAT] or value!=int(value) or value<0 or value>100:
 				return false
-	for id in range(2):
-		panels[id]=condition[id].map(func(v):return int(v))
+	for id in STOCK:
+		panels[id]=condition[id].map(func(v):return int(v)) if id<condition.size() else [0,0,0,0]
 	panels[2]=[0,0,0,0]
 	var learned=data.get("lessons",0)
 	lessons=int(learned) if typeof(learned) in [TYPE_INT,TYPE_FLOAT] and learned>=0 and learned<=COURSE_SIZE and learned==int(learned) else 0
 	driver_name=""
 	birthdate=""
+	pronunciation=""
 	if lessons==COURSE_SIZE:
 		issue_licence(data.get("driver_name",""),data.get("birthdate",""))
+		set_pronunciation(data.get("pronunciation",""))
 	serial = int(data.serial)
 	active = int(data.active)
 	last_place = int(data.place)
 	credits = cash
 	rides = count
-	owns_sedan = owned
+	titles = owned
 	ledger = data.transactions.duplicate(true)
 	var saved_errand=data.get("errand",0)
 	errand=int(saved_errand) if typeof(saved_errand) in [TYPE_INT,TYPE_FLOAT] and saved_errand in [0.,1.,2.,3.,0,1,2,3] else 0

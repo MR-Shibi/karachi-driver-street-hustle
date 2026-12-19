@@ -22,7 +22,7 @@ func run():
 	check(ch.step=="room" and ch.actor.body.rotation.x< -1.,"asleep")
 	g.action("use")
 	g.action("use")
-	for i in 46:
+	for i in ceili((g.sound.line("wake").get_length()+.3)*10.):
 		ch.tick(g,.1)
 	check(ch.step=="reply" and "Dekhte" in ch.line,"reply heard")
 	g.action("skip")

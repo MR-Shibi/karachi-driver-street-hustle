@@ -555,6 +555,8 @@ func traffic_finish(n,panel,sz):
 func car(i):
 	if i==0:
 		return preload("res://scripts/hatch.gd").new().build(self)
+	if i in [1,3,4]:
+		return preload("res://scripts/touring.gd").new().build(self,i)
 	var root=part(self)
 	var w=Motor.SIZE[i].x
 	var l=Motor.SIZE[i].y
@@ -669,7 +671,7 @@ func pose(car_model,m,braking,cockpit=false):
 	if OS.has_feature("web"):
 		var direction=Vector2.UP.rotated(m.yaw)
 		RenderingServer.global_shader_parameter_set("headlights",Vector4(m.pos.x,m.pos.y,direction.x,direction.y))
-	if m.model==0:
+	if car_model.has("beam"):
 		car_model.beam.light_energy=3.55*maxf(.05,1.-m.damage[0]*.017) if night else 0.
 	car_model.finish.apply_damage(m.damage,self)
 	root.position=Vector3(m.pos.x,0,m.pos.y)

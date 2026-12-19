@@ -65,7 +65,29 @@ func surface(index):
 				for n in [q-22,q-21,q,q-22,q,q-1]:
 					st.add_index(n)
 	st.generate_normals()
-	faces[index]=st.commit()
+	# Reuse one set of face surfaces per atlas tile. The live instances can
+	# close their lids and lower the jaw without rebuilding any triangles.
+	var mesh=ArrayMesh.new()
+	mesh.add_blend_shape("Lids")
+	mesh.add_blend_shape("Speech")
+	mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_RELATIVE
+	var source=st.commit_to_arrays()
+	var shapes=[]
+	for shape in 2:
+		var data=[]
+		data.resize(Mesh.ARRAY_MAX)
+		var delta=PackedVector3Array()
+		for point in source[Mesh.ARRAY_VERTEX]:
+			var eye=exp(-pow((absf(point.x)-.033)/.022,4)-pow((point.y-.017)/.019,2))
+			var jaw=(1.-smoothstep(-.078,-.038,point.y))*(1.-smoothstep(.025,.071,absf(point.x)))
+			delta.append(Vector3(0,(.017-point.y)*eye*1.21,.002*eye) if shape==0 else Vector3(0,-.009*jaw,-.002*jaw))
+		data[Mesh.ARRAY_VERTEX]=delta
+		var normals=PackedVector3Array()
+		normals.resize(delta.size())
+		data[Mesh.ARRAY_NORMAL]=normals
+		shapes.append(data)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,source,shapes)
+	faces[index]=mesh
 	return faces[index]
 
 func build(w,body,index,trim):
@@ -75,19 +97,27 @@ func build(w,body,index,trim):
 	var kit=Kit.new(head,26.)
 	var col=COMPLEXION[index]
 	kit.mesh_node(head,back,Vector3.ZERO,Vector3.ONE,col)
-	kit.mesh_node(head,surface(index),Vector3.ZERO,Vector3.ONE,skin)
+	var face=kit.mesh_node(head,surface(index),Vector3.ZERO,Vector3.ONE,skin)
+	head.set_meta("expression",face)
 	if index>=6:
 		w.piece(head,Vector3.ZERO,Vector3.ONE,trim,Vector3.ZERO,wrap)
 		kit.put(Vector3(0,-.207,.065),Vector3(.44,.134,.282),trim,kit.egg,Vector3(.28,0,.26))
 		for s in [-1,1]:
 			kit.put(Vector3(.103*s,-.018,.028),Vector3(.046,.275,.151),trim,kit.egg,Vector3(-.22,0,-s*.10))
-			kit.line(Vector3(.092*s,.079,.076),Vector3(.095*s,-.115,.082),.011,"dcc5a2")
+			var hem=Color(trim).darkened(.15).to_html(false)
+			for i in 10:
+				var t=i/10.
+				var a=Vector3(s*(.073+.008*sin(t*PI)),.091-.213*t,.069+.019*sin(PI*(t+.15)))
+				var b=Vector3(s*(.073+.008*sin((t+.1)*PI)),.091-.213*(t+.1),.069+.019*sin(PI*(t+.25)))
+				kit.line(a,b,.008,hem)
+			kit.put(Vector3(.103*s,-.076,.013),Vector3(.042,.208,.152),hem,kit.egg,Vector3(.24,0,.19*s))
 	else:
 		var hair=HAIR[index]
 		var h=[1.08,1.03,.99,1.02,1.06,1.][index]
 		w.piece(head,Vector3.ZERO,Vector3(1,h,1),hair,Vector3(0,0,.026),crown)
 		for s in [-1,1]:
 			kit.put(Vector3(.09*s,0,.006),Vector3(.031,.058,.025),col,kit.egg)
+			kit.put(Vector3(.093*s,-.014,.011),Vector3(.022,.024,.023),col,kit.egg)
 			kit.put(Vector3(.098*s,.001,.015),Vector3(.012,.034,.01),"854a32",kit.egg)
 			kit.put(Vector3(.088*s,.047,.016),Vector3(.026,.083,.067),hair,kit.egg,Vector3(.33,0,0))
 			if index in [2,5]:
@@ -106,7 +136,7 @@ static func stride(limbs,phase,moving,weight=1.):
 	for i in 2:
 		var a=phase+PI*i
 		var swing=cos(a-.19)*weight if moving else 0.
-		var leg=limbs[i*2]
+		var leg=limbs[i*2] # phase follows ground speed
 		var arm=limbs[i*2+1]
 		var knee=leg.get_meta("knee")
 		var elbow=arm.get_meta("elbow")
@@ -117,5 +147,15 @@ static func stride(limbs,phase,moving,weight=1.):
 		leg.rotation.x=angles.x if moving else 0.
 		knee.rotation.x=angles.y if moving else .05
 		leg.get_meta("shoe").rotation.x=-leg.rotation.x-knee.rotation.x+roll
-		arm.rotation.x=.316*swing
-		elbow.rotation.x=-.222+.127*swing
+		arm.rotation.x=.316*swing-.032
+		arm.rotation.z=(2.*i-1.)*(.051+.024*absf(swing))
+		arm.rotation.y=-.082*swing
+		elbow.rotation.x=-.222+.127*swing-.044*sin(a)*weight if moving else -.19
+
+static func express(head,time,talking):
+	var face=head.get_meta("expression")
+	var t=fposmod(time,8.39)
+	var blink=maxf(0.,1.-minf(absf(t-2.31),absf(t-6.82))/.109)
+	var jaw=clampf(.36+.33*sin(time*24.)+.23*sin(time*35.)+.16*sin(time*7.),0.,1.) if talking else 0.
+	face.set_blend_shape_value(0,blink)
+	face.set_blend_shape_value(1,jaw)

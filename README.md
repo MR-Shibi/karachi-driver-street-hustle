@@ -1,6 +1,6 @@
 # Mind The Van
 
-[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.10.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
+[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.11.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
 
 You’re a FAST student building a game on your laptop. Ahsan’s voice note wakes you on your charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
@@ -21,7 +21,7 @@ Choose **Start driving school** on the title screen. The story, free drive and b
 5. **Traffic lights.** Stop in the bay before the white line. Wait three seconds for green, then drive through.
 6. **Heavy traffic.** Leave a gap behind the dumper. Brake before you reach the end of the bay.
 
-Each pass saves immediately. The red L plates come off after the sixth pass. Choose **Get licence**. Enter a fictional name (up to 18 characters) and a fictional birthdate (DD/MM/YYYY or eight digits). Select **Issue licence** to unlock the rest of the game. Find the card on the main menu or on the parked driver's phone while offline. Your details stay in this device’s local save. Anyone using the same save can see them. The captions use your name. Recorded speech uses general forms of address.
+Each pass saves immediately. The red L plates come off after the sixth pass. Choose **Get licence**. Enter a fictional name (up to 18 characters) and a fictional birthdate (DD/MM/YYYY or eight digits). Select **Issue licence** to unlock the rest of the game. Find the card on the main menu or on the parked driver's phone while offline. Your details stay in this device’s local save. Anyone using the same save can see them. Open the licence and choose **Hear MAMA** to preview your name. Choose **Pronunciation** to try another Roman spelling and listen before saving. Clear the field to restore the licence spelling. This changes only the sound. Names are assembled on this device from synthetic voice clips. Uncommon spellings may sound uneven. For an unsupported script, enter a Roman pronunciation.
 
 Returning players keep their wallet, vehicles, story flags and completed lessons. Finish any remaining lessons and create a licence to continue. You can replay the course from Pause.
 
@@ -37,11 +37,11 @@ Brake with **S** or **Down**. Release at zero or use **Space** to stay stopped. 
 2. Park parallel to either kerb away from a junction. Stop fully, press **P**, go online and select the first request. Accept or make a counteroffer.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
 4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Buy the sedan there, then press **G** and drive to Gul Garage to switch. The sedan opens Comfort requests.
-5. Pick up the Ali family at Chai corner. Three ride in the hatch, four in the sedan. Stop at Rose Marquee and press **E** to drop everyone off and collect one fare.
+5. Pick up the Ali family at Chai corner. Three ride in the hatch, four in each larger car. Stop at Rose Marquee and press **E** to drop everyone off and collect one fare.
 
 ## Pehla Player
 
-Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop the hatch or sedan and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. The white hatchback needs room for the door to swing. Try the opposite side if the first one is blocked. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. After licensing, **Q** from the menu loads the career directly, starting at the garage on a fresh save.
+Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop your car and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. The white hatchback needs room for the door to swing. Try the opposite side if the first one is blocked. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. After licensing, **Q** from the menu loads the career directly, starting at the garage on a fresh save.
 
 **MAMA ❤️** calls after you leave home. Pull over and stop completely beside the kerb. Wait for **Pull over** to change to **Phone**, then press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Milk costs **30 fictional credits**. Earn a fare first if you need to, then tap Mama’s banner to resume the route.
 
@@ -65,7 +65,16 @@ After getting out, look for the gold **MY CAR** arrow and distance. It points to
 
 Press **G** or tap **Garage** beside the minimap for directions to **Gul Garage**. Park in the marked bay. Press **X** or tap **Exit car** and walk into the open workshop. Find Ustad Rashid in the blue cap by the lift or workbench. He may be finishing another job. Approach and press **E** when he’s free to hand him the keys. Give him space and follow him back to your car. When he finishes, approach him again and press **E** for the keys and report. Repair or switch cars there. **Back on foot** returns you to the street. The line depends on the damaged panels. Heavy front damage can prompt “Ustad, bonnet naya lagega.”
 
-Choose **Visit showroom** or press **B** on the street. Follow the route, turn right at the first junction from the garage, and look for the gold bay on your left. Stop inside it and press **E** or tap **Visit showroom**. Imran and Hina explain the sedan's handling, Comfort fares and price. Compare it to the hatch and select **Buy touring sedan** to spend your credits. The new car waits at the garage. Both cars remain yours.
+Choose **Visit showroom** or press **B** on the street. Follow the route, turn right at the first junction from the garage, and look for the gold bay on your left. Stop inside it and press **E** or tap **Visit showroom**. Select a model and ask Imran and Hina about its fares and price. Use the arrows to rotate the car and compare it with the hatch. A purchase keeps your previous cars and adds the new one to **My cars** at Gul Garage. Return there, get your keys back after inspection and select a model to drive. Each car keeps its own damage.
+
+| Car | Price | Top speed on a clear road | Available work |
+| --- | ---: | ---: | --- |
+| White hatch | Starter | 50 km/h | City and Family |
+| Touring sedan | 1,050 Cr | 60 km/h | Adds Comfort at 655 Cr |
+| Sahil Turbo | 2,100 Cr | 84 km/h | Adds Express at 825 Cr |
+| Falcon GT | 3,500 Cr | 105 km/h | Adds VIP at 1,050 Cr |
+
+Figures are for undamaged cars. Each upgrade offers its own special booking alongside City and Family. The Turbo turns more tightly. The GT is heavier, brakes more firmly and cushions rough roads. Traffic and stopping distance still matter.
 
 The garage and showroom buttons set GPS directions when you are away. Finish or leave the current booking to use them. You can also find both destinations on the [offline phone](docs/services-phone.png). Each visit starts from your parked car.
 
