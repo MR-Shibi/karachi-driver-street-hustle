@@ -1,5 +1,22 @@
 # Mind The Van • local preview test report
 
+## 0.5.0 · Morning shift · 19 December 2026
+
+[Game source 038a2b0](https://github.com/MR-Shibi/mind-the-van/commit/038a2b04f84f387e37cf5c5ccefb084722ff4488) · [Commands](DEPLOYMENT.md). Windows and Web remain local. This evidence covers the provisional title and the fictional neighbourhood.
+
+- All 28 Godot suites passed. The extra door and rider assertions were rerun on the same game code. Morning passed 36 checks including both hinges, an obstructed side, seated position, pause, errand save and home delivery. Free walking passed 6,296 checks. The chapter passed 2,022. The four departure tests passed.
+- The party test passed 141 checks of distinct passengers, boarding, payload, braking and recovery. The economy passed 25,175 checks. 100 wedding cycles passed 1,300 checks. All 121 stop pairs were reachable.
+- Rush passed 126 checks, with a 2.24 m lateral escape. The 12 motorcycle impacts passed 21,090 checks, including rider lines with sound muted. Maximum slide was 4.38 m. Early mixed traffic tests found a queue of over 110 s. Drivers now hold farther back to yield at crossings. In the final 180 simulated seconds, 20 vehicles and 84 pedestrians completed 73,468 checks with a 1.93 s maximum wait.
+- In 30 simulated minutes the district completed 108,000 ticks, 9,588 m and 324,061 checks with zero errors. This was a headless simulation. The separate 135-second rendered native interruption run initially found the game paused ahead of its first scheduled interruption and missed one trolley checkpoint. An isolated rerun completed 8,025 frames and all three resumes with zero errors. The checkpoints reported 59.59 and 59.73 FPS, p95 17.30 and 17.20 ms, 131 and 132 MiB static, and 5,833 nodes. The cause of the early pause remains unconfirmed.
+- Extracted Chrome runs passed chapter (273 samples), walktouch (269), homecall (256), services (460) and upgrade (1,567). First playable samples took 31.27–45.21 s on fresh profiles. The home call registered a 0.672 Web Audio peak. After reload the bakery errand was still visible with 0 Cr and the driver offline. The city fare and paid wedding earned 1,175 Cr. Buying the sedan left 125 Cr. The saved career unlocked a 655 Cr Comfort offer.
+- All 11 extracted Web files and 4 Windows files matched their export directories. The Windows executable launched. Edge decoded all 24 gallery images, verified keyboard wrap and the 390 px layout. Chrome decoded video and audio in the 54 s local 1280 × 720 WebM. It uses scripted game inputs, with original game dialogue and selected effects aligned from the event log.
+- Physical phone, hosted iframe, public deployment and competition submission remain untested or pending. The occupants are stylized. Hands and legs can intersect the cabin. Passengers switch between walking and seated rigs. Sedan entry is immediate. Synthetic dialogue and simplified road physics remain audible and visible limitations.
+
+|Local archive|SHA-256|
+|---|---|
+|Web|ACFC6725C4021B91A526AAD3C857530B0FD450FEC88B9FF4D7D340340CCF1ACD|
+|Windows|36E2AA9C2E805CCDFF10FD080ED268EBEFA1731BFD0DC488A40A12AD6099812A|
+
 ## 0.4.0 · On foot and at Gul Garage · 19 December 2026
 
 [Game source da9cbf1](https://github.com/MR-Shibi/mind-the-van/commit/da9cbf1a63e65bafa44630eced196ff4686a6a13) · [Reproduction](DEPLOYMENT.md). The owner has local builds. No public playable or submission was made.

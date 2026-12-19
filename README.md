@@ -1,8 +1,8 @@
 # Mind The Van
 
-Shoaib is a FAST student making a game on a laptop balanced on his charpai. When a classmate asks who’s going to play it, he takes his keys and goes out into a fictional Shah Latif Town. Drive for fares, help a wedding photographer and take an idea back home.
+Shoaib is a FAST student making a game on a laptop balanced on his charpai. Ahsan’s voice note wakes him on the morning of a campus demo. He takes his keys and steps out into a fictional Shah Latif Town. Drive for fares, help a wedding photographer and take an idea back home.
 
-The local 0.4.0 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
+The local 0.5.0 preview includes a free-roaming district, a cab career and a same-device wedding challenge. You can play both roles or pass the controls to a friend. Mind The Van is the working title for Banao Express 2026.
 
 ## Play locally
 
@@ -10,15 +10,17 @@ For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside 
 
 ## First ride
 
-1. Choose **Start at home**. Press **E** to check the laptop and again for the keys. Hold **W** to walk downstairs. Press **E** at the gate, walk around the corner and press **E** at the white hatchback. Start offline with 0 Cr. Explore for as long as you like.
+1. Choose **Start at home**. Press **E** to check your phone, then **E** to play Ahsan’s note. After Shoaib replies, press **E** to take the keys. Hold **W** to walk downstairs. Press **E** at the gate, walk around the corner and press **E** at the white hatchback. Start offline with 0 Cr. Explore for as long as you like.
 2. Stop, press **P**, go online and select the first request. Accept or make a counteroffer.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
 4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Buy the sedan there, then press **G** and drive to Gul Garage to switch. The sedan opens Comfort requests.
-5. Accept the Ali family booking to play the full wedding trip. The main menu's **Wedding challenge** begins near the venue for a quicker, separate practice run.
+5. Accept the Ali family booking to play the full wedding trip. Three people ride in the hatch and four in the sedan. Wait for everyone to board and brake a little earlier with the family aboard. The main menu's **Wedding challenge** begins near the venue for a quicker, separate practice run.
 
 ## Pehla Player
 
-Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop the hatch or sedan and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. **Q** from the menu loads the career directly, starting at the garage on a fresh save.
+Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop the hatch or sedan and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. The white hatchback needs room for the door to swing. Try the opposite side if the first one is blocked. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. **Q** from the menu loads the career directly, starting at the garage on a fresh save.
+
+**MAMA ❤️** calls after you leave home. Stop and press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Stop at the bakery, press **E** to collect the milk and drive back to the crossing. Get out and use the small brown door. You can return to the errand by tapping its banner between fares. Mama’s request stays separate from your wallet.
 
 The first offer runs from Chai corner to Campus gate. The Ali family’s paid wedding booking unlocks the final scene. After the handoff and delivery, return to your car and follow Home GPS, or press **H** between fares. Park near the crossing, get out and walk to the small brown door. Press **E** there to go upstairs and test the demo on the laptop. Practice leaves the story and wallet untouched.
 
@@ -35,6 +37,8 @@ The garage and showroom buttons set GPS directions when you are away. Finish or 
 ## Driving on the new streets
 
 The first fare covers 147 m after pickup. Later city trips reach 495 m. The request card shows the trip distance. The map and mint route also guide you to the pickup. Leave enough room on the passenger side for boarding. If the path is blocked, wait for traffic or move a little.
+
+Ten cars, four rickshaws, six bikes and 84 people share the neighbourhood. When you pass close by, the other driver can call out. Riders can try a clear escape or brake. Sudden hits can still knock them down.
 
 Watch for motorcycles squeezing between lanes, pedestrians at the kerb and dark, broken patches of asphalt. Crossing a deep pothole quickly shakes the car and costs a little speed. The sedan smooths these out. Thin cracks are visual.
 
@@ -73,6 +77,7 @@ After drop-off, park entirely inside the courtyard, clear of the carpet. Press *
 |Steer|A D / Left Right|
 |Handbrake|Space|
 |Drive or reverse|R while stopped, or F for drive|
+|Answer Mama when stopped, defer call|Y, N|
 |Phone, map|P, M while stopped|
 |Garage, showroom, home|G, B, H|
 |Interact|E|

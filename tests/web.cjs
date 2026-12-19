@@ -19,7 +19,7 @@ server.listen(0,'127.0.0.1',async()=>{
  try{
  b=await chromium.launch({channel,headless:true,args:['--enable-webgl']});
  page=await b.newPage({viewport:{width:1280*factor,height:720*factor},hasTouch:mobile});
- if(mode==='controls'||mode==='witness'||mode==='services'){
+ if(mode==='controls'||mode==='witness'||mode==='services'||mode==='homecall'){
    await page.addInitScript(()=>{
      // Passively monitor audio samples sent to the local Web Audio destination.
      const meters=[];
@@ -149,6 +149,28 @@ server.listen(0,'127.0.0.1',async()=>{
    await click(513,487);await stage('room');
    if(mobile)await click(1026,49);else await key('Space');
    await state('','idle');
+ }else if(mode==='homecall'){
+   // Answer after the first drive becomes available. Wait in simulation samples
+   // so a slow renderer cannot race the incoming call.
+   await key('Enter');await wait(()=>v[14]==='room','new chapter');
+   await key('Space');await state('','idle');
+   await page.waitForTimeout(6700);await shot('ring');
+   for(let i=0;i<10&&v[0]==='';i++){await key('y');await page.waitForTimeout(300)}
+   await state('call');await shot('salaam');
+   let peak=0;
+   for(let i=0;i<40;i++){
+     peak=Math.max(peak,await page.evaluate(()=>window.readPeak()));
+     await page.waitForTimeout(45);
+   }
+   console.log('Audio peak during call',peak);
+   if(peak<.05)throw Error('Missing dialogue audio');
+   await page.waitForTimeout(7000);await shot('request');
+   await page.waitForTimeout(7200);await shot('order');
+   await key('e');await state('','idle');
+   if(v[6]||v[8]||v[10])throw Error('Family errand entered paid work');
+   await shot('bakery-route');
+   v=[];await page.reload();await state('menu');await key('q');await state('','idle');
+   await shot('resume-errand');
  }else if(mode==='services'){
    // Drive the whole trip with an empty wallet. Nothing can be purchased remotely.
    const checkSpeech=async who=>{

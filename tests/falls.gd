@@ -43,6 +43,7 @@ func run():
 					if a.fall!=null:
 						break
 				check(a.fall!=null and g.impact_text=="Motorcycle","bike struck")
+				check(g.reactions.speaker==a.node and g.reactions.phrase.begins_with("rider"),"struck rider speaks without a witness")
 				g.hud.held.clear()
 				if a.fall==null:
 					continue

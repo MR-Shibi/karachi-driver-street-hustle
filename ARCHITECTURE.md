@@ -7,6 +7,10 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 |File|Owns|
 |---|---|
 |scenes/main.tscn and scripts/main.gd|Session orchestration, fixed physics steps, mode changes, cameras and passenger transitions|
+|scripts/door_motion.gd|Hatch hinge clearance, shoulder camera, hand target, sit and reverse transition|
+|scripts/opening.gd, scripts/family_call.gd|Phone poses, per-clip timing, incoming call and persistent milk errand|
+|scripts/passengers.gd|Kerb queue, staggered approach, seat poses and live mass|
+|scripts/fleet.gd|Unindexed deformable traffic panels, canopy, cabins and fittings|
 |scripts/on_foot.gd, scripts/workshop.gd|Camera-relative walking with 72 mm maximum movement steps, door tests, workshop clearance, key handoff and inspection|
 |scripts/chapter.gd, scripts/apartment.gd, scripts/student.gd|Intro and return, stair heights, joint animation and a reusable driver rig|
 |scripts/chowk.gd, scripts/forms.gd, scripts/hatch.gd|Four-way home block, cross-section geometry, batched surfaces, compact right-hand-drive hatch and cockpit|
@@ -22,7 +26,7 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 |scripts/people.gd|Approach prediction, dodges, fall clearance and recovery|
 |scripts/reactions.gd|Witness selection, safe approach, gestures, captions and return|
 |scripts/bodywork.gd|Rebuild the damaged outer mesh, displace trim and expose scuffs|
-|scripts/bikes.gd and scripts/kerbside.gd|Two opposing motorcycle paths, temporary rider geometry and shoulder walkers|
+|scripts/bikes.gd and scripts/kerbside.gd|Two opposing motorcycle paths, helmeted riders and shoulder walkers|
 |scripts/pavement.gd|Seeded depressions, asphalt patches, cracks and wheel height lookup|
 |scripts/art.gd|Original geometry, instance batches, vehicle rigs, lighting and guests|
 |scripts/hud.gd|Phone, map, screens, parking predictions, touch and mouse hit areas|
@@ -50,7 +54,7 @@ For bikes the direction of slide combines initial travel with a mass-weighted im
 
 ## Street activity
 
-Four local cars, four rickshaws and six motorbikes use baked curves. Vehicles check their next pose against the player, one another and the boarding passenger. A queue behind a stationary player can try a short low-speed pass after 1.55 s, with clearance checks. Walkers move along the shoulder and turn back before obstructions. These are bounded local behaviours, so gridlock remains possible. Rider and pedestrian bodies remain collidable at a distance even when hidden from view.
+Ten local cars, four rickshaws and six motorbikes use baked curves. The 84 shoulder and alley actors include stationary residents. Riders predict closest approach from relative velocity 0.34–1.65 seconds ahead. Both lateral options are checked along the path before moving. A near pass must start behind, align in direction and finish ahead within 5.8 m laterally. Speech is rate limited. Rider contact has priority over ordinary passing comments. Vehicles check their next pose against the player, one another and the boarding passenger. A queue behind a stationary player can try a short low-speed pass after 1.55 s, with clearance checks. Walkers move along the shoulder and turn back before obstructions. These are bounded local behaviours, so gridlock remains possible. Rider and pedestrian bodies remain collidable at a distance even when hidden from view.
 
 An impact can engage up to three walkers within 10–22 m, plus a passenger or venue guest. One eligible witness within 14 m may approach a stopped vehicle. The walker checks traffic, people, reserved boarding paths and buildings before each step. An approach ends when the car drives away or after 7.5 s. A 10.5 s cooldown spaces incidents. The sound layer combines a generated alarm cry with locally bundled synthetic lines and keeps captions independent of the mute setting. The voice assets and caption keys are generated together by tools/render_dialogue.py.
 
@@ -59,6 +63,8 @@ The player car checks its projected path in either gear for an imminent threat a
 ## Workshop and showroom
 
 Stable stop 0 sits at (−3, 91) beside Gul Garage and stop 2 at (36, 69) beside Clifton Cars. The shared service guard checks career idle state, active model, distance ≤ 5.5 m, speed below 0.05 m/s and completed walking and collision sequences. Each transaction also requires the correct open counter. GPS cannot open the workshop. Its report requires an on-foot player next to the mechanic, a completed inspection, and the same parked model and position. The foot-only shop occupies a recess behind the driving boundary. Walking reserves a separate body for street traffic and leaves car and ride state intact. Buying records one debit. Switching activates an owned car at the garage. Repair clears the active car's damage and saves without a debit. Diagnosis uses the damaged panel and severity.
+
+Each boarding passenger adds 68 kg to the car. Drive force is divided by total mass. The service brake rate scales by the square root of base mass over total mass. Collision impulses use loaded mass. The wedding party has three or four seats by vehicle, while the receipt remains one per booking. Riders use separate walking and seated poses. The saved errand advances from 0 through 3 for pending call, bakery, home and delivered. The game keeps it outside the fare ledger.
 
 A waiting passenger picks a free shoulder spot. Boarding checks both sides of the car and, when necessary, a route around either bumper. Each leg reserves the sweep of an 88 cm square in segments up to 16 cm long. A blocked path delays the interaction. Recovery recomputes the pickup position. A paid delivery to stop 4 in the ledger unlocks the test scene on the next home visit. The opening and demo flags are optional in version 1 saves. Older profiles with at least one completed trip go straight to Continue. The new stop 10 routes to the centre of the four-way crossing. Its vehicle spawn is offset into the first lane.
 

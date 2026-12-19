@@ -70,6 +70,38 @@ func run():
 	var legacy=g.c.snapshot()
 	legacy.erase("errand")
 	check(reloaded.restore(legacy) and reloaded.errand==0,"old save")
+	# Sample both front hinges, not just the end states. Park a second
+	# vehicle alongside to make the driver choose the unobstructed door.
+	g.action("menu")
+	g.start()
+	for side in [1.,-1.]:
+		g.spawn(0,g.map.CHOWK)
+		var car=g.cars[0]
+		var blocker=g.traffic.agents[0]
+		blocker.p=g.m.pos-Vector2(side*1.67,0.)
+		blocker.box=g.map.box(blocker.p,0,blocker.size)
+		check(ch.door.clear_angle(g,-side)<.54 and ch.door.clear_angle(g,side)>=.54,"door clearance")
+		g.action("exit_car")
+		check(ch.door.active and ch.door.side==side and not ch.door.entering,"clear side selected")
+		var index=1 if side>0 else 0
+		ch.tick(g,1.27)
+		check(absf(car.hinges[index].rotation.y)>.52 and is_zero_approx(car.hinges[1-index].rotation.y),"single open hinge on exit")
+		preload("res://tests/visit.gd").finish_door(g)
+		var original=blocker.p
+		blocker.p=g.m.pos+Vector2(side*1.66,-.58)
+		blocker.box=g.map.box(blocker.p,0,blocker.size)
+		g.action("use")
+		check(not ch.door.active and ch.step=="street","no entry through blocked door")
+		blocker.p=original
+		blocker.box=g.map.box(blocker.p,0,blocker.size)
+		g.action("use")
+		ch.tick(g,1.22)
+		check(ch.door.entering and absf(car.hinges[index].rotation.y)>.52,"opening before sitting down")
+		ch.tick(g,1.05)
+		var seated=car.shell.to_local(ch.actor.body.global_position)
+		check(seated.distance_to(Vector3(.36,-.255,.21))<.012,"settles at driving position")
+		preload("res://tests/visit.gd").finish_door(g)
+		check(g.page=="" and is_zero_approx(car.hinges[index].rotation.y),"latch before driving")
 	g.start(true)
 	fc.tick(g,50.)
 	check(fc.ring==0,"practice")
