@@ -1,1 +1,1 @@
-Mind The Van 0.10.0 eb8ccb4
+Mind The Van 0.11.0 e7aa77e
