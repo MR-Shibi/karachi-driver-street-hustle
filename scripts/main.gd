@@ -4,6 +4,7 @@ const District=preload("res://scripts/district.gd")
 const Career=preload("res://scripts/career.gd")
 const Art=preload("res://scripts/art.gd")
 const HUD=preload("res://scripts/hud.gd")
+var nav=preload("res://scripts/navigation.gd").new()
 var family_call=preload("res://scripts/family_call.gd").new()
 var chapter=preload("res://scripts/chapter.gd").new()
 var sound=preload("res://scripts/sound.gd").new()
@@ -103,7 +104,7 @@ func _ready():
 	hud.g=self
 	settings()
 	title()
-	print("Mind The Van 0.7.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.7.1 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -139,6 +140,7 @@ func title():
 	camera.fov=52
 
 func clear_gps():
+	nav.reset()
 	path=[]
 	goal=-1
 	custom=-1
@@ -222,19 +224,21 @@ func _notification(what):
 		hud.held.clear()
 		if page=="":
 			page="pause"
-		elif page=="chapter" and not chapter.paused:
+		elif page=="chapter" and not chapter.paused and not nav.open_foot:
 			chapter.respond(self,"pause")
 
 func _unhandled_input(ev):
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		if page=="chapter":
-			var choice={KEY_E:"use",KEY_ENTER:"use",KEY_ESCAPE:"close" if chapter.retail.phase!="" else "pause",KEY_TAB:"pause",KEY_SPACE:"skip"}.get(ev.keycode,"")
+			var choice={KEY_M:"map",KEY_E:"use",KEY_ENTER:"use",KEY_ESCAPE:"close" if chapter.retail.phase!="" else "pause",KEY_TAB:"pause",KEY_SPACE:"skip"}.get(ev.keycode,"")
 			if choice!="":
 				action(choice)
 		elif page=="call" and ev.keycode in [KEY_E,KEY_ENTER]:
 			action("use")
 		elif page=="menu" and ev.keycode in [KEY_ENTER,KEY_Q]:
 			action("career" if home.intro_seen or ev.keycode==KEY_Q else "chapter")
+		elif page=="map" and ev.keycode in [KEY_H,KEY_G,KEY_B]:
+			action({KEY_H:"home_nav",KEY_G:"garage_nav",KEY_B:"shop_nav"}[ev.keycode])
 		elif ev.keycode==KEY_ESCAPE:
 			if page!="menu":
 				action("pause" if page=="" else "close")
@@ -246,6 +250,10 @@ func _unhandled_input(ev):
 			action("close")
 
 func action(a):
+	if nav.handle(self,a):
+		return
+	if a in ["home_nav","garage_nav","shop_nav","route"] and c.stage=="idle" and page in ["","map","phone","call","garage","shop","wallet"]:
+		nav.reset()
 	if family_call.action(self,a):
 		return
 	if a in ["close","menu","shop_nav","garage_nav","hatch","sedan"] and page in ["shop","garage"]:
@@ -392,6 +400,8 @@ func objective():
 	match c.stage:
 		"pickup": return ["Pick up "+c.ride.name,d+c.NAMES[c.ride.from]+"   /   "+("Stop and press E" if distance<=18 else instruction)]
 		"drive": return ["Drop off at "+c.NAMES[c.ride.to],d+stop]
+	if nav.routing(self):
+		return ["Waypoint   /   City map",d+("Nearest road to pin" if nav.pin.distance_to(nav.curb)>3. else "Waypoint reached")] if distance<=6 else ["Waypoint   /   City map",d+instruction]
 	if custom==7 and c.errand==1:
 		return ["Bakery   /   Milk for Mama   •   30 Cr",d+("Park, exit and walk inside" if distance<=18 else instruction)]
 	if custom==10:
@@ -467,12 +477,13 @@ func use():
 func refresh():
 	route_tick=0.32
 	goal=c.goal_index()
-	if goal<0 and c.stage=="idle":
+	var to_pin=nav.routing(self)
+	if goal<0 and c.stage=="idle" and not to_pin:
 		goal=custom
-	path=map.route(m.pos,c.STOPS[goal]) if goal>=0 else []
-	marker.visible=goal>=0
-	if goal>=0:
-		var target=c.STOPS[goal]
+	var target=nav.curb if to_pin else (c.STOPS[goal] if goal>=0 else m.pos)
+	marker.visible=to_pin or goal>=0
+	path=map.route(m.pos,target) if marker.visible else []
+	if marker.visible:
 		marker.position=Vector3(target.x,0,target.y)
 		if c.stage=="pickup" and walking<=0 and not guest.visible:
 			var axis=target.snapped(Vector2.ONE*map.SPACE)
@@ -732,7 +743,7 @@ func trace(dt):
 	trace_time-=dt
 	frame_ms.append(dt*1000)
 	if trace_time<=0:
-		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else ""]))
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance]))
 		trace_time=0.11
 	if run_time>=report_due:
 		frame_ms.sort()

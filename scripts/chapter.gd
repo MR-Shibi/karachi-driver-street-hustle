@@ -64,6 +64,8 @@ func begin(g,returning=false):
 
 func hide(g):
 	retail.reset()
+	g.nav.open_foot=false
+	g.nav.find_car=false
 	door.reset(g)
 	if opening.handset:
 		opening.handset.visible=false
@@ -132,7 +134,7 @@ func lens(g,eye,aim,fov):
 	g.camera.fov=fov
 
 func tick(g,dt):
-	if paused:
+	if paused or g.nav.open_foot:
 		return
 	if retail.phase!="":
 		retail.tick(g,dt)
@@ -174,6 +176,9 @@ func driver(g,dt):
 		actor.body.visible=false
 
 func draw(ui):
+	if ui.g.nav.open_foot:
+		ui.g.nav.draw_map(ui)
+		return
 	var w=ui.W
 	var h=ui.H
 	if paused:

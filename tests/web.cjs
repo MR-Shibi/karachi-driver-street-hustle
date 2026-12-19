@@ -136,11 +136,20 @@ server.listen(0,'127.0.0.1',async()=>{
    await walk('w',()=>v[21]==='Step outside',144,576);await use();await stage('street');await shot('gate');
    await walk('w',()=>v[17]<111.64,144,576);
    await walk('a',()=>v[16]<-116.34,65,653);
-   await wait(()=>v[21]==='Get in','next to car',5000);await shot('hatch');await use();await state('','idle');
+   await wait(()=>v[21]==='Get in','next to car',5000);await shot('hatch');
+   if(mobile)await click(1155,310);else await key('m');
+   await wait(()=>v[22],'map while on foot');
+   await click(290,181);await wait(()=>v[23],'pin on foot');await shot('walking-pin');
+   await click(914,453);await wait(()=>!v[22]&&v[24]&&v[23],'find parked car');
+   await use();await state('','idle');
    if(v[6]||v[7]||v[10]||Math.abs(v[2]+117)>.1)throw Error('career start');
    await shot('first-drive');
    if(mobile)await click(1177,320);else await key('m');
    await state('map');await shot('home-gps');
+   if(!v[23])throw Error('lost walking pin');
+   await click(881,352);await wait(()=>!v[23],'clear waypoint');
+   await click(604,250);await wait(()=>v[23]&&v[28]>10,'driving waypoint');
+   await shot('driving-pin');
    v=[];await page.reload();await state('menu');
    if(mobile)await click(224,491);else await key('Enter');
    await state('','idle');
@@ -149,6 +158,31 @@ server.listen(0,'127.0.0.1',async()=>{
    await click(513,487);await stage('room');
    if(mobile)await click(1026,49);else await key('Space');
    await state('','idle');
+ }else if(mode==='market'){
+   // Use the bakery opposite Campus Gate after a normal paid trip.
+   await key('q');await state('','idle');
+   for(let i=0;i<42&&v[0]==='';i++){await key('y');await page.waitForTimeout(240)}
+   await state('call');await wait(()=>v[26]===1,'Mama asked for milk',36000);
+   await key('e');await state('','idle');
+   await key('p');await state('phone');await click(735,150);await wait(()=>v[10],'online');
+   await click(626,271);await state('fare','offer');await click(536,515);await state('','pickup');
+   await drive(35,6.2);await key('e');await state('','drive');
+   await page.waitForTimeout(1400);await drive(-112,6.2);
+   await key('e');await state('result');const earned=v[6];
+   v=[];await page.reload();await state('menu');await key('q');await state('','idle');
+   if(v[26]!==1||v[6]!==earned)throw Error('errand or fare lost');
+   await key('x');await wait(()=>v[14]==='street','exit the hatch');
+   await page.keyboard.down('d');
+   try{await wait(()=>v[21]==='Ask for milk','walk to bakery',29000)}
+   finally{await page.keyboard.up('d')}
+   await shot('counter');
+   await key('e');await wait(()=>v[25]==='quote','milk quote',8500);await shot('quote');
+   await key('e');await wait(()=>v[25]==='paid','buy milk',5000);await shot('paid');
+   if(v[6]!==earned-30||v[26]!==2||v[27]!==10)throw Error('wrong price or route');
+   await key('e');await key('e');await shot('bag');
+   v=[];await page.reload();await state('menu');await key('q');await state('','idle');
+   if(v[6]!==earned-30||v[26]!==2||v[27]!==10)throw Error('lost purchase on resume');
+   await shot('delivery');
  }else if(mode==='homecall'){
    // Answer after the first drive becomes available. Wait in simulation samples
    // so a slow renderer cannot race the incoming call.

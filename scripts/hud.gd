@@ -67,6 +67,9 @@ func _input(ev):
 			return
 		var index=ev.index if ev is InputEventScreenTouch else -2
 		if ev.pressed:
+			if g.nav.tap(g,(ev.position-origin)/scale_ui):
+				held[index]="map_pin"
+				return
 			var act=hit(ev.position)
 			held[index]=act
 			if act!="" and act not in ["left","right","gas","brake","hand"]:
@@ -75,7 +78,7 @@ func _input(ev):
 			held.erase(index)
 
 func pan_view(delta):
-	if g.page=="chapter" and not g.chapter.paused and g.chapter.step in ["stairs","street"]:
+	if g.page=="chapter" and not g.nav.open_foot and not g.chapter.paused and g.chapter.step in ["stairs","street"]:
 		g.chapter.walk.look(delta/scale_ui)
 
 func dot(p,r,col):
@@ -162,7 +165,7 @@ func menu():
 	button(239,top+541,176,46,"Settings","settings",4)
 	panel(W-346,H-78,311,49,Color("101e28e8"),22)
 	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"DRIVER CAREER     0.7.0",16,PAPER,true)
+	txt(W-301,H-47,"DRIVER CAREER     0.7.1",16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)
@@ -180,8 +183,9 @@ func mini_map(x,y,extent,zoom,focus,c):
 		var tip=hub+d*36*zoom
 		if bounds.has_point(hub) or bounds.has_point(tip):
 			draw_line(hub.clamp(bounds.position,end),tip.clamp(bounds.position,end),SLATE,7*zoom)
-	var last = center+(g.m.pos-focus)*zoom
-	for p in g.path:
+	var foot=g.nav.on_foot(g)
+	var last=center+((g.chapter.walk.p if foot else g.m.pos)-focus)*zoom
+	for p in (g.nav.foot_path(g) if foot else g.path):
 		var spot=(p-focus)*zoom+center
 		draw_line(last.clamp(bounds.position,end),spot.clamp(bounds.position,end),MINT,5,true)
 		last=spot
@@ -193,11 +197,24 @@ func mini_map(x,y,extent,zoom,focus,c):
 			if extent>350:
 				var dx=[-96,-55,14,-87,-93,-55,8,4,-94,4,9][i]
 				txt(clampf(point.x+dx,x+2,end.x-104),point.y-10,c.NAMES[i],14,AMBER if sel else PAPER,true)
-	if g.goal>=0:
+	if g.goal>=0 and not foot:
 		dot(last.clamp(bounds.position,end),8,AMBER)
+	if g.nav.pin.is_finite():
+		var point=center+(g.nav.pin-focus)*zoom
+		g.nav.marker(self,point.clamp(bounds.position+Vector2(6,16),end-Vector2(6,0)))
 	var p=center+(g.m.pos-focus)*zoom
-	var f=Vector2.UP.rotated(g.m.yaw)
-	var r=Vector2.RIGHT.rotated(g.m.yaw)
+	if foot:
+		var here=center+(g.chapter.walk.p-focus)*zoom
+		var icon=p.clamp(bounds.position+Vector2.ONE*7,end-Vector2.ONE*7)
+		if icon.distance_to(here)<23.:
+			var offset=(icon-here).normalized() if icon!=here else Vector2.RIGHT
+			icon=here+offset*24.
+			draw_line(here,icon,AMBER,2.)
+		g.nav.car_icon(self,icon)
+		p=here
+	var angle=g.chapter.walk.yaw if foot else g.m.yaw
+	var f=Vector2.UP.rotated(angle)
+	var r=Vector2.RIGHT.rotated(angle)
 	draw_colored_polygon(PackedVector2Array([p+f*14,p-f*10+r*10,p-f*6,p-f*10-r*10]),PAPER)
 	txt(x+12,y+23,"N",15,MINT,true)
 
@@ -311,8 +328,10 @@ func hud(c):
 		button(W-154,H-165,129,137,"Go","gas",2,25)
 
 func phone(c):
-	var wide=g.page=="map"
-	var w=638 if wide else 462
+	if g.page=="map":
+		g.nav.draw_map(self)
+		return
+	var w=462
 	var left=(W-w)/2
 	var t=(H-670)/2
 	var x=left+25
@@ -321,12 +340,6 @@ func phone(c):
 	panel(left+w/2-42,t+11,84,8,SLATE,4)
 	txt(x,t+58,{"phone":"Shoaib   /   Driver","fare":"Ride offer","wallet":"Wallet","map":"City map"}[g.page],30,PAPER,true)
 	button(left+w-80,t+26,55,44,"×","close",0,28)
-	if wide:
-		mini_map(left+242-169,t+89,492,1.28,Vector2(0,-11),c)
-		button(x,t+601,181,47,"Home    H","home_nav",2)
-		button(x+193,t+601,181,47,"Garage    G","garage_nav",0)
-		button(x+386,t+601,200,47,"Showroom    B","shop_nav",1)
-		return
 	if g.page=="phone":
 		panel(x,t+83,412,80,SLATE)
 		dot(Vector2(x+20,t+107),6,MINT if c.online else MUTED)

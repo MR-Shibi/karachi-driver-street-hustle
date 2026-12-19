@@ -5,10 +5,12 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.7.0 • Milk for Mama**. Phase 3 street life and phase 6 release checks. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
+**0.7.1 • Milk for Mama and street navigation**. Phase 3 street life and phase 6 release checks. Shoaib can shop between rides, carry a paid carton and deliver it to the brown door. All 239 shop interiors have a counter. The former parking challenge remains retired. The title is provisional. Public game hosting is authorized via GitHub Pages as the itch.io fallback. Video and competition submission remain local drafts.
 
 
 ## 3. Approved Development Plan
+
+19 December, 13:50 PKT. Add the requested parked vehicle marker, off-screen directions, walking map, and tap-to-place waypoints. Keep active bookings and milk progress intact. Verify map input and a return to the parked car in the Web build.
 
 19 December, 12:44 PKT. Add the on-foot purchase, named dialogue, save validation and delivery first. Review the bakery scene, record a local development vlog, package both platforms, verify the extracted ZIP and publish the tested Web build. Check the public URL in clean browsers.
 
@@ -88,6 +90,7 @@ Before detailed models, make the garage and showroom visible from the road and t
 |UI-01|P1|Controls and feedback after FAM|In progress. Touch and keyboard baseline. Need physical device and new-player checks|focus.gd and web.cjs controls|
 |3A–D|P1|Pehla Player|Playable. Four drivable exits, right-hand-drive starter, student and laptop, on-foot route, home GPS, first passenger and post-ride demo. Further realism pending.|chapter.gd, departure.gd, routes.gd, Web chapter and walktouch|
 |WALK-01|P0|Walk independently, enter and leave parked vehicles and find the mechanic|Pass. 6,296 checks, two vehicles, four lanes, timed work and inspection, key return, proximity and damage guards|free_walk.gd, chapter.gd, web.cjs services|
+|NAV-01|P0|Outdoors|Walking and driving pins, parked-car return and fare priority passed 4,801 checks|[Waypoints](tests/waypoints.gd)|
 |SHOP-01|P0|Between rides|On-foot shopping and delivery implemented. 290 market and 40 morning checks passed|[Market](tests/market.gd)|
 |QA-01|P0|QA after playable integration|29 Godot suites, five Chrome routes on 0.6.0 and a 135 s rendered interruption test. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|GitHub Pages fallback approved. Release checks in progress|[Instructions](DEPLOYMENT.md)|

@@ -108,6 +108,7 @@ func respond(g,a):
 		carrying=site.kind
 		g.chapter.speak(g,"cash")
 		if site.kind==g.c.MILK and g.c.errand==2:
+			g.nav.reset()
 			g.custom=10
 			g.refresh()
 	tick(g,0.)

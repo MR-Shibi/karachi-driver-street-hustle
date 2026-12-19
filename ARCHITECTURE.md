@@ -8,6 +8,7 @@ One Godot unit represents one metre. The district uses X/Z projected to Vector2,
 |---|---|
 |scenes/main.tscn and scripts/main.gd|Session orchestration, fixed physics steps, mode changes, cameras and passenger transitions|
 |scripts/door_motion.gd|Hatch hinge clearance, shoulder camera, hand target, sit and reverse transition|
+|scripts/navigation.gd|Street pins, parked vehicle marker, car and walking routes, session-only waypoint state|
 |scripts/bazaar.gd, scripts/retail.gd|Spatial counter lookup, shopkeeper pool, timed requests, quotes, payment animation and a hand-carried parcel|
 |scripts/opening.gd, scripts/family_call.gd|Phone poses, per-clip timing, incoming call and persistent milk errand|
 |scripts/passengers.gd|Kerb queue, staggered approach, seat poses and live mass|

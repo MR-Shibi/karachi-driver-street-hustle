@@ -74,6 +74,7 @@ With Python, open [the local page](http://127.0.0.1:8080/). A changed origin or 
 
 ```powershell
 node tests/web.cjs EXTRACTED chapter chrome
+node tests/web.cjs EXTRACTED market chrome
 node tests/web.cjs EXTRACTED homecall chrome
 node tests/web.cjs EXTRACTED walktouch chrome
 node tests/web.cjs EXTRACTED boundary chrome
@@ -95,7 +96,7 @@ The boundary route also checks panel inspection, damage retention after reload, 
 
 ## Shop checks and live verification
 
-Run `godot --headless -s tests/market.gd` and `godot --headless -s tests/morning.gd` from the project root. Check the full logs for engine errors as well as the final failure counts.
+Run `godot --headless -s tests/market.gd` , `godot --headless -s tests/morning.gd` and `godot --headless -s tests/waypoints.gd` from the project root. Check the full logs for engine errors as well as the final failure counts.
 
 The owner approved GitHub Pages as a fallback on 19 December. Publish only the extracted Web package at the root of the gh-pages branch with an empty .nojekyll. Compare BUILD.txt and every file with the extracted release. Set the environment variable MTV_PAGES to 1 for tests/web.cjs to visit the public project in a fresh browser context. Leave it unset for localhost.
 

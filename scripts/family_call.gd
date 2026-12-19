@@ -30,6 +30,7 @@ func action(g,what):
 		if idx>=SCRIPT.size() and what in ["use","close","route"]:
 			g.page=""
 			if what!="close":
+				g.nav.reset()
 				g.custom=7
 				g.refresh()
 			return true

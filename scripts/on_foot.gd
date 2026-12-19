@@ -241,6 +241,10 @@ func draw(ui):
 		title="Milk for Mama   /   Return to the car"
 	elif opening:
 		title="Your car is around the corner"
+	if not inside and (g.nav.find_car or g.nav.pin.is_finite()):
+		target=g.nav.foot_target(g)
+		title="Find my car" if g.nav.find_car else ("Waypoint reached" if p.distance_to(target)<2. else "Walk to waypoint")
+		help="Follow the mint route. Open the map with M."
 	if command in ["Talk to shopkeeper","Ask for milk"]:
 		var sku=ch.retail.nearby(g).kind
 		title=ch.retail.SIGNS[sku]+"   /   "+g.c.GOODS[sku][0]+"   •   "+str(g.c.GOODS[sku][1])+" Cr"
@@ -257,6 +261,10 @@ func draw(ui):
 		var n=delta.normalized()
 		ui.draw_colored_polygon(PackedVector2Array([center+n*17,center+n.rotated(2.43)*14,center-n*5,center+n.rotated(-2.43)*14]),ui.MINT)
 		ui.txt(94,155,"%d m"%ceili(delta.length()),20,ui.PAPER,true)
+	if not inside:
+		ui.mini_map(w-215,94,182,1.9,p,g.c)
+		ui.button(w-218,293,191,47,"Map   M","map",4,18)
+		g.nav.car_arrow(ui)
 	if opening:
 		ui.button(w-326,24,186,50,"Skip to car    Space","skip",4,16)
 	ui.button(w-130,24,102,50,"Pause","pause",4,17)
