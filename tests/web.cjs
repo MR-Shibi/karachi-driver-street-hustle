@@ -104,6 +104,8 @@ server.listen(0,'127.0.0.1',async()=>{
      try{await wait(()=>direction*(goal-v[axis])<=.24,'walk to '+axis+' '+goal,18000)}
      finally{await page.keyboard.up(k)}
    };
+   // Clear the open door before walking along an angled parked car.
+   if(v[16]>-7.15)await walkAxis(16,-7.22);
    await walkAxis(17,91.12);
    await walkAxis(16,-11.8);
    await wait(()=>v[21]==='Hand over keys','Rashid available',40000);
@@ -460,11 +462,13 @@ server.listen(0,'127.0.0.1',async()=>{
      await resume();
      if(v[6]!==paid||v[8]!==2)throw Error('reload before purchase');
      await key('b');await page.keyboard.down('w');
-     await wait(()=>v[3]>55.4,'southbound approach',50000);
+     // The southbound resume point is now on the left kerb. Wait until
+     // the nose has cleared the corner before turning into the cross street.
+     await wait(()=>v[3]>60.1,'southbound approach',50000);
      await page.keyboard.down('a');
-     await wait(()=>v[5]>0&&v[5]<1.77,'turn towards showroom',6000);
+     await wait(()=>v[5]>0&&v[5]<1.69,'turn towards showroom',6000);
      await page.keyboard.up('a');
-     await wait(()=>36-v[2]<v[4]*v[4]/12.4+.16*v[4],'reach dealer',10000);
+     await wait(()=>36-v[2]<v[4]*v[4]/12.4+.08*v[4],'reach dealer',10000);
      await page.keyboard.up('w');await page.keyboard.down('s');
      await wait(()=>v[4]===0,'stop at dealer');await page.keyboard.up('s');
      console.log('Showroom arrival',v.slice(2,6));
@@ -475,9 +479,16 @@ server.listen(0,'127.0.0.1',async()=>{
      await resume();
      if(!v[9]||v[6]!==paid-1050||v[7]!==0)throw Error('lost ownership');
      await key('g');await page.keyboard.down('w');
+     // Approach from the southbound shoulder and cross toward Gul Garage.
+     await wait(()=>v[3]>57,'approach the garage turn',50000);
+     await page.keyboard.down('d');
+     await page.waitForTimeout(230);
+     await page.keyboard.up('d');
      await wait(()=>91-v[3]<v[4]*v[4]/12.4+.16*v[4],'reach garage',50000);
      await page.keyboard.up('w');await page.keyboard.down('s');
      await wait(()=>v[4]===0,'garage stop');await page.keyboard.up('s');
+     console.log('Garage arrival',v.slice(2,6));
+     if(Math.hypot(v[2]+3,v[3]-91)>5.5)throw Error('missed garage');
      await inspectCar();await shot('both-cars');
      await click(436,518);await wait(()=>v[7]===1,'switch to sedan',5000);
      await resume();

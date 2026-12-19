@@ -94,12 +94,16 @@ Before detailed models, make the garage and showroom visible from the road and t
 |WALK-01|P0|Walk independently, enter and leave parked vehicles and find the mechanic|Pass. 6,296 checks, two vehicles, four lanes, timed work and inspection, key return, proximity and damage guards|free_walk.gd, chapter.gd, web.cjs services|
 |NAV-01|P0|Outdoors|Walking and driving pins, parked-car return and fare priority passed 4,801 checks|[Waypoints](tests/waypoints.gd)|
 |SHOP-01|P0|Between rides|On-foot shopping and delivery implemented. 290 market and 40 morning checks passed|[Market](tests/market.gd)|
-|QA-01|P0|QA after playable integration|31 Godot suites and a local Chrome route on 0.7.1. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
+|PHONE-02|P0|Roadside stop, safe approach and incoming calls|Pass. The car must be stationary and parallel to either kerb outside the junction. The full in-car map follows the same rule.|[Roadside checks](tests/roadside.gd), browser roadside test|
+|WALK-02|P1|Natural stride and weight shift|Pass on level ground. Feet follow distance travelled, knees bend and ankles roll through each stride.|[Gait tests](tests/gait.gd)|
+|QA-01|P0|QA after playable integration|33 Godot suites, packaged Web, focus and signed-out browser checks. Physical phone outstanding|[Test log](TEST_RESULTS.md)|
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
 
-- 19 Dec 14:36 PKT · 0.8.0 candidate. A signed-out profile showed repeated graphics compilation stalls. Shared materials, smaller textures and distance limits reduced local first load. Changed the phone, call and in-car map checks. Moved resume spots toward the kerb and passenger queues clear of those approaches. A first test caught the Station Road save too close to a residential crossing. Moved the spot clear, then verified all 11 stops for both vehicles. Added 474 roadside and 1,417 walking checks. Chrome blocked P, Y, M and clicks while stopped at the first junction, then allowed the same call further down the kerb. Release checks in progress.
+- 19 Dec 14:50 PKT · 0.8.0 published to the approved GitHub Pages site. Verified all 11 live files against the extracted Web ZIP. The load test measured 11.64 s to the menu in Chrome. The local review clip shows the animated character, nearby residents and white hatch. At publication, about 31 h 13 min remained to the competition deadline. Test a physical phone next.
+
+- 19 Dec 14:36 PKT · 0.8.0 candidate. A signed-out profile showed repeated graphics compilation stalls. Shared materials, smaller textures and distance limits reduced local first load. Changed the phone, call and in-car map checks. Moved resume spots toward the kerb and passenger queues clear of those approaches. A first test caught the Station Road save too close to a residential crossing. Moved the spot clear, then verified all 11 stops for both vehicles. Added 474 roadside and 1,417 walking checks. Chrome blocked P, Y, M and clicks while stopped at the first junction, then allowed the same call further down the kerb. The release passed its local tests. Chrome then completed two bookings, a sedan purchase, the walk to Ustad and a saved switch to Comfort.
 
 - 19 Dec 14:08 PKT · Live verification. Retested a traffic-interrupted drive with a longer boarding pause. Two rides, purchase, garage switch and a Comfort offer passed on Pages. Verified nine English caption cues in the local player. The release keeps the same game files at 588b3d6. No dashboard activity or vlog publication.
 
@@ -209,9 +213,13 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 
 ## 8. Performance Measurements
 
+0.8.0 • The data pack fell from 17,776,360 bytes to 6,062,884 bytes. In one clean Chrome run per build on Pages the load time fell from 57.51 s to 11.64 s. The first in-game sample improved from 30.8 to 50.6 FPS. The longest browser frame gap during a five-second drive dropped from 500 ms to 67 ms. An isolated 135-second native run on the RTX A2000 rendered 7,910 frames. Two intervals averaged 56.82 and 60.00 FPS. The node count stayed at 8,632. All three impacts and three deliberate focus interruptions passed. See TEST_RESULTS.md for live measurements and concurrent-run failures.
+
 Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
+
+0.8.0 • On the public game, Chrome passed the stopped call test and saved milk purchase with 440 Cr remaining. Edge passed the 655 Cr family booking, touch walking, locating the car, stepping inside, waypoint editing and opening replay. All 33 Godot suites passed, including 324,061 district checks in 30 simulated minutes, 474 roadside checks, 1,417 gait checks, 10 focus cycles and 100 family bookings. The extracted Windows version started and exited cleanly. Edge passed keyboard, click and emulated touch paths on the Web package. Physical phone testing remains open.
 
 31 Godot suites passed on 0.7.1. Signed-out Chrome on Pages passed the milk purchase and saved home route, plus emulated touch walking, pin placement, finding the car, entering it and changing the pin. A second Chrome upgrade drive earned 1,175 Cr and bought the sedan with 125 Cr remaining. After switching in the garage and reloading, Comfort offered 655 Cr. Edge passed the family trip and garage, controls, audio and fullscreen checks. The district stress run simulated 30 minutes. Physical phone checks remain open. See [test results](TEST_RESULTS.md).
 
@@ -234,7 +242,7 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 12. Deployment Information
 
-[Play version 0.7.1](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at e6a8657. [Source 588b3d6](https://github.com/MR-Shibi/mind-the-van/commit/588b3d6dc834cf18385ae08eabb4068a44591fcc) produced the Web and Windows packages in build/588b3d6. Older builds remain local. The editable source archive includes the final documentation, test driver and screenshots. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The owner approved public game hosting. The competition form is untouched and the 30-second vlog stays local.
+[Play version 0.8.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [c2060ab](https://github.com/MR-Shibi/mind-the-van/commit/c2060ab). [Game source bc2c1ff](https://github.com/MR-Shibi/mind-the-van/commit/bc2c1ff) produced the Web and Windows packages in build/bc2c1ff. The hosted files matched all 11 local Web files. Older builds remain local. The editable archive includes the test driver and release notes. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). Public game hosting is authorized. The competition form is untouched. Both the development vlog and 12-second walking and car review stay local.
 
 ## 13. Known Limitations
 
@@ -244,8 +252,8 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
 2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.4.0 controlled focus test passed. Keep new features subject to explicit owner approval.
-3. Improve Web cold launch and first-run clarity. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
-4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. The authorized 0.7.1 game is live on Pages. Keep recordings local.
+3. Monitor Web shader and frame times using the profile test. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
+4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. The authorized 0.8.0 game is live on Pages. Keep recordings local.
 
 - 18 Dec 19:58 PKT · 3A • Approved scope recorded and three original material textures imported. All three drivetrains passed the scene test.
 

@@ -1,5 +1,59 @@
 # Mind The Van • Test report
 
+## 0.8.0 · Kerbside calls, graphics and walking · 19 December 2026
+
+[Play the game](https://mr-shibi.github.io/mind-the-van/) · [Source bc2c1ff](https://github.com/MR-Shibi/mind-the-van/commit/bc2c1ff) · [Build identifier](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+
+### Test coverage
+
+- 33 Godot suites. The district test ran 108,000 physics ticks over 30 simulated minutes. It checked collisions and recovery, movement, boundaries, finite values and camera behavior. Dedicated checks cover both cars, groups, fare negotiation, payment, duplicate prevention, purchases, switching and disk reloads.
+- 474 kerbside checks cover grid edges, both directions, all four home lanes, junctions, perpendicular stops, residual speed, reversing, impact recovery, phone actions, direct requests, call state and resume points. The first attempt exposed a Station Road save near a side street. The corrected point clears the opening. A second correction placed the return from Rose Marquee on the southbound shoulder. The waiting line at pickups was moved out of the parked car’s approach.
+- 1,417 gait checks at 24, 30, 60 and 120 Hz cover foot positions, toe clearance, stance movement, stopping and the seated pose. These check the mathematical rig on level ground. Slopes, door and clothing intersections and clipped hand movements still need visual review.
+- A Chrome candidate run covered the voice note, walk to the car, GPS and saved milk purchase. The extracted release passed the roadside stop and touch walking tests in Edge. A click on Answer while stopped in a junction left the phone ringing. The same click after parking by the kerb started the conversation.
+- The offline copy served on localhost in Chrome passed the upgrade test. After two bookings the wallet contained 1,175 Cr. The 1,050 Cr sedan purchase left 125 Cr. After reloading, visiting Ustad, switching to the sedan and reloading once more, the driver received the 655 Cr Comfort offer. Earlier timed inputs missed the showroom or garage after the roadside spawn change. The driver now turns in from the southbound shoulder.
+- The local 12-second 1280 × 720 review clip uses staged game rigs and a scripted camera. It is silent. Chrome decoded the file and advanced playback after seeking.
+
+### Windowed stress
+
+At 1280 × 720 with a 60 Hz limit on the RTX A2000, the final 135-second run with both street and interrupt flags completed three controlled collisions, three focus-loss and resume cycles and three family trips. It recorded 7,910 frames, 8,632 nodes, 171 MiB of static memory and zero errors. The two measured intervals averaged 56.82 and 60.00 FPS. Three earlier concurrent runs missed timed checks. Diagnostics recorded the application paused at the collision or before the scheduled interrupt. The final run avoided launching other foreground applications during the measurement. Focus loss still intentionally clears the controls and pauses play. The dedicated ten-cycle headless focus suite passed.
+
+### Packaging
+
+Every file in the two extracted archives matched the export directory by SHA-256. The native executable initialized the district and exited with status 0 after 80 frames. The ZIPs contain the relevant notices.
+
+|Archive|Bytes|SHA-256|
+|---|---:|---|
+|Web|15,629,065|79259C84DF94688B98AF685AA6B29064EE4C1C34AFBAF6B9FF62E9FAFD10F1EE|
+|Windows x64|44,535,605|1DE41E352C815E142C82FB51426FF80353B1F32736F5367478A411C7BAAD81A4|
+
+### Live load and driving measurements
+
+All 11 public files at [Pages revision c2060ab](https://github.com/MR-Shibi/mind-the-van/commit/c2060ab) matched the extracted Web ZIP by SHA-256. The following observations are from two fresh, signed-out headless Chrome sessions on this Windows laptop at 1280 × 720. Each opened the public game with telemetry enabled, waited for the loading overlay to disappear, pressed Q, waited 2.5 seconds and held W for five seconds. The WebGL instrumentation counted program links, timed API calls and sampled browser animation callbacks.
+
+|Measurement|0.7.1|0.8.0|
+|---|---:|---:|
+|Data pack on disk, bytes|17,776,360|6,062,884|
+|Data pack transfer including headers, bytes|17,500,618|5,784,126|
+|Time until the data pack response completed|6.61 s|2.95 s|
+|Time until the engine response completed|4.91 s|3.10 s|
+|Time until the loading overlay cleared|57.51 s|11.64 s|
+|Program links through the menu|129|51|
+|Additional links when entering the street|27|5|
+|Additional links during the drive|20|2|
+|First in-game five-second sample, FPS|30.8|50.6|
+|95th percentile frame time in that sample|124.6 ms|22.0 ms|
+|Browser animation callbacks in the five-second drive|85|296|
+|Longest gap between callbacks in the drive|500 ms|67 ms|
+
+The old pack finished transferring about 51 seconds before the loading screen cleared. WebGL program status checks repeatedly blocked for seconds. Shared shaders and fewer material variants cut that wait. Two checks still took 1.29 and 1.57 seconds on the new launch. The engine transfer was unchanged at 9,681,327 bytes. The GPU, driver cache, traffic, tab focus and network can affect these times. This is one sample per build, and the car now starts closer to the kerb. The game's first sample includes the initial street view and the start of the drive. Browser callbacks measure responsiveness and do not count rendered game frames. Physical phones remain untested.
+
+### Public playthroughs
+
+- In a fresh Chrome session, the driver could open the phone from the initial kerb. Accelerating locked it. While stopped at a junction with MAMA calling, P, Y, M, a click on Phone and a click on Answer all left the call ringing. A second stop at the kerb allowed the same Answer click.
+- In a fresh Edge session with touch emulation, the player opened the voice note, walked down the stairs, left the house, set a map pin, found the parked hatch, entered the car, changed the pin, reloaded, resumed and replayed the opening.
+- Edge completed the family booking and retained one payment of 655 Cr after returning to the menu and resuming.
+- Chrome took MAMA’s order, restored the errand, earned 470 Cr on a fare and walked into the bakery. Buying milk left 440 Cr. Another reload preserved the carton, route home and balance.
+
 ## 0.7.1 · Milk for Mama and map navigation · 19 December 2026
 
 [Play on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Game source 588b3d6](https://github.com/MR-Shibi/mind-the-van/commit/588b3d6dc834cf18385ae08eabb4068a44591fcc) · [Build identifier](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
