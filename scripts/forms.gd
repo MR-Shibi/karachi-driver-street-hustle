@@ -18,10 +18,13 @@ func _init(parent,reach=0.):
 	rod.bottom_radius=.5
 	rod.height=1.
 	rod.radial_segments=16
+	# Straight cylinder sides need only the end loops. Keep every radial
+	# segment, cap, material, prop and UV, without four coplanar subdivisions.
+	rod.rings=0
 	egg.radial_segments=16
 	egg.rings=8
 	if not shared_round:
-		shared_round=loft([[-.50,.82,-.43,.43],[-.478,.951,-.478,.478],[-.42,1.,-.50,.50],[.42,1.,-.50,.50],[.478,.951,-.478,.478],[.5,.82,-.43,.43]],.29,24)
+		shared_round=loft([[-.50,.82,-.43,.43],[-.478,.951,-.478,.478],[-.42,1.,-.50,.50],[.42,1.,-.50,.50],[.478,.951,-.478,.478],[.5,.82,-.43,.43]],.29,24,true,true,false,true)
 	rounded=shared_round
 
 func place(origin,angle=0.):
@@ -64,6 +67,10 @@ func mesh_node(parent,mesh,p,dim,finish,rot=Vector3.ZERO):
 func put(p,dim,tint,shape=null,rot=Vector3.ZERO):
 	var tr=frame*Transform3D(Basis.from_euler(rot).scaled_local(dim),p)
 	var key=[shape if shape else box,null if tint is String else tint]
+	# Separate dense street furniture by corner. A single visible railing
+	# used to submit the geometry of every gate in the neighbourhood.
+	if group.name==&"FourLanes" and tint is String and shape!=null:
+		key.append(Vector2i(floori(tr.origin.x/14.),floori(tr.origin.z/14.)))
 	if not batches.has(key):
 		batches[key]=[]
 	batches[key].append([tr,Color(tint) if tint is String else Color.WHITE])
@@ -134,7 +141,7 @@ static func power(n,e):
 
 # Section = elevation, full width, minimum and maximum depth, optional X centre.
 # Separate rings allow the bonnet, brow and jaw to curve independently.
-static func loft(sections,exponent=.8,count=24,top=true,bottom=true,smooth=false):
+static func loft(sections,exponent=.8,count=24,top=true,bottom=true,smooth=false,share_faces=false):
 	var st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var prior=[]
@@ -159,4 +166,7 @@ static func loft(sections,exponent=.8,count=24,top=true,bottom=true,smooth=false
 	if smooth:
 		st.index()
 	st.generate_normals()
+	# Keep each flat normal. Weld only vertices that are already identical.
+	if share_faces:
+		st.index()
 	return st.commit()

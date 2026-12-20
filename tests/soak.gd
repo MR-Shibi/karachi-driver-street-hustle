@@ -34,6 +34,11 @@ func load_game():
 		g.m.pos=g.services.COUNTER
 		g.page=""
 		g.services.update_floor(g)
+	# Cockpit geometry is intentionally retained after the first switch.
+	for id in [0,1]:
+		g.m.set_pose(id,Vector2.ZERO)
+		g.world.pose(g.cars[id],g.m,false,true)
+		g.world.pose(g.cars[id],g.m,false,false)
 	g.title()
 	var initial=get_node_count()
 	g.chapter.prepare(g)

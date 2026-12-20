@@ -240,6 +240,12 @@ func mini_map(x,y,extent,zoom,focus,c):
 		var spot=(p-focus)*zoom+center
 		draw_line(last.clamp(bounds.position,end),spot.clamp(bounds.position,end),MINT,5,true)
 		last=spot
+	if extent>350:
+		for circle in g.map.CIRCLES:
+			var screen=center+(circle-focus)*zoom
+			if bounds.has_point(screen):
+				draw_arc(screen,7,0.,TAU,20,MINT,2.,true)
+				txt(screen.x-59,screen.y-13,g.map.CIRCLES[circle]+" Chowrangi",12,MINT,true,118,HORIZONTAL_ALIGNMENT_CENTER)
 	for bay in g.map.bays:
 		var symbol=center+(bay[0]-focus)*zoom
 		if bounds.has_point(symbol):
@@ -252,8 +258,8 @@ func mini_map(x,y,extent,zoom,focus,c):
 			if sel:
 				dot(point,5,AMBER)
 			if extent>350:
-				var dx=[-96,-55,14,-87,-93,-55,8,4,-94,4,-65,14,-64][i]
-				txt(clampf(point.x+dx,x+2,end.x-104),point.y-12,c.NAMES[i],14,AMBER if sel else PAPER,true)
+				var dx=[17,-55,14,-87,-93,-55,8,4,-94,4,-65,14,-64][i]
+				txt(clampf(point.x+dx,x+2,end.x-104),point.y+(35 if i==0 else (23 if i in [2,5,9] else -12)),c.NAMES[i],14,AMBER if sel else PAPER,true)
 	if g.goal>=0 and not foot:
 		dot(last.clamp(bounds.position,end),8,AMBER)
 	if g.nav.pin.is_finite():
@@ -335,7 +341,9 @@ func hud(c):
 	button(W-197,24,105,56,"Phone" if g.can_phone() else "Pull over","phone",1 if g.can_phone() else 3,17)
 	button(W-82,24,58,56,"II","pause",4,22)
 	panel(W-452,24,245,56,CARD)
-	txt(W-435,59,str(c.credits)+" Cr",21,AMBER,true)
+	txt(W-435,49 if c.debt else 59,str(c.credits)+" Cr",20,AMBER,true,112)
+	if c.debt:
+		txt(W-435,69,"Udhar %d Cr"%c.debt,14,PAPER,true,128)
 	txt(W-320,58,"ONLINE" if c.online else "OFFLINE",16,MINT if c.online else MUTED,true)
 	mini_map(W-216,103,186,1.35,g.m.pos,c)
 	button(W-218,306,191,42,"Map   M","map",4,17)
@@ -506,7 +514,7 @@ func service_panel(c,page):
 	button(x+w-49,y-4,49,49,"×","close",0,25)
 	panel(x,y+76,w,105,SLATE,16)
 	panel(x+14,y+92,4,72,accent,2)
-	txt(x+32,y+109,svc.NAMES[svc.speaker],18,accent,true)
+	txt(x+32,y+109,c.display_name() if svc.driver_reply else svc.NAMES[svc.speaker],18,accent,true)
 	var fs=20
 	while fs>14 and font.get_string_size(svc.line,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>w-45:
 		fs-=1
@@ -540,6 +548,18 @@ func service_panel(c,page):
 			button(x,y+424,w,59,"Buy "+g.m.TITLES[id]+"    •    %d Cr"%cost,"buy",1)
 		button(x,y+499,w,52,"Walk back to my car" if c.celebrate>0 else "Back to showroom","close",0,18)
 	else:
+		if svc.debt_question:
+			txt(x,y+239,"Pichla udhar",24,PAPER,true)
+			txt(x,y+239,"%d Cr"%c.debt,25,AMBER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
+			txt(x,y+286,"Wallet",19,MUTED)
+			txt(x,y+286,"%d Cr"%c.credits,20,PAPER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
+			panel(x,y+314,w,2,SLATE,1)
+			var payment=mini(c.debt,c.credits)
+			txt(x,y+362,"No credits yet. You can come back after a ride." if not payment else "Balance after payment    •    %d Cr"%(c.debt-payment),18,MUTED)
+			if payment:
+				button(x,y+404,w,62,"Pay Ustad    •    %d Cr"%payment,"pay_udhar",1,20)
+			button(x,y+484,w,62,"Ustad, agli baar pakka","next_time",2,19)
+			return
 		var health=g.m.condition_percent()
 		txt(x,y+223,g.m.TITLES[id],23,PAPER,true)
 		txt(x,y+223,"%d%% condition"%health,20,MINT if health==100 else AMBER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -556,7 +576,7 @@ func service_panel(c,page):
 		txt(x,y+398,"Repair   %d Cr"%cost,21,MINT,true)
 		txt(x,y+398,"Wallet   %d Cr"%c.credits,19,PAPER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
 		txt(x,y+434,"Pay %d Cr now    /    Add %d Cr to udhar"%[cost-due,due],18,PAPER)
-		txt(x,y+465,"Outstanding %d Cr   •   Repaid from fares"%c.debt,17,MUTED)
+		txt(x,y+465,"Udhar   %d Cr   •   Settle with Ustad in person"%c.debt,17,MUTED)
 		button(x,y+495,266,56,("Repair on udhar" if due else "Pay & repair") if cost else "No repairs needed","repair" if cost else "diagnose",1 if cost else 3,18)
 		button(x+278,y+495,227,56,"Back on foot","close",0,18)
 
@@ -620,9 +640,9 @@ func modal(c):
 		button(x,y+255,553,64,"Return to trip","close",2)
 		button(x,y+345,553,64,"Leave booking","end")
 	elif page=="result":
-		var pay=c.ledger[-2 if c.repaid else -1]
-		if c.repaid:
-			txt(x,y+178,"Ustad udhar paid   −%d Cr"%c.repaid,18,MINT,true)
+		var pay=c.ledger[-1]
+		if c.debt:
+			txt(x,y+178,"Gul Garage    /    Udhar %d Cr"%c.debt,18,AMBER,true)
 		txt(x,y+95,c.ride.name+" reached "+c.NAMES[c.ride.to],23,MINT,true)
 		txt(x,y+143,"Fare %d     +     Safe driving %d     =     %d Cr"%[pay.fare,pay.bonus,pay.amount],21,AMBER,true)
 		txt(x,y+221,"Wallet   /   "+str(c.credits)+" Cr",29,PAPER,true)

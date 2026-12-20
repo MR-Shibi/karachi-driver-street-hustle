@@ -41,6 +41,7 @@ func _init():
 	tube.bottom_radius=0.5
 	tube.height=1
 	tube.radial_segments=12
+	tube.rings=0
 	ball.radial_segments=7
 	ball.rings=3
 	rng.seed=8467
@@ -260,6 +261,7 @@ func district(map):
 		if r.size.x==54:
 			block(r)
 	preload("res://scripts/chowk.gd").new().build(self,map)
+	preload("res://scripts/signs.gd").new().install(self,map)
 	for r in map.edges.slice(0,6):
 		var mid=r.get_center()
 		piece(self,Vector3(mid.x,1,mid.y),Vector3(r.size.x,2,r.size.y),"bd9275")
@@ -682,12 +684,16 @@ func pose(car_model,m,braking,cockpit=false):
 		lamp.material_override=mat("53443d" if m.damage[0]>22 else "fff3c1" if lit else "abb6bd")
 	root.position=Vector3(m.pos.x,0,m.pos.y)
 	root.rotation.y=-m.yaw
-	car_model.shell.visible=m.model==0 or not cockpit
+	car_model.shell.visible=m.model!=2 or not cockpit
 	car_model.shell.position.y=-m.drop
 	car_model.shell.rotation.x=m.accel*0.003+m.pitch
 	car_model.shell.rotation.z=m.steer*m.speed*0.008+m.roll
-	car_model.gauge.visible=cockpit
-	if cockpit:
+	car_model.gauge.visible=cockpit and m.model==2
+	if cockpit and m.model!=2 and not car_model.has("dash"):
+		car_model.dash=preload("res://scripts/cockpit.gd").new(self,car_model,m.model)
+	if car_model.has("dash"):
+		car_model.dash.display(m,cockpit,lit)
+	if car_model.gauge.visible:
 		car_model.gauge.text=("%d km/h  "%roundi(absf(m.speed)*3.6))+("D" if m.gear>0 else "R")
 	car_model.steering.rotation.z=-m.steer*5
 	for k in range(4):

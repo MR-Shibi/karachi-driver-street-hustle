@@ -1,6 +1,6 @@
 # Mind The Van
 
-[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.13.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
+[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.14.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
 
 You’re a FAST student building a game on your laptop. Ahsan’s voice note wakes you on your charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
@@ -21,9 +21,9 @@ Choose **Start driving school** on the title screen. The story, free drive and b
 5. **Traffic lights.** Stop in the bay before the white line. Wait three seconds for green, then drive through.
 6. **Heavy traffic.** Leave a gap behind the dumper. Brake before you reach the end of the bay.
 
-Each pass saves immediately. The red L plates come off after the sixth pass. Choose **Get licence**. Enter a fictional name (up to 18 characters) and a fictional birthdate (DD/MM/YYYY or eight digits). Select **Issue licence** to unlock the rest of the game. Find the card on the main menu or on the parked driver's phone while offline. Your details stay in this device’s local save. Anyone using the same save can see them. Open the licence and choose **Hear MAMA** to preview your name. Choose **Pronunciation** to try another Roman spelling and listen before saving. Clear the field to restore the licence spelling. This changes only the sound. Names are assembled on this device from synthetic voice clips. Uncommon spellings may sound uneven. For an unsupported script, enter a Roman pronunciation.
+Each pass saves immediately. The red L plates come off after the sixth pass. Choose **Get licence**. Select **Female** or **Male**. Enter a fictional name (up to 18 characters) and use just numbers for day, month and year. Typing 29022000 fills all three boxes. You can switch the driver from the licence later and keep your progress. Select **Issue licence** to unlock the rest of the game. Find the card on the main menu or on the parked driver's phone while offline. Your details stay in this device’s local save. Anyone using the same save can see them. Open the licence and choose **Hear MAMA** to preview your name. Choose **Pronunciation** to try another Roman spelling and listen before saving. Clear the field to restore the licence spelling. This changes only the sound. Names are assembled on this device from synthetic voice clips. Uncommon spellings may sound uneven. For an unsupported script, enter a Roman pronunciation.
 
-**Fresh start in 0.13.0.** Everyone begins at lesson one with zero credits on first use. The six passes, licence and earnings you collect from then on are saved normally. The old career stays in separate local files. The game does not import it or erase it.
+**Returning players** keep their 0.13.0 career on the same browser or Windows profile. A new profile starts with six lessons and zero credits.
 
 The course simplifies the controls for a game. The observation and crossing prompts draw on the [NHMP practical driving guide](https://dla.nhmp.gov.pk/GUIDE-FOR-PRACTICAL-DRIVING-TEST-P1-PII-Final.pdf#page=15). In-game progress has no licensing effect.
 
@@ -35,7 +35,7 @@ Brake with **S** or **Down**. Release at zero or use **Space** to stay stopped. 
 
 [Find the blue parking signs](docs/parking-012.png) · [See all five fare choices](docs/negotiation-012.png)
 
-1. Choose **Start at home**. Press **E** for your phone and Ahsan’s note, then walk downstairs with **W**. Press **E** at the gate. Abbu hands you the keys to a white hatchback at 50% condition. Take the keys, walk up to the car and press **E** to drive. GPS points to Gul Garage. You have 0 Cr and Rashid offers udhar.
+1. Choose **Start at home**. Press **E** for your phone and Ahsan’s note, then walk downstairs with **W**. Press **E** at the gate. Abbu hands you the keys to a white hatchback at 50% condition. Take the keys, walk up to the car and press **E** to get in. Drive to the striped gate with **W**, stop with **Space**, then press **E** to go outside. The gate confirms only while stationary. GPS points to Gul Garage. You have 0 Cr and Rashid offers udhar.
 2. Stop beside a **P** sign, press **P**, go online and select a request. Pick the exact fare, up to 200 Cr above the offer in 50 Cr steps. A 560 Cr street booking lets you try 760 Cr, then settle at 710 Cr. Declining or losing a bid removes the request until the list refreshes.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
 4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Walk inside and buy the sedan there, then drive home to collect it. The sedan opens Comfort requests.
@@ -67,7 +67,9 @@ After getting out, look for the gold **MY CAR** arrow and distance. It points to
 
 Press **G** or tap **Garage** beside the minimap for directions to **Gul Garage**. Park in the marked bay. Press **X** or tap **Exit car** and walk into the open workshop. Find Ustad Rashid in the blue cap by the lift or workbench. He may be finishing another job. Approach and press **E** when he’s free to hand him the keys. Give him space and follow him back to your car. When he finishes, approach him again and press **E** for the keys and report. Review the price and choose whether to repair. **Back on foot** returns you to the street. The line depends on the damaged panels. Heavy front damage can prompt “Ustad, bonnet naya lagega.”
 
-Press **B** to find the gold bay outside Clifton Cars. Exit and walk between the display cars to Imran at the sales desk. Press **E** to browse. Your parents accompany you. Compare models and ask about fares and prices. After buying, return to your current car and follow GPS home. At the signed spot near the gate, press **E** to park inside. Collect mithai from Mama, then walk up to any owned vehicle and press **E** to drive it. Press **H** for directions back to the house whenever you want to switch. Each car keeps its own damage.
+Press **B** to find the gold bay outside Clifton Cars. Exit and walk between the display cars to Imran at the sales desk. Press **E** to browse. Your parents accompany you. Compare models and ask about fares and prices. After buying, return to your current car and follow GPS home. At the signed spot near the gate, press **E** to enter. Drive into the numbered bay for your car. Stop fully inside the lines and press **E** to step out. Collect mithai from Mama, then walk up to any owned vehicle and press **E** to drive it. Press **H** for directions back to the house whenever you want to switch. Each car keeps its parking position and damage. Hold **S** to reverse out of a nose-in bay and stop on the yellow stripes at the gate before pressing **E**.
+
+The city map labels Shah Latif, Gul, Mehran, Umeed and Saahil chowrangis. Look for the overhead Karachi banners and blue **P** boards in all four home lanes. Press **C** to see the right-hand cockpit. The two needles show engine RPM and road speed. The centre display shows speed, gear and lights.
 
 | Car | Price | Top speed on a clear road | Available work |
 | --- | ---: | ---: | --- |
@@ -100,7 +102,7 @@ A person in the path of a fast car can shout “Aray, bachao!” before impact. 
 
 A hard crash can crush panels, mark paint and darken lamps. The front, right, rear and left take separate damage. A damaged car accelerates more slowly and loses some top speed. Stop and press **I** or tap the condition meter to inspect it. Use the arrows to turn the car. Closing inspection resumes the street.
 
-To repair, finish or leave your current job. Choose **Garage** or press **G**. Park at Gul Garage, give Rashid the keys on foot and review the quote. Repairs cost 2 Cr for each lost condition point. The wallet pays what it can, and Ustad writes down any unpaid balance as udhar. The next fares repay him automatically. Damage, ownership and the repair account survive a reload.
+To repair, finish or leave your current job. Choose **Garage** or press **G**. Park at Gul Garage, give Rashid the keys on foot and review the quote. Repairs cost 2 Cr for each lost condition point. The wallet pays what it can, and Ustad writes down any unpaid balance as udhar. Keep the fares you earn. The dashboard and wallet show what you owe. At the next inspection Rashid asks “Pichla udhar kab doge?” Pay up to your available credits or say “Ustad, agli baar pakka.” If the wallet is empty, use that reply before reviewing the quote. Damage, ownership and the repair account survive a reload.
 
 A sufficient hit can tip a motorcycle and its rider. The bike slides and stays on the pavement while the rider recovers. The rider then lifts the bike and rejoins traffic when clear. Give them room. The chase camera rises briefly when camera smoothing is enabled.
 

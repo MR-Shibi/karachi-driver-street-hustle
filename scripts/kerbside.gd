@@ -148,14 +148,17 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 
 # Keep motion and collision at 60 Hz, but pose the skeleton only for the
 # frame that will be displayed, even if the renderer needed several ticks.
-func render(pos:Vector2):
+func render(pos:Vector2,cam:Camera3D=null):
+	# Keep physics and the walking phase running off camera. Update actual
+	# bone transforms only for bodies that could contribute to this view.
+	var clip=cam.get_frustum() if web and cam else []
 	for person in people:
 		if person.node.visible and not person.still and not person.responding:
 			var gap=person.p.distance_squared_to(pos)
 			var walking=person.walking
 			person.node.rotation.y=person.heading
 			person.node.position=Vector3(person.p.x,-.005-(.015+.044*pow(cos(person.stride),2) if walking else 0.),person.p.y)
-			if web and gap>1156:
+			if web and (gap>1156 or not in_frame(person.node.position,clip)):
 				continue
 			person.shade.position.y=.019-person.node.position.y
 			preload("res://scripts/portraits.gd").stride(person.limbs,person.stride,walking)
@@ -171,3 +174,10 @@ func render(pos:Vector2):
 			else:
 				person.node.rotation.z=.009*sin(elapsed*1.83+person.anchor.y)
 				head.rotation.z=.012*sin(elapsed*.97+person.anchor.x)
+
+func in_frame(p:Vector3,planes:Array)->bool:
+	var mid=p+Vector3.UP*.86
+	for plane:Plane in planes:
+		if plane.distance_to(mid)>1.7:
+			return false
+	return true

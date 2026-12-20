@@ -64,7 +64,7 @@ func _init():
 			points.append(Vector2(x,z))
 	for rect in blocks+edges+fixtures:
 		var broad=rect.grow(4.)
-		var item=[broad,box(rect.get_center(),0.,rect.size)]
+		var item=[broad,box(rect.get_center(),0.,rect.size),rect]
 		for x in range(floori(broad.position.x/BUCKET),floori(broad.end.x/BUCKET)+1):
 			for z in range(floori(broad.position.y/BUCKET),floori(broad.end.y/BUCKET)+1):
 				var cell=Vector2i(x,z)
@@ -174,12 +174,25 @@ static func parking_pose(stop):
 	return [p,angle]
 
 # Aligned lay-bys. A sign identifies the middle of each marked stretch.
+const CIRCLES={Vector2(-72,72):"Shah Latif",Vector2(0,0):"Gul",Vector2(72,-72):"Mehran",Vector2(-72,-72):"Umeed",Vector2(72,72):"Saahil"}
 var bays=[]
 
 func place_bays(stops):
 	bays.clear()
 	for stop in stops:
 		bays.append(parking_pose(stop))
+	# Complete the fourth gali, then mark both sides of each main street
+	# away from signals, entrances and existing stops.
+	bays.append([CHOWK+Vector2(-2.1,19.),0.])
+	for road in [-72.,0.,72.]:
+		for along in [-110.,-36.,36.,110.]:
+			for axis in 2:
+				var side=5.8 if along<0 else -5.8
+				var point=Vector2(road+side,along) if axis==0 else Vector2(along,road+side)
+				var yaw=0. if axis==0 else PI*.5
+				if not roadside(point,yaw,Vector2(1.92,4.78)) or bays.any(func(b):return b[0].distance_to(point)<14.):
+					continue
+				bays.append([point,yaw])
 
 func signed_parking(p,yaw,size):
 	if not roadside(p,yaw,size):
@@ -330,6 +343,26 @@ func hard_edge(poly:PackedVector2Array,center:Vector2) -> bool:
 		if item[0].has_point(center) and overlap(poly,item[1]):
 			return true
 	return false
+
+# The camera sweeps an axis-aligned square. Its intersection with a static
+# rectangle is exact without generating two polygons and four separating axes.
+func lens_blocked(center:Vector2) -> bool:
+	const R=.18
+	var footprint=Rect2(center-Vector2(R,R),Vector2(2.*R,2.*R))
+	if absf(center.x)+R>LIMIT or center.y+R>LIMIT or center.y-R<NORTH or (center.y-R< -LIMIT and absf(center.x)+R>MOUTH):
+		return true
+	for item in solids.get(Vector2i((center/BUCKET).floor()),empty_cell):
+		if footprint.intersects(item[2]):
+			return true
+	if lot.is_empty():
+		for r in props:
+			if footprint.intersects(r):
+				return true
+	else:
+		for vehicle in lot:
+			if center.distance_squared_to(vehicle.p)<42 and overlap(box(center,0,footprint.size),vehicle.box):
+				return true
+	return not fallen.is_empty() and person_down(box(center,0,footprint.size),center)
 
 func parked_at(poly,center):
 	if lot.is_empty():

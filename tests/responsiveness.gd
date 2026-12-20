@@ -62,6 +62,17 @@ func steering():
 						m.drive(1./hz,-signum,false,false,false)
 					check(m.steer*signum<0.,"counter-steer")
 
+		# A held steering input must bite early and stay tight on a 25 km/h turn.
+		m.set_pose(model,Vector2.ZERO)
+		m.speed=7.
+		for j in 10:
+			m.drive(1./60.,1,false,false,false)
+		check(m.yaw>.09 and m.input_lock>.96,"cut within 167 ms")
+		check(m.BASE[model]/tan(m.steer)<6.35,"tight low-speed radius")
+		for j in 5:
+			m.drive(1./60.,0,false,false,false)
+		check(m.steer==0.,"return to centre in five ticks")
+
 func cells(d):
 	var rng=RandomNumberGenerator.new()
 	rng.seed=19465
@@ -70,6 +81,7 @@ func cells(d):
 		var box=d.box(p,rng.randf_range(-PI,PI),Game.Motor.SIZE[i%5])
 		var old=d.outside(box) or d.touches_rect(box,p,d.blocks) or d.touches_rect(box,p,d.edges) or d.touches_rect(box,p,d.fixtures)
 		check(d.hard_edge(box,p)==old,"indexed collision parity")
+		check(d.lens_blocked(p)==d.blocked(d.box(p,0.,Vector2.ONE*.36),p),"camera clearance parity")
 
 func run():
 	fresh()

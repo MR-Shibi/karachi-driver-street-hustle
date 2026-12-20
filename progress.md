@@ -5,10 +5,12 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**[0.13.0 is live](https://mr-shibi.github.io/mind-the-van/) • Faster phone, steering and a fresh career for everyone.** Mind The Van remains provisional. Competition submission and video distribution remain separate. The game uses fictional credits only.
+**0.14.0 local verification** · Mind The Van remains provisional. [Current public game](https://mr-shibi.github.io/mind-the-van/). Keep 0.13 saves. Competition submission and video distribution are separate.
 
 
 ## 3. Approved Development Plan
+
+20 Dec, PKT · 0.14.0. Final pre-submission pass requested by the owner. Target stable 60 Hz in rush traffic while preserving resolution, traffic, pedestrian counts and graphics. Test late and wide cuts, manual parking in both directions, all home streets, workshop debt conversations, female driver selection, easier numeric dates, cockpit instruments, Karachi banners and wall lettering. Publish a tested game update only.
 
 20 Dec, PKT · 0.13.0. Improve frame pacing in dense traffic, phone responsiveness, steering and startup while keeping the graphics presets and full street population. Start a fresh local career once for everyone. Preserve older slots separately. Stress test the controls, saves, collisions and rendered releases before deployment.
 
@@ -88,6 +90,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 
 |ID|Priority|Description and dependency|Acceptance and status|Evidence|
 |---|---|---|---|---|
+|RUSH-14|P0|Control and pacing, all cars and original traffic|Measure moving frames, direction changes, frame percentiles and collisions in the actual renderer.|rush_render.gd, responsiveness.gd, district_stress.gd, web.cjs|
+|HOME-14|P0|Manual bays, driver and workshop credit|Check manual return and departure, saved driver choice, clear or defer udhar.|homecoming.gd, upgrades.gd, lessons.gd, roadside.gd|
 |PERF-13|P0|Faster loading, traffic, parked phone and controls with a one-time fresh career|Passed 39 engine suites, rendered stress and exported Web and Windows checks.|responsiveness.gd, district_stress.gd, soak.gd, web.cjs|
 |LICENCE|P0|Require six practical passes, name and date|Pass. Keyboard gates, invalid dates, saved name, mobile controls and legacy passes|lessons.gd, web.cjs|
 |BASE|P0|Fresh history, engine and matching templates|Pass. HTTP Web start, native start|[Build guide](DEPLOYMENT.md)|
@@ -118,6 +122,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+20 Dec, PKT · 0.14.0. Improved steering take-up, dry low-speed cornering and camera response. Removed an extra Web depth pass, specialised plain materials, shared identical mesh vertices and batched parking paint. Kept simulation at 60 Hz and retained the existing quality presets. Added five named chowrangis, Karachi banners, Bangash Baba signs in Urdu and Roman Urdu, blue P boards on all four local streets, rendered right-hand instruments on all four career cars, numeric date boxes and saved female character and voice selection. Rashid asks about outstanding credit in person. The next fare stays in the wallet. Home parking and gate departure use pedals, steering, wall and parked vehicle collisions and explicit confirmation. Repaired cars stay in the roadside bay.
 
 20 Dec, PKT · 0.13.0. Indexed static obstacles, reused routes while stopped, typed moving actors and moved visible pedestrian posing to once per rendered frame. The simulation still runs at 60 Hz. Menus reuse the last street frame on the GPU. Restored faster steering release and added simultaneous touch sliding. The new profile uses karachi-2 slots and leaves karachi-1 on the device. Web builds defer display cars and overlap shader compilation with district loading.
 
@@ -245,6 +251,8 @@ Each linked change includes its technical diff. All times are PKT. Earlier statu
 
 ## 7. Bug Tracker
 
+0.14.0 · Fixed delivery of longer cars too close to the parking-room back wall. Verified the full purchase and switch path. The hatchback stays inside the existing turning diameter test. Payment can no longer bypass a pending workshop conversation. Chrome frame pacing is still device-dependent.
+
 BUG-15 · An experimental loader lost the WebGL uniform counter on prepared programs. Menus worked over a black street. Restoring the counter fixed the scene. Browser tests now check actual 3D pixels at the handover and after driving. Exclude the broken run from timing comparisons.
 
 BUG-14 · Chrome rendered missing glyphs on the garage buttons. Replaced the symbols with two-line text labels. On the same pass, returning from the hatchback comparison now restores the selected upgrade.
@@ -254,6 +262,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 [Full reproduction notes and regressions](TEST_RESULTS.md). BUG-01 saved number conversion, BUG-02 omitted exports and BUG-05 initial trolley clearance fixed. BUG-03 variable launch time remains open. BUG-04 recurred during a concurrent test. The 135 s isolated retry passed all three cycles. Keep monitoring focus loss. BUG-11 early traffic drift after contact fixed with a delayed forward merge in 9afede8. BUG-07 end boundaries, BUG-08 parked queue, BUG-09 passenger recovery and approach, and BUG-10 reversing visibility have targeted fixes and regressions. BUG-12 on 9781f7f dropped a just-earned Web payment on immediate reload. Fixed in f4e6106 and verified by earning 1,164 Cr, spending 1,050 Cr and reloading with both cars and 114 Cr. One browser impact check missed its movement threshold. The unchanged retry passed. Track contact angle and telemetry timing.
 
 ## 8. Performance Measurements
+
+0.14.0 · Windows at 1280 × 720, RTX A2000 Laptop GPU, 120 seconds of driving on 12 approaches. 20 traffic agents and 84 pedestrians. 7,178 frames at 59.81 FPS, p95 17.83 ms, p99 18.39 ms, maximum 400.2 ms. Distance 1,708 m with 38 changes of steering direction. The Web version uses Intel UHD on this machine. See TEST_RESULTS.md for browser timings.
 
 0.13.0 · Back-to-back local Chrome runs at 1280 × 720 reached the first playable samples in 7.302 s and 6.016 s. In this pair the old and new builds were close in the junction, at 50.3 and 49.9 FPS, and both reached 60 FPS with the phone open. A busier machine can run much slower. The parked phone took 35 draws per frame in a separate detailed profile, down from 930. The isolated Windows test recorded 5,378 frames in 90 seconds. [Timings and caveats](TEST_RESULTS.md).
 
@@ -268,6 +278,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
+
+20 Dec · 0.14.0. District stress completed 36,000 physics ticks, 108,021 checks and 4,789 metres in 600 simulated seconds, with static memory reported at 161 MiB at both checkpoints. All six collision categories exercised. No assertion failures.
 
 20 Dec · 0.13.0. All 39 engine suites passed across development runs and focused repeats, including 6,464 responsiveness checks and 36,000 district ticks. The extracted Web game passed lesson and licence reloads and the full phone profile. The isolated Windows run passed after two earlier runs recorded unexpected focus pauses. Keep BUG-04 under observation.
 

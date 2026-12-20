@@ -13,16 +13,19 @@ var rooms=[]
 var speaker=0
 var line=""
 var time=0.
+var debt_question=false
+var driver_reply=false
 var check_count=0
 var comparison=1
 
 func present(g,stop):
-	return g.c.stage=="idle" and g.m.model==g.c.active and g.walking<=0 and g.crashes.player==null and absf(g.m.speed)<.05 and g.m.pos.distance_to(g.c.STOPS[stop])<=RADIUS
+	return g.c.stage=="idle" and g.m.model==g.c.active and g.walking<=0 and g.crashes.player==null and g.m.speed==0. and g.m.pos.distance_to(g.c.STOPS[stop])<=RADIUS and g.map.signed_parking(g.m.pos,g.m.yaw,g.m.SIZE[g.m.model])
 
 func at_counter(g,stop):
 	return g.page==("shop" if stop==SHOP else "garage") and present(g,stop) and (can_shop(g) if stop==SHOP else (work.duty=="report" and work.valid(g)))
 
 func say(g,id,key):
+	driver_reply=false
 	speaker=id
 	line=g.c.caption(key)
 	if not g.home.licensed() and Voice.LINES[key][0].begins_with("{driver}, "):
@@ -62,11 +65,27 @@ func enter(g,shop):
 	g.custom=-1
 	g.refresh()
 	check_count=0
+	debt_question=not shop and g.c.debt>0
+	if debt_question:
+		say(g,0,"pichla")
+		return
 	say(g,1,"owned" if g.c.owns_sedan else "welcome") if shop else say(g,0,"check" if g.m.condition_percent()==100 else diagnosis(g))
 
 func handle(g,a):
 	var shop=at_counter(g,SHOP)
 	var garage=at_counter(g,GARAGE)
+	if garage and debt_question:
+		if a not in ["pay_udhar","next_time"]:
+			return
+		var paid=g.c.pay_udhar() if a=="pay_udhar" else 0
+		if a=="pay_udhar" and not paid:
+			return
+		debt_question=false
+		say(g,0,"paynow" if paid else "agle")
+		driver_reply=true
+		if paid and g.c.debt==0 and g.home.options.sound:
+			g.sound.queued_reply="settled"
+		return
 	match a:
 		"diagnose":
 			if garage:
@@ -140,7 +159,8 @@ func person(world,parent,id,p,yaw):
 
 func street(g,shop):
 	var w=g.world
-	var at=g.c.STOPS[SHOP if shop else GARAGE]
+	var stop=g.c.STOPS[SHOP if shop else GARAGE]
+	var at=g.map.parking_pose(stop)[0]
 	var color=GOLD if shop else JADE
 	var yaw=0. if shop else PI*.5
 	var bay=w.part(w,Vector3(at.x,.025,at.y))
@@ -149,7 +169,7 @@ func street(g,shop):
 		for z in [-1,1]:
 			w.piece(bay,Vector3(x*2.6,0,z*1.55),Vector3(1.75,.012,.115),color)
 			w.piece(bay,Vector3(x*3.42,0,z*1.06),Vector3(.12,.012,.98),color)
-	var stand=w.part(bay,Vector3(0,0,-6.29))
+	var stand=w.part(bay,Vector3(0,0,-6.29+at.distance_to(stop)))
 	if shop:
 		build_floor(g)
 		return
@@ -199,11 +219,14 @@ func build(g):
 func animate(g,dt):
 	var page=g.page
 	time+=dt
+	if driver_reply and g.sound.spoken_key=="settled" and g.sound.voice.playing:
+		driver_reply=false
+		line=g.c.caption("settled")
 	rooms[0].visible=page=="garage"
 	rooms[1].visible=page=="shop"
 	for i in range(staff.size()):
 		var worker=staff[i]
-		var talking=i==speaker and g.sound.voice.playing
+		var talking=not driver_reply and i==speaker and g.sound.voice.playing
 		var breath=sin(time*2.13+i*1.6)
 		var wave=sin(time*5.1+i)*sin(time*2.24) if talking else 0.
 		var lift=smoothstep(.05,.5,time)*(1.-smoothstep(1.16,2.26,time)) if i==speaker else 0.
@@ -308,23 +331,31 @@ func update_floor(g):
 
 func parking(g):
 	var w=g.world
+	var paint=preload("res://scripts/forms.gd").new(w)
 	for bay in g.map.bays:
 		var center=bay[0]
 		var side=Vector2.RIGHT.rotated(bay[1])
 		var local=g.map.local_lane(center)
 		var axis=g.map.CHOWK if local else center.snapped(Vector2.ONE*g.map.SPACE)
 		side*=signf((center-axis).dot(side))
-		var at=center+side*((4.18 if local else 9.21)-absf((center-axis).dot(side)))
+		var at=center+side*((3.58 if local else 8.91)-absf((center-axis).dot(side)))
 		if center.distance_to(g.c.STOPS[SHOP])<5. or center.distance_to(g.c.STOPS[GARAGE])<5.:
 			at+=side.orthogonal()*3.6
 		var board=w.part(w,Vector3(at.x,.02,at.y))
-		w.piece(board,Vector3(0,1.24,0),Vector3(.07,2.48,.07),"65757f")
+		var stamp=w.label3(board,"P",Vector3(center.x-at.x,.026,center.y-at.y),-bay[1],1.35,"ffeeb9")
+		stamp.rotation.x=-PI*.5
+		stamp.visibility_range_end=34.
+		paint.place(board.position)
+		paint.put(Vector3(0,1.24,0),Vector3(.07,2.48,.07),"65757f")
 		var sign=w.part(board,Vector3(0,2.42,0))
 		sign.rotation.y=atan2(-side.x,-side.y)
-		w.piece(sign,Vector3.ZERO,Vector3(1.04,1.23,.06),"f9f4e8")
-		w.piece(sign,Vector3(0,0,.035),Vector3(.95,1.14,.03),"1458bb")
+		paint.place(board.position+sign.position,sign.rotation.y)
+		paint.put(Vector3.ZERO,Vector3(1.04,1.23,.06),"f9f4e8")
+		paint.put(Vector3(0,0,.035),Vector3(.95,1.14,.03),"1458bb")
 		w.label3(sign,"P",Vector3(0,.1,.06),0,.84)
 		w.label3(sign,"PARK",Vector3(0,-.38,.06),0,.165)
 		for end in [-1,1]:
 			var line=center+side.orthogonal()*end*4.15
-			w.piece(board,Vector3(line.x-at.x,.019,line.y-at.y),Vector3(2.62,.018,.1),"e4e7d5",Vector3(0,-bay[1],0))
+			paint.place(board.position)
+			paint.put(Vector3(line.x-at.x,.019,line.y-at.y),Vector3(2.62,.018,.1),"e4e7d5",null,Vector3(0,-bay[1],0))
+	paint.flush()

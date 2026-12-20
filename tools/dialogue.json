@@ -82,5 +82,19 @@
     "learnstop": ["elder",1.125,"Bas, ab brake lagao.","bˈʌs, ˈʌb bɾˈeːk ləɡˈaːoː."],
     "learnclear": ["elder",1.025,"Raasta saaf hai. Ab chalo.","ɾˈaːstaː sˈaːf hɛː. ˈʌb cˈʌloː."],
     "learnpass": ["elder",1.07,"Shabaash beta, bilkul sahi!","ʃaːbˈaːʃ bˈeːʈaː, bˈɪlkʊl sˈʌhi!"],
-    "learnagain": ["elder",1.055,"Koi baat nahi beta, dobara karo.","kˈoːi bˈaːt nˈʌhĩ bˈeːʈaː, doːbˈaːɾaː kˈʌɾoː."]
+    "learnagain": ["elder",1.055,"Koi baat nahi beta, dobara karo.","kˈoːi bˈaːt nˈʌhĩ bˈeːʈaː, doːbˈaːɾaː kˈʌɾoː."],
+    "pichla": ["Rashid",1.04,"Achha suno, pichla udhar kab doge?","ˈʌcʰcʰaː sʊnˈoː, pˈɪcʰlaː ʊdʰˈaːɾ kəb dˈoːɡeː?"],
+    "agle": ["Shoaib",1.04,"Ustad, agli baar pakka.","ʊstˈaːd, ˈʌɡliː bˈaːɾ pˈʌkkaː."],
+    "paynow": ["Shoaib",1.03,"Ustad, ye lein pichlay paise.","ʊstˈaːd, jeː lˈẽː pɪcʰleː pˈɛːseː."],
+    "settled": ["Rashid",1.07,"Bas boss, hisaab barabar. Shukriya!","bˈʌs bˈɔs, hɪsˈaːb bərˈaːbəɾ. ʃˈʊkɾɪjaː!"],
+    "f_reply": ["student",0.99,"Haan yaar, uth gayi. Dekhte hain ab.","hˈãː jˈaːɾ, ˈʊʈʰ ɡˈʌjiː. dˈeːkʰteː hɛ̃ ˈʌb."],
+    "f_salaam": ["student",1.04,"Ji Mama, assalamualaikum!","ɟi mˈaːmaː, ˌʌssəlˈaːmʊlˈɛːkʊm!"],
+    "f_fine": ["student",1.105,"Bas Mama, idhar hi hoon. Khairiyat?","bˈʌs mˈaːmaː, ɪdʰəɾ hi hˈũ. xɛːɾˈɪjət?"],
+    "f_sure": ["student",1.08,"Achha, le aati hoon. Allah hafiz, Mama.","ˈʌcʰcʰaː, leː ˈaːtiː hũ. əllˈaːh hˈaːfɪz mˈaːmaː."],
+    "f_demand": ["student",1.14,"Assalamualaikum bhai, ek litre doodh dena.","ˌʌssəlˈaːmʊlˈɛːkʊm bʰˈaːi, ˈeːk lˈiːʈəɾ dˈuːdʰ deːnaː."],
+    "f_retail": ["student",1.02,"Bhai, yeh wala de dein.","bʰˈaːi, jeː ʋˈaːlaː dˈeː dˈẽː."],
+    "f_cash": ["student",1.11,"Ye lein bhai. Bohat shukriya!","jeː lˈẽː bʰˈaːi. bəhˈʊt ʃˈʊkɾɪjaː!"],
+    "f_brought": ["student",1.075,"Mama! Ye lein, doodh le aayi.","mˈaːmaː! jeː lˈẽː, dˈuːdʰ leː ˈaːjiː."],
+    "f_agle": ["student",1.04,"Ustad, agli baar pakka.","ʊstˈaːd, ˈʌɡliː bˈaːɾ pˈʌkkaː."],
+    "f_paynow": ["student",1.03,"Ustad, ye lein pichlay paise.","ʊstˈaːd, jeː lˈẽː pɪcʰleː pˈɛːseː."]
 }

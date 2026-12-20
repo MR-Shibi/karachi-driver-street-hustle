@@ -104,15 +104,15 @@ func run():
 	check(g.page=="licence","cannot skip details")
 	var fields=g.licence.fields
 	fields[0].text="   "
-	fields[1].text="29/02/2000"
+	g.licence.digits("29/02/2000",1)
 	g.action("use")
 	check(not g.home.licensed(),"no blank name")
 	fields[0].text="  Zara Khan  "
 	for invalid in ["28/13/2020","29/02/1900","01/01/2999","31/04/2007","xyz","00/00/0000"]:
-		fields[1].text=invalid
+		g.licence.digits(invalid,1)
 		g.action("use")
 		check(not g.home.licensed(),"invalid date")
-	fields[1].text="29022000"
+	g.licence.digits("29022000",1)
 	g.action("use")
 	check(g.home.licensed() and g.home.driver_name=="Zara Khan" and g.home.birthdate=="29/02/2000","issued")
 	var saved=Game.Career.new()

@@ -43,6 +43,24 @@ static func showroom(g):
 	g.action("use")
 	return g.page=="shop"
 
+static func manoeuvre(g,arriving):
+	var bay=g.yard
+	if not bay.manual or bay.inbound!=arriving:
+		return false
+	var forward=(cos(bay.pilot.yaw)<0.)!=arriving
+	var signum=-1. if arriving else 1.
+	var goal=-1.47 if arriving else 5.5
+	for i in 580:
+		var braking=(goal-bay.pilot.pos.y)*signum<.44
+		bay.physics(g,1./60.,0,forward and not braking,not forward and not braking,braking)
+		if braking and bay.pilot.speed==0.:
+			break
+	g.chapter.tick(g,.016)
+	if not (bay.in_slot(g) if arriving else bay.ready_to_leave()):
+		return false
+	g.action("use")
+	return not bay.manual
+
 static func at_home(g,id):
 	if g.page=="shop" or g.page=="garage":
 		g.action("close")
@@ -51,10 +69,12 @@ static func at_home(g,id):
 	g.action("use")
 	if g.chapter.step!="yard" or not g.yard.fleet.has(id):
 		return false
+	if g.yard.manual and not manoeuvre(g,true):
+		return false
 	if g.yard.stage!="park":
 		for k in 14:
 			g.chapter.tick(g,.1)
 		g.action("use")
 	g.chapter.walk.p=Vector2(g.yard.SLOTS[id],1.35)
 	g.action("use")
-	return g.c.active==id and g.page==""
+	return manoeuvre(g,false) and g.c.active==id and g.page==""

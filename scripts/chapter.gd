@@ -16,9 +16,14 @@ var line=""
 var remaining=0.
 
 func prepare(g):
+	if actor.body and actor.female!=g.home.female:
+		actor.body.hide()
+		actor.body.queue_free()
+		actor=Student.new()
 	if not actor.body:
-		actor.build(g.world)
-		retail.build(g.world)
+		actor.build(g.world,g.home.female)
+		if not retail.stand:
+			retail.build(g.world)
 		g.world.web.prepare(actor.body)
 		g.world.web.prepare(retail.stand)
 		actor.body.visible=false
@@ -85,7 +90,7 @@ func hide(g):
 	paused=false
 
 func depart(g):
-	if g.c.gift or (g.c.celebrate>0 and g.yard.parked(g)):
+	if g.c.gift or g.c.inside or (g.c.celebrate>0 and g.yard.parked(g)):
 		g.yard.enter(g)
 		return
 	if g.services.work.holds_keys():

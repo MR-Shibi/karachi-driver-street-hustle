@@ -144,7 +144,7 @@ func _ready():
 	world.web.prepare(world)
 	settings()
 	title()
-	print("Mind The Van 0.13.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.14.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -443,7 +443,7 @@ func action(a):
 		"career":
 			home.intro_seen=true
 			start()
-			if c.gift:
+			if c.gift or c.inside:
 				yard.enter(self)
 		"pause": page="pause"
 		"help","settings":
@@ -515,7 +515,7 @@ func action(a):
 				notify("GPS   •   "+c.NAMES[stop]+"   /   Park in the marked bay")
 		"turn_left": rotation_view-=0.66
 		"turn_right": rotation_view+=0.66
-		"buy","repair","compare","show1","show3","show4","specs","price","diagnose":
+		"buy","repair","pay_udhar","next_time","compare","show1","show3","show4","specs","price","diagnose":
 			services.handle(self,a)
 		"inspect":
 			if absf(m.speed)>.05 or walking>0:
@@ -565,7 +565,7 @@ func objective():
 	if custom==7 and c.errand==1:
 		return ["Bakery   /   Milk for Mama   •   30 Cr",d+("Park, exit and walk inside" if distance<=18 else instruction)]
 	if custom==10:
-		return ["Bring milk to Mama" if c.errand==2 and c.celebrate<0 else ("Mithai awaits   /   Park at home" if c.celebrate>0 else "Home   /   My cars"),d+(("Press E to park inside" if c.errand!=2 or c.celebrate>0 else "Exit and walk to the brown door") if distance<=18 else instruction)]
+		return ["Bring milk to Mama" if c.errand==2 and c.celebrate<0 else ("Mithai awaits   /   Park at home" if c.celebrate>0 else "Home   /   My cars"),d+(("Press E at the P sign, then drive into your bay" if c.errand!=2 or c.celebrate>0 else "Exit and walk to the brown door") if distance<=18 else instruction)]
 	if custom>=0:
 		var service="Stop in the bay and tap the gold button" if touch() else "Park in the marked bay and press E"
 		if custom==0:
@@ -585,7 +585,7 @@ func context():
 			if family_call.at_shop(self):
 				return "Exit for bakery"
 			if yard.parked(self) and (c.errand!=2 or c.celebrate>0):
-				return "Park inside home"
+				return "Enter home gate"
 			if m.pos.distance_to(map.CHOWK)<=5.5 or yard.parked(self):
 				return "Walk home"
 			for i in [0,2]:
@@ -600,7 +600,7 @@ func use():
 		return
 	match c.stage:
 		"idle":
-			if act=="Park inside home":
+			if act=="Enter home gate":
 				yard.enter(self)
 			else:
 				chapter.walk.leave(self)
@@ -701,13 +701,16 @@ func gas():
 	return Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or hud.pressed("gas")
 
 func _physics_process(dt):
-	if page not in ["","school"]:
+	if page not in ["","school"] and not (page=="chapter" and chapter.step=="yard" and yard.manual):
 		m.cancel_pedal()
 		return
 	var left=Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) or hud.pressed("left")
 	var right=Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or hud.pressed("right")
 	brake_light=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or hud.pressed("brake")
 	var hand=Input.is_key_pressed(KEY_SPACE) or hud.pressed("hand")
+	if page=="chapter":
+		yard.physics(self,dt,int(right)-int(left),gas(),brake_light,hand)
+		return
 	if page=="school":
 		school.tick(self,dt,int(right)-int(left),gas(),brake_light,hand)
 		return
@@ -832,7 +835,7 @@ func _physics_process(dt):
 func update_camera(dt,snap=false):
 	var center=Vector3(m.pos.x,0,m.pos.y)
 	var forward=Vector3.FORWARD.rotated(Vector3.UP,-m.yaw)
-	var lerp_speed=1.0 if snap or not home.options.motion else 1.0-exp(-dt*11)
+	var lerp_speed=1.0 if snap or not home.options.motion else 1.0-exp(-dt*(16. if absf(m.steer)>.18 else 11.))
 	camera.fov=63
 	match camera_mode:
 		0:
@@ -847,7 +850,7 @@ func update_camera(dt,snap=false):
 			var steps=maxi(1,ceili(delta.length()/0.24))
 			for j in range(1,steps+1):
 				var probe=m.pos+delta*(float(j)/steps)
-				if map.blocked(map.box(probe,0,Vector2.ONE*0.36),probe):
+				if map.lens_blocked(probe):
 					var clipped=m.pos+delta*(float(j-1)/steps)
 					goal_cam=Vector3(clipped.x,maxf(3.3,goal_cam.y),clipped.y)
 					break
@@ -857,7 +860,7 @@ func update_camera(dt,snap=false):
 			camera.position=cars[m.model].node.to_global(cars[m.model].eye)
 			if home.options.motion:
 				camera.position.y-=m.drop
-			camera.look_at(camera.position+forward-Vector3.UP*(0.115-(m.pitch if home.options.motion else 0.)))
+			camera.look_at(camera.position+forward-Vector3.UP*(0.226-(m.pitch if home.options.motion else 0.)))
 			camera.fov=78
 		2:
 			var altitude=15.0
@@ -870,7 +873,7 @@ func update_camera(dt,snap=false):
 			var close=false
 			for k in range(6):
 				var probe=rear-Vector2(forward.x,forward.z)*(.22*k)
-				if map.blocked(map.box(probe,0,Vector2.ONE*.36),probe):
+				if map.lens_blocked(probe):
 					close=true
 					break
 			if close:
@@ -911,7 +914,7 @@ func _process(dt):
 			trace(dt)
 		return
 	if page=="" and traffic.street.deferred_pose:
-		traffic.street.render(m.pos)
+		traffic.street.render(m.pos,camera)
 	if page in ["school","licence"]:
 		if page=="school":
 			school.render(self,dt)
@@ -960,7 +963,8 @@ func _process(dt):
 		party.pose(self)
 	if page!="chapter":
 		chapter.driver(self,dt)
-	sound.mix(m,page=="",c.stage,home.options.sound,page in ["shop","garage","chapter","call"],dt)
+	var manoeuvre=page=="chapter" and chapter.step=="yard" and yard.manual and not chapter.paused
+	sound.mix(yard.pilot if manoeuvre else m,page=="" or manoeuvre,c.stage,home.options.sound,page in ["shop","garage","chapter","call"],dt)
 	hud.queue_redraw()
 	if inspect_run:
 		trace(dt)
@@ -971,7 +975,7 @@ func trace(dt):
 	trace_time-=dt
 	frame_ms.append(dt*1000)
 	if trace_time<=0:
-		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance,can_phone(),family_call.ring>0.,family_call.idx,school.phase,school.distance(),school.motor.speed,home.lessons,exhibit,snappedf(sound.voice.stream.get_length(),.001) if sound.voice.playing else 0.,sound.spoken_key]))
+		print("MTV ",JSON.stringify([page,c.stage,snappedf(m.pos.x,0.01),snappedf(m.pos.y,0.01),snappedf(m.speed,0.01),m.yaw,c.credits,c.active,c.rides,c.owns_sedan,c.online,c.ride.get("price",0),c.options.touch,m.condition_percent(),chapter.step,chapter.progress,chapter.walk.p.x,chapter.walk.p.y,services.work.duty,services.work.at.x,services.work.at.y,chapter.walk.verb(self) if page=="chapter" else "",nav.open_foot,nav.pin.is_finite(),nav.find_car,chapter.retail.phase,c.errand,goal,distance,can_phone(),family_call.ring>0.,family_call.idx,school.phase,school.distance(),school.motor.speed,home.lessons,exhibit,snappedf(sound.voice.stream.get_length(),.001) if sound.voice.playing else 0.,sound.spoken_key,yard.manual,yard.pilot.pos.y,yard.pilot.speed,yard.ready_to_leave(),home.female]))
 		trace_time=0.11
 	if run_time>=report_due:
 		frame_ms.sort()

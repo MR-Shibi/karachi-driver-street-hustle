@@ -17,8 +17,10 @@ var spoken_key=""
 var names=preload("res://scripts/spoken_name.gd").new()
 
 func line(key):
-	var base=Voice.LINES[key][1]
 	var g=get_parent()
+	if g!=null and "home" in g:
+		key=g.home.voice_key(key)
+	var base=Voice.LINES[key][1]
 	if key in names.CUES and g!=null and "home" in g and g.home.licensed():
 		return names.compose(key,g.home.voice_name(),base)
 	return base

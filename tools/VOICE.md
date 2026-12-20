@@ -1,6 +1,8 @@
 # Recording the dialogue
 
-The game plays 84 mono WAVs and the offline name bank in assets/voice. Launching the game, running the tests and exporting in Godot require no speech service or separate voice download.
+The game plays 98 mono WAVs and the offline name bank in assets/voice. Launching the game, running the tests and exporting in Godot require no speech service or separate voice download.
+
+Ustad asks for outstanding repair credit on a return visit. Player replies use the voice chosen on the licence, including the female takes prefixed with `f_`.
 
 ## Cast and editing
 

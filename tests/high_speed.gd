@@ -34,7 +34,7 @@ func _init():
 						for i in 1800:
 							var v=m.speed
 							m.tick(dt,axis,false,true,false)
-							check(m.pos.is_finite() and m.speed>=0. and m.speed<v and absf(m.speed*m.speed*tan(m.steer)/m.BASE[id])<m.GRIP[id]+.01,"stable deceleration")
+							check(m.pos.is_finite() and m.speed>=0. and m.speed<v and absf(m.speed*m.speed*tan(m.steer)/m.BASE[id])<lerpf(m.CORNER[id],m.GRIP[id],smoothstep(5.,18.,v))+.01,"stable deceleration")
 							if m.speed==0.:
 								break
 						var metres=m.distance-distance

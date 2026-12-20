@@ -3,6 +3,7 @@ extends RefCounted
 ## Keep standard materials on desktop. Shade tiled surfaces and the crowds with
 ## the same shader so a change in nearby lamp count cannot stall the browser.
 var solid=Shader.new()
+var untextured=Shader.new()
 var clear=Shader.new()
 var values={}
 var shaders={}
@@ -20,16 +21,19 @@ uniform float mapping = 0.;
 uniform vec3 tiling = vec3(1.);
 varying vec4 shade;
 varying vec3 shine;
+#ifndef FLAT_COLOUR
 varying vec3 coords;
 varying vec3 weight;
+#endif
 void vertex() {
 	vec3 p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	vec3 n=normalize(MODEL_NORMAL_MATRIX*NORMAL);
+#ifndef FLAT_COLOUR
 	coords=(mapping>1.5?p:VERTEX)*tiling;
 	vec3 a=abs(mapping>1.5?n:NORMAL);
 	weight=a*a*a*a;
 	weight/=max(.001,dot(weight,vec3(1.)));
-	vec3 v=normalize(CAMERA_POSITION_WORLD-p);
+#endif
 	vec3 key=normalize(vec3(-.54,.59,.61));
 	vec3 lit=vec3(.60,.65,.75)+.16*n.y+vec3(.41,.33,.22)*max(0.,dot(n,key));
 	vec4 base=painted ? COLOR : pigment;
@@ -47,15 +51,22 @@ void vertex() {
 		float lamp=smoothstep(1.55,3.,along)*(1.-smoothstep(4.,19.,along))*(1.-smoothstep(.5,1.+max(0.,along)*.41,across))*(1.-smoothstep(.75,2.2,p.y));
 		lit=lit*vec3(.54,.59,.72)+vec3(.38,.24,.13)*(pool+.74*shop)+vec3(.48,.44,.34)*lamp;
 	}
+	shine=vec3(0.);
+	if (gloss>0.) {
+	vec3 v=normalize(CAMERA_POSITION_WORLD-p);
 	float fresnel=pow(1.-abs(clamp(dot(n,v),-1.,1.)),3.);
 	float highlight=pow(max(0.,dot(n,normalize(v+key))),32.);
 	vec3 r=reflect(-v,n);
 	float horizon=smoothstep(-.11,.025,r.y)*(1.-smoothstep(.05,.18,r.y));
 	shine=gloss*(vec3(.75,.87,1.)*(.10+.42*fresnel+.14*horizon)+highlight*vec3(1.,.88,.65));
+	}
 	shade=vec4(base.rgb*(lit+glow),base.a);
 	if (painted && base.r>.984 && base.g>.83 && base.b<.64) {shade.rgb=vec3(1.,.92,.66);}
 }
 void fragment(){
+#ifdef FLAT_COLOUR
+	vec3 color=shade.rgb+shine;
+#else
 	vec4 tex;
 	if(mapping<.5){
 		tex=texture(image,UV);
@@ -72,12 +83,17 @@ void fragment(){
 		if(after_dark){sky*=vec3(.45,.52,.69);}
 		color=mix(color,sky,.10+view_edge*.37)+vec3(.15,.14,.13)*skyline*band;
 	}
+#endif
 	ALBEDO=mix(color,after_dark ? vec3(.23,.24,.33) : vec3(.56,.57,.69),smoothstep(19.,100.,-VERTEX.z)*.99);
 	// GLASS
 }"""
 
 func _init():
 	if OS.has_feature("web"):
+		# The dominant street and crowd batches have no texture or clearcoat.
+		# Specialise those materials to avoid sampling a white texture and
+		# interpolating unused triplanar coordinates on every pixel.
+		untextured.code="#define FLAT_COLOUR\n"+SOURCE
 		solid.code=SOURCE
 		clear.code=SOURCE.replace("// GLASS","ALPHA=shade.a;")
 
@@ -97,6 +113,8 @@ func finish_for(m):
 	var out=ShaderMaterial.new()
 	shaders[key]=out
 	out.shader=solid if m.transparency==BaseMaterial3D.TRANSPARENCY_DISABLED else clear
+	if out.shader==solid and not m.albedo_texture and not m.clearcoat_enabled:
+		out.shader=untextured
 	out.set_shader_parameter("pigment",m.albedo_color)
 	out.set_shader_parameter("painted",m.vertex_color_use_as_albedo)
 	out.set_shader_parameter("gloss",pow(1.-m.roughness,2)*(.46+.54*m.metallic))

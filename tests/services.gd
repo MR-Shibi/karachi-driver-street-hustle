@@ -25,7 +25,7 @@ func run():
 		check(not line[0].is_empty() and line[1].get_length()>.3 and line[1].get_length()<5.,key+" clip")
 		check(not streams.has(line[1].resource_path),key+" separate recording")
 		streams[line[1].resource_path]=true
-	check(streams.size()==84,"all lines present")
+	check(streams.size()==98,"all lines present")
 	check(s.present(g,0) and not s.present(g,2),"garage at first spawn")
 	for i in range(4):
 		c.online=true
@@ -36,7 +36,7 @@ func run():
 		c.cancel()
 	var cash=c.credits
 	for j in range(4):
-		g.spawn(0,c.STOPS[0])
+		g.spawn(0,g.map.parking_pose(c.STOPS[0])[0])
 		g.m.damage.fill(0)
 		g.m.damage[j]=31
 		g.action("garage_nav")
@@ -49,7 +49,7 @@ func run():
 		check(g.m.condition_percent()==100 and c.credits==cash and s.line=="Lo boss, gaari fit hai. Aaraam se jaana!","proportional physical repair")
 		g.action("close")
 		g.action("menu")
-		g.spawn(0,c.STOPS[0])
+		g.spawn(0,g.map.parking_pose(c.STOPS[0])[0])
 	g.m.damage[0]=8
 	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
 	check(s.line==Voice.LINES.plug[0],"plug line")
@@ -62,7 +62,14 @@ func run():
 			for v in [0.,.1,-1.,7.]:
 				g.m.pos=c.STOPS[i]+Vector2.RIGHT*distance
 				g.m.speed=v
-				check(s.present(g,i)==(distance<=5.5 and v==0.),"parking tolerance")
+				check(not s.present(g,i),"no service from the traffic lane")
+		var spot=g.map.parking_pose(c.STOPS[i])
+		g.m.pos=spot[0]
+		g.m.speed=0.
+		g.m.yaw=spot[1]
+		check(s.present(g,i),"parked manually")
+		g.m.yaw+=PI*.5
+		check(not s.present(g,i),"no service across traffic")
 	check(preload("res://tests/visit.gd").showroom(g),"entered on foot")
 	check(g.page=="shop" and g.exhibit==1 and g.sound.voice.stream==Voice.LINES.welcome[1],"greeting and sales car")
 	g.action("price")

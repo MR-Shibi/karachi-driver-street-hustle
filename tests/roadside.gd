@@ -27,6 +27,9 @@ func run():
 	g.home.options.sound=false
 	g.start()
 	for model in [0,1,3,4]:
+		for bay in g.map.bays:
+			check(g.map.signed_parking(bay[0],bay[1],g.m.SIZE[model]),"legal parking "+str(bay))
+			check(not g.map.blocked(g.map.box(bay[0],bay[1],g.m.SIZE[model]),bay[0],[]),"clear bay "+str(bay))
 		for stop in g.c.STOPS:
 			var pose=g.map.parking_pose(stop)
 			g.spawn(model,pose[0],pose[1])

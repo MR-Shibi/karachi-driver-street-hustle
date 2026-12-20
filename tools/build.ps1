@@ -46,7 +46,7 @@ $hints='<link rel="preload" href="index.wasm" as="fetch" crossorigin><link rel="
 $index = $index.Replace('</head>', $hints+'</head>')
 $index = $index.Replace('<div id="status">',$loading.Replace('RELEASE_ID',$tag))
 Set-Content -LiteralPath $indexPath -Value $index -Encoding utf8
-Set-Content -LiteralPath "$folder/web/BUILD.txt" -Value "Mind The Van 0.13.0 $tag" -Encoding utf8
+Set-Content -LiteralPath "$folder/web/BUILD.txt" -Value "Mind The Van 0.14.0 $tag" -Encoding utf8
 Copy-Item -LiteralPath "$folder/NOTICES.txt" -Destination "$folder/web/NOTICES.txt"
 if ($Windows) {
     New-Item -ItemType Directory -Force -Path "$folder/windows" | Out-Null

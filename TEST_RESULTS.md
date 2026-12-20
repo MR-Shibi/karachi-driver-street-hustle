@@ -1,5 +1,15 @@
 # Mind The Van • Test report
 
+## 0.14.0 · Rush traffic and manual parking · 20 December 2026
+
+### Windows and simulation
+
+A two-minute, 1280 × 720 rendered run on the NVIDIA RTX A2000 Laptop GPU used 12 approaches with 20 traffic agents, 84 pedestrians and all four player cars. It included 38 steering changes and 1,708 metres. The car was moving in 6,791 of 7,178 frames. The mean was 59.81 FPS. The 95th percentile was 17.83 ms and the 99th was 18.39 ms. The worst single interval was 400.2 ms. This run includes first render and car creation. It used a hidden test window. It does not measure the latency of a player's physical keyboard or screen.
+
+The separate accelerated test ran 36,000 fixed ticks and 108,021 assertions over 4,789 metres. It recorded 24 car, 27 kerb, four pedestrian, 15 boundary, two motorcycle and two rickshaw impacts. All checks passed. Static memory was 161 MiB at both the five- and ten-minute checkpoints.
+
+Steering tests cover 30, 60 and 120 updates per second, direction changes, full lock on a held input by 167 ms at 7 m/s and centring in five 60 Hz ticks. The manual parking test found that longer cars could start beyond the rear clearance line. Moving the initial delivery position forward fixed that fault. Regression cases include a blocked rear wall, re-entry, purchase and switching, outstanding credit, deferred and one-time repayments, numeric dates and the four instrument panels.
+
 ## 0.13.0 · Traffic, controls and fresh careers · 20 December 2026
 
 [Play](https://mr-shibi.github.io/mind-the-van/) · [Source 7b48f3a](https://github.com/MR-Shibi/mind-the-van/commit/7b48f3a) · [Pages bf1ddba](https://github.com/MR-Shibi/mind-the-van/commit/bf1ddba)

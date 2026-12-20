@@ -104,7 +104,21 @@ func run():
 			c.online=true
 			check(c.offers()[2].price==c.PREMIUM[id] and c.offers()[2].kind==c.CLASSES[id],"upgrade fare")
 		g.m.damage[0]=id+1
-		g.world.pose(g.cars[id],g.m,false)
+		var car=g.cars[id]
+		g.m.speed=10.
+		g.world.pose(car,g.m,false,true)
+		var panel=car.dash
+		check(car.shell.visible and panel.root.visible and panel.speed.text=="36" and panel.gear.text=="D1","live instruments")
+		var rev_angle=panel.needles[0].rotation.z
+		g.m.rpm=4700.
+		g.m.speed=-2.
+		g.m.gear=-1
+		g.world.pose(car,g.m,false,true)
+		check(panel.needles[0].rotation.z<rev_angle and panel.gear.text=="R" and panel.speed.text=="7","tachometer and reverse")
+		g.m.gear=1
+		g.m.speed=0.
+		g.world.pose(car,g.m,false)
+		check(not panel.root.visible and not panel.spokes.visible,"hide driver-only details")
 		g.sound.mix(g.m,true,"idle",true)
 		var model=preload("res://scripts/motor.gd").new()
 		model.set_pose(id,Vector2.ZERO)
@@ -134,7 +148,7 @@ func run():
 		if id:
 			snapshot.transactions.back().vehicle=3 if id!=3 else 4
 			check(not copy.restore(snapshot),"wrong price rejected")
-	g.spawn(4,c.STOPS[0])
+	g.spawn(4,g.map.parking_pose(c.STOPS[0])[0])
 	check(Visit.inspect_car(g),"GT inspection")
 	g.action("repair")
 	check(g.m.condition_percent()==100 and c.panels[3][0]==4,"independent repair")

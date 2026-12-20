@@ -7,6 +7,9 @@ const EDGE="a79371"
 const DENIM="252f43"
 const HAIR="211c20"
 const SKIN="b6724c"
+var female=false
+var portrait
+var hem
 var body
 var spine
 var pack
@@ -33,12 +36,13 @@ func pivot(parent,p):
 	joint.position=p
 	return joint
 
-func build(parent):
+func build(parent,as_woman=false):
+	female=as_woman
 	body=pivot(parent,Vector3.ZERO)
 	body.name="Student"
 	spine=pivot(body,Vector3(0,.925,0))
 	var k=Kit.new(spine)
-	shirt=k.texture(preload("res://assets/surfaces/plaster.png"),.32,"49444b")
+	shirt=k.texture(preload("res://assets/surfaces/plaster.png"),.32,"116567" if female else "49444b")
 	jeans=k.texture(preload("res://assets/surfaces/plaster.png"),.27,"2d3a50")
 	for cloth in [shirt,jeans]:
 		cloth.uv1_world_triplanar=false
@@ -61,7 +65,20 @@ func build(parent):
 		k.put(Vector3(0,.385+j*.031,.141-j*.003),Vector3(.009,.009,.007),EDGE,k.egg)
 	k.flush()
 	neck=pivot(spine,Vector3(0,.701,.027))
-	face()
+	if female:
+		parent.portraits.build(parent,neck,8,"c18a60")
+		portrait=neck.get_meta("head")
+		portrait.position=Vector3(0,-.018,.002)
+		portrait.scale=Vector3.ONE*1.04
+		# Teal kurta with an embroidered hem and a draped, copper-coloured scarf.
+		var cloth=Kit.new(spine)
+		hem=pivot(spine,Vector3.ZERO)
+		cloth.mesh_node(hem,Kit.loft([[-.284,.506,-.196,.213],[-.19,.492,-.186,.194],[-.048,.431,-.166,.157],[.10,.387,-.142,.147],[.19,.37,-.125,.129]],.89,24,true,true,true),Vector3.ZERO,Vector3.ONE,shirt)
+		for edge in [-.271,-.244]:
+			cloth.mesh_node(hem,Kit.loft([[edge,.514,-.201,.218],[edge+.008,.514,-.201,.218]],.89,24),Vector3.ZERO,Vector3.ONE,"d4b375")
+		cloth.mesh_node(spine,Kit.loft([[.137,.102,.126,.164,-.127],[.291,.113,.117,.187,-.101],[.431,.151,.112,.179,-.055],[.524,.177,.061,.171,.03]],.7,18),Vector3.ZERO,Vector3.ONE,"c18a60")
+	else:
+		face()
 	pack=pivot(spine,Vector3.ZERO)
 	k=Kit.new(pack)
 	k.mesh_node(pack,Kit.loft([[-.01,.26,-.25,-.148],[.023,.366,-.283,-.108],[.136,.39,-.291,-.108],[.395,.37,-.284,-.113],[.465,.339,-.268,-.123],[.501,.283,-.245,-.132],[.514,.19,-.221,-.14]],.5,24),Vector3.ZERO,Vector3.ONE,jeans)
@@ -230,6 +247,9 @@ func animate(mode,dt,motion=true,metres=-1.):
 	var seated=mode=="work"
 	var drive=mode=="drive"
 	var moving=mode=="walk"
+	if female:
+		hem.visible=not drive and not seated
+		preload("res://scripts/portraits.gd").express(portrait,blink_clock,false)
 	if moving:
 		phase=fposmod(phase+(metres if metres>=0. else dt*2.08)*TAU/Gait.LENGTH,TAU)
 	elif motion and stride<=0.:

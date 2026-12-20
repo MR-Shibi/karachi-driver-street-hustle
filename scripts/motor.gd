@@ -13,7 +13,9 @@ const RATIOS=[3.55,2.12,1.48,1.13,.88,.71]
 const GRIP=[6.6,7.5,5.7,8.65,9.35]
 const CDA=[.64,.61,1.35,.63,.59]
 const BRAKE = [6.2,7.6,5.4,8.6,9.6]
-const LOCK = [0.61,0.59,0.63,.64,.565]
+const LOCK = [.695,.665,.63,.685,.645]
+# Lateral grip on the dry road. Longitudinal traction stays vehicle-specific.
+const CORNER=[8.1,8.55,5.7,9.1,9.65]
 const SPEED = [70./3.6,80./3.6,12.5,104./3.6,125./3.6]
 var load_kg=0.
 var rpm=850.
@@ -217,16 +219,21 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	var v2=v*v
 	# Track the wheel as a fraction of available grip. Fast centring and
 	# counter-steer prevent long key tails, especially when braking into a bend.
-	var limit=minf(LOCK[model]/(1.+.006*v2),atan(BASE[model]*GRIP[model]/maxf(v2,.1)))
-	var fast=smoothstep(3.,19.,v)
-	var steering_rate=lerpf(4.6,3.25 if model>=3 else 3.65,fast)
+	# Small taps stay precise. A held key takes up lock quickly, and a
+	# direction change unwinds the old lock first. Taper on fast roads.
+	var fast=smoothstep(5.,18.,v)
+	var grip=lerpf(CORNER[model],GRIP[model],fast)
+	var limit=minf(LOCK[model],atan(BASE[model]*grip/maxf(v2,.1)))
+	var steering_rate=lerpf(4.45,3.8 if model>=3 else 4.1,fast)
 	if axis==0 or axis*input_lock<0.:
-		steering_rate=lerpf(6.9,9.,fast)
+		steering_rate=12.5
+	elif absf(input_lock)>=.43:
+		steering_rate=lerpf(11.5,6.,fast)
 	if last_axis==0 and input_lock==0. and steer!=0.:
 		input_lock=clampf(steer/limit,-1.,1.)
 	last_axis=axis
 	input_lock=move_toward(input_lock,float(axis),dt*steering_rate)
-	var progressive=lerpf(.12,.48,fast)
+	var progressive=lerpf(.085,.36,fast)
 	steer=limit*input_lock*(1.-progressive*(1.-absf(input_lock)))
 	wait=maxf(0,wait-dt)
 	var throttle=gas and not (hand or brake) and wait==0. and stopped_gear==0
@@ -235,7 +242,7 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	if hand or brake:
 		var decel=BRAKE[model]*sqrt(MASS[model]/mass())*(.86+.0014*condition_percent())
 		var lateral=v2*tan(steer)/BASE[model]
-		var available=sqrt(maxf(0.,1.-.65*pow(lateral/GRIP[model],2)))
+		var available=sqrt(maxf(0.,1.-.65*pow(lateral/grip,2)))
 		speed=move_toward(speed,0.,dt*minf(9.8,decel*(1.12 if hand else 1.))*available)
 	elif throttle:
 		var target=SPEED[model]*(.7+.003*condition_percent()) if gear>0 else -3.6

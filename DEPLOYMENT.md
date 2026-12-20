@@ -1,6 +1,6 @@
 # Build, verify and release
 
-[Play 0.13.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play 0.14.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
 
 ## Prerequisites
 
@@ -66,6 +66,7 @@ godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800
 godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 135 interrupt
 godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800 street
 godot --headless --max-fps 60 -s tests/soak.gd -- 90 interrupt
+godot --resolution 1280x720 -s tests/rush_render.gd
 ```
 
 Morning covers the voice note, deferred and interrupted calls, pickup, reload and home delivery. Passengers checks both party sizes and payload physics. Rush checks passing, swerving, late impact and repeated dialogue. The browser homecall route captures the incoming screen, checks sustained Web Audio output for each of five turns, accepts the errand and reloads.
@@ -113,6 +114,8 @@ node tests/web.cjs EXTRACTED touch msedge
 The thumbs route uses Chrome touch emulation. It checks simultaneous throttle and steering, a change of direction with the same finger, sliding to brake, release and map return. Set `MTV_LIGHT=1` for the profile route to record frame timing without WebGL instrumentation. This mode skips draw and shader counters.
 
 The lessons route checks a saved licence, audio output from Hear MAMA and different playback lengths after entering a pronunciation. The services route checks workshop speech, sets showroom GPS, lets crossing traffic clear, drives to the dealer and attempts to buy all three models without funds. The longer upgrade route earns two fares, buys the sedan, reloads, visits the garage, switches, reloads again and checks the Comfort offer. Browser steering is timing-sensitive. Inspect the last state and screenshot before diagnosing a failed route. Each route starts with fresh local storage.
+
+In 0.14 the form test selects Female, types eight digits and checks the saved driver after reloading. The home route drives to the gate and stops before pressing E. For the Web traffic endurance run, set MTV_LIGHT=1 and MTV_RUSH=1 in the test process and run the profile route. It adds four 15-second stints with forward and reverse inputs, checks distance and logs browser frame intervals. Run tests/rush_render.gd separately with a display. It uses real time for two minutes, exercises the four player cars under power with steering cuts and reports the 95th and 99th percentile frame times. Neither benchmark resets the owner's save.
 
 The traffic route drives from Gul garage into the path of an oncoming car, verifies displacement after a dent, waits for rest and opens the inspector. The witness route uses keyboard steering at two locations on the first block. It measures the Web Audio output in two time windows and saves screenshots. The first location may have no bystander within approach range. The second must produce both a cry and a reply. The impulse suite exercises the numerical solver in isolation. The pileup suite covers actual traffic, the venue and both impact directions.
 

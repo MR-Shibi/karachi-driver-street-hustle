@@ -134,6 +134,16 @@ server.listen(0,'127.0.0.1',async()=>{
    if(mobile)await page.touchscreen.tap(x*factor,y*factor);else await page.mouse.click(x,y);
    await page.waitForTimeout(300)
  };
+ const leaveBay=async()=>{
+   await wait(()=>v[39]===true,'seated in bay');
+   await shot('manual-exit');
+   await page.keyboard.down('w');
+   await wait(()=>v[40]>=4.74,'drive to gate',9600);
+   await page.keyboard.up('w'); await page.keyboard.down('Space');
+   await wait(()=>v[42],'park at gate',2400);
+   await page.keyboard.up('Space');await shot('gate-stopped');
+   await key('e');await state('','idle');
+ };
  const collectKeys=async()=>{
    await wait(()=>v[14]==='yard','first keys');
    await shot('abbu');
@@ -141,7 +151,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await page.keyboard.down('w');
    await wait(()=>v[17]<1.64,'walk to hatch',8000);
    await page.keyboard.up('w');
-   await key('e');await state('','idle');
+   await key('e');await leaveBay();
    if(v[13]!==50||v[27]!==0)throw Error('missing first repair objective');
  };
  const drive=async(z,brakes)=>{
@@ -235,6 +245,7 @@ server.listen(0,'127.0.0.1',async()=>{
    }
    await state('licence');
    await shot('form');
+   await click(829,175);
    await click(505,277);
    await page.keyboard.type('Zara Khan',{delay:55});
    await click(505,382);
@@ -245,7 +256,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await state('menu');
    if(mode==='lessons'){
      v=[];await page.reload();await state('menu');
-     if(v[35]!==6)throw Error('progress after reload');
+     if(v[35]!==6||!v[43])throw Error('licence or female driver lost after reload');
      await page.locator('#arriving').waitFor({state:'detached'});
      await click(200,626);await state('licence');await shot('saved-card');
      await click(502,487);
@@ -332,6 +343,35 @@ server.listen(0,'127.0.0.1',async()=>{
    await page.keyboard.down('Space');await page.waitForTimeout(2300);await page.keyboard.up('Space');
    await read();await page.waitForTimeout(8000);await report('traffic');
    await shot('district');
+   if(process.env.MTV_RUSH==='1'){
+     // Use ordinary controls throughout. Run along the gali and across the
+     // main road in both directions, leaving collisions and AI enabled.
+     let travel=0,moving=0,changes=0,prev=v.slice(2,4),lastFrame=frames;
+     let keyDown='s',lastMotion=Date.now(),lastFlip=lastMotion;
+     await page.keyboard.down(keyDown);
+     for(let part=0;part<4;part++){
+       await read();
+       const begin=Date.now();
+       while(Date.now()-begin<15000){
+         await page.waitForTimeout(50);
+         if(lastFrame===frames)continue;
+         lastFrame=frames;
+         const now=Date.now(),delta=Math.hypot(prev[0]-v[2],prev[1]-v[3]);
+         travel+=delta;prev=v.slice(2,4);
+         if(delta>.045){lastMotion=now;moving++}
+         const limit=keyDown==='s'?v[2]<-129:v[2]>-73;
+         if((limit||now-lastMotion>1200)&&now-lastFlip>1800){
+           await page.keyboard.up(keyDown);
+           keyDown=keyDown==='s'?'w':'s';
+           await page.keyboard.down(keyDown);lastFlip=now;changes++;
+         }
+       }
+       await report('rush-'+part);
+     }
+     await page.keyboard.up(keyDown);
+     console.log('Rush distance',travel.toFixed(1),'metres, moving telemetry',moving,'direction changes',changes);
+     if(travel<150||changes<3||v[0]!=='')throw Error('rush drive interrupted');
+   }
  }else if(mode==='roadside'){
    await key('q');await collectKeys();
    if(!v[29])throw Error('home signed parking not usable');
@@ -371,7 +411,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await walk('w',()=>v[21]==='Step outside',144,576);await use();await stage('yard');await shot('gate');
    if(mobile)await click(650,640);else await key('e');
    await walk('w',()=>v[17]<1.6,144,576);
-   await use();await state('','idle');
+   await use();await leaveBay();
    if(mobile)await click(112,422);else await key('x');
    await stage('street');
    await wait(()=>v[21]==='Get in','next to car',5000);await shot('hatch');

@@ -36,6 +36,9 @@ var panels=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
 var last_place = 0
 var gift=false
 var celebrate=-1
+var female=false
+var inside=false
+var spaces={}
 var debt=0
 var repaid=0
 var dismissed=[]
@@ -48,6 +51,16 @@ func first_keys():
 
 func quote():
 	return mini(100,panels[active].reduce(func(a,b):return a+b,0))*2
+
+func pay_udhar():
+	if stage!="idle" or credits<=0 or debt<=0:
+		return 0
+	var amount=mini(credits,debt)
+	ledger.append({"id":-4,"label":"Ustad udhar","amount":-amount})
+	debt-=amount
+	credits-=amount
+	save()
+	return amount
 
 func repair():
 	var cost=quote()
@@ -162,11 +175,7 @@ func settle(id):
 	var tip = bonus()
 	ledger.append({"id":id,"label":ride.name,"fare":ride.price,"bonus":tip,"amount":ride.price+tip,"place":ride.to})
 	credits += ride.price + tip
-	repaid=mini(debt,ride.price+tip)
-	if repaid:
-		debt-=repaid
-		credits-=repaid
-		ledger.append({"id":-4,"label":"Ustad udhar","amount":-repaid})
+	repaid=0
 	rides += 1
 	last_place = ride.to
 	stage = "result"
@@ -236,7 +245,11 @@ func licensed():
 func display_name():
 	return driver_name if licensed() else "Driver"
 
+func voice_key(key):
+	return "f_"+key if female and preload("res://scripts/voices.gd").LINES.has("f_"+key) else key
+
 func caption(key):
+	key=voice_key(key)
 	return preload("res://scripts/voices.gd").LINES[key][0].replace("{driver}",display_name())
 
 # The licence is a local role-play prop. No real-world age or ID check.
@@ -267,7 +280,7 @@ func issue_licence(who,dob):
 	return ""
 
 func snapshot():
-	return {"version":1,"gift":gift,"celebrate":celebrate,"lessons":lessons,"driver_name":driver_name,"pronunciation":pronunciation,"birthdate":birthdate,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.duplicate(true)}
+	return {"version":1,"female":female,"inside":inside,"spaces":spaces.duplicate(true),"gift":gift,"celebrate":celebrate,"lessons":lessons,"driver_name":driver_name,"pronunciation":pronunciation,"birthdate":birthdate,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.duplicate(true)}
 
 func restore(data):
 	if typeof(data) != TYPE_DICTIONARY or data.get("version") != 1 or typeof(data.get("transactions")) != TYPE_ARRAY:
@@ -332,6 +345,7 @@ func restore(data):
 	panels[2]=[0,0,0,0]
 	var learned=data.get("lessons",0)
 	lessons=int(learned) if typeof(learned) in [TYPE_INT,TYPE_FLOAT] and learned>=0 and learned<=COURSE_SIZE and learned==int(learned) else 0
+	female=typeof(data.get("female"))==TYPE_BOOL and data.female
 	driver_name=""
 	birthdate=""
 	pronunciation=""
@@ -343,6 +357,14 @@ func restore(data):
 	last_place = int(data.place)
 	credits = cash
 	debt=owing
+	inside=typeof(data.get("inside"))==TYPE_BOOL and data.inside and last_place==10
+	spaces={}
+	if typeof(data.get("spaces"))==TYPE_DICTIONARY:
+		for id in owned:
+			var row=data.spaces.get(str(id))
+			if row is Array and row.size()==3 and row.all(func(n):return typeof(n) in [TYPE_INT,TYPE_FLOAT] and is_finite(n)):
+				if absf(row[0])<=.65 and row[1]>=-2.5 and row[1]<=-.86 and absf(sin(row[2]))<.2:
+					spaces[str(id)]=row.duplicate()
 	gift=typeof(data.get("gift"))==TYPE_BOOL and data.gift and count==0
 	var delivery=data.get("celebrate",-1)
 	celebrate=int(delivery) if typeof(delivery) in [TYPE_FLOAT,TYPE_INT] and int(delivery) in owned and delivery>0 else -1
