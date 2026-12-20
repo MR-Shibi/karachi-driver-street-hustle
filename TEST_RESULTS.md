@@ -1,5 +1,41 @@
 # Mind The Van • Test report
 
+## 0.12.0 · Home parking, street fares and driving · 20 December 2026
+
+[Play](https://mr-shibi.github.io/mind-the-van/) · [Source 32ce174](https://github.com/MR-Shibi/mind-the-van/commit/32ce174) · [Pages 8e60cb0](https://github.com/MR-Shibi/mind-the-van/commit/@PAGE@)
+
+### Brakes and impacts
+
+|Career car|Limit before|Limit now|Stopping distance from new limit|
+|---|---:|---:|---:|
+|White hatch|50 km/h|70 km/h|30.3 m|
+|Touring sedan|60 km/h|80 km/h|32.3 m|
+|Sahil Turbo|84 km/h|104 km/h|48.3 m|
+|Falcon GT|105 km/h|125 km/h|62.5 m|
+
+Straight-line simulation at 60 Hz, undamaged car, no passenger load. Distances start on brake input. These figures describe the game only.
+
+- `high_speed.gd` passed 58,418 checks. Each career car accelerated and shifted to its limit. Starting at that limit, the suite tested braking with 0 or 272 kg payload, clean and damaged fronts, three steering inputs and 10, 30, 60 and 120 Hz steps. It tested 13 approach angles into a thin barrier and checked two-car momentum, energy loss and damage on both cars.
+- The separate impulse suite passed 72,006 checks over 12,000 trials. Correcting reverse torque restored the 21 failed heavy-damage escape cases. Impact and camera checks passed all 1,248 assertions.
+- An earlier 108,000-tick test on three models passed. Expanding the district run to five models including the internal van caught one frame with excessive travel. The collision response had advanced the car a full tick after the motor had already moved it up to contact. The solver now uses the time left in the tick. The same 36,000-tick test passed 108,021 checks over 4,782 simulated metres and 67 impacts. There were no overlap, speed, travel or state errors. The pileup and actor suites passed 9,799 and 9,919 checks respectively.
+- A separate 90-second rendered development run on an RTX A2000 Laptop GPU completed 4,907 frames and two deliberate resumes without a reported error. The test predates the last impact timing fix. The longer district runs use simulated time.
+
+### Career and controls
+
+- All 38 headless suites passed across the development run and targeted reruns. The street pickup fixture and the coast-to-stop test window were updated for the new routes and braking model. Route checks covered all 169 pairs. The economy suite passed 21,005 checks and the traffic test reported zero overlaps or recovery faults.
+- The 31-check homecoming test exercised Abbu’s keys, a 50% starter, horn, headlights, ignored R, the busy and udhar audio streams, the 100 Cr repair with zero funds, duplicate charge prevention, ledger restore and malformed receipt rejection. It also exercised the new ride alert, a 560 Cr street pickup, a rejected 760 Cr bid, a successful 710 Cr bid, repayment once, drop-off permission and its expiry, declined request removal and rotation of lane stops.
+- The sales and ownership tests exercised the showroom, returning home, collecting the new car, per-car damage and persistence. The showroom and mithai sequence were also reviewed in rendered scenes.
+- The physics is planar. AI drivers follow paths and use simplified dynamics. The suite does not certify real driving behaviour, physical mobile input or performance on other hardware.
+
+### Distribution
+
+- Both ZIPs were extracted and each file compared to its export. The packaged Windows executable started and exited normally in a 60-frame smoke test.
+- Chrome passed the same fresh-profile route on the extracted Web build (672 samples) and the public Pages site (676 samples). Both completed six classes, two reloads, licence issue and audible name preview, alternate pronunciation, Abbu’s keys, the 50% starter, the garage objective, a minimap click, the driver phone, the 760 to 710 Cr negotiation, hold-to-reverse and forward recovery. These browser checks end at pickup. The engine tests cover repairs, payment and delivery.
+- On Intel UHD graphics, the first playable samples arrived in 38.1 seconds locally and 39.1 seconds on the public site. The public run logged 31.6 to 56.0 FPS across short sample windows. Local Chrome twice reported 12 FPS during the street and phone sequence. Results vary with load. These samples do not establish a sustained frame rate across the district.
+- The public Pages build identifier and all 11 served files matched the Web archive by SHA-256. Retained the prior local release in build/e7aa77e.
+- Windows ZIP `3B3303DF5ED4EF1C0F27450C06C341860786363220A45016D83028F9C7B68A03`
+- Web ZIP `D730555450E079411A0BF9476881F337E0D2BF0104515654C425AB37F8BB3CCD`
+
 ## 0.11.0 · Spoken names and performance cars · 20 December 2026
 
 [Play](https://mr-shibi.github.io/mind-the-van/) · [Game source e7aa77e](https://github.com/MR-Shibi/mind-the-van/commit/e7aa77e) · [Pages f9cb9e7](https://github.com/MR-Shibi/mind-the-van/commit/f9cb9e7)

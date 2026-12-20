@@ -5,7 +5,7 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.12.0 • Home delivery, driving and fares**. Mind The Van remains provisional. The approved GitHub Pages deployment follows the local brake, impact and career checks. Competition submission and video distribution remain separate. The game uses fictional credits only.
+**[0.12.0 is live](https://mr-shibi.github.io/mind-the-van/) • Home parking, driving and fares.** Mind The Van remains provisional. Competition submission and video distribution remain separate. The game uses fictional credits only.
 
 
 ## 3. Approved Development Plan
@@ -260,6 +260,8 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 9. Testing Results
 
+20 Dec · 0.12.0. The 38 engine suites passed across development runs and targeted reruns. The brake and collision suite passed 58,418 checks. The expanded traffic run revealed a double step on contact. After limiting the collision response to the remaining frame time, the same 36,000-tick route passed 108,021 checks. The packaged Windows build launched and closed cleanly. Local Chrome completed all six lessons, licence persistence, the walk to Abbu’s car, parking map, 760 to 710 Cr negotiation and reverse. See the [release test report](TEST_RESULTS.md) for distances, limits and Web observations.
+
 20 Dec · 0.11.0. All 36 headless suites passed across the release and affected reruns. The new 124-check suite covers audio playback, alternate pronunciations, the dealership, independent damage and title persistence. The Web garage labels were visually checked. One automated drive encountered traffic before the showroom turn and finished the attempt at 93% condition. An unchanged retry arrived at 100%, played both new sales descriptions and price clips, rejected all three purchases with insufficient credits and returned to the street. The timing of this route depends on traffic. All 11 hosted files matched the Web package. A fresh Chrome session on the public URL passed all six lessons, issued a fictional licence, answered MAMA and detected sustained audio in all five turns including the personalised greeting. The milk order survived reload. The run recorded 686 state samples and 13.24 seconds to the first five playable samples on this connection.
 
 20 Dec · 0.10.0. All 35 headless suites passed after updating the existing unlicensed waypoint fixture. The 108,000-tick district simulation and 90-second interrupted native run reported no errors. The final Windows build started normally. Chrome completed six lessons, registered the test driver, reloaded and opened the card on the phone. See [the report](TEST_RESULTS.md).
@@ -274,11 +276,17 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 10. Asset Progress
 
+0.12.0 adds three physical display cars, showroom staff and parents, the four-bay parking room at home, Mama’s mithai tray, signed parking, the bakery credit sign and recorded synthetic dialogue. [Showroom](docs/clifton-012.png) · [Mithai at home](docs/mithai-012.png) · [Parking map](docs/parking-012.png) · [Fare negotiation](docs/negotiation-012.png).
+
 0.8.0 retains the original portraits and fictional neighbourhood. The car has a new fictional registration, reflector facets, roof and window seals, wheel and tyre details, rear lighting and a deeper sill. Refined hair, cheeks, ears, collars, hands, shoes and a watch. The animation rig solves knee flexion from the desired ankle position and coordinates the hips, shoulders, arms and backpack.
 
 [Register and license sources](ASSET_LICENSES.md). Original starter, cockpit, student rig, room, home and street geometry with original texture maps. Environment props use instance batches. Bundled dialogue uses 73 original lines and two CC0 impact recordings. The lines and phonetic spellings live in tools/dialogue.json and the offline renderer in tools/render_dialogue.py. Free walking, vehicle exits and on-site garage inspection are implemented. A nine-face atlas, articulated limbs and eight stocked shop types now appear on the streets. Models remain stylized. More animation and surface work remain. OFL and engine notices travel with the packages.
 
 ## 11. Technical Decisions
+
+- Power limits, the torque curve, shift points, gear ratios, wheel radius, weight, drag, tyre grip and panel damage feed the career driving model. Steering gets less sensitive at speed. The neighbourhood keeps a separate top speed for each car.
+- Vehicle selection lives at home. The workshop handles keys, inspection and a damage-based quote. Unpaid repair credit is saved and deducted from later fares. Existing saves keep their vehicles, condition and progress.
+- A stop alongside a signed parking space unlocks the phone. A completed drop-off grants access until movement. The map has its own input and remains available outdoors.
 
 - Use separate map state for the parked car, street approach and exact tap. Current fares keep driving priority. Find my car changes the walking target without losing the pin.
 - Shop receipts use a negative id and validated product index. The milk charge and delivery flag save together. The same order cannot charge again while it is awaiting delivery.
@@ -291,7 +299,7 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 12. Deployment Information
 
-[Play version 0.11.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [f9cb9e7](https://github.com/MR-Shibi/mind-the-van/commit/f9cb9e7). [Game source e7aa77e](https://github.com/MR-Shibi/mind-the-van/commit/e7aa77e) produced the packages in build/e7aa77e. All 11 hosted files matched the extracted Web ZIP. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The local voice and showroom review uses made-up profiles. The competition form and video uploads remain untouched.
+[Play version 0.12.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [8e60cb0](https://github.com/MR-Shibi/mind-the-van/commit/8e60cb0). [Game source 32ce174](https://github.com/MR-Shibi/mind-the-van/commit/32ce174) produced the packages in build/32ce174. All 11 hosted files matched the extracted Web ZIP. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The competition form and video uploads remain untouched.
 
 ## 13. Known Limitations
 

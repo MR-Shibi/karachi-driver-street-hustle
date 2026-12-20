@@ -33,6 +33,8 @@ Brake with **S** or **Down**. Release at zero or use **Space** to stay stopped. 
 
 ## First ride
 
+[Find the blue parking signs](docs/parking-012.png) · [See all five fare choices](docs/negotiation-012.png)
+
 1. Choose **Start at home**. Press **E** for your phone and Ahsan’s note, then walk downstairs with **W**. Press **E** at the gate. Abbu hands you the keys to a white hatchback at 50% condition. Take the keys, walk up to the car and press **E** to drive. GPS points to Gul Garage. You have 0 Cr and Rashid offers udhar.
 2. Stop beside a **P** sign, press **P**, go online and select a request. Pick the exact fare, up to 200 Cr above the offer in 50 Cr steps. A 560 Cr street booking lets you try 760 Cr, then settle at 710 Cr. Declining or losing a bid removes the request until the list refreshes.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
@@ -78,7 +80,7 @@ Figures are game limits for undamaged cars. Automatic shifts follow engine RPM. 
 
 The garage and showroom buttons set GPS directions when you are away. Finish or leave the current booking to use them. You can also find both destinations on the [offline phone](docs/services-phone.png). Each visit starts from your parked car.
 
-[Visit the workshop](docs/garage-visit.jpg) · [Meet the sales team](docs/showroom.jpg)
+[Visit the workshop](docs/garage-visit.jpg) · [Meet the sales team and your parents](docs/clifton-012.png)
 
 ## Driving on the new streets
 
@@ -127,14 +129,15 @@ Stop, press **X** and walk into one of the 237 open shopfronts. Look for bread t
 |Handbrake|Space|
 |Horn and headlights|K and J, or the onscreen controls|
 |Answer Mama when parked, defer call|Y, N|
-|Phone, map|P, M when parked clear of a chowk|
+|Phone or new bookings|P while stopped at a blue parking sign or immediately after drop-off|
+|Open the map|Click the minimap or press M outdoors, on foot or in the car|
 |Garage, showroom, home|G, B, H|
 |Interact|E|
 |Inspect the stopped vehicle|I|
 |Cycle cameras, overhead|C, V|
 |Pause, recover, close|Esc or Tab, or tap the pause button|
 
-Mouse or touch controls operate the interface. Landscape works best on a phone. Gear, camera and interaction buttons are clickable. Settings include sound, steering path guides, touch controls, camera smoothing, night lighting and three quality levels.
+Mouse or touch controls operate the interface. Landscape works best on a phone. Hold the brake to reverse. The R key has no driving action. Camera, horn, lights and interaction buttons are clickable. Settings include sound, steering path guides, touch controls, camera smoothing, night lighting and three quality levels.
 
 ## Saves and privacy
 
@@ -144,4 +147,4 @@ Fictional credits only. Completed lessons, earnings, car ownership, story milest
 
 Open project.godot in Godot 4.8 Standard. Use matching export templates. See [setup and tests](DEPLOYMENT.md), [architecture](ARCHITECTURE.md), [progress](progress.md), [asset credits](ASSET_LICENSES.md), [test results](TEST_RESULTS.md), [demo script](SUBMISSION.md) and [current limitations](KNOWN_ISSUES.md). This project uses original Codex-assisted game code, model geometry, sounds and test automation. It is an entertainment game with simplified driving assumptions.
 
-![Comparing vehicles in Clifton cars in an earlier preview](docs/dealership.png)
+![Mama brings mithai as the family welcomes the new car at home](docs/mithai-012.png)
