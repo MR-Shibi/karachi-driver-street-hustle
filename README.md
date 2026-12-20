@@ -1,6 +1,6 @@
 # Karachi Driver Street Hustle
 
-**0.16.0** · [Play in your browser](https://mr-shibi.github.io/mind-the-van/) · [Check the published build](https://mr-shibi.github.io/mind-the-van/BUILD.txt) · Windows x64 and WebGL 2. Use landscape orientation.
+**0.16.0** · [Play in your browser](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Check the published build](https://mr-shibi.github.io/karachi-driver-street-hustle/BUILD.txt) · Windows x64 and WebGL 2. Use landscape orientation.
 
 You’re a FAST student building a game on your laptop. Ahsan’s voice note wakes you on your charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 

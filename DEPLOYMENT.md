@@ -1,6 +1,6 @@
 # Build, verify and release
 
-**Karachi Driver Street Hustle 0.16.0** · [Play on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+**Karachi Driver Street Hustle 0.16.0** · [Play on GitHub Pages](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Read the hosted build ID](https://mr-shibi.github.io/karachi-driver-street-hustle/BUILD.txt)
 
 ## Prerequisites
 

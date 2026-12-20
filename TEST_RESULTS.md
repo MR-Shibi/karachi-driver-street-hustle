@@ -2,9 +2,13 @@
 
 ## Published 0.16.0 · 20 December 2026
 
-[Play the verified release](https://mr-shibi.github.io/mind-the-van/) · [Game source 92b4f11](https://github.com/MR-Shibi/mind-the-van/commit/92b4f11) · [Pages 0ccca44](https://github.com/MR-Shibi/mind-the-van/commit/0ccca44)
+[Play the verified release](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Game source 92b4f11](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/92b4f11) · [Pages 0ccca44](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/0ccca44)
 
 The new menu shows the learner’s progress, the white hatchback and a personalised return screen. The title reads **Karachi Driver Street Hustle** on the menu, browser tab and loading page. The repository address and save identifiers are unchanged.
+
+### Repository rename · 20 December 2026
+
+GitHub retained repository ID 1501040399 when the owner requested the new name. All 11 files at the new Pages address matched the original 0.16.0 Web export. Chrome reached the menu from the new address. The demo closing card and poster use the new link. The performance runs below preceded the URL change.
 
 ### Package verification
 
@@ -13,7 +17,7 @@ The new menu shows the learner’s progress, the white hatchback and a personali
 | Web | `8cfaec8f3e384a9896eefebab1b1fc14ba474011ac5fb6abeb4b4da8c6199416` |
 | Windows x64 | `7b4b708e88f83cba32f9aa251b97e6fabba12397a69c617293078641cadc6c3b` |
 
-Both ZIPs passed archive integrity checks and byte comparison against the extracted files. The Windows executable completed a launch check. At 21:12 PKT all 11 files retrieved over HTTPS from Pages matched the extracted Web files by SHA-256. The public [build record](https://mr-shibi.github.io/mind-the-van/BUILD.txt) identifies the export as `Karachi Driver Street Hustle 0.16.0 92b4f11`. Documentation commits can follow that export.
+Both ZIPs passed archive integrity checks and byte comparison against the extracted files. The Windows executable completed a launch check. At 21:12 PKT all 11 files retrieved over HTTPS from Pages matched the extracted Web files by SHA-256. The public [build record](https://mr-shibi.github.io/karachi-driver-street-hustle/BUILD.txt) identifies the export as `Karachi Driver Street Hustle 0.16.0 92b4f11`. Documentation commits can follow that export.
 
 ### Tests on this build
 
@@ -47,7 +51,7 @@ To repeat the browser scenarios from PowerShell, set `$env:MTV_PAGES="1"` and ru
 
 *The First Shift* runs 2 minutes 52 seconds. It uses the verified Web game pack with scripted inputs, planned checkpoint jumps, alternate camera angles, an extended map view and dialogue mixed after capture. The final class follows the first five passed lessons. The Falcon GT segment is a separate handling demonstration. The on-screen family trip negotiated 600 to 700 Cr, earned a 70 Cr bonus, then spent 30 Cr on milk. The wallet ended at 740 Cr with 100 Cr still owed to Ustad. All figures are fictional. The fixed-step recording is unsuitable for measuring live frame rate.
 
-The local MP4 decoded end to end without errors. It has 5,160 video frames at 30 fps, 1440 × 810 H.264 video, 48 kHz stereo AAC, English captions, 16 chapters and a duration of 172 seconds. Its SHA-256 is `7ad9e59a564135dd72c81d350ce2070524ce4299f4c2f0c28a3d493a1dbd67aa`.
+The local MP4 decoded end to end without errors. It has 5,160 video frames at 30 fps, 1440 × 810 H.264 video, 48 kHz stereo AAC, English captions, 16 chapters and a duration of 172 seconds. Its SHA-256 is `5e097279338ee3bbe244a5764a0ab3a0d158627702d90bd087751623a495338b`.
 
 ## Local 0.15.1 playtest · 20 December 2026
 
@@ -156,7 +160,7 @@ For the table, start steering 15 m before the centre, release the accelerator an
 
 ## 0.14.0 · Rush traffic and manual parking · 20 December 2026
 
-[Play 0.14.0](https://mr-shibi.github.io/mind-the-van/) · [Game source d645c62](https://github.com/MR-Shibi/mind-the-van/commit/d645c62) · [Pages e7f8ce2](https://github.com/MR-Shibi/mind-the-van/commit/e7f8ce2)
+[Play 0.14.0](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Game source d645c62](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/d645c62) · [Pages e7f8ce2](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/e7f8ce2)
 
 20 December 2026, 16:32 PKT. All 11 files fetched from GitHub Pages matched the extracted Web release by hash. Existing 0.13 careers carry over. No competition submission or video upload.
 
@@ -210,7 +214,7 @@ Steering tests cover 30, 60 and 120 updates per second, direction changes, full 
 
 ## 0.13.0 · Traffic, controls and fresh careers · 20 December 2026
 
-[Play](https://mr-shibi.github.io/mind-the-van/) · [Source 7b48f3a](https://github.com/MR-Shibi/mind-the-van/commit/7b48f3a) · [Pages bf1ddba](https://github.com/MR-Shibi/mind-the-van/commit/bf1ddba)
+[Play](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Source 7b48f3a](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/7b48f3a) · [Pages bf1ddba](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/bf1ddba)
 
 ### Frame timing
 
@@ -249,7 +253,7 @@ Use the [build instructions](DEPLOYMENT.md) and run each benchmark separately. F
 
 ## 0.12.0 · Home parking, street fares and driving · 20 December 2026
 
-[Play](https://mr-shibi.github.io/mind-the-van/) · [Source 32ce174](https://github.com/MR-Shibi/mind-the-van/commit/32ce174) · [Pages 8e60cb0](https://github.com/MR-Shibi/mind-the-van/commit/8e60cb0)
+[Play](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Source 32ce174](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/32ce174) · [Pages 8e60cb0](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/8e60cb0)
 
 ### Brakes and impacts
 
@@ -285,7 +289,7 @@ Straight-line simulation at 60 Hz, undamaged car, no passenger load. Distances s
 
 ## 0.11.0 · Spoken names and performance cars · 20 December 2026
 
-[Play](https://mr-shibi.github.io/mind-the-van/) · [Game source e7aa77e](https://github.com/MR-Shibi/mind-the-van/commit/e7aa77e) · [Pages f9cb9e7](https://github.com/MR-Shibi/mind-the-van/commit/f9cb9e7)
+[Play](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Game source e7aa77e](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/e7aa77e) · [Pages f9cb9e7](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/f9cb9e7)
 
 ### Audio
 
@@ -310,7 +314,7 @@ Straight-line simulation at 60 Hz, undamaged car, no passenger load. Distances s
 
 ## 0.10.0 · First licence · 20 December 2026
 
-[Play](https://mr-shibi.github.io/mind-the-van/) · [Game source eb8ccb4](https://github.com/MR-Shibi/mind-the-van/commit/eb8ccb4) · [Pages fe76910](https://github.com/MR-Shibi/mind-the-van/commit/fe76910)
+[Play](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Game source eb8ccb4](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/eb8ccb4) · [Pages fe76910](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/fe76910)
 
 ### Gameplay
 
@@ -334,7 +338,7 @@ Straight-line simulation at 60 Hz, undamaged car, no passenger load. Distances s
 
 ## 0.9.0 · Driving school and Karachi traffic · 19 December 2026
 
-[Play](https://mr-shibi.github.io/mind-the-van/) · [Game source 279e78c](https://github.com/MR-Shibi/mind-the-van/commit/279e78c) · [Pages 4013b1b](https://github.com/MR-Shibi/mind-the-van/commit/4013b1b)
+[Play](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Game source 279e78c](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/279e78c) · [Pages 4013b1b](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/4013b1b)
 
 ### Driving and lessons
 
@@ -377,7 +381,7 @@ Repeated limb draws and distant scenery contributed to the cost of crowded stree
 
 ## 0.8.1 · Dialogue and mixing · 19 December 2026
 
-[Play](https://mr-shibi.github.io/mind-the-van/) · [Game source a1d3a04](https://github.com/MR-Shibi/mind-the-van/commit/a1d3a04) · [Pages 9b6e470](https://github.com/MR-Shibi/mind-the-van/commit/9b6e470) · [Voice production](tools/VOICE.md)
+[Play](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Game source a1d3a04](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/a1d3a04) · [Pages 9b6e470](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/9b6e470) · [Voice production](tools/VOICE.md)
 
 ### Dialogue
 
@@ -406,7 +410,7 @@ Public Edge finished the call and a trip, earned 470 Cr, walked to the bakery, p
 
 ## 0.8.0 · Kerbside calls, graphics and walking · 19 December 2026
 
-[Play the game](https://mr-shibi.github.io/mind-the-van/) · [Source bc2c1ff](https://github.com/MR-Shibi/mind-the-van/commit/bc2c1ff) · [Build identifier](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play the game](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Source bc2c1ff](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/bc2c1ff) · [Build identifier](https://mr-shibi.github.io/karachi-driver-street-hustle/BUILD.txt)
 
 ### Test coverage
 
@@ -432,7 +436,7 @@ Every file in the two extracted archives matched the export directory by SHA-256
 
 ### Live load and driving measurements
 
-All 11 public files at [Pages revision c2060ab](https://github.com/MR-Shibi/mind-the-van/commit/c2060ab) matched the extracted Web ZIP by SHA-256. The following observations are from two fresh, signed-out headless Chrome sessions on this Windows laptop at 1280 × 720. Each opened the public game with telemetry enabled, waited for the loading overlay to disappear, pressed Q, waited 2.5 seconds and held W for five seconds. The WebGL instrumentation counted program links, timed API calls and sampled browser animation callbacks.
+All 11 public files at [Pages revision c2060ab](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/c2060ab) matched the extracted Web ZIP by SHA-256. The following observations are from two fresh, signed-out headless Chrome sessions on this Windows laptop at 1280 × 720. Each opened the public game with telemetry enabled, waited for the loading overlay to disappear, pressed Q, waited 2.5 seconds and held W for five seconds. The WebGL instrumentation counted program links, timed API calls and sampled browser animation callbacks.
 
 |Measurement|0.7.1|0.8.0|
 |---|---:|---:|
@@ -460,7 +464,7 @@ The old pack finished transferring about 51 seconds before the loading screen cl
 
 ## 0.7.1 · Milk for Mama and map navigation · 19 December 2026
 
-[Play on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Game source 588b3d6](https://github.com/MR-Shibi/mind-the-van/commit/588b3d6dc834cf18385ae08eabb4068a44591fcc) · [Build identifier](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play on GitHub Pages](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Game source 588b3d6](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/588b3d6dc834cf18385ae08eabb4068a44591fcc) · [Build identifier](https://mr-shibi.github.io/karachi-driver-street-hustle/BUILD.txt)
 
 ### Release checks
 
@@ -500,7 +504,7 @@ The first local automated market drive hit traffic at an intersection and stoppe
 
 ## 0.6.0 · Rush hour · 19 December 2026
 
-[Game source 5fdf984](https://github.com/MR-Shibi/mind-the-van/commit/5fdf984ef9d3dd82a725a760fa45f28a09aeb973) · [Reproduction guide](DEPLOYMENT.md). Local Web and Windows x64. Earlier reports below retain the scope of their own releases. The owner removed the wedding parking challenge in this revision.
+[Game source 5fdf984](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/5fdf984ef9d3dd82a725a760fa45f28a09aeb973) · [Reproduction guide](DEPLOYMENT.md). Local Web and Windows x64. Earlier reports below retain the scope of their own releases. The owner removed the wedding parking challenge in this revision.
 
 ### Career and street checks
 
@@ -533,7 +537,7 @@ Windows started from the extracted package in 539 ms to district construction as
 
 ## 0.5.0 · Morning shift · 19 December 2026
 
-[Game source 038a2b0](https://github.com/MR-Shibi/mind-the-van/commit/038a2b04f84f387e37cf5c5ccefb084722ff4488) · [Commands](DEPLOYMENT.md). Windows and Web remain local. This evidence covers the provisional title and the fictional neighbourhood.
+[Game source 038a2b0](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/038a2b04f84f387e37cf5c5ccefb084722ff4488) · [Commands](DEPLOYMENT.md). Windows and Web remain local. This evidence covers the provisional title and the fictional neighbourhood.
 
 - All 28 Godot suites passed. The extra door and rider assertions were rerun on the same game code. Morning passed 36 checks including both hinges, an obstructed side, seated position, pause, errand save and home delivery. Free walking passed 6,296 checks. The chapter passed 2,022. The four departure tests passed.
 - The party test passed 141 checks of distinct passengers, boarding, payload, braking and recovery. The economy passed 25,175 checks. 100 wedding cycles passed 1,300 checks. All 121 stop pairs were reachable.
@@ -550,7 +554,7 @@ Windows started from the extracted package in 539 ms to district construction as
 
 ## 0.4.0 · On foot and at Gul Garage · 19 December 2026
 
-[Game source da9cbf1](https://github.com/MR-Shibi/mind-the-van/commit/da9cbf1a63e65bafa44630eced196ff4686a6a13) · [Reproduction](DEPLOYMENT.md). The owner has local builds. No public playable or submission was made.
+[Game source da9cbf1](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/da9cbf1a63e65bafa44630eced196ff4686a6a13) · [Reproduction](DEPLOYMENT.md). The owner has local builds. No public playable or submission was made.
 
 |Local package|Bytes|SHA-256|
 |---|---:|---|
@@ -573,7 +577,7 @@ All 25 deterministic suites passed. The most relevant checks for this revision f
 Fresh profiles on Intel UHD used loopback HTTP. Keyboard input at 1280 × 720 and held touch emulation at 800 × 450 exercised the home opening, keys, gate, walk to the hatch and entry. The keyboard test logged 180 samples and the touch test 173. Both included a reload, home GPS and replay. Results on a physical phone are unknown.
 
 - **Shops** passed with 436 samples, including audio from the mechanic and salesperson.
-- **Ownership** on the preceding 0.4.0 export [7ff0754](https://github.com/MR-Shibi/mind-the-van/commit/7ff07541e9371a2a5d7baabf03ee9117c48dc460) passed with 1,551 samples. The first job paid 467 Cr. After the paid wedding job the wallet held 1,164 Cr. The player bought the sedan for 1,050 Cr, parked at the garage, walked to the mechanic, handed over the keys, collected the report and switched. The final wallet held 114 Cr and a Comfort offer quoted 655 Cr. This route included browser reloads. Only the student art, mesh smoothing helper, face texture filtering and development log changed afterward. On the final export we repeated the opening, touch and service tests.
+- **Ownership** on the preceding 0.4.0 export [7ff0754](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/7ff07541e9371a2a5d7baabf03ee9117c48dc460) passed with 1,551 samples. The first job paid 467 Cr. After the paid wedding job the wallet held 1,164 Cr. The player bought the sedan for 1,050 Cr, parked at the garage, walked to the mechanic, handed over the keys, collected the report and switched. The final wallet held 114 Cr and a Comfort offer quoted 655 Cr. This route included browser reloads. Only the student art, mesh smoothing helper, face texture filtering and development log changed afterward. On the final export we repeated the opening, touch and service tests.
 - **Performance** during these tests was 49.6–60 FPS in the logged intervals. First playable frames took 30.54–39.69 seconds in fresh profiles. Other QA processes overlapped these launches. Browser startup includes engine loading and shader compilation. Results describe this laptop and these runs only.
 
 The local review gallery decoded all 24 staged in-engine views at 1600 × 900 in Edge. Keyboard wrap and the narrow layout passed. Chrome decoded the video and audio in the 30-second local garage demonstration. It uses a test career, timed inputs and game audio synchronized after capture. The gallery and video stay outside the source archive.
@@ -582,7 +586,7 @@ The character and hatch are still stylized. Car entry is instant and the gate ch
 
 ## 0.3.0 · Pehla Player · 18–19 December 2026
 
-[Release source ed2e5b7](https://github.com/MR-Shibi/mind-the-van/commit/ed2e5b7a92eb5f2624f6bfac5124cfc82855fdaf) · [Reproduction](DEPLOYMENT.md). The developer’s Web and Windows archives, 15-view gallery and gameplay recordings are local. Later test and documentation changes leave the exported runtime unchanged.
+[Release source ed2e5b7](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/ed2e5b7a92eb5f2624f6bfac5124cfc82855fdaf) · [Reproduction](DEPLOYMENT.md). The developer’s Web and Windows archives, 15-view gallery and gameplay recordings are local. Later test and documentation changes leave the exported runtime unchanged.
 
 |Local package|Bytes|SHA-256|
 |---|---:|---|
@@ -615,7 +619,7 @@ The isolated run earned 467 Cr for the campus trip and 697 Cr for the family boo
 
 ## 0.2.3 local preview • 18 December 2026
 
-[Release code f4e6106](https://github.com/MR-Shibi/mind-the-van/commit/f4e61063ed53ce8d44f95f0f740d613fad90c9ab) · [Reproduction](DEPLOYMENT.md) · [Garage](docs/garage-visit.jpg) · [Showroom](docs/showroom.jpg) · [Near miss](docs/sidestep.jpg)
+[Release code f4e6106](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/f4e61063ed53ce8d44f95f0f740d613fad90c9ab) · [Reproduction](DEPLOYMENT.md) · [Garage](docs/garage-visit.jpg) · [Showroom](docs/showroom.jpg) · [Near miss](docs/sidestep.jpg)
 
 |Local package|Bytes|SHA-256|
 |---|---:|---|
@@ -666,7 +670,7 @@ The local 30-second clip uses 720 staged gameplay frames at 1280 × 720. The scr
 
 ## 0.2.2 local preview • 18 December 2026
 
-[Gameplay revision 9afede8](https://github.com/MR-Shibi/mind-the-van/commit/9afede81e341f596b54505c99ba9a850304cb95f) • [Reproduction](DEPLOYMENT.md) • [Street encounter](docs/exchange.jpg). Playable files and the review video remain local. The following results apply to this revision. Earlier reports below describe their own builds.
+[Gameplay revision 9afede8](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/9afede81e341f596b54505c99ba9a850304cb95f) • [Reproduction](DEPLOYMENT.md) • [Street encounter](docs/exchange.jpg). Playable files and the review video remain local. The following results apply to this revision. Earlier reports below describe their own builds.
 
 |Package|Bytes|SHA-256|
 |---|---:|---|
@@ -719,7 +723,7 @@ Disposable Chrome and Edge profiles used keyboard, pointer and emulated touch in
 
 ## Historical report for 0.2.1
 
-18 December 2026 • [0.2.1 gameplay revision cd7ae4e](https://github.com/MR-Shibi/mind-the-van/commit/cd7ae4e0adebbec32b54a5d27a88bf8c1433088b). See [build and test commands](DEPLOYMENT.md). Playable packages remain on the owner's PC.
+18 December 2026 • [0.2.1 gameplay revision cd7ae4e](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/cd7ae4e0adebbec32b54a5d27a88bf8c1433088b). See [build and test commands](DEPLOYMENT.md). Playable packages remain on the owner's PC.
 
 |Package|Bytes|SHA-256|
 |---|---:|---|
@@ -759,7 +763,7 @@ Physical mobile play remains untested. The browser test used emulation for touch
 
 ## Prior 0.2.0 evidence
 
-18 December 2026, Karachi. **0.2.0 • [0e06ee1](https://github.com/MR-Shibi/mind-the-van/commit/0e06ee11249050eb49e1e8ff23fb90bb0be604dd)**. Provisional title. Local review only. [Build and test commands](DEPLOYMENT.md).
+18 December 2026, Karachi. **0.2.0 • [0e06ee1](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/0e06ee11249050eb49e1e8ff23fb90bb0be604dd)**. Provisional title. Local review only. [Build and test commands](DEPLOYMENT.md).
 
 ## 0.2.0 packages
 
@@ -835,7 +839,7 @@ The vehicle and character geometry is temporary. Physics uses oriented footprint
 
 ## Reviewed packages
 
-Both packages came from the clean source revision [cce4b4a6de0d7b53fca7f9f985bfe87d4120da39](https://github.com/MR-Shibi/mind-the-van/commit/cce4b4a6de0d7b53fca7f9f985bfe87d4120da39), before the documentation update. Both contain BUILD.txt and engine and font notices. Rebuilding may change compression timestamps and archive hashes.
+Both packages came from the clean source revision [cce4b4a6de0d7b53fca7f9f985bfe87d4120da39](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/cce4b4a6de0d7b53fca7f9f985bfe87d4120da39), before the documentation update. Both contain BUILD.txt and engine and font notices. Rebuilding may change compression timestamps and archive hashes.
 
 |Package|Bytes|SHA-256|
 |---|---:|---|

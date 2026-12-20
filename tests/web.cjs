@@ -203,7 +203,7 @@ server.listen(0,'127.0.0.1',async()=>{
    await key('e');await state('garage');
  };
  const t=Date.now();
- await page.goto(process.env.MTV_PAGES==='1'?'https://mr-shibi.github.io/mind-the-van/#qa':'http://127.0.0.1:'+server.address().port+'/#qa',{timeout:120000});
+ await page.goto(process.env.MTV_PAGES==='1'?'https://mr-shibi.github.io/karachi-driver-street-hustle/#qa':'http://127.0.0.1:'+server.address().port+'/#qa',{timeout:120000});
  await state('menu','idle');
  console.log('Scene constructed ms',Date.now()-t);
  await wait(()=>frames>=5,'first frames');

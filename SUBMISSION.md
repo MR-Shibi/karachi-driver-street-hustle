@@ -1,6 +1,6 @@
 # Karachi Driver Street Hustle • competition notes
 
-**Karachi Driver Street Hustle** · [Play on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Build identifier](https://mr-shibi.github.io/mind-the-van/BUILD.txt). Version 0.16.0 includes updated steering, slides, five physical chowrangis, frame pacing improvements and a redesigned title screen. Dashboard entry and video uploads require separate approval.
+**Karachi Driver Street Hustle** · [Play on GitHub Pages](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Build identifier](https://mr-shibi.github.io/karachi-driver-street-hustle/BUILD.txt). Version 0.16.0 includes updated steering, slides, five physical chowrangis, frame pacing improvements and a redesigned title screen. Dashboard entry and video uploads require separate approval.
 
 ## One line
 
