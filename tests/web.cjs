@@ -137,6 +137,17 @@ server.listen(0,'127.0.0.1',async()=>{
  const leaveBay=async()=>{
    await wait(()=>v[39]===true,'seated in bay');
    await shot('manual-exit');
+   if(mobile){
+     const touch=await page.context().newCDPSession(page);
+     const held=async(type,x)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{id:0,x:x*factor,y:620*factor}]:[]});
+     await held('touchStart',1190);
+     await wait(()=>v[40]>=4.74,'drive to gate',10800);
+     await held('touchMove',919);
+     await wait(()=>v[42],'park at gate',2900);
+     await held('touchEnd');await shot('gate-stopped');
+     await click(638,516);await state('','idle');
+     return;
+   }
    await page.keyboard.down('w');
    await wait(()=>v[40]>=4.74,'drive to gate',9600);
    await page.keyboard.up('w'); await page.keyboard.down('Space');

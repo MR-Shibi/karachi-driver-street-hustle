@@ -2,6 +2,50 @@
 
 ## 0.14.0 · Rush traffic and manual parking · 20 December 2026
 
+[Play 0.14.0](https://mr-shibi.github.io/mind-the-van/) · [Game source d645c62](https://github.com/MR-Shibi/mind-the-van/commit/d645c62) · [Pages e7f8ce2](https://github.com/MR-Shibi/mind-the-van/commit/e7f8ce2)
+
+20 December 2026, 16:32 PKT. All 11 files fetched from GitHub Pages matched the extracted Web release by hash. Existing 0.13 careers carry over. No competition submission or video upload.
+
+### Chrome on Intel UHD
+
+Both runs used 1280 × 720 and WebGL 2 on Windows, with the same 20 traffic agents, 84 pedestrians and graphics settings. Each cell lists average browser refreshes per second, the 95th percentile interval and the longest interval. Chrome's animation callback timing can differ from the rate of distinct game frames reaching the screen.
+
+| Test | Local Web · FPS / p95 ms / max ms | GitHub Pages · FPS / p95 ms / max ms |
+|---|---:|---:|
+| Parked at home | 49.9 / 33 / 34 | 47.2 / 33 / 34 |
+| Phone toggling | 57.8 / 17 / 33 | 57.2 / 17 / 34 |
+| Phone open | 60 / 17 / 17 | 60 / 17 / 17 |
+| Straight drive, 8 seconds | 55 / 33 / 50 | 53.5 / 33 / 50 |
+| Stopped near shops in traffic | 56.1 / 33 / 34 | 55 / 33 / 34 |
+
+Time to first playable frames was 6.477 seconds from the extracted local Web release and 25.393 seconds on a fresh public-site visit. The public profile passed with 887 samples. A first visit includes network transfer and shader preparation. Neither run predicts other networks or devices.
+
+In a separate local Chrome stress segment the car shuttled 184.1 m through the home lane and across the main road with six changes of direction. The 3,406 intervals over 60.096 seconds averaged 56.7 FPS. The four consecutive 15-second periods averaged 57.2, 56.5, 55.6 and 57.4 FPS. One interval lasted 100 ms. This did not achieve a constant 60 FPS. The Windows tests below cover steering through multiple junctions.
+
+### Steering and braking
+
+At 7 m/s (25.2 km/h) the same held steering command took the following time to turn 90°. This is a constant-speed steering comparison at 60 physics updates per second. It excludes human reaction time, display and input latency. The final column measures a separate full stop from each car’s maximum speed, on the game's clean surface.
+
+| Car | Time before → after | Radius before → after | Braking distance |
+|---|---:|---:|---:|
+| White hatch | 1.78 → 1.47 s | 7.42 → 6.12 m | 30.3 m at 70 km/h |
+| Touring sedan | 1.58 → 1.40 s | 6.53 → 5.78 m | 32.3 m at 80 km/h |
+| Sahil Turbo | 1.40 → 1.32 s | 5.66 → 5.40 m | 48.3 m at 104 km/h |
+| Falcon GT | 1.50 → 1.23 s | 6.13 → 5.09 m | 62.5 m at 125 km/h |
+
+The 120-second Windows repeat averaged 59.81 FPS with p95 of 17.70 ms and p99 of 18.29 ms. Both intervals longer than 50 ms came in the first half-second, 78.0 ms and 406.3 ms. The 90-second soak included two impacts and two deliberate focus interruptions, 5,372 frames and zero errors. These are development measurements. The packaged executable was separately extracted, hash-checked and launched.
+
+### Release coverage
+
+All 38 standard headless scripts passed, plus the district endurance run. Targeted repeats covered parking, saved workshop credit, the four cockpits, waypoints, cornering and high-speed impacts. The 59,206 high-speed assertions include emergency braking and contact with thin obstacles. The 12,476 control checks include parity of the new camera clearance checks with polygon collision tests.
+
+The extracted Web archive passed the Chrome school route with a fresh profile, all six classes, a female driver with a leap-day birthdate, persistence across reload, audio playback, manual departure at the gate, map, phone, fare counteroffer and reverse. Chrome touch emulation at 800 × 450 covered the Go pedal, sliding to Stop, confirming at the gate, accelerating with one thumb while changing steering direction with the other, braking and opening the map. No physical phone or live observation of the owner's driving was available.
+
+### Packages
+
+- Windows ZIP `2B5D9BE2DD122F9AEBE47CA1668C18F63126BB7D6D0DB121524218FB979771C2`
+- Web ZIP `59B0AD7E4233553C2F1DC7A34734F8346DC04BE7DC51994870C872C262C9B6D0`
+
 ### Windows and simulation
 
 A two-minute, 1280 × 720 rendered run on the NVIDIA RTX A2000 Laptop GPU used 12 approaches with 20 traffic agents, 84 pedestrians and all four player cars. It included 38 steering changes and 1,708 metres. The car was moving in 6,791 of 7,178 frames. The mean was 59.81 FPS. The 95th percentile was 17.83 ms and the 99th was 18.39 ms. The worst single interval was 400.2 ms. This run includes first render and car creation. It used a hidden test window. It does not measure the latency of a player's physical keyboard or screen.

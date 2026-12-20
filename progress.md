@@ -5,7 +5,7 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.14.0 local verification** · Mind The Van remains provisional. [Current public game](https://mr-shibi.github.io/mind-the-van/). Keep 0.13 saves. Competition submission and video distribution are separate.
+**0.14.0 live on GitHub Pages** · Mind The Van remains provisional. [Play](https://mr-shibi.github.io/mind-the-van/). Preserves 0.13 saves. Competition submission and video distribution remain separate.
 
 
 ## 3. Approved Development Plan
@@ -263,6 +263,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 
 ## 8. Performance Measurements
 
+0.14.0 · 1280 × 720, full traffic and original graphics. The two-minute Windows rush test on RTX A2000 Laptop averaged 59.81 FPS with startup hitches. Local Chrome on Intel UHD averaged 56.7 FPS in a one-minute traffic shuttle with one 100 ms interval. GitHub Pages in the same browser averaged 53.5 FPS driving, 57.2 switching the phone and 60 with the phone open. First playable frames took 6.477 s locally and 25.393 s on the public visit. These browser figures use animation callback intervals. A locked 60 FPS remains out of reach on this Web test.
+
 0.14.0 · Windows at 1280 × 720, RTX A2000 Laptop GPU, 120 seconds of driving on 12 approaches. 20 traffic agents and 84 pedestrians. 7,178 frames at 59.81 FPS, p95 17.83 ms, p99 18.39 ms, maximum 400.2 ms. Distance 1,708 m with 38 changes of steering direction. The Web version uses Intel UHD on this machine. See TEST_RESULTS.md for browser timings.
 
 0.13.0 · Back-to-back local Chrome runs at 1280 × 720 reached the first playable samples in 7.302 s and 6.016 s. In this pair the old and new builds were close in the junction, at 50.3 and 49.9 FPS, and both reached 60 FPS with the phone open. A busier machine can run much slower. The parked phone took 35 draws per frame in a separate detailed profile, down from 930. The isolated Windows test recorded 5,378 frames in 90 seconds. [Timings and caveats](TEST_RESULTS.md).
@@ -278,6 +280,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
+
+0.14.0 · All 38 standard headless tests passed. The ten-minute simulated district run passed 108,021 assertions. A 90-second rendering soak covered two collisions and two interruptions without errors. The hatch’s controlled 25.2 km/h turn tightened from 7.42 to 6.12 m and a 90° turn went from 1.78 to 1.47 s. Windows blocked screen observation, so testing used controlled input. Verified the six lessons, female licence, leap-day input, persistence, manual parking, phone, map, negotiation, touch emulation and a public Chrome gameplay run. [Full measurements](TEST_RESULTS.md).
 
 20 Dec · 0.14.0. District stress completed 36,000 physics ticks, 108,021 checks and 4,789 metres in 600 simulated seconds, with static memory reported at 161 MiB at both checkpoints. All six collision categories exercised. No assertion failures.
 
@@ -321,6 +325,10 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 - Pay the family at their destination using the standard receipt. A completed trip to stop 4 still enables Ahsan’s home scene. See [architecture](ARCHITECTURE.md).
 
 ## 12. Deployment Information
+
+[Play 0.14.0](https://mr-shibi.github.io/mind-the-van/) · [Game source d645c62](https://github.com/MR-Shibi/mind-the-van/commit/d645c62) · [Pages e7f8ce2](https://github.com/MR-Shibi/mind-the-van/commit/e7f8ce2)
+
+20 December 2026, 16:32 PKT. All 11 files fetched from GitHub Pages matched the extracted Web release by hash. Existing 0.13 careers carry over. No competition submission or video upload.
 
 [Play version 0.13.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [bf1ddba](https://github.com/MR-Shibi/mind-the-van/commit/bf1ddba). [Game source 7b48f3a](https://github.com/MR-Shibi/mind-the-van/commit/7b48f3a) produced the packages in build/7b48f3a. All 11 hosted files matched the extracted Web ZIP. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The competition form and video uploads remain untouched.
 
