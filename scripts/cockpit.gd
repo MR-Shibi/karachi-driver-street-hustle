@@ -52,8 +52,8 @@ func _init(w,car,id):
 	for s in [-1,1]:
 		dial(w,k,Vector3(x+s*.108,y,z+.011),hue,s==-1)
 	k.put(Vector3(x,y,z+.014),Vector3(.07,.089,.009),"132935",k.rounded)
-	speed=w.label3(root,"",Vector3(x,y+.013,z+.021),0,.033,"f2fffc")
-	gear=w.label3(root,"",Vector3(x,y-.021,z+.021),0,.022,hue)
+	speed=w.label3(root,"",Vector3(x,y+.02,z+.021),0,.031,"f2fffc")
+	gear=w.label3(root,"",Vector3(x,y-.009,z+.021),0,.021,hue)
 	lamps=w.label3(root,"LIGHTS",Vector3(x,y+.054,z+.021),0,.012,"73ffaf")
 	# A recessed audio unit and model-specific fascia.
 	var face=-.519 if small else z-.013
@@ -99,7 +99,7 @@ func _init(w,car,id):
 			k.put(Vector3(s*(.086+j*.019),.012,.038),Vector3(.007,.002,.001),detail)
 		k.line(Vector3(0,-.012,.068),Vector3(.022*s,.012,.068),.006,satin)
 	if gt or sporty:
-		k.put(Vector3(0,.164,0),Vector3(.017,.034,.034),detail,k.rounded)
+		k.put(Vector3(0,.16,.004),Vector3(.017,.031,.031),detail,k.rounded)
 	k.flush()
 	w.web.prepare(root)
 	w.web.prepare(spokes)

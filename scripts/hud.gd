@@ -245,7 +245,7 @@ func mini_map(x,y,extent,zoom,focus,c):
 			var screen=center+(circle-focus)*zoom
 			if bounds.has_point(screen):
 				draw_arc(screen,7,0.,TAU,20,MINT,2.,true)
-				txt(screen.x-59,screen.y-13,g.map.CIRCLES[circle]+" Chowrangi",12,MINT,true,118,HORIZONTAL_ALIGNMENT_CENTER)
+				txt(screen.x-82,screen.y-19,g.map.CIRCLES[circle]+" Chowrangi",12,MINT,true,164,HORIZONTAL_ALIGNMENT_CENTER)
 	for bay in g.map.bays:
 		var symbol=center+(bay[0]-focus)*zoom
 		if bounds.has_point(symbol):
