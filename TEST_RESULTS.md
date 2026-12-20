@@ -1,4 +1,109 @@
-# Mind The Van • Test report
+# Karachi Driver Street Hustle • Test report
+
+## Local 0.15.1 playtest · 20 December 2026
+
+Build `460f4b0-pace` is a local working-tree export. Publication is on hold for owner review. All graphics presets, resolution scales, shadow settings, traffic routes, 60 Hz physics and population limits are unchanged.
+
+### What changed
+
+- Large groups of shop goods and residential details now use smaller spatial groups. The original group centre still determines draw distance. The camera can reject geometry outside the frame without dropping a whole row of shops early.
+- Walking and collision simulation continue off camera. Limb animation uses the current camera with an extra six metres for body and shadow on desktop. The HUD reuses measured text widths. Vehicle lamps and stopped traffic skip redundant updates.
+- Collision checks project the same corners onto the same separating axes while avoiding a temporary array and inner loop. A reference comparison passed 12,000 randomized pairs plus boundary cases. The render test checks the original transforms, colours, geometry and visibility transition. It passed 12,098 checks headlessly and 12,179 with hardware readback.
+- Separate rendering threads and an extra occlusion pass worsened tail latency in short native tests. A separate Web shader experiment also gave less consistent results. These experiments are excluded from the playtest.
+
+### Measured performance
+
+The Windows ZIP was extracted and its executable ran for 100 frames. The 120-second rush test loaded the extracted Windows PCK in Godot 4.8 Standard with the Compatibility renderer, 1280 × 720 on an RTX A2000 Laptop GPU, middle preset, 20 traffic vehicles and 84 pedestrians. The external test script drives four player vehicles in chase and cockpit views over 12 approaches. It recorded 1,323 m, 45 steering events, 40 changes of direction, one focus resume and zero errors.
+
+| Measurement | Frames | FPS | 95th percentile | 99th percentile | Slowest frame |
+|---|---:|---:|---:|---:|---:|
+| Entire rush run including first render | 7,177 | 59.80 | 18.23 ms | 19.15 ms | 404.65 ms |
+| Every complete frame after second two | 7,082 | 60.02 | 18.23 ms | 19.13 ms | 26.54 ms |
+
+No frame after the first two seconds exceeded 33.33 ms. The first drive still had a noticeable startup hitch. The district took 617 ms to build before the timed run. Adapter selection varied between launches. The pre-change Intel OpenGL cold run stalled for about 40 seconds and a warm pre-change RTX run averaged 58.56 FPS over 24 seconds. In another 24-second RTX run, the spatial grouping change brought the first sampled shadow geometry from 1,923,202 to 1,215,454 triangles. Route timing varies. These figures do not establish an FPS improvement of a fixed size or guarantee a locked frame rate.
+
+### Web and gameplay checks
+
+- Chrome with Intel UHD graphics ran the extracted Web ZIP on loopback at 1280 × 720. First playable frames took 8.2 seconds in this test. The browser refresh rate with the phone open was 60.0 Hz. Seven phone switches averaged 57.3 Hz. The four 15-second rush segments measured 51.8, 54.2, 54.0 and 54.2 Hz. The 95th percentile was 33 ms in each, with one interval over 50 ms and a worst interval of 100 ms. The car travelled 184.4 m with six reversals. Measurements use browser animation-frame timestamps with the heavy WebGL instrumentation disabled. These local results do not measure public hosting or physical mobile devices.
+- All 42 headless suites passed. The 180-second mixed simulation passed 95,790 checks, with all agents moving and a maximum wait of 1.93 seconds. The independent 18,000-tick district stress run covered 1,823 m. Its 54,011 checks passed with impacts against cars, kerbs, traffic islands, a pedestrian, boundary walls and a motorcycle. It checked speed, displacement, collision clearance, stable node count and wallet state. These are simulated steps and are separate from rendered FPS.
+- Local Chrome keyboard and emulated multi-touch runs passed with 676 and 561 telemetry samples. They exercised all six lessons, licence creation, reload, manual departure, map taps, the five fare choices, a lower counteroffer, forward and reverse input, touch steering in both directions and braking. A separate 45-second native run completed 2,676 frames, one controlled impact, a full passenger booking and a deliberate focus loss and resume with zero errors.
+- Windows and Web game packs had identical SHA-256 hashes. Both distribution archives passed integrity checks and their extracted files were compared byte for byte. The localhost preview returned matching build metadata, Web page, script, WebAssembly and game data.
+
+## Local 0.15.0 candidate · 20 December 2026
+
+The test replays a representative bend on the northern boundary. The original playtest had no recorded input trace or precise junction. These runs explain the speed sensitivity and do not recreate the exact reported 54% damage event. The earlier 0.14.0 handling notes below describe a superseded controller.
+
+### Controlled turn comparison
+
+White hatch, x = 69 m, z = −129 m, facing north. Start steering 15 m before the cross street. Hold left or right to 88°, release, and require another 10 m of clear travel after straightening. Use the same pavement and collision geometry, with no changing traffic. The test uses the published d645c62 motor and the local controller. Results below are for coasting from the entry point, 60 Hz. Radius is the steering radius sampled after 14 ticks, rounded to 0.1 m.
+
+| Entry | Published radius | Local radius | Published left, condition after | Local left, condition after |
+| --- | ---: | ---: | --- | --- |
+| 40 km/h | 16.2 m | 8.1 m | Clear, 100% | Clear, 100% |
+| 49 km/h | 25.8 m | 10.3 m | Wall, 95% | Clear, 100% |
+| 50 km/h | 27.0 m | 10.6 m | Wall, 91% | Clear, 100% |
+| 51 km/h | 28.3 m | 10.9 m | Wall, 87% | Clear, 100% |
+| 55 km/h | 33.6 m | 12.1 m | Wall, 74% | Clear, 100% |
+| 70 km/h | 56.1 m | 17.2 m | Wall, 30% | Clear, 100% |
+
+The separate comparison log includes both turn directions, coast and power, and initial panel health of 100%, 54% and 20%. The vlog uses the powered 50 km/h approach on the same street. It is an in-engine replay with staged steering, telemetry captions, synthetic Urdu speech and mixed audio. The camera and scenery come from the current project for both controllers.
+
+### Regression evidence
+
+- `tests/cornering.gd` passed 73,702 checks. The 12 m cue cleared this corner at all ten entry speeds from 30 to 70 km/h. Starting at 15 m cuts too soon at 30 and 35. At 70, steering just 5 m before the junction still hits the boundary. A 150 ms correction at 15–20 km/h moved the car 0.36–0.40 m over 12 m.
+- `tests/bend_view.gd` passed 7,635 checks across both motion settings, left and right, at 30, 60 and 120 Hz. Peak camera angular speed on the 51 km/h test was 80.1°/s. A sustained lane departure still fails school.
+- `tests/high_speed.gd` passed 62,490 checks. Clean, straight stops from maximum speed at 60 Hz took 30.3 m for the hatch, 32.3 m for the sedan, 48.3 m for the Turbo and 62.5 m for the GT. Steering is deliberately arcade tuned. The brake suite checks bounded steering, stopping distance and swept contacts. The previous lateral acceleration cap would force the old wide turn.
+- `tests/chowrangi.gd` passed 3,800 checks, including radial impacts and reversing free, clockwise exits, swept clearance, slides, countersteering and low-speed handbrakes. The GPS suite covers all 169 stop pairs and all four home lanes. Map taps passed 4,801 checks.
+- The rotating passenger-door fixture moved to a clear intersection. Its old origin now contains Gul Chowrangi. Both clear and obstructed door tests remain in place. The corrected encounters suite passed 9,933 checks.
+
+### Local release checks
+
+The release is for local review. Save identifiers are retained for continuity. The prior GitHub Pages game remains separate.
+
+- The new controller cleared all 84 paired entries at a 15 m lead across 40, 49, 50, 51, 55, 60 and 70 km/h, left and right, coasting and accelerating, at 100%, 54% and 20% condition. This is one junction and one steering policy. Turning earlier or later can still cause contact.
+- All 41 short headless suites passed across the test runs, including reruns after corrections. A 9,000-tick district stress test passed 27,006 checks. It included collisions with kerbs, the boundary, cars, a pedestrian and three island impacts. The impulse test recorded 72,006 checks over 12,000 trials.
+- An early traffic test exposed coincident spawns and a bike trapped against a truck. After adjusting spacing, approach lines and motorcycle braking, the 90-second test had zero overlap or recovery faults. A 180-second mixed run passed 95,790 checks with 20 vehicles, 84 pedestrians and a 1.93 s maximum wait. The test samples every vehicle size on its full circuit.
+- The Windows x64 executable started from the extracted ZIP, rendered the title and exited normally. The Web ZIP passed the local Chrome keyboard and touch scripts with 728 and 570 samples. These cover six lessons, licence save and reload, gate departure, a map tap, offers, braking and steering. Touch input was simulated in Chrome. Physical mobile hardware and a hosted 0.15.0 were not tested.
+- With several tests running concurrently the native rush check averaged 21.41 FPS and printed an ObjectDB warning for two objects at shutdown. Early runs counted paused frames as errors. The updated test watches the actual window focus event, verifies that inputs were released and resumes using a fresh accelerator command. The game still pauses on focus loss. The independent focus suite passed ten cycles.
+- At 1280 × 720 on the RTX A2000 Laptop, the two-minute rendered rush test with 20 vehicles and 84 pedestrians completed 1,604 m, 40 steering events and 39 direction changes without a gameplay error. It averaged 42.94 FPS. One repeat recorded 50 paused frames immediately before a focus change. The scripted runner now ignores unrelated OS shortcut key events in the gameplay shortcut handler and explicitly stops the audio players before quitting. The release itself still accepts normal controls and pauses on loss of focus. The final 120 s run completed 1,715 m, 38 steering events, 39 cuts and two focus resumes with zero errors and a clean audio shutdown. It averaged 26.54 FPS, with a 57.68 ms p95 frame time and a worst frame of 2,001 ms. The results show substantial variation. Stable 60 FPS has not been achieved.
+- The vlog was decoded end to end. It contains 864 frames at 24 fps, 1280 × 720 H.264 video and 48 kHz AAC audio. Duration is 36.00 seconds.
+
+The packaged Web ZIP has SHA-256 `520fb729d79557cf5bb0ff57ed51f34ddfd43bc9b0bceebce2aaa681eedcb55f`. The Windows ZIP has SHA-256 `112b854591fe83d6f56a791c04cfcddb46e6c96f433853e1cd41e0ee004eafdf`. See SHA256SUMS.txt in the review folder for the source and vlog.
+
+## Local handling review · 20 December 2026
+
+Mind The Van 0.14.0, local build 460f4b0-dev. The hosted BUILD.txt identifies d645c62. The checked-out project at 460f4b0 has identical game code to d645c62. The intervening commit changes only documentation and the Chrome harness. No change to the deployed build.
+
+### What the tests show
+
+The recorded runs did not identify a junction or exact input timestamps. The controlled comparison uses a representative T-junction on the north boundary. The white hatch starts at x = 69 m facing north towards (72, −144). Hold left or right to 88°, release to centre, then check the outbound lane for at least another 10 m. Use the real pavement, kerbs, car dimensions and collision substeps. Isolate the corner from traffic. A separate test runs with the full district.
+
+For the table, start steering 15 m before the centre, release the accelerator and do not brake. Both directions gave the same clear/contact result. The last two columns give all **clear** starting distances on the left turn in a 1 m sweep from 8 to 30 m. These are measured input windows for this turn only.
+
+| Entry speed | Published at 15 m | Local at 15 m | Published left window | Local left window |
+|---|---|---|---|---|
+| 40 km/h | Clear | Clear | 8–20 m | 8–19 m |
+| 49 km/h | Wall | Clear | 16–24 m | 11–22 m |
+| 50 km/h | Wall | Clear | 17–24 m | 11–22 m |
+| 51 km/h | Wall | Clear | 18–24 m | 12–23 m |
+| 55 km/h | Wall | Wall | 23–26 m | 16–25 m |
+| 70 km/h | Wall | Wall | None | 30 m |
+
+- At 51 km/h, moving the original right input from 15 to 18 m changed a crash into a clear turn. At 70 km/h the original 15 m left input left 30% condition and the edited build left 48%. The reported 54% was not reproduced exactly. Impact direction, contact speed and start point matter. Wall collision and damage rules are unchanged.
+- A damaged car has reduced engine power, top speed and braking. Steering authority is preserved. With equal starting speed, 100% and 20% condition produced the same coasting line. The fixture deliberately sets entry speeds, including those above a damaged vehicle's attainable maximum.
+- The old controller allowed full acceleration while consuming all lateral grip. The revised controller progressively reduces drive torque and scrubs speed near the grip limit. The 51 km/h initial full-lock radius barely changes (28.4 to 28.2 m). The line tightens as the car slows. Steering remains speed-sensitive. An earlier input can now clip the inside kerb.
+- At 70 km/h the local controller still needs braking. A 0.55 s response to the new end-of-road cue, braking to 40 and turning 13 m out cleared left and right at 100%, 54% and 20% condition. This is an in-game recommendation for this example.
+- At 18 km/h a 150 ms steering tap previously drifted 1.81 m over the next 12 m. It now drifts 0.43 m. Both directions passed the 20 km/h school exercise after the same correction at 15, 18 and 20 km/h. Sustained lock still fails. Lesson criteria are unchanged.
+- Flat, glancing kerb hits allow a controlled slide with a single scrape event. Recovery includes nose clearance in reverse. Square hits still require reversing out. The chase camera maintains a fixed open-road reach, previews the turn and eases back out of obstructions. End arrows show available exits. The route can advise earlier braking for load or damage. No automatic steering.
+
+### Verification
+
+- Local comparison viewer recorded 432 paired runs, nine speeds × three conditions × two directions × four start distances × two pedal settings. Both traces use the same 60 Hz geometry. The published trace uses motor.gd from d645c62. Verified every selection, replay and mobile layout in Chrome.
+- New tests/cornering.gd passed 107,882 checks covering all four purchasable or starter cars, 30/60/120 Hz, both sides, braking, damage, turn timing, kerbs and GPS. Rendered tests/bend_view.gd passed 7,639 checks with screenshots, including car visibility, wall clearance, recovery, reduced motion and school corrections.
+- All 38 existing runnable headless regression scripts passed across the testing passes. The first loop started people.gd during an edit and attempted to launch visit.gd, a shared helper. The final pedestrian rerun passed 63,580 checks. The helper runs through the career and other tests. Focused reruns passed 59,294 high-speed checks, 12,476 responsiveness checks, 1,248 impact/camera checks, all four home departures and all six lessons.
+- The 180 s mixed traffic test covered 20 vehicles and 84 pedestrians. The final district stress run completed 9,000 ticks with 27,006 checks and 23 impacts, zero errors.
+- Fresh local Chrome sessions passed lessons and emulated touch steering against the extracted Web ZIP. The packaged Windows executable reached district ready in a headless launch. The camera captures used a rendered Godot development window. No physical handset or hosted retest of the edited code.
+- Reproduce from the project root with Godot 4.8 using `godot --headless -s tests/cornering.gd`, `godot --headless -s tests/bend_view.gd` and `godot --headless -s tests/district_stress.gd -- 5`.
 
 ## 0.14.0 · Rush traffic and manual parking · 20 December 2026
 

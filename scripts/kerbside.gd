@@ -151,14 +151,16 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 func render(pos:Vector2,cam:Camera3D=null):
 	# Keep physics and the walking phase running off camera. Update actual
 	# bone transforms only for bodies that could contribute to this view.
-	var clip=cam.get_frustum() if web and cam else []
+	var clip=cam.get_frustum() if cam else []
 	for person in people:
 		if person.node.visible and not person.still and not person.responding:
 			var gap=person.p.distance_squared_to(pos)
 			var walking=person.walking
 			person.node.rotation.y=person.heading
 			person.node.position=Vector3(person.p.x,-.005-(.015+.044*pow(cos(person.stride),2) if walking else 0.),person.p.y)
-			if web and (gap>1156 or not in_frame(person.node.position,clip)):
+			# The 36-degree sun casts a standing walker's shadow less than 3 m.
+			# Keep a 6 m margin for the body, shadow and moving chase camera.
+			if (web and gap>1156) or not in_frame(person.node.position,clip,1.7 if web else 6.):
 				continue
 			person.shade.position.y=.019-person.node.position.y
 			preload("res://scripts/portraits.gd").stride(person.limbs,person.stride,walking)
@@ -175,9 +177,9 @@ func render(pos:Vector2,cam:Camera3D=null):
 				person.node.rotation.z=.009*sin(elapsed*1.83+person.anchor.y)
 				head.rotation.z=.012*sin(elapsed*.97+person.anchor.x)
 
-func in_frame(p:Vector3,planes:Array)->bool:
+func in_frame(p:Vector3,planes:Array,margin:float=1.7)->bool:
 	var mid=p+Vector3.UP*.86
 	for plane:Plane in planes:
-		if plane.distance_to(mid)>1.7:
+		if plane.distance_to(mid)>margin:
 			return false
 	return true

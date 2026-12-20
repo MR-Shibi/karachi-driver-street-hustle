@@ -1,6 +1,6 @@
 # Build, verify and release
 
-[Play 0.14.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+**Karachi Driver Street Hustle 0.16.0** · [Play on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ Use Godot 4.8 Standard with exact matching Web and Windows templates. The runtim
 ./tools/build.ps1 -Godot godot -Windows
 ```
 
-Use the packaging script for the Web build. Its loading page includes the immediate save backup used by the reload checks. The script imports resources, generates engine and dependency notices, exports both formats and prints checksums. It puts outputs in a build subfolder named after the Git revision. Builds from a working tree with changes receive a dev suffix. A source archive without Git metadata is labeled local. Omit -Windows for a browser-only export. On Windows, use the console executable of the Godot editor for automated builds.
+Use the packaging script for the Web build. Its loading page includes the immediate save backup used by the reload checks. The script imports resources, generates engine and dependency notices, exports both formats and prints checksums. It puts outputs in a build subfolder named after the Git revision. Builds from a working tree with changes receive a `-release` suffix. A source archive without Git metadata is labeled local. Omit -Windows for a browser-only export. On Windows, use the console executable of the Godot editor for automated builds.
 
 The builder preloads the WebAssembly and game pack. With the exact supported Godot Web wrapper, it also requests the faster GPU and prepares 35 matching shader programs during scene creation when parallel compilation is available. Other browsers keep the normal linking path. To test the normal linker use `?cold=1`. New engine wrappers skip this extra step until reviewed.
 
@@ -66,6 +66,8 @@ godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800
 godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 135 interrupt
 godot --resolution 1280x720 --max-fps 60 -s tests/soak.gd -- 1800 street
 godot --headless --max-fps 60 -s tests/soak.gd -- 90 interrupt
+godot --headless -s tests/frame_budget.gd
+godot --resolution 1280x720 -s tests/frame_budget.gd
 godot --resolution 1280x720 -s tests/rush_render.gd
 ```
 

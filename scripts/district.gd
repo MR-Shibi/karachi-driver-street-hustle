@@ -94,9 +94,47 @@ func metres(a,b):
 		distances[key]=roundi(total)
 	return distances[key]
 
-func next_instruction(path,yaw):
+# Advisory only. Leave space to turn after braking, with extra lead for
+# the 0.32 s route refresh, controller reaction and a loaded or damaged car.
+func turn_advice(m,metres,limit):
+	if m==null or m.speed*3.6<=limit+2.:
+		return ""
+	var decel=m.BRAKE[m.model]*sqrt(m.MASS[m.model]/m.mass())*(.86+.0014*m.condition_percent())
+	var braking=(m.speed*m.speed-pow(limit/3.6,2))/(2.*decel)
+	if metres>braking+m.speed*.95+(14. if limit==40 else 6.):
+		return ""
+	return "Slow to %d km/h"%limit
+
+func end_guidance(m):
+	if m.speed<5. or absf(m.pos.y)>LIMIT:
+		return ""
+	var direction=Vector2.UP.rotated(m.yaw)
+	var north_south=absf(direction.y)>.94
+	if not north_south and absf(direction.x)<=.94:
+		return ""
+	if direction.y<-.94 and absf(m.pos.x)<MOUTH:
+		return "" # open entrance to the court
+	var gap=144.-(m.pos.y*signf(direction.y) if north_south else m.pos.x*signf(direction.x))
+	if gap< -4. or gap>SPACE:
+		return ""
+	var slow=turn_advice(m,gap,40)
+	if slow.is_empty() and gap>maxf(18.,m.speed*2.):
+		return ""
+	return "%d m to junction   •   "%maxi(0,roundi(gap))+(slow if slow else "Turn when clear")
+
+func next_instruction(path,yaw,m=null):
 	if path.size()<2:
 		return ""
+	for c in CIRCLES:
+		if path[0].distance_squared_to(c)>30.*30.:
+			continue
+		for k in range(1,path.size()):
+			if is_equal_approx(path[k].distance_to(c),RING):
+				var j=k
+				while j+1<path.size() and path[j].distance_to(c)<8.:
+					j+=1
+				var cardinal=["east","south","west","north"][posmod(roundi((path[j]-c).angle()/(PI*.5)),4)]
+				return CIRCLES[c]+"  •  Clockwise, exit "+cardinal
 	var ahead=Vector2.UP.rotated(yaw)
 	var prev=path[0]
 	var travel=0.
@@ -107,9 +145,14 @@ func next_instruction(path,yaw):
 		var a=ahead.angle_to(leg)
 		if travel==0 and absf(a)>2.3:
 			return "Turn around when clear"
-		if absf(a)>0.82 and travel<95:
+		if absf(a)>0.82 and travel<120:
 			var side="Right" if a>0 else "Left"
-			return side+" here" if travel<8 else side+" in %d m"%roundi(travel)
+			var narrow=local_lane(prev) or local_lane(path[i])
+			var slow=turn_advice(m,travel,20 if narrow else 40)
+			if slow!="":
+				return side+"  •  "+slow if travel<10. else side+" in %d m  •  "%roundi(travel)+slow
+			var lead=8. if m==null or narrow else clampf(m.speed*1.25,8.,15.)
+			return side+" here" if travel<lead else side+" in %d m"%roundi(travel)
 		ahead=leg.normalized()
 		prev=path[i]
 		travel+=leg.length()
@@ -203,13 +246,63 @@ func signed_parking(p,yaw,size):
 			return true
 	return false
 
+const ISLAND=2.65
+const RING=5.7
+
+static func usable_stop(p):
+	var c=p.snapped(Vector2.ONE*SPACE)
+	if CIRCLES.has(c) and p.distance_to(c)<RING:
+		return c+(Vector2.RIGHT if p==c else (p-c).normalized())*6.35
+	return p
+
+# Build clockwise arcs after reversing any home-lane paths. Never mutate
+# the cached grid paths or send the driver through a central island.
 func route(p, dest):
+	var path=raw_route(p,usable_stop(dest))
+	for c in CIRCLES:
+		path=around(path,c)
+	return path
+
+static func around(path,c):
+	var first=-1
+	var last=-1
+	for i in range(path.size()-1):
+		var close=Geometry2D.get_closest_point_to_segment(c,path[i],path[i+1])
+		if close.distance_squared_to(c)<5.45*5.45:
+			if first<0:
+				first=i
+			last=i+1
+	if first<0:
+		return path
+	var a=path[first]-c
+	var b=path[last]-c
+	if a.length()<.1 or b.length()<.1:
+		return path
+	var sweep=fposmod(a.angle_to(b),TAU)
+	if sweep>TAU-.65 and minf(a.length(),b.length())<9.:
+		return path
+	var result=path.slice(0,first+1)
+	var start_trim=minf(.57,sweep*.30)*smoothstep(6.,11.,a.length())
+	var end_trim=minf(.57,sweep*.30)*smoothstep(6.,11.,b.length())
+	if a.length()>12.:
+		result.append(c+a.normalized()*12.)
+	var n=maxi(1,ceili((sweep-start_trim-end_trim)/.24))
+	for k in range(n+1):
+		var pt=c+Vector2.from_angle(a.angle()+lerpf(start_trim,sweep-end_trim,float(k)/n))*RING
+		if result.back().distance_to(pt)>.08:
+			result.append(pt)
+	if b.length()>12.:
+		result.append(c+b.normalized()*12.)
+	result.append_array(path.slice(last))
+	return result
+
+func raw_route(p, dest):
 	if local_lane(p) and local_lane(dest):
 		var u=(p-CHOWK).abs()
 		var v=(dest-CHOWK).abs()
 		return [p,dest] if (u.x>u.y)==(v.x>v.y) else [p,CHOWK,dest]
 	if local_lane(dest):
-		var back=route(dest,p)
+		var back=raw_route(dest,p)
 		back.reverse()
 		return back
 	if not local_lane(p):
@@ -300,22 +393,27 @@ static func box(p:Vector2, angle:float, size:Vector2) -> PackedVector2Array:
 
 static func overlap(a:PackedVector2Array,b:PackedVector2Array) -> bool:
 	# Separating axes for two convex oriented rectangles.
-	for corners in [a,b]:
-		for k in range(2):
-			var axis = corners[k+1]-corners[k]
-			var lo = INF
-			var hi = -INF
-			var lo2 = INF
-			var hi2 = -INF
-			for j in range(4):
-				var x = axis.dot(a[j])
-				var y = axis.dot(b[j])
-				lo = minf(x,lo)
-				hi = maxf(x,hi)
-				lo2 = minf(y,lo2)
-				hi2 = maxf(y,hi2)
-			if lo >= hi2 or lo2 >= hi:
-				return false
+	# Project the same four corners, without allocating a temporary pair of
+	# packed arrays or entering an inner interpreted loop on every axis.
+	for i in 4:
+		var axis:Vector2
+		match i:
+			0: axis=a[1]-a[0]
+			1: axis=a[2]-a[1]
+			2: axis=b[1]-b[0]
+			_: axis=b[2]-b[1]
+		var x0=axis.dot(a[0])
+		var x1=axis.dot(a[1])
+		var x2=axis.dot(a[2])
+		var x3=axis.dot(a[3])
+		var y0=axis.dot(b[0])
+		var y1=axis.dot(b[1])
+		var y2=axis.dot(b[2])
+		var y3=axis.dot(b[3])
+		if minf(minf(x0,x1),minf(x2,x3))>=maxf(maxf(y0,y1),maxf(y2,y3)):
+			return false
+		if minf(minf(y0,y1),minf(y2,y3))>=maxf(maxf(x0,x1),maxf(x2,x3)):
+			return false
 	return true
 
 func outside(poly):
@@ -336,8 +434,22 @@ func person_down(poly,center):
 			return true
 	return false
 
+# Closest point of the oriented vehicle rectangle to a circular kerb.
+static func island_hit(poly,center):
+	var c=center.snapped(Vector2.ONE*SPACE)
+	var local=c-center
+	if local.length_squared()>49. or not CIRCLES.has(c):
+		return Vector2.ZERO
+	var gap=local
+	for i in [1,3]:
+		var edge=poly[i]-poly[0]
+		gap-=edge*clampf(local.dot(edge)/edge.length_squared(),-.5,.5)
+	if gap.length_squared()>=ISLAND*ISLAND:
+		return Vector2.ZERO
+	return gap.normalized() if not gap.is_zero_approx() else Vector2.UP
+
 func hard_edge(poly:PackedVector2Array,center:Vector2) -> bool:
-	if outside(poly) or (not fallen.is_empty() and person_down(poly,center)):
+	if outside(poly) or island_hit(poly,center)!=Vector2.ZERO or (not fallen.is_empty() and person_down(poly,center)):
 		return true
 	for item in solids.get(Vector2i((center/BUCKET).floor()),empty_cell):
 		if item[0].has_point(center) and overlap(poly,item[1]):
@@ -348,6 +460,9 @@ func hard_edge(poly:PackedVector2Array,center:Vector2) -> bool:
 # rectangle is exact without generating two polygons and four separating axes.
 func lens_blocked(center:Vector2) -> bool:
 	const R=.18
+	var c=center.snapped(Vector2.ONE*SPACE)
+	if CIRCLES.has(c) and ((center-c).abs()-Vector2.ONE*R).max(Vector2.ZERO).length_squared()<ISLAND*ISLAND:
+		return true
 	var footprint=Rect2(center-Vector2(R,R),Vector2(2.*R,2.*R))
 	if absf(center.x)+R>LIMIT or center.y+R>LIMIT or center.y-R<NORTH or (center.y-R< -LIMIT and absf(center.x)+R>MOUTH):
 		return true
@@ -404,6 +519,9 @@ static func contact_axis(car,other):
 	return normal
 
 func surface_normal(poly,center):
+	var island=island_hit(poly,center)
+	if island!=Vector2.ZERO:
+		return island
 	var car=parked_at(poly,center)
 	if car!=null:
 		return contact_axis(poly,car.box)
@@ -420,6 +538,8 @@ func describe(poly,center):
 		return "Person down"
 	if outside(poly):
 		return "Boundary wall"
+	if island_hit(poly,center)!=Vector2.ZERO:
+		return "Traffic island"
 	if touches_rect(poly,center,blocks):
 		return "Kerb"
 	if (touches_rect(poly,center,props) if lot.is_empty() else parked_at(poly,center)!=null):

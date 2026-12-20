@@ -25,6 +25,18 @@ func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 
 var boxes={}
+# HUD labels repeat for hundreds of frames. Bound the cache so a long drive
+# with changing distances and passenger names cannot grow it indefinitely.
+var widths={}
+func text_width(face,s,sz):
+	var key=[face,sz,s]
+	if widths.has(key):
+		return widths[key]
+	if widths.size()>=320:
+		widths.clear()
+	var value=face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
+	widths[key]=value
+	return value
 
 func panel(x,y,w,h,color,r=14):
 	var key=[color,r]
@@ -42,7 +54,7 @@ func txt(x,y,s,sz=20,col=PAPER,heavy=false,limit=-1,align=HORIZONTAL_ALIGNMENT_L
 	var face=bold if heavy else font
 	# Keep long driver names and dialogue inside their panels.
 	if limit>0 and str(s).length()>=12:
-		var width=face.get_string_size(str(s),HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
+		var width=text_width(face,str(s),sz)
 		if width>limit:
 			sz=maxi(12,floori(sz*limit/width))
 	draw_string(face,Vector2(x,y),str(s),align,limit,sz,col)
@@ -127,7 +139,7 @@ func witness_line():
 		nearby=Rect2(6,120,W-12,H-268).has_point(at)
 		if nearby:
 			projected=at
-	var w=bold.get_string_size(talk.line,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+42
+	var w=text_width(bold,talk.line,21)+42
 	var x=clampf(projected.x-w*.5,245,W-w-242)
 	var y=clampf(projected.y-67,134,H-288)
 	var color=RED if talk.phrase in ["hit","ouch","pain"] or talk.phrase.begins_with("rider") else (AMBER if talk.argued else PAPER)
@@ -176,45 +188,112 @@ func _draw():
 			else:
 				modal(c)
 	if g.note_life>0:
-		var tw=mini(1030,int(font.get_string_size(g.note,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+68))
+		var tw=mini(1030,int(text_width(font,g.note,21)+68))
 		var y=H-163 if g.page=="" else 5
 		panel((W-tw)/2,y,tw,49,OIL,22)
 		txt((W-tw)/2,y+31,g.note,20,AMBER,false,tw,HORIZONTAL_ALIGNMENT_CENTER)
 	if c.issue!="":
 		txt(10,H-6,c.issue,15,RED,true)
 
-func menu():
-	for i in range(350):
-		var a=i/350.
-		draw_rect(Rect2(i*2,0,2.04,H),Color(0.026,0.078,0.106,0.97*(1-pow(a,2.2))))
-	var top=H/2-360
-	panel(56,top+65,39,39,AMBER,12)
-	draw_polyline(PackedVector2Array([Vector2(65,top+95),Vector2(65,top+76),Vector2(75,top+86),Vector2(85,top+76),Vector2(85,top+95)]),OIL,4,true)
-	txt(110,top+92,"K A R A C H I     /     P K",18,PAPER,true)
-	txt(52,top+212,"Mind The",83,PAPER,true)
-	txt(49,top+324,"Van",126,AMBER,true)
-	txt(57,top+375,"Drive the city. Name your fare.",25,PAPER,true)
-	txt(57,top+409,"Beat the rush. Get your game ready.",24,PAPER)
-	var seen=g.home.intro_seen
-	var count=g.home.lessons
-	if g.home.licensed():
-		button(57,top+461,358,63,"Continue career" if seen else "Start at home","career" if seen else "chapter",1,24)
-		button(429,top+461,204,63,"Replay opening" if seen else "Quick drive    Q","chapter" if seen else "career",4,19)
-		button(429,top+541,204,46,"Driving school    L","school",2,18)
-		button(57,top+606,358,46,"Licence   /   "+g.home.display_name(),"licence",4,17)
+var wordmark=FontVariation.new()
+
+func title_line(x,y,label,colour,width):
+	if not wordmark.base_font:
+		wordmark.base_font=font
+		wordmark.variation_embolden=1.28
+	var stretch=width/text_width(wordmark,label,88)
+	var matrix=Transform2D(Vector2(stretch,0),Vector2(-.155,1),Vector2(x,y))
+	draw_set_transform_matrix(matrix.scaled(Vector2.ONE*scale_ui))
+	draw_string(wordmark,Vector2(0,4),label,HORIZONTAL_ALIGNMENT_LEFT,-1,88,Color("040e18"))
+	draw_string(wordmark,Vector2.ZERO,label,HORIZONTAL_ALIGNMENT_LEFT,-1,88,colour)
+	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
+
+func band(x,y,w,h,shade):
+	var v=Vector2(x,y)
+	var d=Vector2(-h*.32,h)
+	draw_colored_polygon(PackedVector2Array([v,v+Vector2(w,0),v+d+Vector2(w,0),v+d]),shade)
+
+func menu_link(x,y,w,label,action,primary=false):
+	var h=68 if primary else 51
+	var active=hover==action or held.values().has(action)
+	var tint=Color("ffb526") if primary else Color("152d39")
+	panel(x,y,w,h,tint.lightened(.15) if active else tint,9)
+	var p=Vector2(x+29,y+h*.5)
+	if primary:
+		band(x+w-71,y+17,5,34,Color("d89123"))
+		band(x+w-61,y+17,5,34,Color("d89123"))
+		var tip=Vector2(x+w-24,y+34)
+		draw_polyline(PackedVector2Array([tip+Vector2(-11,-11),tip,tip+Vector2(-11,11)]),OIL,4,true)
+		txt(x+23,y+43,label,25,OIL,true,w-105)
 	else:
-		var next="Get your licence" if count==6 else ("Start driving school" if count==0 else "Resume lesson "+str(count+1))
-		button(57,top+461,576,63,next,"school",1,24)
-		panel(429,top+541,204,46,OIL,12)
-		txt(429,top+571,"%d / 6   PASSED"%count,17,MINT,true,204,HORIZONTAL_ALIGNMENT_CENTER)
+		match action:
+			"settings":
+				for i in 3:
+					var at=p+Vector2(0,i*7-7)
+					draw_line(at-Vector2(10,0),at+Vector2(10,0),MINT,1.8,true)
+					dot(at+Vector2([-4,4,-2][i],0),3.1,MINT)
+			"help":
+				draw_circle(p,10,MINT,false,2,true)
+				txt(p.x-5,p.y+6,"?",16,MINT,true)
+			"licence":
+				draw_rect(Rect2(p-Vector2(12,8),Vector2(24,16)),MINT,false,1.7,true)
+				dot(p-Vector2(5,0),3.5,MINT)
+				for i in [-2,2]:
+					draw_line(p+Vector2(1,i),p+Vector2(8,i),MINT,1.6,true)
+			"school":
+				draw_circle(p,10,MINT,false,2,true)
+				draw_line(p-Vector2(10,2),p+Vector2(10,-2),MINT,2,true)
+				draw_line(p,p+Vector2(0,10),MINT,2,true)
+				dot(p,3,MINT)
+			_:
+				draw_colored_polygon(PackedVector2Array([p+Vector2(-6,9),p+Vector2(8,0),p+Vector2(-6,-9)]),MINT)
+		txt(x+51,y+32,label,18,PAPER,true,w-59)
+	buttons.append([Rect2(x,y,w,h),action])
+
+func menu():
+	# Two vertex gradients leave the live 3D scene clear on the right.
+	var edge=Color("071824")
+	var veil=Color("07182400")
+	draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(930,0),Vector2(777,H),Vector2(0,H)]),PackedColorArray([edge,veil,veil,edge]))
+	draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(408,0),Vector2(818,0),Vector2(665,H),Vector2(255,H),Vector2(0,H)]),PackedColorArray([edge,edge,veil,veil,edge,edge]))
+	var top=H/2-360
+	draw_texture_rect(preload("res://assets/mark.svg"),Rect2(55,top+42,66,66),false)
+	draw_line(Vector2(141,top+57),Vector2(141,top+93),Color("38525d"),1.5)
+	txt(162,top+81,"D R I V E R    C A R E E R",16,MINT,true)
+	title_line(49,top+206,"KARACHI DRIVER",PAPER,562.)
+	title_line(48,top+289,"STREET HUSTLE",Color("ffb526"),537.)
+	for i in 3:
+		band(63+i*15,top+315,10,11,[MINT,Color("39847f"),Color("24505a")][i])
+	draw_line(Vector2(114,top+320),Vector2(574,top+320),Color("ffffff35"),1)
+	txt(57,top+366,"Drive the city. Name your fare.",24,PAPER,true)
+	var count=g.home.lessons
+	var seen=g.home.intro_seen
+	var licensed=g.home.licensed()
+	if licensed:
+		txt(57,top+423,"Welcome back, "+g.home.display_name() if seen else "Your first set of keys is waiting at home.",19,MINT,false,527)
+		menu_link(57,top+450,353,"Continue career" if seen else "Start at home","career" if seen else "chapter",true)
+		menu_link(420,top+459,199,"Replay opening" if seen else "Quick drive   Q","chapter" if seen else "career")
+		menu_link(420,top+536,199,"Driving school","school")
+		menu_link(57,top+601,353,"Licence    /    "+g.home.display_name(),"licence")
+	else:
+		txt(57,top+409,"DRIVING SCHOOL",15,MINT,true)
+		txt(391,top+409,"%d / 6 lessons passed"%count,15,PAPER,false,196,HORIZONTAL_ALIGNMENT_RIGHT)
 		for i in 6:
-			panel(57+97*i,top+606,90,5,MINT if i<count else SLATE,2)
-		txt(57,top+647,"Your licence unlocks the story, free drive and bookings.",17,PAPER,true)
-	button(57,top+541,171,46,"How to play","help",4)
-	button(239,top+541,176,46,"Settings","settings",4)
-	panel(W-346,H-78,311,49,Color("101e28e8"),22)
-	dot(Vector2(W-319,H-54),6,MINT)
-	txt(W-301,H-47,"DRIVER CAREER     "+str(ProjectSettings.get_setting("application/config/version")),16,PAPER,true)
+			panel(57+i*89,top+423,83,5,MINT if i<count else Color("37505b"),2)
+		var next="Get your licence" if count==6 else ("Start driving school" if count==0 else "Resume lesson "+str(count+1))
+		menu_link(57,top+450,528,next,"school",true)
+		txt(57,top+627,"Earn your licence to unlock free driving and fares.",17,MUTED)
+	var width=171 if licensed else 258
+	menu_link(57,top+536,width,"How to play","help")
+	menu_link(69+width,top+536,width,"Settings","settings")
+	var pin=Vector2(W-258,H-55)
+	panel(W-286,H-85,246,58,Color("081b27ef"),10)
+	draw_circle(pin-Vector2(0,4),8,AMBER,false,2.5,true)
+	dot(pin-Vector2(0,4),2.7,AMBER)
+	draw_polyline(PackedVector2Array([pin+Vector2(-6,1),pin+Vector2(0,10),pin+Vector2(6,1)]),AMBER,2.5,true)
+	txt(W-236,H-59,"Shah Latif Town",17,PAPER,true)
+	txt(W-236,H-39,"KARACHI, PK",13,MUTED,true)
+	txt(W-119,H-39,"v"+str(ProjectSettings.get_setting("application/config/version")),13,MUTED,false,64,HORIZONTAL_ALIGNMENT_RIGHT)
 
 func mini_map(x,y,extent,zoom,focus,c):
 	if extent<350:
@@ -234,6 +313,10 @@ func mini_map(x,y,extent,zoom,focus,c):
 		var tip=hub+d*36*zoom
 		if bounds.has_point(hub) or bounds.has_point(tip):
 			draw_line(hub.clamp(bounds.position,end),tip.clamp(bounds.position,end),SLATE,7*zoom)
+	for circle in g.map.CIRCLES:
+		var spot=center+(circle-focus)*zoom
+		if bounds.has_point(spot):
+			dot(spot,maxf(3.,g.map.ISLAND*zoom),AMBER)
 	var foot=g.nav.on_foot(g)
 	var last=center+((g.chapter.walk.p if foot else g.m.pos)-focus)*zoom
 	for p in (g.nav.foot_path(g) if foot else g.path):
@@ -338,7 +421,8 @@ func hud(c):
 	panel(40,38,6,64,AMBER,3)
 	txt(60,57,obj[0],23,PAPER,true,501)
 	txt(60,92,obj[1],18,MUTED,false,503)
-	button(W-197,24,105,56,"Phone" if g.can_phone() else "Pull over","phone",1 if g.can_phone() else 3,17)
+	var available=g.can_phone()
+	button(W-197,24,105,56,"Phone" if available else "Pull over","phone",1 if available else 3,17)
 	button(W-82,24,58,56,"II","pause",4,22)
 	panel(W-452,24,245,56,CARD)
 	txt(W-435,49 if c.debt else 59,str(c.credits)+" Cr",20,AMBER,true,112)
@@ -395,16 +479,19 @@ func hud(c):
 	if g.walking>0. and g.party.count>1:
 		txt(260,H-127,"Family    •    %d / %d seated"%[int(g.m.load_kg/68),g.party.count],19,MINT,true)
 	var act=g.context()
-	if act!="":
+	if absf(g.m.slip)>.07:
+		panel(W/2-79,H-81,158,48,OIL,22)
+		txt(W/2-79,H-49,"DRIFT    %d°"%roundi(rad_to_deg(absf(g.m.slip))),22,AMBER,true,158,HORIZONTAL_ALIGNMENT_CENTER)
+	elif act!="":
 		button(W/2-185,H-98,370,58,act+("" if touch else "   E"),"use",1,22)
 	elif not touch:
 		panel(W/2-332,H-77,664,48,Color("101f29e9"),24)
-		txt(W/2-332,H-46,"W  Drive    ·    S  Brake / reverse    ·    Space  Stop    ·    P  Phone    ·    L  Lessons",16,PAPER,true,664,HORIZONTAL_ALIGNMENT_CENTER)
+		txt(W/2-332,H-46,"W  Drive    ·    S  Brake / reverse    ·    Space + steer  Drift    ·    P  Phone",16,PAPER,true,664,HORIZONTAL_ALIGNMENT_CENTER)
 	if touch:
 		pedals()
 
 func pedals():
-	button(W-427,H-143,124,115,"Stop","hand",0,22)
+	button(W-427,H-143,124,115,"Drift" if g.m.speed>7. and absf(g.m.steer)>.01 else "Stop","hand",0,22)
 	button(24,H-143,120,115,"<","left",4,36)
 	button(159,H-143,120,115,">","right",4,36)
 	button(W-287,H-143,117,115,"Brake","brake",4,21)
@@ -613,7 +700,7 @@ func modal(c):
 		return
 	var names={"pause":"Paused","settings":"Settings","help":"How to play","shop":"Clifton cars","garage":"Gul garage","result":"Ride complete","abandon":"Leave this booking?"}
 	panel(x-32,y-24,618,615,CARD,29)
-	txt(x,y+39,names.get(page,"Mind The Van"),36,PAPER,true)
+	txt(x,y+39,names.get(page,"Karachi Driver Street Hustle"),36,PAPER,true)
 	if page!="result":
 		button(x+497,y-1,54,49,"×","close",0,25)
 	if page=="pause":
@@ -623,7 +710,7 @@ func modal(c):
 		for i in range(list.size()):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else (2 if list[i][1]=="school" else 0))
 	elif page=="help":
-		var lines=["W / Up    Drive      S / Down    Brake, hold to reverse","A D / Left Right    Steer      Space    Handbrake","K    Horn      J    Headlights      M    Map","P    Phone at P signs or after drop-off","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
+		var lines=["W / Up    Drive      S / Down    Brake, hold to reverse","A D / Left Right    Steer      Space    Handbrake","K    Horn      J    Headlights      M    Map","P    Phone at P signs or after drop-off","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Space + steer above 25 km/h to drift.","Release or countersteer to recover."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)

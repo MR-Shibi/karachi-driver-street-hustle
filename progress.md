@@ -1,14 +1,26 @@
-# Mind The Van — Development Progress
+# Karachi Driver Street Hustle — Development Progress
 
 ## 1. Project Overview
 A browser-first Karachi cab career with an open neighbourhood. Banao Express 2026. Godot 4.8 Standard, Compatibility, GDScript. Web and Windows x64. [Repository](https://github.com/MR-Shibi/mind-the-van). Work began 17 Dec 2026 at 22:57 PKT after approval. Deadline 20 Dec 2026 at 22:00 PKT.
 
 ## 2. Current Status
 
-**0.14.0 live on GitHub Pages** · Mind The Van remains provisional. [Play](https://mr-shibi.github.io/mind-the-van/). Preserves 0.13 saves. Competition submission and video distribution remain separate.
+**0.16.0 · Release preparation · 20 Dec 2026** · The owner approved publishing the game and requested a two-to-three-minute local demo after live verification. The redesigned menu frames the hatchback on Shah Latif Town’s street, shows lesson progress and offers a personalised return screen. The game title now reads **Karachi Driver Street Hustle**. Keep the repository URL and save identifiers. Publish only the Web export to GitHub Pages.
+
+**0.15.1 · Local playtest · 20 Dec 2026** · Kept the graphics presets, shadows and full street population. Split dense shop and residential geometry into smaller groups with their original draw distances, skipped off-camera limb work, cached HUD text measurements and lamp state, and checked the collision calculations against the previous implementation. All 42 automated suites and a separate 18,000-tick district run passed. The two-minute RTX run at 1280 × 720 averaged 59.80 FPS including startup. Intel UHD browser rush segments measured 51.8–54.2 Hz. The owner will play the build before any publication.
+
+**0.15.0 · Local release candidate · 20 Dec 2026** · The owner chose **Karachi Driver Street Hustle**. Restored the early hatchback steering curve, tuned the buyer cars, kept low-speed control, added an optional handbrake slide and built five clockwise chowrangis with physical islands. The 36-second development vlog is local. The separate demo comes after review.
+
+The 0.15.x playtests stayed local while the public preview ran 0.14.0. Existing save keys and the Windows data directory are retained.
 
 
 ## 3. Approved Development Plan
+
+20 Dec, PKT · 0.16.0. Test the release locally. Verify the public package and play in a clean browser before recording the gameplay demo. Leave video publishing and competition entry for separate approval.
+
+20 Dec, PKT · 0.15.1. Profile actual rendered driving, preserve every graphics option and traffic participant, stress test both packages locally and give the owner the verified files for playtesting. Keep publication on hold.
+
+20 Dec, PKT · 0.15.0. Compare the corner at multiple speeds and damage levels, check school response, drift and recovery, direct hits, camera sightlines, GPS, vehicles and bikes through the new islands. Verify local Windows and Web packages and capture a short development diary. Reserve the final demo and submission for separate review.
 
 20 Dec, PKT · 0.14.0. Final pre-submission pass requested by the owner. Target stable 60 Hz in rush traffic while preserving resolution, traffic, pedestrian counts and graphics. Test late and wide cuts, manual parking in both directions, all home streets, workshop debt conversations, female driver selection, easier numeric dates, cockpit instruments, Karachi banners and wall lettering. Publish a tested game update only.
 
@@ -81,6 +93,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 - [x] 2B Ownership and persistence baseline
 - [x] 2C Family ride, direct payment and demo route
 - [x] 2D Six required lessons, personalised licence and career unlock
+- [x] 0.15 Local handling pass, drift, five physical chowrangis and final title
+- [x] 20 December development vlog, local only
 - [ ] 3 Environment and realism
 - [ ] 4 Visual and gameplay polish
 - [ ] 5 Stress testing and remediation
@@ -122,6 +136,10 @@ Before detailed models, make the garage and showroom visible from the road and t
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+20 Dec · 0.15.0. Confirmed the final title, updated the KD mark, menu, Web loader, exports and local submission text. A 50 km/h coasting left turn at a fixed north junction changed from a 27.0 m steering radius to 10.6 m at tick 14. A brief handbrake input adds a recoverable slide with tyre sound and marks. Five new islands have physical kerbs, clockwise arrows and GPS guidance. Recorded a separate 36-second developer vlog.
+
+20 Dec · Reproduced timing-sensitive wall impacts at a fixed north junction. Smoothed short steering inputs, balanced acceleration against corner load, added shallow kerb recovery, steadied the chase camera and added braking cues and end arrows. Varied the existing instanced façades and skyline, keeping the low-poly style. The post-change school test retains the original pass conditions.
 
 20 Dec, PKT · 0.14.0. Improved steering take-up, dry low-speed cornering and camera response. Removed an extra Web depth pass, specialised plain materials, shared identical mesh vertices and batched parking paint. Kept simulation at 60 Hz and retained the existing quality presets. Added five named chowrangis, Karachi banners, Bangash Baba signs in Urdu and Roman Urdu, blue P boards on all four local streets, rendered right-hand instruments on all four career cars, numeric date boxes and saved female character and voice selection. Rashid asks about outstanding credit in person. The next fare stays in the wallet. Home parking and gate departure use pedals, steering, wall and parked vehicle collisions and explicit confirmation. Repaired cars stay in the roadside bay.
 
@@ -251,6 +269,8 @@ Each linked change includes its technical diff. All times are PKT. Earlier statu
 
 ## 7. Bug Tracker
 
+0.15.0 · The prior lateral acceleration cap made high-speed turns widen too quickly. Reinstated the original hatchback curve and tuned each wheelbase. The turn still needs a suitable entry point. The traffic test found a motorcycle and truck sharing too little road through Gul Chowrangi. The truck opens its line earlier and bikes keep to the inside.
+
 0.14.0 · Fixed delivery of longer cars too close to the parking-room back wall. Verified the full purchase and switch path. The hatchback stays inside the existing turning diameter test. Payment can no longer bypass a pending workshop conversation. Chrome frame pacing is still device-dependent.
 
 BUG-15 · An experimental loader lost the WebGL uniform counter on prepared programs. Menus worked over a black street. Restoring the counter fixed the scene. Browser tests now check actual 3D pixels at the handover and after driving. Exclude the broken run from timing comparisons.
@@ -262,6 +282,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 [Full reproduction notes and regressions](TEST_RESULTS.md). BUG-01 saved number conversion, BUG-02 omitted exports and BUG-05 initial trolley clearance fixed. BUG-03 variable launch time remains open. BUG-04 recurred during a concurrent test. The 135 s isolated retry passed all three cycles. Keep monitoring focus loss. BUG-11 early traffic drift after contact fixed with a delayed forward merge in 9afede8. BUG-07 end boundaries, BUG-08 parked queue, BUG-09 passenger recovery and approach, and BUG-10 reversing visibility have targeted fixes and regressions. BUG-12 on 9781f7f dropped a just-earned Web payment on immediate reload. Fixed in f4e6106 and verified by earning 1,164 Cr, spending 1,050 Cr and reloading with both cars and 114 Cr. One browser impact check missed its movement threshold. The unchanged retry passed. Track contact angle and telemetry timing.
 
 ## 8. Performance Measurements
+
+20 Dec · 0.15.0. At 1280 × 720 on the RTX A2000 Laptop, the two-minute rendered rush test with 20 vehicles and 84 pedestrians completed 1,604 m, 40 steering events and 39 direction changes without a gameplay error. It averaged 42.94 FPS. One repeat recorded 50 paused frames immediately before a focus change. The scripted runner now ignores unrelated OS shortcut key events in the gameplay shortcut handler and explicitly stops the audio players before quitting. The release itself still accepts normal controls and pauses on loss of focus. The final 120 s run completed 1,715 m, 38 steering events, 39 cuts and two focus resumes with zero errors and a clean audio shutdown. It averaged 26.54 FPS, with a 57.68 ms p95 frame time and a worst frame of 2,001 ms. The results show substantial variation. Stable 60 FPS has not been achieved. The 36 s vlog uses fixed-step capture. It does not measure real-time performance.
 
 0.14.0 · 1280 × 720, full traffic and original graphics. The two-minute Windows rush test on RTX A2000 Laptop averaged 59.81 FPS with startup hitches. Local Chrome on Intel UHD averaged 56.7 FPS in a one-minute traffic shuttle with one 100 ms interval. GitHub Pages in the same browser averaged 53.5 FPS driving, 57.2 switching the phone and 60 with the phone open. First playable frames took 6.477 s locally and 25.393 s on the public visit. These browser figures use animation callback intervals. A locked 60 FPS remains out of reach on this Web test.
 
@@ -280,6 +302,10 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
+
+20 Dec · 0.15.0. All 84 controlled runs cleared the representative north turn with the restored steering curve at a 15 m lead. The earlier public motor could strike the wall at the same speed and input. Late steering can still hit the wall. The 90-second crossing test initially caught nine vehicles held in a queue at the end of the run. Earlier bike braking left clearance beside the truck. The repeat had zero faults. A separate 180-second test with 20 vehicles and 84 pedestrians recorded a longest wait of 1.93 seconds. See [current release tests](TEST_RESULTS.md).
+
+20 Dec · Local handling patch. The 51 km/h coasting trial cleared the north turn at the 15 m marker with the edited controller. The 70 km/h trial still required braking. The 432 paired runs, school corrections, local Web and Windows checks and limitations are in [TEST_RESULTS.md](TEST_RESULTS.md).
 
 0.14.0 · All 38 standard headless tests passed. The ten-minute simulated district run passed 108,021 assertions. A 90-second rendering soak covered two collisions and two interruptions without errors. The hatch’s controlled 25.2 km/h turn tightened from 7.42 to 6.12 m and a 90° turn went from 1.78 to 1.47 s. Windows blocked screen observation, so testing used controlled input. Verified the six lessons, female licence, leap-day input, persistence, manual parking, phone, map, negotiation, touch emulation and a public Chrome gameplay run. [Full measurements](TEST_RESULTS.md).
 
@@ -302,6 +328,8 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 31 Godot suites passed on 0.7.1. Signed-out Chrome on Pages passed the milk purchase and saved home route, plus emulated touch walking, pin placement, finding the car, entering it and changing the pin. A second Chrome upgrade drive earned 1,175 Cr and bought the sedan with 125 Cr remaining. After switching in the garage and reloading, Comfort offered 655 Cr. Edge passed the family trip and garage, controls, audio and fullscreen checks. The district stress run simulated 30 minutes. Physical phone checks remain open. See [test results](TEST_RESULTS.md).
 
 ## 10. Asset Progress
+
+20 Dec · 0.15.0. In-house KD vector mark, final wordmark, palms, striped kerbs, lane arrows, tyre strips and a synthesised skid loop. The 36-second diary uses 864 local game frames at 24 fps, the existing offline voice tools and original mixed audio. No third-party street footage or personal photographs are in the diary.
 
 0.12.0 adds three physical display cars, showroom staff and parents, the four-bay parking room at home, Mama’s mithai tray, signed parking, the bakery credit sign and recorded synthetic dialogue. [Showroom](docs/clifton-012.png) · [Mithai at home](docs/mithai-012.png) · [Parking map](docs/parking-012.png) · [Fare negotiation](docs/negotiation-012.png).
 
@@ -326,6 +354,8 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 12. Deployment Information
 
+0.15.0 is local only. The public link below opens the earlier 0.14.0 game. The GitHub repository name, historical build IDs and on-disk save directory have not changed.
+
 [Play 0.14.0](https://mr-shibi.github.io/mind-the-van/) · [Game source d645c62](https://github.com/MR-Shibi/mind-the-van/commit/d645c62) · [Pages e7f8ce2](https://github.com/MR-Shibi/mind-the-van/commit/e7f8ce2)
 
 20 December 2026, 16:32 PKT. All 11 files fetched from GitHub Pages matched the extracted Web release by hash. Existing 0.13 careers carry over. No competition submission or video upload.
@@ -334,14 +364,14 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 13. Known Limitations
 
-See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Gate transitions, instant entry for the three upgrades, articulated limbs and the timed inspection remain visible simplifications. The driving school uses a practice course. Belt and mirror checks are prompts. Speaker delivery is synthetic apart from the performed impact effects. Web distant crowds switch to a single silhouette per person. The local Morning shift gallery has 24 in-engine views. The 54-second clip uses captured gameplay and game audio aligned afterwards. The garage demonstration uses timed inputs and game audio aligned after capture. Live mirrors, complex traffic signals, broader city, online multiplayer and polished character animation are deferred to protect the career and family trip. The 0.7.1 vlog uses staged game footage with synthetic Urdu narration and cuts between locations. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. Title choice stays with the owner.
+See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. Gate transitions, instant entry for the three upgrades, articulated limbs and the timed inspection remain visible simplifications. The driving school uses a practice course. Belt and mirror checks are prompts. Speaker delivery is synthetic apart from the performed impact effects. Web distant crowds switch to a single silhouette per person. The local Morning shift gallery has 24 in-engine views. The 54-second clip uses captured gameplay and game audio aligned afterwards. The garage demonstration uses timed inputs and game audio aligned after capture. Live mirrors, complex traffic signals, broader city, online multiplayer and polished character animation are deferred to protect the career and family trip. The 0.7.1 vlog uses staged game footage with synthetic Urdu narration and cuts between locations. The shops and streets clip combines staged game footage with the game's own synchronized dialogue and effects. People use scripted falls, synthetic voices and temporary models. A plug diagnosis reflects panel wear. The local traffic clip shows two staged impacts, actual gameplay physics, a witness and a pileup. Original synthetic effects were aligned from the event log. The collision clip shows 0.2.1 damage and motorcycle behaviour. The street test clip uses 0.2.0. Day 1 wedding footage is from the earlier prototype build for this competition. The owner confirmed the release title on 20 December.
 
 ## 14. Next Session Instructions
 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
 2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.4.0 controlled focus test passed. Keep new features subject to explicit owner approval.
 3. Monitor Web shader and frame times using the profile test. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
-4. Continue 3/4 improvements with regression tests before each push. Retain the prior verified builds. Never change the provisional name without owner direction. The authorized game is live on Pages. Keep recordings local.
+4. Review the final handling and title locally before recording the competition demo. The confirmed title is Karachi Driver Street Hustle. Retain earlier builds. Publication, dashboard actions, and video uploads require separate authorization.
 
 - 18 Dec 19:58 PKT · 3A • Approved scope recorded and three original material textures imported. All three drivetrains passed the scene test.
 

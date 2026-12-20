@@ -1,10 +1,10 @@
-# Mind The Van • competition notes
+# Karachi Driver Street Hustle • competition notes
 
-Working title. This material is for review. [Play the Web build](https://mr-shibi.github.io/mind-the-van/) on GitHub Pages. Dashboard entry and video uploads remain separate.
+**Karachi Driver Street Hustle** · [Play on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Build identifier](https://mr-shibi.github.io/mind-the-van/BUILD.txt). Version 0.16.0 includes updated steering, slides, five physical chowrangis, frame pacing improvements and a redesigned title screen. Dashboard entry and video uploads require separate approval.
 
 ## One line
 
-Drive a cab through Karachi’s rush hour to get a student game developer back to his first playtester.
+Drive a cab through Karachi’s rush hour and earn your way home to show a friend the game you’re making.
 
 ## Short description
 
@@ -22,7 +22,7 @@ Players who enjoy short driving challenges can try a single fare once they’ve 
 
 1. Show the last class and issue a licence with made-up details. Show the chosen name in Ahsan’s voice note as you start the home sequence.
 2. Go online at a stop, take the family booking and counter the fare.
-3. Let the family board. Drive to Rose Marquee and stop inside the marker.
+3. Let the family board. Follow the mint line clockwise at a chowrangi on the way to Rose Marquee. Stop inside the marker.
 4. Show one receipt, continue in the same car and follow GPS home.
 
 ## 30-second pitch
@@ -40,7 +40,7 @@ After the family gets to Rose Marquee, follow the route back to your lane, step 
 
 ## Production and evidence
 
-The owner supplied the concept, creative direction and working name. OpenAI Codex assisted with planning, GDScript, procedural models, generated waveforms, interfaces, testing, build automation and documentation. Godot 4.8 Standard, WebGL 2, WebAssembly, Git, PowerShell, Node and Playwright support this build. See [test evidence](TEST_RESULTS.md) and [asset sources](ASSET_LICENSES.md). The prototype uses a fictional district.
+The owner supplied the concept, creative direction and final name. OpenAI Codex assisted with planning, GDScript, procedural models, generated waveforms, interfaces, testing, build automation and documentation. Godot 4.8 Standard, WebGL 2, WebAssembly, Git, PowerShell, Node and Playwright support this build. See [test evidence](TEST_RESULTS.md) and [asset sources](ASSET_LICENSES.md). The prototype uses a fictional district.
 
 ## Recording plan
 
@@ -50,8 +50,8 @@ The owner supplied the concept, creative direction and working name. OpenAI Code
 |2|Negotiation, the garage and the walk from home.|
 |3|Street life, the family booking, receipt and home demo on the tested release.|
 
-The separate 39-second gameplay overview uses a fictional profile, staged trips, Urdu narration and English captions. Avoid showing account details. Keep recordings local until separately authorized.
+The 36-second development vlog for 20 December compares two steering controllers on the same corner. It shows handbrake input, a truck circling Mehran Chowrangi and the final title. The capture uses scripted inputs in the game, synthetic Urdu narration, original music and English captions. The competition demo is a separate recording. Avoid showing account details. Keep recordings local until separately authorized.
 
 ## Human playtest sheet
 
-No human sessions have been logged. Record build, device, controls and observed actions. Let a new player start without coaching. Note when they find the first request, whether the pickup is clear and how they respond to the queue. Ask what was confusing or memorable. Keep quotes anonymous and obtain consent before sharing feedback.
+The owner reported wide cuts and a wall impact near 70 km/h on the earlier game. The new controller still needs a human feel check. Record build, device, controls and observed actions. Let a new player start without coaching. Note when they find the first request, whether the pickup is clear and how they respond to the queue. Ask what was confusing or memorable. Keep quotes anonymous and obtain consent before sharing feedback.

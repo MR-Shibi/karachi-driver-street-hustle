@@ -116,7 +116,7 @@ server.listen(0,'127.0.0.1',async()=>{
   if(t.startsWith('MTV ')){
    v=JSON.parse(t.slice(4));frames++;
    if(old!=v[0]+'/'+v[1]){old=v[0]+'/'+v[1];console.log('state',...v.slice(0,5),'Cr',v[6])}
-  }else if(/Godot|WebGL|Mind The Van|Perf |CPU us|ERROR/.test(t))console.log(t.slice(0,280))
+  }else if(/Godot|WebGL|Karachi Driver|Perf |CPU us|ERROR/.test(t))console.log(t.slice(0,280))
  });
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(!r.ok())errors.push(r.status()+' '+r.url())});
@@ -225,7 +225,13 @@ server.listen(0,'127.0.0.1',async()=>{
  if(v[35]!==0)throw Error('Browser profile was not fresh');
  {
    const phase=name=>wait(()=>v[32]===name,'lesson '+name,14000);
-   await key('q');await state('school');await phase('brief');await shot('coach');
+   if(mode==='lessons'){
+     if(!(await page.title()).includes('Karachi Driver Street Hustle'))throw Error('unexpected game title');
+     await click(130,564);await state('help');await key('Escape');await state('menu');
+     await click(412,565);await state('settings');await click(655,608);await state('menu');
+     await click(279,485);
+   }else await key('q');
+   await state('school');await phase('brief');await shot('coach');
    for(let i=0;i<6;i++){
      await key('e');await phase('drive');
      const pedal=i===1?'ArrowDown':'w';

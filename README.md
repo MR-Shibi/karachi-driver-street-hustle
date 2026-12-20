@@ -1,14 +1,18 @@
-# Mind The Van
+# Karachi Driver Street Hustle
 
-[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.14.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
+**0.16.0** · [Play in your browser](https://mr-shibi.github.io/mind-the-van/) · [Check the published build](https://mr-shibi.github.io/mind-the-van/BUILD.txt) · Windows x64 and WebGL 2. Use landscape orientation.
 
 You’re a FAST student building a game on your laptop. Ahsan’s voice note wakes you on your charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
-**Mind The Van** is the provisional title for Banao Express 2026. Pass six practical lessons with Ustad Saleem to get your in-game licence. Listen to Ahsan’s note and MAMA’s call, then visit the bakery or ask Ustad about the car. The engine and horns get quieter during speech. All dialogue plays offline after the game loads. [Voice credits and rendering](tools/VOICE.md).
+Pass six practical lessons with Ustad Saleem to get your in-game licence. Listen to Ahsan’s note and MAMA’s call, then visit the bakery or ask Ustad about the car. The engine and horns get quieter during speech. All dialogue plays offline after the game loads. [Voice credits and rendering](tools/VOICE.md).
 
 ## Play locally
 
-For Windows, extract the entire Windows ZIP and run **Mind The Van.exe** beside the matching PCK. For Web, extract the Web ZIP and [use the local server](DEPLOYMENT.md). The source archive is editable in Godot 4.8 Standard. These are separate downloads for the project owner.
+For Windows, extract the entire Windows ZIP and run **Karachi Driver - Street Hustle.exe** beside the matching PCK. For Web, extract the Web ZIP and [use the local server](DEPLOYMENT.md). The source archive is editable in Godot 4.8 Standard. These are separate downloads for the project owner.
+
+### Frame pacing
+
+For the smoothest tested drive, start the Windows build at 1280 × 720. All three graphics presets remain available. The local benchmark used the middle preset with shadows on and 20 moving vehicles plus 84 pedestrians. Browser and Windows performance vary by graphics adapter. See [the test report](TEST_RESULTS.md) for frame times, startup and test conditions.
 
 ## Driving school
 
@@ -69,7 +73,13 @@ Press **G** or tap **Garage** beside the minimap for directions to **Gul Garage*
 
 Press **B** to find the gold bay outside Clifton Cars. Exit and walk between the display cars to Imran at the sales desk. Press **E** to browse. Your parents accompany you. Compare models and ask about fares and prices. After buying, return to your current car and follow GPS home. At the signed spot near the gate, press **E** to enter. Drive into the numbered bay for your car. Stop fully inside the lines and press **E** to step out. Collect mithai from Mama, then walk up to any owned vehicle and press **E** to drive it. Press **H** for directions back to the house whenever you want to switch. Each car keeps its parking position and damage. Hold **S** to reverse out of a nose-in bay and stop on the yellow stripes at the gate before pressing **E**.
 
-The city map labels Shah Latif, Gul, Mehran, Umeed and Saahil chowrangis. Look for the overhead Karachi banners and blue **P** boards in all four home lanes. Press **C** to see the right-hand cockpit. The two needles show engine RPM and road speed. The centre display shows speed, gear and lights.
+## Corners and chowrangis
+
+Tap a steering key to correct your line in school. Hold it for a tight cut. Come off the throttle before a tight bend and release the steering just before the exit. On the north road, try an entry at 40 km/h about 12 m before the junction. At low speed you can wait longer to start turning.
+
+For an arcade slide, hold **A** or **D** above 25 km/h and tap **Space**. On touch, hold a direction and tap **Drift**. Release the handbrake, then briefly steer the other way to catch the rear. The slide angle, tyre marks and squeal follow the car. Keep the handbrake straight to stop.
+
+The city map labels Shah Latif, Gul, Mehran, Umeed and Saahil chowrangis. Slow down, keep the island on your right and follow the arrows clockwise. The mint line curves around the palm. The GPS shows the exit direction. A direct hit on the island can damage your car. Look for the overhead Karachi banners and blue **P** boards in all four home lanes. Press **C** to see the right-hand cockpit. The two needles show engine RPM and road speed. The centre display shows speed, gear and lights.
 
 | Car | Price | Top speed on a clear road | Available work |
 | --- | ---: | ---: | --- |
@@ -78,7 +88,7 @@ The city map labels Shah Latif, Gul, Mehran, Umeed and Saahil chowrangis. Look f
 | Sahil Turbo | 2,100 Cr | 104 km/h | Adds Express at 825 Cr |
 | Falcon GT | 3,500 Cr | 125 km/h | Adds VIP at 1,050 Cr |
 
-Figures are game limits for undamaged cars. Automatic shifts follow engine RPM. Wheel torque, vehicle and passenger mass, drag, grip and damage all affect acceleration or braking. At high speed the available steering angle decreases, with a slower turn-in for the two fastest cars. Each upgrade offers its own special booking alongside City and Family. The Turbo turns more tightly. The GT is heavier, brakes more firmly and cushions rough roads. Traffic and stopping distance still matter.
+Figures are game limits for undamaged cars. Automatic shifts follow engine RPM. Wheel torque, vehicle and passenger mass, drag, grip and damage all affect acceleration or braking. The steering angle tapers with speed and is tuned to each wheelbase. Each upgrade offers its own special booking alongside City and Family. The Turbo turns more tightly. The GT is heavier, brakes more firmly and cushions rough roads. Traffic and stopping distance still matter.
 
 The garage and showroom buttons set GPS directions when you are away. Finish or leave the current booking to use them. You can also find both destinations on the [offline phone](docs/services-phone.png). Each visit starts from your parked car.
 
@@ -128,7 +138,7 @@ Stop, press **X** and walk into one of the 237 open shopfronts. Look for bread t
 |Brake and hold for reverse|S / Down|
 |Driving school|L from the menu, pause screen or a stopped car|
 |Steer|A D / Left Right|
-|Handbrake|Space|
+|Handbrake / drift|Space / Space with A or D|
 |Horn and headlights|K and J, or the onscreen controls|
 |Answer Mama when parked, defer call|Y, N|
 |Phone or new bookings|P while stopped at a blue parking sign or immediately after drop-off|

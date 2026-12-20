@@ -28,7 +28,7 @@ func _init():
 		var diameter = 2*Vector2(radius+m.SIZE[i].x*0.5,m.BASE[i]).length()
 		print(m.TITLES[i]," 0-30 km/h seconds ",ticks/60.0," stop m ",stop," outside wheel estimate m ",diameter)
 		check(diameter > 9.0 and diameter < 14)
-		m.set_pose(i,Vector2(-3,75))
+		m.set_pose(i,Vector2(-5.5,75))
 		for frame in range(1800):
 			m.tick(1./60,0,true,false,false,d)
 			if frame==1349:
@@ -39,8 +39,10 @@ func _init():
 		for frame in range(300):
 			m.tick(1./60,0,true,false,false,d)
 		check(m.pos.y > -170 and absf(m.speed+3.6)<0.01)
-	for a in d.points:
-		for b in d.points:
+	for origin in d.points:
+		var a=d.usable_stop(origin)
+		for target in d.points:
+			var b=d.usable_stop(target)
 			var path = d.route(a,b)
 			check(path.front()==a and path.back()==b)
 			for i in range(1,path.size()):

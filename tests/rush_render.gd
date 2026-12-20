@@ -7,6 +7,12 @@ var g
 var failed=0
 var samples=[]
 var frames=0
+var driving=[]
+var driving_seconds=0.
+var over_33=0
+var over_50=0
+var worst_slice=0.
+var peak_nodes=0
 var total=0.
 var moving=0
 var prior=0
@@ -19,6 +25,16 @@ var started_at=0.
 var attempt=0
 var traffic_count=0
 var people_count=0
+# A background test window can lose focus on Windows. Verify that gameplay
+# releases the controls, then issue a fresh resume and accelerator input.
+class FocusWatch:
+	extends Node
+	var lost=false
+	func _notification(what):
+		if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+			lost=true
+var focus=FocusWatch.new()
+var resumes=0
 var turns=0
 var cuts=0
 
@@ -26,8 +42,12 @@ func _initialize():
 	call_deferred("start")
 
 func start():
+	root.add_child(focus)
 	g=Game.new()
 	root.add_child(g)
+	# This scripted run drives the held pedals below. Don't let desktop
+	# shortcuts (notably Alt+Tab) also press the game's pause key.
+	g.set_process_unhandled_input(false)
 	g.home=Game.Career.new()
 	g.home.lessons=6
 	g.home.issue_licence("Sana","29/02/2000")
@@ -58,6 +78,17 @@ func approach(t):
 	stopped=0.
 	attempt+=1
 
+func finish():
+	# Give the audio thread time to retire WAV playback handles before
+	# ending the tree. No extra frames enter the measured interval.
+	g.set_physics_process(false)
+	g.set_process(false)
+	for channel in g.sound.get_children():
+		if channel is AudioStreamPlayer:
+			channel.stop()
+	await create_timer(.35).timeout
+	quit(1 if failed else 0)
+
 func _process(_dt):
 	if not first:
 		return false
@@ -69,14 +100,40 @@ func _process(_dt):
 		print("Long frame ms ",snappedf(dt*1000.,.1)," at ",snappedf(t,.01)," s, approach ",slot," model ",car," mode ",g.camera_mode)
 	samples.append(dt*1000.)
 	frames+=1
+	# Report both the entire run and every complete frame after second 2.
+	# Later spawns, camera changes, collisions and focus resumes still count.
+	if t-dt>=2.:
+		driving.append(dt*1000.)
+		driving_seconds+=dt
+		if dt>1./30.:
+			over_33+=1
+		if dt>.05:
+			over_50+=1
+		worst_slice=maxf(worst_slice,dt)
+		peak_nodes=maxi(peak_nodes,get_node_count())
+	if focus.lost and g.page=="pause":
+		if not g.hud.held.is_empty():
+			failed+=1
+		g.action("close")
+		g.hud.held[0]="gas"
+		resumes+=1
+		print("Window focus lost, released controls and resumed at ",t)
+	focus.lost=false
 	var index=floori(t/10.)
 	if index>=12:
 		samples.sort()
 		if moving<frames*.48 or total<600. or cuts<8 or turns<4:
 			failed+=1
+		print("Focus resumes ",resumes)
+		if not driving.is_empty():
+			driving.sort()
+			print("DRIVE frames ",driving.size()," FPS ",snappedf(driving.size()/driving_seconds,.01)," p95 ms ",snappedf(driving[int(.95*driving.size())],.01)," p99 ms ",snappedf(driving[int(.99*driving.size())],.01)," worst ",snappedf(worst_slice*1000.,.01)," over33 ",over_33," over50 ",over_50," peak nodes ",peak_nodes)
+		else:
+			failed+=1
 		print("RUSH frames ",frames," FPS ",snappedf(frames/t,.01)," p95 ms ",snappedf(samples[int(.95*samples.size())],.01)," p99 ms ",snappedf(samples[int(.99*samples.size())],.01)," worst ",snappedf(samples.back(),.01))
 		print("Distance ",roundi(total)," m, moving frames ",moving," steer events ",turns," changes ",cuts," errors ",failed)
-		quit(1 if failed else 0)
+		first=0
+		finish()
 		return false
 	if index!=slot:
 		slot=index
@@ -84,6 +141,8 @@ func _process(_dt):
 		approach(t)
 		return false
 	if g.page!="" or not g.m.pos.is_finite() or not g.m.footprint().size()==4 or g.traffic.agents.size()!=traffic_count or g.traffic.street.people.size()!=people_count:
+		if failed%60==0:
+			print("Unexpected state at ",t," page=",g.page," pos=",g.m.pos," box=",g.m.footprint().size()," population=",g.traffic.agents.size(),"/",g.traffic.street.people.size())
 		failed+=1
 	var delta=g.m.pos.distance_to(last)
 	last=g.m.pos

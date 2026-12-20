@@ -15,9 +15,14 @@ var c=home
 var m=Motor.new()
 var map=District.new()
 var world=Art.new()
+var skid_marks=preload("res://scripts/skid.gd").new()
 var hud=HUD.new()
 var camera=Camera3D.new()
 var camera_mode=0
+var chase_yaw=0.
+var chase_pan=0.
+var chase_pace=0.
+var chase_reach=0.
 var cars=[]
 var traffic
 var safety=preload("res://scripts/people.gd").new()
@@ -91,6 +96,7 @@ func make_view():
 	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(canvas)
 	view.add_child(world)
+	view.add_child(skid_marks)
 	view.add_child(camera)
 	get_viewport().size_changed.connect(render_scale)
 
@@ -144,7 +150,7 @@ func _ready():
 	world.web.prepare(world)
 	settings()
 	title()
-	print("Mind The Van 0.14.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Karachi Driver Street Hustle 0.16.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -158,6 +164,8 @@ func settings():
 func render_scale():
 	var viewport=view
 	viewport.size=get_window().size.max(Vector2i.ONE)
+	if page=="menu":
+		title_framing()
 	if frozen:
 		view.render_target_update_mode=SubViewport.UPDATE_ONCE
 	overlay_key=[]
@@ -186,6 +194,8 @@ func title():
 	var hub=map.CHOWK
 	m.set_pose(0,hub+Vector2(-1.14,1.39),-.555)
 	world.pose(cars[0],m,false)
+	for board in school.boards:
+		board.visible=home.lessons<Career.COURSE_SIZE
 	for i in cars.size():
 		if cars[i]!=null:
 			cars[i].node.visible=i==0
@@ -195,8 +205,13 @@ func title():
 	clear_gps()
 	var center=Vector3(hub.x,0,hub.y)
 	camera.position=center+Vector3(-6.57,1.31,-2.53)
-	camera.look_at(center+Vector3(.35,1.91,-.14))
-	camera.fov=52
+	camera.look_at(center+Vector3(.35,1.37,-1.08))
+	title_framing()
+
+func title_framing():
+	# Frame the whole car on 4:3 displays when the viewport grows vertically.
+	var aspect=maxf(.1,float(view.size.x)/maxi(1,view.size.y))
+	camera.fov=clampf(rad_to_deg(2.*atan(tan(deg_to_rad(24.))*maxf(1.,16./(9.*aspect)))),48.,132.)
 
 func clear_gps():
 	nav.reset()
@@ -225,6 +240,7 @@ func ensure_model(id,display):
 		world.web.prepare(pool[id].node)
 
 func spawn(id,p,angle=0.0):
+	skid_marks.clear()
 	ensure_model(id,false)
 	safety.reset(self)
 	sound.stop_voice()
@@ -571,6 +587,9 @@ func objective():
 		if custom==0:
 			service="Park, exit and find Ustad inside"
 		return [c.NAMES[custom]+("   /   Repairs" if custom==0 else "   /   Buy a car"),d+(service if distance<=18 else instruction)]
+	var approach=map.end_guidance(m)
+	if approach!="":
+		return ["End of road",approach]
 	if not can_phone():
 		return ["Explore Karachi","M   •   Find a blue P and park there for phone access"]
 	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
@@ -692,7 +711,7 @@ func refresh():
 			j+=1
 		length+=vec.length()
 	distance=roundi(length)
-	instruction=map.next_instruction(path,m.yaw)
+	instruction=map.next_instruction(path,m.yaw,m)
 	while j<dots.size():
 		dots[j].visible=false
 		j+=1
@@ -736,7 +755,7 @@ func _physics_process(dt):
 	m.impact=false
 	var vehicle_hit=false
 	for arrival in traffic.car_contacts:
-		if walking<=0 and crashes.strike(self,arrival.agent,arrival.axis,Vector2.UP.rotated(m.yaw)*m.speed,arrival.velocity,false):
+		if walking<=0 and crashes.strike(self,arrival.agent,arrival.axis,m.travel_axis()*m.speed,arrival.velocity,false):
 			vehicle_hit=true
 	if crashes.player==null:
 		m.drive(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
@@ -767,7 +786,7 @@ func _physics_process(dt):
 	if m.rough_hit and home.options.sound:
 		sound.rumble.play()
 	if driving_impact:
-		impact_text=m.contact
+		impact_text="Kerb" if m.scraping else m.contact
 		if m.struck>=0:
 			var body=extra[m.struck]
 			impact_text=traffic.labels[m.struck] if m.struck<traffic.labels.size() else "Traffic"
@@ -802,8 +821,8 @@ func _physics_process(dt):
 			c.bumps+=1
 			if home.options.sound:
 				sound.thud.play()
-		brake_light=true
-		bump_flash=0.55 if m.hit_speed>0.8 else 0.2
+		brake_light=brake_light or not m.scraping
+		bump_flash=.14 if m.scraping else (0.55 if m.hit_speed>0.8 else 0.2)
 		var escape="Hold S or Down to reverse." if m.gear>0 else "Hold W to drive forward."
 		if touch():
 			escape="Hold Brake to reverse." if m.gear>0 else "Hold Go to drive forward."
@@ -812,10 +831,11 @@ func _physics_process(dt):
 		var label="Motorcycle down" if agent!=null and agent.fall!=null else impact_text
 		if agent!=null and agent.fall!=null:
 			bike_view=4.3
-		notify(label+"   •   Stopped. "+escape)
+		notify("Kerb scrape   •   Ease off and steer away." if m.scraping else label+"   •   Stopped. "+escape)
 	if c.stage=="drive" and absf(old_speed)>2:
 		c.roughness+=maxf(0,absf(m.accel)-4.8)*dt*10
 		c.roughness+=maxf(0,absf(m.steer*m.speed)-2.1)*dt*4
+	skid_marks.mark(m)
 	safe_age+=dt
 	if crashes.player==null and safe_age>3 and absf(m.speed)>2 and not map.blocked(map.box(m.pos,m.yaw,m.SIZE[m.model]+Vector2(1.5,1.5)),m.pos,extra):
 		safe_pos=m.pos
@@ -835,27 +855,38 @@ func _physics_process(dt):
 func update_camera(dt,snap=false):
 	var center=Vector3(m.pos.x,0,m.pos.y)
 	var forward=Vector3.FORWARD.rotated(Vector3.UP,-m.yaw)
-	var lerp_speed=1.0 if snap or not home.options.motion else 1.0-exp(-dt*(16. if absf(m.steer)>.18 else 11.))
 	camera.fov=63
 	match camera_mode:
 		0:
+			# Dampen yaw independently of translation. World-space chase
+			# smoothing used to stretch the boom as speed increased.
+			var smooth=home.options.motion
+			var reset=snap or not smooth
+			var rate=m.speed*tan(m.steer)/m.BASE[m.model]
+			var side=Vector3.RIGHT.rotated(Vector3.UP,-m.yaw)
+			var look=clampf(rate*1.45,-1.25,1.25) if m.speed>0. and smooth else 0.
+			chase_pan=lerpf(chase_pan,look,1. if reset else 1.-exp(-dt*9.))
+			chase_yaw=lerp_angle(chase_yaw,m.yaw-m.slip*.85,1. if reset else 1.-exp(-dt*14.))
+			var pace=smoothstep(4.,16.,m.speed) if smooth else 0.
+			chase_pace=lerpf(chase_pace,pace,1. if reset else 1.-exp(-dt*4.))
 			var back=7.9 if m.model==2 else 6.45
-			var dest=center-forward*back+Vector3.UP*(4.5 if m.model==2 else 3.24)
 			# Keep a fallen bike visible behind the bonnet. Respect reduced motion.
-			var reveal=smoothstep(0.,1.,bike_view) if home.options.motion else 0.
-			dest=dest.lerp(center-forward*3.6+Vector3.UP*8.2,reveal)
-			var goal_cam=camera.position.lerp(dest,lerp_speed)
-			# Clip the full boom from the car, including smoothing across corners.
-			var delta=Vector2(goal_cam.x-center.x,goal_cam.z-center.z)
+			var reveal=smoothstep(0.,1.,bike_view) if smooth else 0.
+			var height=lerpf((4.5 if m.model==2 else 3.24)+.73*chase_pace,8.2,reveal)
+			var target_length=lerpf(back,3.6,reveal)
+			# Retract immediately and only ease out after the obstruction clears.
+			chase_reach=target_length if reset else move_toward(chase_reach,target_length,12.*dt)
+			var boom=Vector2.DOWN.rotated(chase_yaw)
+			var delta=boom*chase_reach
 			var steps=maxi(1,ceili(delta.length()/0.24))
 			for j in range(1,steps+1):
 				var probe=m.pos+delta*(float(j)/steps)
 				if map.lens_blocked(probe):
-					var clipped=m.pos+delta*(float(j-1)/steps)
-					goal_cam=Vector3(clipped.x,maxf(3.3,goal_cam.y),clipped.y)
+					chase_reach*=float(j-1)/steps
 					break
-			camera.position=goal_cam
-			camera.look_at(center+forward*lerpf(3.5,2.1*m.gear,reveal)+Vector3.UP*lerpf(.86,0.,reveal))
+			camera.position=center+Vector3(boom.x*chase_reach,height,boom.y*chase_reach)
+			var aim=forward.rotated(Vector3.UP,m.slip*.8)*(3.5+.8*chase_pace)+side*chase_pan+Vector3.UP*.86
+			camera.look_at(center+aim.lerp(forward*2.1*m.gear,reveal))
 		1:
 			camera.position=cars[m.model].node.to_global(cars[m.model].eye)
 			if home.options.motion:
@@ -913,8 +944,6 @@ func _process(dt):
 		if inspect_run:
 			trace(dt)
 		return
-	if page=="" and traffic.street.deferred_pose:
-		traffic.street.render(m.pos,camera)
 	if page in ["school","licence"]:
 		if page=="school":
 			school.render(self,dt)
@@ -957,6 +986,8 @@ func _process(dt):
 	elif page not in ["menu","settings","help"] and is_node_ready():
 		world.pose(cars[m.model],m,brake_light,camera_mode==1)
 		update_camera(dt,was_preview)
+		if page=="" and traffic.street.deferred_pose:
+			traffic.street.render(m.pos,camera)
 		if walking>0 and page in ["","result"]:
 			walk_guest(dt)
 	if page!="menu":

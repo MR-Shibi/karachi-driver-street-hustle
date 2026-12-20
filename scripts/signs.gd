@@ -1,9 +1,32 @@
 extends RefCounted
-## Suspended between the shop roofs. Leave the full width of every street clear.
+## Physical island, alternating kerb stones and four clockwise road arrows.
+func island(w,c,r,colour,index):
+	var mid=Vector3(c.x,0,c.y)
+	w.piece(w,mid+Vector3.UP*.125,Vector3(r*2.,.25,r*2.),"384044",Vector3.ZERO,w.tube)
+	w.piece(w,mid+Vector3.UP*.24,Vector3(4.94,.16,4.94),"779555",Vector3.ZERO,w.tube)
+	w.piece(w,mid+Vector3.UP*.36,Vector3(2.54,.34,2.54),colour,Vector3.ZERO,w.tube)
+	w.piece(w,mid+Vector3.UP*.54,Vector3(2.58,.09,2.58),"e8d6ac",Vector3.ZERO,w.tube)
+	w.palm(c.x,c.y,4.15+index*.18)
+	for k in 24:
+		var a=k*TAU/24.
+		var radial=Vector3(sin(a),0,cos(a))
+		w.piece(w,mid+radial*(r-.155)+Vector3.UP*.165,Vector3(.687,.33,.29),"ffbe41" if k%2==0 else "242b37",Vector3(0,a,0))
+		if k%3==0:
+			w.piece(w,mid+radial*1.78+Vector3.UP*.5,Vector3(.91,.58,.83),"398057" if k%2 else "589646",Vector3(0,a,0),w.ball)
+		if k%6==0:
+			var tangent=Vector3(-cos(a),0,sin(a))
+			var tip=mid+radial*5.65+tangent*.78+Vector3.UP*.042
+			w.piece(w,tip-tangent*.83,Vector3(1.74,.012,.16),"fff2c9",Vector3(0,a,0))
+			for side in [-1,1]:
+				w.piece(w,tip-tangent*.32+radial*side*.235,Vector3(.84,.014,.16),"fff2c9",Vector3(0,a-side*.64,0))
+			for j in range(4):
+				w.piece(w,mid+radial*10.6+tangent*(1.3+j*1.77)+Vector3.UP*.036,Vector3(1.23,.012,.26),"f8eac9",Vector3(0,a,0))
+
 func install(w,d):
 	var palette=["086658","154462","9c362e","0e5865","324881"]
 	var i=0
 	for crossing in d.CIRCLES:
+		island(w,crossing,d.ISLAND,palette[i],i)
 		for axis in 2:
 			var a=axis*PI*.5
 			var across=Vector3.RIGHT.rotated(Vector3.UP,a)

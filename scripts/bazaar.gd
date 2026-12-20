@@ -16,6 +16,7 @@ var focus=Vector2.INF
 
 func begin(w):
 	near_goods=Forms.new(w,42.)
+	near_goods.cell_size=11.
 	near_goods.rod.radial_segments=10
 	near_goods.egg.radial_segments=10
 	near_goods.egg.rings=4

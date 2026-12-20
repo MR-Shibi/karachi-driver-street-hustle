@@ -1,4 +1,6 @@
-# Mind The Van • architecture and handoff
+# Karachi Driver Street Hustle • architecture and handoff
+
+The motor tracks body yaw and slide angle separately. Movement and collision approach use the direction of travel. The chase camera follows that direction with a small amount of body rotation. Skid marks reuse a fixed 144-instance buffer. The district defines the island centres and radii, collision normals, GPS detours and advisory exits. The traffic curves and motorcycle lanes follow clockwise paths. Release 0.15.0 preserves the historical Windows save directory, browser keys and repository URL.
 
 ## Phone and motion
 

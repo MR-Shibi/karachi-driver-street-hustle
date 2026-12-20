@@ -1,4 +1,6 @@
-# Mind The Van • asset register
+# Karachi Driver Street Hustle • asset register
+
+The KD icon, chowrangi geometry, skid marks and procedural tyre sound in 0.15.0 are original project work. The development diary uses in-engine footage and the existing offline voice toolchain.
 
 First produced 17 December 2026 during Banao Express. No earlier custom assets, photographs, vehicle logos, music or paid asset libraries are included.
 

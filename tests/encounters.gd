@@ -97,17 +97,19 @@ func run():
 		if g.guest.visible:
 			check(not g.map.overlap(g.m.footprint(),g.map.box(p,0,Vector2.ONE*.88)),"walk through car")
 	check(not g.guest.visible and g.walking<=0.,"boarding ends")
+	# Test both doors at an open intersection, away from the new island at the origin.
+	var bay=Vector2(0,72)
 	for model in [0,1]:
 		for angle in range(0,360,5):
 			var yaw=deg_to_rad(angle)
-			var car=g.map.box(Vector2.ZERO,yaw,g.m.SIZE[model])
+			var car=g.map.box(bay,yaw,g.m.SIZE[model])
 			for pickup in [false,true]:
-				var route=g.map.doorway(Vector2.ZERO,yaw,g.m.SIZE[model],[],Vector2(-4.,.5),pickup)
+				var route=g.map.doorway(bay,yaw,g.m.SIZE[model],[],bay+Vector2(-4.,.5),pickup)
 				check(not route.is_empty(),"reachable door at "+str(angle))
 				if not route.is_empty():
 					for box in route.reserved:
 						check(not g.map.overlap(box,car),"clear boarding sweep")
-	var walls=[g.map.box(Vector2(-1.6,0),0,Vector2(1.,3.)),g.map.box(Vector2(1.6,0),0,Vector2(1.,3.))]
-	check(g.map.doorway(Vector2.ZERO,0,g.m.SIZE[0],walls,Vector2(-4.,0),true).is_empty(),"blocked doors")
+	var walls=[g.map.box(bay+Vector2(-1.6,0),0,Vector2(1.,3.)),g.map.box(bay+Vector2(1.6,0),0,Vector2(1.,3.))]
+	check(g.map.doorway(bay,0,g.m.SIZE[0],walls,bay+Vector2(-4.,0),true).is_empty(),"blocked doors")
 	print("Real actors ",counts," checks ",checks," failures ",fails)
 	quit(1 if fails else 0)

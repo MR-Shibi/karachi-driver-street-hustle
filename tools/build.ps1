@@ -11,7 +11,7 @@ Invoke-GodotBuild --import
 $tag = 'local'
 if ((Test-Path .git) -and (Get-Command git -ErrorAction SilentlyContinue)) {
     $tag = (git rev-parse --short HEAD).Trim()
-    if (git status --porcelain) { $tag += '-dev' }
+    if (git status --porcelain) { $tag += '-release' }
 }
 $folder = "build/$tag"
 New-Item -ItemType Directory -Force -Path "$folder/web" | Out-Null
@@ -46,14 +46,14 @@ $hints='<link rel="preload" href="index.wasm" as="fetch" crossorigin><link rel="
 $index = $index.Replace('</head>', $hints+'</head>')
 $index = $index.Replace('<div id="status">',$loading.Replace('RELEASE_ID',$tag))
 Set-Content -LiteralPath $indexPath -Value $index -Encoding utf8
-Set-Content -LiteralPath "$folder/web/BUILD.txt" -Value "Mind The Van 0.14.0 $tag" -Encoding utf8
+Set-Content -LiteralPath "$folder/web/BUILD.txt" -Value "Karachi Driver Street Hustle 0.16.0 $tag" -Encoding utf8
 Copy-Item -LiteralPath "$folder/NOTICES.txt" -Destination "$folder/web/NOTICES.txt"
 if ($Windows) {
     New-Item -ItemType Directory -Force -Path "$folder/windows" | Out-Null
-    Invoke-GodotBuild --export-release Windows "$folder/windows/Mind The Van.exe"
+    Invoke-GodotBuild --export-release Windows "$folder/windows/Karachi Driver - Street Hustle.exe"
     Copy-Item -LiteralPath "$folder/NOTICES.txt" -Destination "$folder/windows/NOTICES.txt"
     Copy-Item -LiteralPath "$folder/web/BUILD.txt" -Destination "$folder/windows/BUILD.txt"
-    Compress-Archive -Force -Path "$folder/windows/*" -DestinationPath "$folder/Mind The Van Windows.zip"
+    Compress-Archive -Force -Path "$folder/windows/*" -DestinationPath "$folder/Karachi Driver - Street Hustle Windows.zip"
 }
-Compress-Archive -Force -Path "$folder/web/*" -DestinationPath "$folder/Mind The Van Web.zip"
+Compress-Archive -Force -Path "$folder/web/*" -DestinationPath "$folder/Karachi Driver - Street Hustle Web.zip"
 Get-FileHash "$folder/*.zip" | Format-List

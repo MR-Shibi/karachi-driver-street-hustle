@@ -33,11 +33,19 @@ func _initialize():
 			t.reset(m)
 			for other in t.physical_boxes(m.pos):
 				check(not d.overlap(m.footprint(),other),"unsafe initial state")
-	for circuit in t.circuits.slice(2):
-		for i in range(int(circuit.get_baked_length()*5.)):
+	# Validate every vehicle type along its full baked route, including the
+	# longest trucks as the rear axle swings past a chowrangi.
+	var sampled={}
+	for actor in t.agents:
+		var circuit=actor.curve
+		var key=[circuit,actor.size]
+		if sampled.has(key):
+			continue
+		sampled[key]=true
+		for i in range(ceili(circuit.get_baked_length()*5.)):
 			var p=circuit.sample_baked(i*.2)
 			var heading=circuit.sample_baked(fposmod(i*.2+.33,circuit.get_baked_length()))-p
-			check(not d.blocked(d.box(p,heading.angle()+PI/2,Vector2(.80,1.94)),p),"bike intersects static geometry")
+			check(not d.blocked(d.box(p,heading.angle()+PI/2,actor.size),p),"vehicle intersects static geometry "+str(actor.size)+" at "+str(p.round()))
 	m.set_pose(0,Vector2(-3,75))
 	t.reset(m)
 	var person_0=t.street.people[0].p

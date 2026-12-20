@@ -24,12 +24,12 @@ func lighting(dark):
 	sky.ground_horizon_color=sky.sky_horizon_color
 	sky.ground_bottom_color=Color("181527" if dark else "857084")
 	atmosphere.ambient_light_color=Color("adc1ea" if dark else "bdc9ed")
-	atmosphere.ambient_light_energy=.26 if dark else .42
+	atmosphere.ambient_light_energy=.26 if dark else .39
 	atmosphere.fog_light_color=Color("4e5368" if dark else "9b9cb0")
 	atmosphere.fog_density=.0078 if dark else .0042
 	var key=get_node("Evening")
 	key.light_color=Color("c0d7ff" if dark else "ffdeb2")
-	key.light_energy=.137 if dark else .31
+	key.light_energy=.15 if dark else .36
 	if OS.has_feature("web"):
 		RenderingServer.global_shader_parameter_set("after_dark",dark)
 
@@ -149,6 +149,15 @@ func palm(x,z,h):
 
 var market=preload("res://scripts/bazaar.gd").new()
 
+func end_arrows(center,normal,road,angle):
+	var along=Vector3.RIGHT.rotated(Vector3.UP,angle)
+	piece(self,center+normal*.035,Vector3(11.,1.26,.06),INK,Vector3(0,angle,0))
+	for index in [-3,-2,-1,1,2,3]:
+		var direction=-signf(road) if absf(road)==144. else signf(index)
+		var mark=center+normal*.085+along*(index*1.54)
+		for half in [-1,1]:
+			piece(self,mark+Vector3.UP*(half*.214),Vector3(.84,.21,.05),"ffcd54",Vector3(0,angle,-half*direction*.64))
+
 func block(r):
 	var base=r.get_center()
 	piece(self,Vector3(base.x,0.085,base.y),Vector3(54,0.17,54),"bba88d")
@@ -178,13 +187,30 @@ func block(r):
 				piece(self,p-f*8.16+Vector3.UP*1.53,Vector3(10.93,3.06,5.68),wall,rot)
 			piece(self,p-f*7+Vector3.UP*(height+3.)*.5,Vector3(10.93,height-3.,8.),wall,rot)
 			piece(self,p-f*7+Vector3.UP*height,Vector3(11.1,0.3,8.6),WHITE,rot)
+			# Vary the skyline without advancing the street/traffic seed.
+			# All details use the existing instanced meshes and wall footprint.
+			var style=posmod(int(base.x/36)*13+int(base.y/36)*7+side*5+i*3,17)
+			if style%4==0:
+				var tank=p-f*6.2+right*2.65+Vector3.UP*(height+1.)
+				piece(self,tank,Vector3(1.74,1.71,1.74),"384855",rot,tube)
+				piece(self,tank+Vector3.UP*.89,Vector3(1.27,.13,1.27),"213441",rot,tube)
+			var rail=accent if style%3==0 else wall
 			for j in range(1,int(height/3)):
 				var up=Vector3.UP*(j*3+1.75)
 				for w in [-1,0,1]:
-					piece(self,p-f*2.92+up+right*w*3,Vector3(1.52,1.92,0.16),GLASS,rot)
+					var pane=posmod(style*3+w*7+j*5,13)
+					var glass="ffdd93" if pane<2 else ("4c6876" if pane<6 else GLASS)
+					piece(self,p-f*2.92+up+right*w*3,Vector3(1.52,1.92,0.16),glass,rot)
 					piece(self,p-f*2.81+up+right*w*3,Vector3(0.09,1.92,0.15),wall,rot)
-				piece(self,p-f*2.46+up-Vector3.UP,Vector3(9.16,0.18,1.22),WHITE,rot)
-				piece(self,p-f*1.89+up-Vector3.UP*0.55,Vector3(9,0.7,0.1),wall,rot)
+				var balcony=p+up
+				var span=9.
+				if style%3==1:
+					span=6.
+					balcony+=right*(1.5 if style%2 else -1.5)
+				piece(self,balcony-f*2.46-Vector3.UP,Vector3(span+.16,0.18,1.22),WHITE,rot)
+				piece(self,balcony-f*1.89-Vector3.UP*.55,Vector3(span,.7,.1),rail,rot)
+				if style%3==2:
+					piece(self,balcony-f*2.42+Vector3.UP*1.03,Vector3(9.28,.13,1.33),accent,rot)
 			piece(self,p-f*2.26+Vector3.UP*3,Vector3(9.1,0.27,1.92),accent,Vector3(0.18,a,0))
 			piece(self,p-f*1.31+Vector3.UP*3.26,Vector3(8.94,0.91,0.15),accent,rot)
 			var kind=posmod(int(base.x+base.y)+side+i,8)
@@ -270,15 +296,25 @@ func district(map):
 			var z=rng.randf_range(r.position.y+3.1,r.end.y-3.1)
 			if z< -161 and absf(x)<20:
 				continue
-			piece(self,Vector3(x,0,z),Vector3(6,rng.randf_range(8,43),6),"bd9b86")
-	# Hazard paint on the actual road ends. Keep the venue approach open.
+			var roof=rng.randf_range(8,43)*.5
+			var tone=posmod(roundi(x*3+z*5),4)
+			piece(self,Vector3(x,0,z),Vector3(6,roof*2.,6),["bf9a83","949b99","c4967a","b5a38f"][tone])
+			# A few recessed-looking window bands on the skyline facing town.
+			var facade=Vector3(-signf(x),0,0) if r.size.x<r.size.y else Vector3(0,0,-signf(z))
+			var across=facade.cross(Vector3.UP)
+			var size=across.abs()*1.65+Vector3.UP*1.14+facade.abs()*.06
+			for floor_id in range(1,int(roof/3.)):
+				for side in [-1,1]:
+					var lit=posmod(floor_id*5+i*3+side,9)==0
+					piece(self,Vector3(x,roof-floor_id*3.,z)+facade*3.01+across*side*1.27,size,"ffde95" if lit else "596273")
+			if tone==1:
+				piece(self,Vector3(x,roof+.59,z),Vector3(3.4,1.2,3.4),"6e777d")
+	# Arrows mark available exits. A corner has just one, the court stays open.
 	for side in [-1,1]:
 		for road in map.SIDE:
-			for i in range(-7,8):
-				var stripe="f8bf56" if i%2 else INK
-				piece(self,Vector3(side*152.97,0.88,road+i),Vector3(0.045,0.54,0.96),stripe,Vector3(0.26,0,0))
-				if side==1 or road!=0:
-					piece(self,Vector3(road+i,0.88,side*152.97),Vector3(0.96,0.54,0.045),stripe,Vector3(0,0,0.26))
+			end_arrows(Vector3(side*map.LIMIT,1.04,road),Vector3.LEFT*side,road,-PI*.5)
+			if side==1 or road!=0:
+				end_arrows(Vector3(road,1.04,side*map.LIMIT),Vector3.FORWARD*side,road,0.)
 	var wear=RandomNumberGenerator.new()
 	wear.seed=2291
 	for cross in map.SIDE:
@@ -680,8 +716,11 @@ func pose(car_model,m,braking,cockpit=false):
 	if car_model.has("beam"):
 		car_model.beam.light_energy=3.55*maxf(.05,1.-m.damage[0]*.017) if lit else 0.
 	car_model.finish.apply_damage(m.damage,self)
-	for lamp in car_model.finish.front_lights:
-		lamp.material_override=mat("53443d" if m.damage[0]>22 else "fff3c1" if lit else "abb6bd")
+	var front="53443d" if m.damage[0]>22 else "fff3c1" if lit else "abb6bd"
+	if car_model.get("front_tint")!=front:
+		car_model.front_tint=front
+		for lamp in car_model.finish.front_lights:
+			lamp.material_override=mat(front)
 	root.position=Vector3(m.pos.x,0,m.pos.y)
 	root.rotation.y=-m.yaw
 	car_model.shell.visible=m.model!=2 or not cockpit
@@ -702,5 +741,8 @@ func pose(car_model,m,braking,cockpit=false):
 		tire.rotation.x=m.spin
 		if k<2:
 			tire.get_parent().rotation.y=-m.steer
-	for lamp in car_model.tail:
-		lamp.material_override=mat("472728" if m.damage[2]>22 else "ff1735" if braking else ("ffe497" if m.gear<0 else "a72536"))
+	var rear="472728" if m.damage[2]>22 else "ff1735" if braking else ("ffe497" if m.gear<0 else "a72536")
+	if car_model.get("rear_tint")!=rear:
+		car_model.rear_tint=rear
+		for lamp in car_model.tail:
+			lamp.material_override=mat(rear)

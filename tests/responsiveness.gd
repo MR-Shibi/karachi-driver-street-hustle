@@ -80,6 +80,10 @@ func cells(d):
 		var p=Vector2(rng.randf_range(-157.,157.),rng.randf_range(-182.,157.))
 		var box=d.box(p,rng.randf_range(-PI,PI),Game.Motor.SIZE[i%5])
 		var old=d.outside(box) or d.touches_rect(box,p,d.blocks) or d.touches_rect(box,p,d.edges) or d.touches_rect(box,p,d.fixtures)
+		for c in d.CIRCLES:
+			for edge in 4:
+				if c.distance_to(Geometry2D.get_closest_point_to_segment(c,box[edge],box[(edge+1)%4]))<d.ISLAND or Geometry2D.is_point_in_polygon(c,box):
+					old=true
 		check(d.hard_edge(box,p)==old,"indexed collision parity")
 		check(d.lens_blocked(p)==d.blocked(d.box(p,0.,Vector2.ONE*.36),p),"camera clearance parity")
 

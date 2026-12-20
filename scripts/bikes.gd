@@ -4,12 +4,12 @@ static func make_path(side):
 	var line=Curve2D.new()
 	# The centre passes have irregular offsets, abrupt merges and a brief wrong-side cut.
 	var knots=[[-1.05,-122],[-.92,-96],[.12,-79],[-1.02,-60],[-.61,-34],
-		[-1.22,-19],[-.85,7],[-1.15,23],[-.5,47],[-1.32,66],[-1.34,100],
+		[-1.22,-19],[-3.28,-5],[-4.05,0],[-3.28,5],[-1.15,23],[-.5,47],[-1.32,66],[-1.34,100],
 		[-.81,130],[-3.3,140],[-14,144.9],[-54,145.7],[-92,142.3],[-132,145],
 		[-143,141],[-146,131],[-144,101],[-146,62],[-142,40],[-145,-23],[-143,-76],
 		[-146,-129],[-142,-141],[-130,-145],[-91,-142],[-66,-146],[-15,-144],
 		[-3.5,-141],[1.0,-134]]
-	for i in range(12):
+	for i in range(14):
 		knots[i][0]*=-1
 	# Rotate the opposite circuit. Offset its cut so the two manoeuvres are separated.
 	for i in range(knots.size()+1):

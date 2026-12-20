@@ -2,6 +2,7 @@ extends Node
 ## Local dialogue plus procedural engine, impact and alarm sounds.
 const HZ=22050
 const Voice=preload("res://scripts/voices.gd")
+var skid=AudioStreamPlayer.new()
 var engine=AudioStreamPlayer.new()
 var feedback=AudioStreamPlayer.new()
 var click=AudioStreamPlayer.new()
@@ -30,7 +31,7 @@ var last_stage=""
 var enabled=true
 
 func _ready():
-	for player in [engine,feedback,click,thud,rumble,clatter,voice,horn,my_horn]:
+	for player in [skid,engine,feedback,click,thud,rumble,clatter,voice,horn,my_horn]:
 		add_child(player)
 	for index in 3:
 		var motor=AudioStreamPlayer.new()
@@ -45,6 +46,7 @@ func _ready():
 	my_horn.volume_db=-9.
 	voice.volume_db=-3.5
 	engine.stream=wave(49,true)
+	skid.stream=wave(840,true)
 	feedback.stream=wave(660,false)
 	click.stream=wave(385,false)
 	thud.stream=wave(83,false)
@@ -122,7 +124,10 @@ func wave(base,looping):
 		var t=i/float(HZ)
 		var a=t*TAU*base
 		var x=0.0
-		if looping:
+		if base==840:
+			var flutter=sin(t*TAU*11)+.4*sin(t*TAU*17)
+			x=.34*sin(a+3.*flutter)+.21*sin(1.25*a+flutter)+.17*sin(1.6*a+7.*flutter)
+		elif looping:
 			x=(0.36*sin(a)+0.14*sin(2*a)+0.11*sin(3*a)+0.08*sin(5*a)+0.025*sin(13*a))*(0.84+0.16*sin(t*TAU*7))
 		else:
 			x=exp(-t*18)*minf(t*150,1)*(0.54*sin(a)+0.15*sin(1.5*a))
@@ -156,6 +161,13 @@ func mix(m,driving,stage,sound,in_shop=false,dt=1./60.):
 		engine.volume_db=-29.-duck_db+minf(10,absf(m.speed)*0.72)+maxf(m.accel,0)
 	elif engine.playing:
 		engine.stop()
+	if sound and driving and absf(m.slip)>.04:
+		if not skid.playing:
+			skid.play()
+		skid.pitch_scale=.84+minf(m.speed,26.)*.013
+		skid.volume_db=-39.+absf(m.slip)*39.-duck_db
+	elif skid.playing:
+		skid.stop()
 	if stage!=last_stage:
 		last_stage=stage
 		if sound and stage in ["result","drive","pickup"]:

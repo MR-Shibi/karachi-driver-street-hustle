@@ -14,8 +14,25 @@ const GRIP=[6.6,7.5,5.7,8.65,9.35]
 const CDA=[.64,.61,1.35,.63,.59]
 const BRAKE = [6.2,7.6,5.4,8.6,9.6]
 const LOCK = [.695,.665,.63,.685,.645]
-# Lateral grip on the dry road. Longitudinal traction stays vehicle-specific.
-const CORNER=[8.1,8.55,5.7,9.1,9.65]
+# Original 0.10 steering curve in radians. The longer wheelbases have
+# their own lock and taper so they can hold a tight urban line too.
+const ROAD_LOCK=[.61,.64,.63,.645,.64]
+const TAPER=[.009,.0084,.011,.008,.0076]
+var slip=0.0
+var drift_time=0.0
+var drifting=false
+
+func travel_axis():
+	return Vector2.UP.rotated(yaw-slip)
+
+func reset_slide():
+	slip=0.
+	drifting=false
+	drift_time=0.
+
+func steering_limit(v):
+	var road=ROAD_LOCK[model]/(1.+TAPER[model]*v*v)
+	return lerpf(LOCK[model],road,smoothstep(3.5,7.,v))
 const SPEED = [70./3.6,80./3.6,12.5,104./3.6,125./3.6]
 var load_kg=0.
 var rpm=850.
@@ -169,6 +186,7 @@ func set_pose(i,p,angle=0.0):
 	yaw=angle
 	speed=0
 	steer=0
+	reset_slide()
 	input_lock=0.
 	last_axis=0
 	select_gear(1)
@@ -185,6 +203,8 @@ func set_pose(i,p,angle=0.0):
 	roll=0.
 	rattle=0.
 	rough_hit=false
+	scrape_time=0.
+	scraping=false
 
 func follow_road(road,dt):
 	var forward=Vector2.UP.rotated(yaw)*(BASE[model]/2.)
@@ -209,6 +229,9 @@ func follow_road(road,dt):
 func footprint():
 	return District.box(pos,yaw,SIZE[model])
 
+var scrape_time=0.
+var scraping=false
+
 func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	# No repeated nudging or repeat penalties while holding the same pedal.
 	if not gas or stopped_gear!=gear:
@@ -217,56 +240,90 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	var before = speed
 	var v=absf(speed)
 	var v2=v*v
+	scrape_time=maxf(0.,scrape_time-dt)
+	scraping=false
 	# Track the wheel as a fraction of available grip. Fast centring and
 	# counter-steer prevent long key tails, especially when braking into a bend.
 	# Small taps stay precise. A held key takes up lock quickly, and a
 	# direction change unwinds the old lock first. Taper on fast roads.
 	var fast=smoothstep(5.,18.,v)
-	var grip=lerpf(CORNER[model],GRIP[model],fast)
-	var limit=minf(LOCK[model],atan(BASE[model]*grip/maxf(v2,.1)))
-	var steering_rate=lerpf(4.45,3.8 if model>=3 else 4.1,fast)
+	var limit=steering_limit(v)
+	# One continuous ramp rather than a sudden 2.6x increase after a tap.
+	# Give lane corrections more travel below 20 km/h, keep parking lock
+	# and reach full deflection within ten 60 Hz ticks at junction speed.
+	var fine=smoothstep(2.8,4.,v)*(1.-smoothstep(5.55,7.,v))
+	var base_rate=lerpf(5.25,6.65,smoothstep(3.,6.8,v))
+	var steering_rate=lerpf(lerpf(base_rate,5.55,fast),3.55,fine)
 	if axis==0 or axis*input_lock<0.:
 		steering_rate=12.5
-	elif absf(input_lock)>=.43:
-		steering_rate=lerpf(11.5,6.,fast)
 	if last_axis==0 and input_lock==0. and steer!=0.:
 		input_lock=clampf(steer/limit,-1.,1.)
 	last_axis=axis
 	input_lock=move_toward(input_lock,float(axis),dt*steering_rate)
-	var progressive=lerpf(.085,.36,fast)
+	var progressive=lerpf(lerpf(.42,.58,fast),.82,fine)
 	steer=limit*input_lock*(1.-progressive*(1.-absf(input_lock)))
+	# Turning with the handbrake rotates the body further than its
+	# velocity vector. Releasing it progressively hooks the rear back up.
+	var old_slip=slip
+	var opposite=axis*slip<0.
+	drifting=hand and axis!=0 and speed>(5.4 if drifting else 7.) and not opposite and wait<=0.
+	var slide_target=axis*.46*smoothstep(5.,11.,speed) if drifting else 0.
+	slip=move_toward(slip,slide_target,dt*(2.6 if opposite else (1.7 if drifting else 1.14)))
+	drift_time=drift_time+dt if drifting else 0.
 	wait=maxf(0,wait-dt)
 	var throttle=gas and not (hand or brake) and wait==0. and stopped_gear==0
 	var force=transmission(dt,throttle)
 	var resistance=.014*9.81*mass()+.6125*CDA[model]*v2
+	var utilisation=absf(steer)/limit
 	if hand or brake:
 		var decel=BRAKE[model]*sqrt(MASS[model]/mass())*(.86+.0014*condition_percent())
-		var lateral=v2*tan(steer)/BASE[model]
-		var available=sqrt(maxf(0.,1.-.65*pow(lateral/grip,2)))
-		speed=move_toward(speed,0.,dt*minf(9.8,decel*(1.12 if hand else 1.))*available)
-	elif throttle:
-		var target=SPEED[model]*(.7+.003*condition_percent()) if gear>0 else -3.6
-		var rate=(force*(1. if gear>0 else .72)-resistance)/mass()
-		speed=move_toward(speed,target,dt*maxf(0.,rate))
+		var available=sqrt(1.-.65*utilisation*utilisation)
+		var rate=minf(9.8,decel*(1.12 if hand else 1.))*available
+		if drifting:
+			rate=lerpf(2.8,rate,smoothstep(.4,1.,drift_time))
+		speed=move_toward(speed,0.,dt*rate)
 	else:
-		speed=move_toward(speed,0.,dt*(resistance/mass()+.28+v*.017))
+		# An ordinary bend should carry speed. Reserve big losses for
+		# the handbrake instead of actively slowing on every held turn.
+		var scrub=smoothstep(8.5,11.5,v)*smoothstep(.55,1.,utilisation)
+		if throttle:
+			var target=SPEED[model]*(.7+.003*condition_percent()) if gear>0 else -3.6
+			var rate=(force*(1. if gear>0 else .72)-resistance)/mass()
+			speed=move_toward(speed,target,dt*maxf(0.,rate)*(1.-.77*scrub))
+		else:
+			speed=move_toward(speed,0.,dt*(resistance/mass()+.28+v*.017))
+		speed=move_toward(speed,0.,dt*.46*scrub)
+		steer=clampf(steer,-steering_limit(absf(speed)),steering_limit(absf(speed)))
 	accel = lerpf(accel,(speed-before)/dt,minf(dt*9.0,1))
 	var arc = speed*dt
 	var offset = BASE[model]*0.5
-	var delta = tan(steer)*arc/BASE[model]
+	var course_turn=tan(steer)*arc/BASE[model]
+	var delta=course_turn+slip-old_slip
+	var course=yaw-old_slip
 	# Bound the displacement of the fastest corner, even with an unusually long tick.
-	var steps = maxi(1,ceili((absf(arc)+absf(delta)*(offset+SIZE[model].length()*0.5))/0.14))
+	var steps = maxi(1,ceili((absf(arc)+absf(course_turn)*offset+absf(delta)*SIZE[model].length()*.5)/.14))
 	impact=false
 	parking_hit=null
 	hit_speed=0.
 	if is_zero_approx(arc):
+		reset_slide()
 		return
 	for i in range(steps):
 		var turn=delta/steps
 		var travel=arc/steps
-		var next=pos+Vector2.UP.rotated(yaw+turn*0.5)*travel+(Vector2.UP.rotated(yaw+turn)-Vector2.UP.rotated(yaw))*offset
+		var bend=course_turn/steps
+		var next=pos+Vector2.UP.rotated(course+bend*.5)*travel+(Vector2.UP.rotated(course+bend)-Vector2.UP.rotated(course))*offset
 		var corners=District.box(next,yaw+turn,SIZE[model])
 		if map and map.blocked(corners,next,others):
+			# Only slide along a flat kerb face. The redirected substep
+			# still has to clear every wall, prop and dynamic obstacle.
+			if absf(speed)>.65 and map.describe(corners,next)=="Kerb":
+				var face=map.surface_normal(corners,next)
+				if glide(map,others,corners,face,travel,turn,dt/steps,next):
+					reset_slide()
+					course=yaw
+					delta=course_turn
+					continue
 			time_used=dt*i/steps
 			rejected=corners
 			hit_speed=absf(speed)
@@ -284,13 +341,63 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 			if normal.is_zero_approx():
 				normal=incoming.normalized()
 			stopped_gear=gear
+			scraping=false
+			scrape_time=0.
 			speed=0
 			accel=0
 			wait=0.22
+			reset_slide()
 			return
 		contact=""
 		struck=-1
 		pos=next
+		course+=bend
 		yaw=wrapf(yaw+turn,-PI,PI)
 		distance+=absf(travel)
 		spin-=travel/TYRE[model]
+
+func glide(map,others,corners,face,travel,turn,dt,next):
+	var along=Vector2.UP.rotated(yaw)
+	var approach=along.dot(face)*signf(travel)
+	# Only the component INTO the kerb is hazardous. The nose can still
+	# sweep it while the rear axle is already travelling away in reverse.
+	if approach>.43 or maxf(absf(face.x),absf(face.y))<.99999:
+		return false
+	for other in others:
+		if District.overlap(corners,other):
+			return false
+	var tangent=(along-face*along.dot(face)).normalized()
+	var angle=rotate_toward(yaw,Vector2.UP.angle_to(tangent),dt*1.45)
+	var push=.12*absf(travel)
+	# Backing away swings the nose into the kerb. Let the car pivot
+	# around that corner instead of cancelling the driver's steering.
+	var new_axis=Vector2.UP.rotated(yaw+turn)
+	if (new_axis-along).dot(face)*signf(travel)<0.:
+		angle=yaw+turn
+		var half=SIZE[model]*.5
+		var old_width=absf(along.cross(face))*half.x+absf(along.dot(face))*half.y
+		var new_width=absf(new_axis.cross(face))*half.x+absf(new_axis.dot(face))*half.y
+		push+=maxf(0.,new_width-old_width)
+	if push>=absf(travel):
+		return false
+	var move=signf(travel)*sqrt(travel*travel-push*push)
+	var slide=pos+tangent*move-face*push
+	if map.blocked(District.box(slide,angle,SIZE[model]),slide,others):
+		return false
+	if scrape_time<=0.:
+		incoming=(next-pos)/dt
+		normal=face
+		rejected=corners
+		hit_speed=absf(speed)
+		impact=true
+		scraping=true
+		speed*=.92*sqrt(1.-pow(maxf(0.,approach),2))
+	scrape_time=.24
+	speed=move_toward(speed,0.,dt*3.)
+	contact=""
+	struck=-1
+	pos=slide
+	yaw=wrapf(angle,-PI,PI)
+	distance+=absf(move)
+	spin-=move/TYRE[model]
+	return true

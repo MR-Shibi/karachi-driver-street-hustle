@@ -38,7 +38,7 @@ func vehicle(g,a,velocity=null):
 		return active[id]
 	if a==null:
 		var m=g.m
-		var v=velocity if velocity!=null else Vector2.UP.rotated(m.yaw)*m.speed
+		var v=velocity if velocity!=null else m.travel_axis()*m.speed
 		return Body.new(m.pos,m.yaw,m.SIZE[m.model],m.mass(),v,m.damage)
 	return Body.new(a.p,a.forward.angle()+PI*.5,a.size,a.mass,velocity if velocity!=null else a.forward*a.v,a.damage,a)
 
@@ -169,6 +169,7 @@ func project(g,b):
 		m.spin-=dist*signf(b.v.dot(Vector2.UP.rotated(b.angle)))/.32
 		m.pos=b.p
 		m.yaw=b.angle
+		m.reset_slide()
 		m.speed=b.v.length()*(-1. if b.v.dot(Vector2.UP.rotated(b.angle))<0 else 1.)
 	else:
 		a.p=b.p

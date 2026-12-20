@@ -10,6 +10,7 @@ var egg=SphereMesh.new()
 var rounded
 static var shared_round
 var limit=0.
+var cell_size=0.
 
 func _init(parent,reach=0.):
 	group=parent
@@ -95,29 +96,67 @@ func lamp(p,hue,reach,energy,shadows=false):
 	l.distance_fade_length=12
 	return l
 
+# A split batch keeps the original aggregate centre and distance cutoff.
+# Independent per-cell ranges would make the ends of a shop disappear early.
+class StreetBatch:
+	extends Node3D
+	var centre:Vector3
+	var reach_sq:float
+	func _process(_dt):
+		var camera=get_viewport().get_camera_3d()
+		if camera:
+			var inside=camera.global_position.distance_squared_to(to_global(centre))<=reach_sq
+			if visible!=inside:
+				visible=inside
+
+static var palette:StandardMaterial3D
 func flush():
-	var palette=StandardMaterial3D.new()
-	palette.vertex_color_use_as_albedo=true
-	palette.vertex_color_is_srgb=true
-	palette.roughness=.77
+	if not palette:
+		palette=StandardMaterial3D.new()
+		palette.vertex_color_use_as_albedo=true
+		palette.vertex_color_is_srgb=true
+		palette.roughness=.77
 	for key in batches:
-		var mm=MultiMesh.new()
-		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.use_colors=key[1]==null
-		mm.mesh=key[0]
 		var list=batches[key]
-		mm.instance_count=list.size()
-		for i in list.size():
-			mm.set_instance_transform(i,list[i][0])
-			if mm.use_colors:
-				mm.set_instance_color(i,list[i][1])
-		var obj=MultiMeshInstance3D.new()
-		group.add_child(obj)
-		obj.multimesh=mm
-		obj.material_override=palette if mm.use_colors else key[1]
-		obj.visibility_range_end=limit
+		if limit>0 and cell_size>0 and list.size()>=64:
+			var cells={}
+			var bounds=key[0].get_aabb()
+			var whole=list[0][0]*bounds
+			var span=cell_size
+			for item in list:
+				var p:Vector3=item[0].origin
+				var cell=Vector2i(floori(p.x/span),floori(p.z/span))
+				if not cells.has(cell):
+					cells[cell]=[]
+				cells[cell].append(item)
+				whole=whole.merge(item[0]*bounds)
+			if cells.size()>1:
+				var cluster=StreetBatch.new()
+				cluster.centre=whole.get_center()
+				cluster.reach_sq=limit*limit
+				cluster.process_priority=100
+				group.add_child(cluster)
+				for cell in cells:
+					emit_batch(cluster,key,cells[cell],0.)
+				continue
+		emit_batch(group,key,list,limit)
 	batches.clear()
 
+func emit_batch(parent,key,list,reach):
+	var mm=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.use_colors=key[1]==null
+	mm.mesh=key[0]
+	mm.instance_count=list.size()
+	for i in list.size():
+		mm.set_instance_transform(i,list[i][0])
+		if mm.use_colors:
+			mm.set_instance_color(i,list[i][1])
+	var obj=MultiMeshInstance3D.new()
+	parent.add_child(obj)
+	obj.multimesh=mm
+	obj.material_override=palette if mm.use_colors else key[1]
+	obj.visibility_range_end=reach
 
 func contact(parent,dimensions,alpha):
 	var m=StandardMaterial3D.new()

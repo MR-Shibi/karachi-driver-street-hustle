@@ -38,7 +38,7 @@ func road(map,q):
 	for p in candidates:
 		if q.distance_squared_to(p)<q.distance_squared_to(best):
 			best=p
-	return q if best.distance_to(q)<=3. and not map.blocked(map.box(q,0,Vector2(2.4,4.6)),q) else best
+	return map.usable_stop(q if best.distance_to(q)<=3. and not map.blocked(map.box(q,0,Vector2(2.4,4.6)),q) else best)
 
 func set_pin(g,q):
 	if not q.is_finite():

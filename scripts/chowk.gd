@@ -16,6 +16,7 @@ func build(w,d):
 	var base=w.part(w,Vector3(d.CHOWK.x,0,d.CHOWK.y))
 	base.name="FourLanes"
 	k=Forms.new(base,106.)
+	k.cell_size=14.
 	steel=k.material("cdc6bd",.21,.71)
 	brass=k.material("b78049",.41,.27)
 	wood=k.texture(preload("res://assets/surfaces/plaster.png"),.98,"90523a")
