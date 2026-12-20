@@ -1,6 +1,6 @@
 # Mind The Van
 
-[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.12.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
+[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.13.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
 
 You’re a FAST student building a game on your laptop. Ahsan’s voice note wakes you on your charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
@@ -23,7 +23,7 @@ Choose **Start driving school** on the title screen. The story, free drive and b
 
 Each pass saves immediately. The red L plates come off after the sixth pass. Choose **Get licence**. Enter a fictional name (up to 18 characters) and a fictional birthdate (DD/MM/YYYY or eight digits). Select **Issue licence** to unlock the rest of the game. Find the card on the main menu or on the parked driver's phone while offline. Your details stay in this device’s local save. Anyone using the same save can see them. Open the licence and choose **Hear MAMA** to preview your name. Choose **Pronunciation** to try another Roman spelling and listen before saving. Clear the field to restore the licence spelling. This changes only the sound. Names are assembled on this device from synthetic voice clips. Uncommon spellings may sound uneven. For an unsupported script, enter a Roman pronunciation.
 
-Returning players keep their wallet, vehicles, story flags and completed lessons. Finish any remaining lessons and create a licence to continue. You can replay the course from Pause.
+**Fresh start in 0.13.0.** Everyone begins at lesson one with zero credits on first use. The six passes, licence and earnings you collect from then on are saved normally. The old career stays in separate local files. The game does not import it or erase it.
 
 The course simplifies the controls for a game. The observation and crossing prompts draw on the [NHMP practical driving guide](https://dla.nhmp.gov.pk/GUIDE-FOR-PRACTICAL-DRIVING-TEST-P1-PII-Final.pdf#page=15). In-game progress has no licensing effect.
 
@@ -136,6 +136,8 @@ Stop, press **X** and walk into one of the 237 open shopfronts. Look for bread t
 |Inspect the stopped vehicle|I|
 |Cycle cameras, overhead|C, V|
 |Pause, recover, close|Esc or Tab, or tap the pause button|
+
+Tap the steering controls for small corrections. Hold for tighter bends. Release to straighten up. On touchscreens, keep one thumb on the gas while sliding the other from left to right. Slide off a control to release it.
 
 Mouse or touch controls operate the interface. Landscape works best on a phone. Hold the brake to reverse. The R key has no driving action. Camera, horn, lights and interaction buttons are clickable. Settings include sound, steering path guides, touch controls, camera smoothing, night lighting and three quality levels.
 

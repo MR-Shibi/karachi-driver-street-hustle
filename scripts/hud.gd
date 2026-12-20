@@ -67,14 +67,32 @@ func hit(at):
 func pressed(key):
 	return key in held.values()
 
+# Each pointer owns its held control. Sliding can correct steering, brake,
+# accelerate or release without requiring another tap. Never trigger a menu by drag.
+const DRIVING=["left","right","gas","brake","hand"]
+func slide(id,at):
+	var current=held.get(id)
+	if current not in DRIVING and current!="released":
+		return
+	var next=hit(at)
+	if next in DRIVING:
+		held[id]=next
+	else:
+		held[id]="released"
+
 func _input(ev):
 	if ev is InputEventMouseMotion:
 		hover=hit(ev.position)
-		if ev.device!=-1 and held.get(-2)=="":
-			pan_view(ev.relative)
+		if ev.device!=-1:
+			if held.get(-2)=="":
+				pan_view(ev.relative)
+			elif held.has(-2):
+				slide(-2,ev.position)
 	elif ev is InputEventScreenDrag:
 		if held.get(ev.index)=="":
 			pan_view(ev.relative)
+		else:
+			slide(ev.index,ev.position)
 	elif ev is InputEventMouseButton or ev is InputEventScreenTouch:
 		if ev is InputEventMouseButton and (ev.button_index!=MOUSE_BUTTON_LEFT or ev.device==-1):
 			return
@@ -85,7 +103,7 @@ func _input(ev):
 				return
 			var act=hit(ev.position)
 			held[index]=act
-			if act!="" and act not in ["left","right","gas","brake","hand"]:
+			if act!="" and act not in DRIVING:
 				g.action(act)
 		else:
 			held.erase(index)

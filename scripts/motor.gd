@@ -67,6 +67,8 @@ var pos = Vector2(-3,75)
 var yaw = 0.0
 var speed = 0.0
 var steer = 0.0
+var input_lock=0.
+var last_axis=0
 var distance = 0.0
 var accel = 0.0
 var spin = 0.0
@@ -165,6 +167,8 @@ func set_pose(i,p,angle=0.0):
 	yaw=angle
 	speed=0
 	steer=0
+	input_lock=0.
+	last_axis=0
 	select_gear(1)
 	wait=0
 	accel=0
@@ -211,13 +215,19 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	var before = speed
 	var v=absf(speed)
 	var v2=v*v
-	# Limit curvature by lateral tyre grip. Filter steering in fractions of
-	# available lock so a short key tap at 125 km/h can't snap to full lock.
-	var limit=minf(LOCK[model]/(1.+.009*v2),atan(BASE[model]*GRIP[model]/maxf(v2,.1)))
-	var response=clampf(4.6*limit,.06,1.65)
-	if model>=3:
-		response=minf(response,(3.35 if axis else 5.8)*limit)
-	steer=clampf(move_toward(steer,axis*limit,dt*response),-limit,limit)
+	# Track the wheel as a fraction of available grip. Fast centring and
+	# counter-steer prevent long key tails, especially when braking into a bend.
+	var limit=minf(LOCK[model]/(1.+.006*v2),atan(BASE[model]*GRIP[model]/maxf(v2,.1)))
+	var fast=smoothstep(3.,19.,v)
+	var steering_rate=lerpf(4.6,3.25 if model>=3 else 3.65,fast)
+	if axis==0 or axis*input_lock<0.:
+		steering_rate=lerpf(6.9,9.,fast)
+	if last_axis==0 and input_lock==0. and steer!=0.:
+		input_lock=clampf(steer/limit,-1.,1.)
+	last_axis=axis
+	input_lock=move_toward(input_lock,float(axis),dt*steering_rate)
+	var progressive=lerpf(.12,.48,fast)
+	steer=limit*input_lock*(1.-progressive*(1.-absf(input_lock)))
 	wait=maxf(0,wait-dt)
 	var throttle=gas and not (hand or brake) and wait==0. and stopped_gear==0
 	var force=transmission(dt,throttle)

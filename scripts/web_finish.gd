@@ -5,6 +5,7 @@ extends RefCounted
 var solid=Shader.new()
 var clear=Shader.new()
 var values={}
+var shaders={}
 const SOURCE="""shader_type spatial;
 render_mode unshaded, fog_disabled, cull_disabled;
 global uniform bool after_dark;
@@ -85,7 +86,16 @@ func finish_for(m):
 		return m
 	if values.has(m):
 		return values[m]
+	# Many different meshes use visually identical finishes. Keep a single
+	# uniform set for each distinct variant, including textured and glass parts.
+	var key=[m.transparency,m.albedo_color,m.vertex_color_use_as_albedo,m.roughness,
+		m.metallic,m.clearcoat_enabled,m.emission_enabled,m.emission_energy_multiplier,
+		m.albedo_texture,m.uv1_triplanar,m.uv1_world_triplanar,m.uv1_scale]
+	if shaders.has(key):
+		values[m]=shaders[key]
+		return values[m]
 	var out=ShaderMaterial.new()
+	shaders[key]=out
 	out.shader=solid if m.transparency==BaseMaterial3D.TRANSPARENCY_DISABLED else clear
 	out.set_shader_parameter("pigment",m.albedo_color)
 	out.set_shader_parameter("painted",m.vertex_color_use_as_albedo)

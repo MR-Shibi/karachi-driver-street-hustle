@@ -15,13 +15,61 @@ server.listen(0,'127.0.0.1',async()=>{
  let b,page,errors=[],v=[],old='',frames=0;
  const mobile=mode==='touch'||mode==='walktouch';
  const factor=mobile?0.625:1;
- const shot=async n=>{await page.waitForTimeout(400);await page.screenshot({path:path.resolve(dest,n+'.png'),timeout:90000})};
+ const shot=async n=>{
+   await page.waitForTimeout(400);
+   await page.screenshot({path:path.resolve(dest,n+'.png'),timeout:90000});
+   if(['abbu','district','after'].includes(n)){
+     // Sample the centre away from HUD panels. A broken GL program can leave
+     // text and overlays working, even while every opaque mesh is black.
+     const lit=await page.evaluate(()=>{
+       const src=document.querySelector('#canvas'),copy=document.createElement('canvas');
+       copy.width=copy.height=64;
+       const c=copy.getContext('2d');
+       c.drawImage(src,src.width*.26,src.height*.24,src.width*.48,src.height*.45,0,0,64,64);
+       const pixels=c.getImageData(0,0,64,64).data;
+       let ok=0;
+       for(let i=0;i<pixels.length;i+=4)if(pixels[i]+pixels[i+1]+pixels[i+2]>38)ok++;
+       return ok/4096;
+     });
+     console.log('Scene visibility',n,lit);
+     if(lit<.4)throw Error('Missing 3D scene at '+n);
+   }
+ };
  try{
  b=await chromium.launch({channel,headless:true,args:['--enable-webgl']});
  page=await b.newPage({viewport:{width:1280*factor,height:720*factor},hasTouch:mobile});
- if(mode==='profile'){
-   await page.addInitScript(()=>{
+ if(mode==='profile'||mode==='startup'){
+   // Only instrument draw calls in a detailed profile. Normal routes keep the browser API untouched.
+   if(mode==='startup')await page.addInitScript(()=>{
+     const src=new WeakMap(),programs=new WeakMap();
+     const proto=WebGL2RenderingContext.prototype;
+     window.probes=[];window.programList=[];window.attrs={};
+     for(const key of ['shaderSource','attachShader','bindAttribLocation','linkProgram','getProgramParameter']){
+       const fn=proto[key];
+       proto[key]=function(a,b,c){
+         const start=performance.now();
+         if(key==='shaderSource')src.set(a,b);
+         if(key==='bindAttribLocation'||key==='attachShader'||key==='linkProgram'){
+           if(!programs.has(a))programs.set(a,{sh:[],attr:[]});
+           const rec=programs.get(a);
+           if(key==='attachShader')rec.sh.push(src.get(b));
+           if(key==='bindAttribLocation')rec.attr.push([b,c]);
+           if(key==='linkProgram'){rec.id=programList.length;programList.push(rec)}
+         }
+         const r=fn.apply(this,arguments);
+         if(key==='getProgramParameter'&&performance.now()-start>20){
+           if(!attrs.alpha)window.attrs=this.getContextAttributes();
+           probes.push([programs.get(a)?.id,Math.round(start),Math.round(performance.now()-start)]);
+         }
+         return r;
+       }
+     }
+   });
+   await page.addInitScript(measure=>{
      const stats=window.gameStats={links:0,longChecks:0,samples:[]};
+     const tick=t=>{stats.samples.push(t);requestAnimationFrame(tick)};
+     requestAnimationFrame(tick);
+     if(!measure)return;
      for(const fn of ['linkProgram','getProgramParameter']){
        const proto=WebGL2RenderingContext.prototype,original=proto[fn];
        proto[fn]=function(...args){
@@ -31,9 +79,12 @@ server.listen(0,'127.0.0.1',async()=>{
          return result;
        };
      }
-     const tick=t=>{stats.samples.push(t);requestAnimationFrame(tick)};
-     requestAnimationFrame(tick);
-   });
+     stats.draws=0;
+     for(const fn of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
+       const proto=WebGL2RenderingContext.prototype,original=proto[fn];
+       proto[fn]=function(...args){stats.draws++;return original.apply(this,args)};
+     }
+   },process.env.MTV_LIGHT!=='1');
  }
  if(mode==='lessons'||mode==='controls'||mode==='witness'||mode==='services'||mode==='homecall'){
    await page.addInitScript(()=>{
@@ -65,7 +116,7 @@ server.listen(0,'127.0.0.1',async()=>{
   if(t.startsWith('MTV ')){
    v=JSON.parse(t.slice(4));frames++;
    if(old!=v[0]+'/'+v[1]){old=v[0]+'/'+v[1];console.log('state',...v.slice(0,5),'Cr',v[6])}
-  }else if(/Godot|WebGL|Mind The Van|Perf |ERROR/.test(t))console.log(t.slice(0,280))
+  }else if(/Godot|WebGL|Mind The Van|Perf |CPU us|ERROR/.test(t))console.log(t.slice(0,280))
  });
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(!r.ok())errors.push(r.status()+' '+r.url())});
@@ -143,6 +194,12 @@ server.listen(0,'127.0.0.1',async()=>{
   const ext=ctx?.getExtension('WEBGL_debug_renderer_info');
   return ext?ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL):'Unreported';
  }));
+ if(mode==='startup'){
+   const stats=await page.evaluate(()=>({probes,attrs,programList}));
+   console.log('Shader stalls',stats.attrs,JSON.stringify(stats.probes),stats.programList.length);
+   fs.writeFileSync(path.join(dest,'timing.json'),JSON.stringify(stats));
+   return;
+ }
  await shot('title');
  if(v[35]!==0)throw Error('Browser profile was not fresh');
  {
@@ -232,17 +289,31 @@ server.listen(0,'127.0.0.1',async()=>{
      const deltas=samples.slice(1).map((t,i)=>t-samples[i]).sort((a,b)=>a-b);
      const duration=samples.at(-1)-samples[0];
      window.gameStats.samples=[];
-     return {links,longChecks,refreshes:samples.length,elapsed:Math.round(duration),
+     const calls=window.gameStats.draws;window.gameStats.draws=0;
+     return {links,longChecks,drawsPerFrame:Math.round(calls/samples.length),slow:deltas.filter(x=>x>50).length,refreshes:samples.length,elapsed:Math.round(duration),
        meanHz:Math.round(10000*deltas.length/duration)/10,
        p95:Math.round(deltas[Math.floor(deltas.length*.95)]),worst:Math.round(deltas.at(-1))};
    });
-   console.log('Menu',await read());
-   await key('q');await collectKeys();await page.waitForTimeout(2500);
-   console.log('At home',await read());
-   try{await page.keyboard.down('w');await page.waitForTimeout(5000)}
+   const report=async name=>console.log('BENCH',name,JSON.stringify(await read()),'pose',v.slice(2,5));
+   await key('q');await collectKeys();await page.waitForTimeout(4000);
+   await read();await page.waitForTimeout(6000);await report('parked');
+   for(let i=0;i<7;i++){
+     await key('p');await state('phone');
+     if(i===0){await click(745,152);await wait(()=>v[10],'online')}
+     await page.waitForTimeout(580);
+     await key('Escape');await state('','idle');
+   }
+   await report('phone-switch');
+   await key('p');await state('phone');await read();
+   await page.waitForTimeout(5500);await report('phone-open');await shot('phone-open');
+   await key('Escape');await state('','idle');await read();
+   try{await page.keyboard.down('w');await page.waitForTimeout(8000)}
    finally{await page.keyboard.up('w')}
-   console.log('Five seconds driving',await read(),'position',v.slice(2,5));
-   if(v[3]>=85)throw Error('car did not leave the garage');
+   await report('driving');
+   if(v[2]<-111)throw Error('car did not leave the house');
+   await page.keyboard.down('Space');await page.waitForTimeout(2300);await page.keyboard.up('Space');
+   await read();await page.waitForTimeout(8000);await report('traffic');
+   await shot('district');
  }else if(mode==='roadside'){
    await key('q');await collectKeys();
    if(!v[29])throw Error('home signed parking not usable');

@@ -22,6 +22,12 @@ const MOUTH = 19.0
 var pavement=preload("res://scripts/pavement.gd").new()
 var fixtures = []
 var distances = {}
+# Index the static geometry once. A cell includes every obstacle within the
+# original 4 m broad phase. Moving cars, guests and falls remain live.
+const BUCKET=12.
+var solids={}
+var empty_cell=[]
+var exit_paths={}
 
 func _init():
 	for x in range(-2,2):
@@ -56,6 +62,15 @@ func _init():
 	for x in SIDE:
 		for z in SIDE:
 			points.append(Vector2(x,z))
+	for rect in blocks+edges+fixtures:
+		var broad=rect.grow(4.)
+		var item=[broad,box(rect.get_center(),0.,rect.size)]
+		for x in range(floori(broad.position.x/BUCKET),floori(broad.end.x/BUCKET)+1):
+			for z in range(floori(broad.position.y/BUCKET),floori(broad.end.y/BUCKET)+1):
+				var cell=Vector2i(x,z)
+				if not solids.has(cell):
+					solids[cell]=[]
+				solids[cell].append(item)
 
 func near_nodes(p):
 	var q = p.clamp(Vector2(-144,-144),Vector2(144,144))
@@ -199,7 +214,12 @@ func route(p, dest):
 			trail.append(centre)
 		if direction.dot(centre-CHOWK)<0.01 and centre.distance_to(CHOWK)>.3:
 			trail.append(CHOWK)
-		trail.append_array(grid_route(exit_point,dest))
+		var route_key=[exit_point,dest]
+		if not exit_paths.has(route_key):
+			if exit_paths.size()>=64:
+				exit_paths.clear()
+			exit_paths[route_key]=grid_route(exit_point,dest)
+		trail.append_array(exit_paths[route_key])
 		var length=0.
 		for j in range(1,trail.size()):
 			length+=trail[j].distance_to(trail[j-1])
@@ -256,12 +276,16 @@ func segment_clear(a,b,r):
 	var bottom = Vector2(r.position.x,r.end.y)
 	return not r.has_point(a) and not r.has_point(b) and Geometry2D.segment_intersects_segment(a,b,r.position,bottom)==null and Geometry2D.segment_intersects_segment(a,b,r.end,top)==null and Geometry2D.segment_intersects_segment(a,b,r.end,bottom)==null
 
-static func box(p, angle, size):
+static func box(p:Vector2, angle:float, size:Vector2) -> PackedVector2Array:
+	if angle==0.:
+		var h=size*.5
+		var d=Vector2(h.x,-h.y)
+		return PackedVector2Array([p-h,p+d,p+h,p-d])
 	var right = Vector2.RIGHT.rotated(angle)*size.x*0.5
 	var front = Vector2.UP.rotated(angle)*size.y*0.5
 	return PackedVector2Array([p-right+front,p+right+front,p+right-front,p-right-front])
 
-static func overlap(a,b):
+static func overlap(a:PackedVector2Array,b:PackedVector2Array) -> bool:
 	# Separating axes for two convex oriented rectangles.
 	for corners in [a,b]:
 		for k in range(2):
@@ -299,12 +323,17 @@ func person_down(poly,center):
 			return true
 	return false
 
-func hard_edge(poly,center):
-	if person_down(poly,center):
+func hard_edge(poly:PackedVector2Array,center:Vector2) -> bool:
+	if outside(poly) or (not fallen.is_empty() and person_down(poly,center)):
 		return true
-	return outside(poly) or touches_rect(poly,center,blocks) or touches_rect(poly,center,edges) or touches_rect(poly,center,fixtures)
+	for item in solids.get(Vector2i((center/BUCKET).floor()),empty_cell):
+		if item[0].has_point(center) and overlap(poly,item[1]):
+			return true
+	return false
 
 func parked_at(poly,center):
+	if lot.is_empty():
+		return null
 	for a in lot:
 		if center.distance_squared_to(a.p)<42 and overlap(poly,a.box):
 			return a

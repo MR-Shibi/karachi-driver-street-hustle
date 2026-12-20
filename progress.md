@@ -10,6 +10,8 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 3. Approved Development Plan
 
+20 Dec, PKT · 0.13.0. Improve frame pacing in dense traffic, phone responsiveness, steering and startup while keeping the graphics presets and full street population. Start a fresh local career once for everyone. Preserve older slots separately. Stress test the controls, saves, collisions and rendered releases before deployment.
+
 20 Dec, PKT. Raise all four playable limits by 20 km/h, model power and automatic shifts, verify loaded and damaged emergency stops and oblique impacts, then test the complete licence, Abbu, repair, street fare, walk-in sales, home delivery and mithai sequence. Validate signed parking, the drop-off exception and the five exact fare choices. Preserve older saves and the retired wedding challenge. Test exports before updating the approved Pages deployment.
 
 20 Dec, PKT. The owner requested audible licence names, more realism for cars and people and faster showroom choices. Keep voice generation offline, test alternate spellings and timing on real dialogue, verify each title, price, fare class, brake response and saved condition. Inspect the models in the game. Check both exports before publishing the Web release.
@@ -86,6 +88,7 @@ Before detailed models, make the garage and showroom visible from the road and t
 
 |ID|Priority|Description and dependency|Acceptance and status|Evidence|
 |---|---|---|---|---|
+|PERF-13|P0|Faster loading, traffic, parked phone and controls with a one-time fresh career|Engine checks passed. Verify exported Web and Windows before release.|responsiveness.gd, district_stress.gd, soak.gd, web.cjs|
 |LICENCE|P0|Require six practical passes, name and date|Pass. Keyboard gates, invalid dates, saved name, mobile controls and legacy passes|lessons.gd, web.cjs|
 |BASE|P0|Fresh history, engine and matching templates|Pass. HTTP Web start, native start|[Build guide](DEPLOYMENT.md)|
 |WORLD-01, CAR-01/02/03|P0|Metric map, steering and obstacles after BASE|Pass baseline. Drive, brake, reverse and steer all three profiles in simulation|driving.gd, scene.gd, street.png|
@@ -115,6 +118,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+20 Dec, PKT · 0.13.0. Indexed static obstacles, reused routes while stopped, typed moving actors and moved visible pedestrian posing to once per rendered frame. The simulation still runs at 60 Hz. Menus reuse the last street frame on the GPU. Restored faster steering release and added simultaneous touch sliding. The new profile uses karachi-2 slots and leaves karachi-1 on the device. Web builds defer display cars and overlap shader compilation with district loading.
 
 20 Dec, PKT • 0.12.0. All four career cars now have higher limits, automatic gearing, a tachometer and speed-sensitive steering. Brake and impact tests caught weak reverse acceleration after heavy damage. Raising reverse torque resolved all 21 escape failures. GPS now handles both new lane stops at all 169 origin and destination pairs. The signed parking policy grants temporary phone access at drop-off. Ustad speaks while busy, quotes repairs and can extend udhar. New drivers meet Abbu at home. The two central retail units at Clifton Cars became a walk-in car display with a staffed desk. Buyers drive home to collect mithai and choose a vehicle inside. New audio uses the existing offline tools. The game title stays provisional.
 
@@ -239,6 +244,8 @@ Each linked change includes its technical diff. All times are PKT. Earlier statu
 - 18 Dec 18:29 PKT · Phase 3 review · Verified public source through f4e6106, built local Web and Windows packages and reviewed the 30-second shop and street demonstration. Confirmed the two-job purchase and garage visit in a clean browser profile. Retain local-only hosting and the temporary models pending owner review.
 
 ## 7. Bug Tracker
+
+BUG-15 · An experimental loader lost the WebGL uniform counter on prepared programs. Menus worked over a black street. Restoring the counter fixed the scene. Browser tests now check actual 3D pixels at the handover and after driving. Exclude the broken run from timing comparisons.
 
 BUG-14 · Chrome rendered missing glyphs on the garage buttons. Replaced the symbols with two-line text labels. On the same pass, returning from the hatchback comparison now restores the selected upgrade.
 

@@ -62,18 +62,51 @@ var trace_time=0.0
 var frame_ms=[]
 var report_due=5.0
 
+var view:SubViewport
+var canvas:TextureRect
+var frozen=false
+var overlay_key=[]
+var cpu_ticks=0
+var cpu_us=0
+var cpu_traffic=0
+var start_us=0
+var street_us=0
+var last_route_pos=Vector2.INF
+var last_route_target=Vector2.INF
+var last_route_yaw=0.
+
+# Keep the last completed 3D render on the GPU during a modal. The HUD and
+# audio stay live. No readPixels, texture upload, or lower resolution.
+func make_view():
+	view=SubViewport.new()
+	view.own_world_3d=true
+	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	view.handle_input_locally=false
+	view.size=get_window().size
+	add_child(view)
+	canvas=TextureRect.new()
+	canvas.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	canvas.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	canvas.texture=view.get_texture()
+	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(canvas)
+	view.add_child(world)
+	view.add_child(camera)
+	get_viewport().size_changed.connect(render_scale)
+
 func _ready():
 	if OS.has_feature("web"):
 		inspect_run=str(JavaScriptBridge.get_interface("window").location.hash)=="#qa"
 	if OS.has_feature("web"):
 		home.options.quality=0
 	var timer=Time.get_ticks_msec()
-	home.load_slots("user://karachi-1-")
+	home.load_slots()
 	add_child(sound)
-	add_child(world)
+	make_view()
 	world.district(map)
 	traffic=preload("res://scripts/traffic.gd").new(world,map)
-	for i in range(3):
+	traffic.street.deferred_pose=DisplayServer.get_name()!="headless"
+	for i in range(1 if OS.has_feature("web") else 3):
 		cars.append(world.car(i))
 		school.mark(world,cars[i],i,home.lessons)
 	showroom=world.part(world,Vector3(390,0,0))
@@ -83,7 +116,7 @@ func _ready():
 	world.piece(showroom,Vector3(-5,5,-6),Vector3(55,12,0.5),"294650")
 	for side in range(-4,6):
 		world.piece(showroom,Vector3(side*1.5,3,-5.6),Vector3(0.045,6,0.1),"e7a84d")
-	for i in range(3):
+	for i in range(0 if OS.has_feature("web") else 3):
 		var display=world.car(i)
 		display.node.reparent(showroom,false)
 		exhibits.append(display)
@@ -103,18 +136,15 @@ func _ready():
 		dots.append(obj)
 	camera.near=0.06
 	camera.far=137 if OS.has_feature("web") else 280
-	add_child(camera)
 	var layer=CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(hud)
-	if OS.has_feature("web"):
-		get_viewport().size_changed.connect(render_scale)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.g=self
 	world.web.prepare(world)
 	settings()
 	title()
-	print("Mind The Van 0.12.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.13.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -123,10 +153,14 @@ func settings():
 	world.get_node("Evening").shadow_enabled=preset>0
 	world.lighting(home.options.night)
 	render_scale()
-	get_viewport().msaa_3d=Viewport.MSAA_2X if preset==2 else Viewport.MSAA_DISABLED
+	view.msaa_3d=Viewport.MSAA_2X if preset==2 else Viewport.MSAA_DISABLED
 
 func render_scale():
-	var viewport=get_viewport()
+	var viewport=view
+	viewport.size=get_window().size.max(Vector2i.ONE)
+	if frozen:
+		view.render_target_update_mode=SubViewport.UPDATE_ONCE
+	overlay_key=[]
 	var level=int(home.options.quality)
 	var scale=[.75,.9,1.][level]
 	if OS.has_feature("web"):
@@ -177,13 +211,15 @@ func reset_doors():
 	party.clear(self)
 	chapter.door.reset(self)
 
-# Build the two performance models on first use, once for each view.
+# On Web build only the starter at launch. Each other model is created once
+# when a player first needs it, including the separate inspection turntable.
 func ensure_model(id,display):
 	var pool=exhibits if display else cars
 	if pool.size()<=id:
 		pool.resize(id+1)
 	if pool[id]==null:
 		pool[id]=world.car(id)
+		school.mark(world,pool[id],id,home.lessons)
 		if display:
 			pool[id].node.reparent(showroom,false)
 		world.web.prepare(pool[id].node)
@@ -604,6 +640,9 @@ func use():
 			refresh()
 
 func refresh():
+	last_route_pos=m.pos
+	last_route_yaw=m.yaw
+	last_route_target=nav.curb
 	route_tick=0.32
 	goal=c.goal_index()
 	var to_pin=nav.routing(self)
@@ -672,6 +711,8 @@ func _physics_process(dt):
 	if page=="school":
 		school.tick(self,dt,int(right)-int(left),gas(),brake_light,hand)
 		return
+	if inspect_run:
+		start_us=Time.get_ticks_usec()
 	var person_box=PackedVector2Array()
 	if guest.visible:
 		var person=Vector2(guest.position.x,guest.position.z)
@@ -679,6 +720,8 @@ func _physics_process(dt):
 	reactions.update(self,dt,person_box,reserved if walking>0 else party.extra)
 	safety.update(self,dt,person_box,reserved if walking>0 else party.extra)
 	var extra=traffic.advance(dt,m,person_box,reserved if walking>0 else party.extra)
+	if inspect_run:
+		street_us=Time.get_ticks_usec()
 	for remark in traffic.remarks:
 		reactions.road(self,remark[0],remark[1])
 	if guest.visible and walking<=0:
@@ -777,7 +820,14 @@ func _physics_process(dt):
 		safe_age=0
 	route_tick-=dt
 	if route_tick<0:
-		refresh()
+		if m.pos.distance_squared_to(last_route_pos)>.0025 or absf(m.yaw-last_route_yaw)>.005 or (c.stage=="pickup" and not guest.visible) or nav.curb!=last_route_target:
+			refresh()
+		else:
+			route_tick=.32
+	if inspect_run:
+		cpu_ticks+=1
+		cpu_traffic+=street_us-start_us
+		cpu_us+=Time.get_ticks_usec()-start_us
 
 func update_camera(dt,snap=false):
 	var center=Vector3(m.pos.x,0,m.pos.y)
@@ -841,6 +891,27 @@ func _process(dt):
 		boot_frames+=1
 		if boot_frames==3 and OS.has_feature("web"):
 			JavaScriptBridge.eval("window.mtvReady?.()",true)
+	var lock=page in ["phone","fare","wallet","map","pause","call"]
+	if lock!=frozen:
+		frozen=lock
+		view.render_target_update_mode=SubViewport.UPDATE_DISABLED if lock else SubViewport.UPDATE_ALWAYS
+		overlay_key=[]
+		if lock:
+			hud.held.clear()
+	if frozen:
+		note_life-=dt
+		family_call.tick(self,dt)
+		sound.bikes(traffic.agents,m.pos,dt,false)
+		sound.mix(m,false,c.stage,home.options.sound,page=="call",dt)
+		var key=[page,hud.hover,note_life>0,note,c.online,c.stage,c.credits,c.turn,c.ride.get("last",0),home.issue]
+		if key!=overlay_key or page in ["map","call"]:
+			hud.queue_redraw()
+			overlay_key=key
+		if inspect_run:
+			trace(dt)
+		return
+	if page=="" and traffic.street.deferred_pose:
+		traffic.street.render(m.pos)
 	if page in ["school","licence"]:
 		if page=="school":
 			school.render(self,dt)
@@ -905,5 +976,10 @@ func trace(dt):
 	if run_time>=report_due:
 		frame_ms.sort()
 		print("Perf ",frame_ms.size()/5.0," FPS / p95 ms ",frame_ms[int(frame_ms.size()*0.95)])
+		if cpu_ticks>0:
+			print("CPU us per step ",cpu_us/cpu_ticks," incl traffic ",cpu_traffic/cpu_ticks," draws ",view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
+			cpu_us=0
+			cpu_traffic=0
+			cpu_ticks=0
 		frame_ms.clear()
 		report_due+=5.0

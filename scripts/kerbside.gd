@@ -1,7 +1,34 @@
 extends RefCounted
 ## People stay along the road shoulder. Their footprint stays active beyond draw distance.
 const District=preload("res://scripts/district.gd")
-var people=[]
+class Walker:
+	var node:Node3D
+	var anchor:Vector2
+	var axis:Vector2
+	var face:Vector2
+	var still:bool
+	var step:float
+	var dir:int
+	var pause:=0.
+	var pace:float
+	var stride:=0.
+	var limbs:Array
+	var span:float
+	var alley:bool
+	var responding:=false
+	var p:Vector2
+	var box:PackedVector2Array
+	var origin:Vector2
+	var turning_back:=false
+	var blocked_for:=0.
+	var walking:=false
+	var heading:=0.
+	var head:Node3D
+	var shade:Node3D
+
+var people:Array[Walker]=[]
+var deferred_pose=false
+var web=OS.has_feature("web")
 var palettes=["385974","ab4f41","cc8734","784a87","d2bd8c","217664","ab4974","405464"]
 var elapsed=0.
 var has_visitors=false
@@ -33,9 +60,18 @@ func add(world,spot,unit,facing,waiting,span=14.5,alley=false):
 	var id=people.size()
 	var node=world.human(palettes[(id*3+id/4)%palettes.size()],id/3)
 	var limbs=world.joints(node)
-	var person={"node":node,"anchor":spot,"axis":unit,"face":facing,"still":waiting,
-		"step":float((id*29)%24)-12,"dir":1 if id%3==1 else -1,"pause":0.,
-		"pace":1.0+(id%5)*.095,"stride":0.,"limbs":limbs}
+	var person=Walker.new()
+	person.node=node
+	person.head=node.get_meta("head")
+	person.shade=node.get_node("GroundShade")
+	person.axis=unit
+	person.anchor=spot
+	person.face=facing
+	person.still=waiting
+	person.step=float((id*29)%24)-12.
+	person.dir=1 if id%3==1 else -1
+	person.pace=1.0+(id%5)*.095
+	person.limbs=limbs
 	person.span=span
 	person.alley=alley
 	person.responding=false
@@ -46,6 +82,7 @@ func add(world,spot,unit,facing,waiting,span=14.5,alley=false):
 	person.box=District.box(person.p,0,Vector2.ONE*.84)
 	node.position=Vector3(person.p.x,.01,person.p.y)
 	node.rotation.y=-facing.angle()+PI/2
+	person.heading=node.rotation.y
 	node.visible=false
 
 func advance(dt,m,guest,reserved=[],agents=[]):
@@ -55,10 +92,19 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 	for vehicle in agents:
 		if vehicle.shift!=0. or vehicle.fall!=null or vehicle.hit or vehicle.joining or vehicle.rest>0:
 			hazards.append(vehicle)
+	var pos:Vector2=m.pos
+	var player=m.footprint()
+	var fallen=layout!=null and not layout.fallen.is_empty()
+	var visiting=[]
+	if has_visitors:
+		for other in people:
+			if other.responding:
+				visiting.append(other)
 	for person in people:
-		var gap=person.p.distance_squared_to(m.pos)
+		var gap=person.p.distance_squared_to(pos)
 		var active=gap<8100 or (not guest.is_empty() and guest[0].distance_squared_to(person.p)<5625)
-		person.node.visible=active
+		if person.node.visible!=active:
+			person.node.visible=active
 		if person.still or person.responding:
 			continue
 		var walking=false
@@ -67,16 +113,16 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 		else:
 			var step=person.step+dt*person.pace*person.dir
 			var p=person.anchor+person.axis*step
-			var body=District.box(p,0,Vector2.ONE*.84)
-			var occupied=(gap<30 and District.overlap(body,m.footprint())) or (layout!=null and layout.person_down(body,p))
+			var body=District.box(p,0.,Vector2.ONE*.84)
+			var occupied=(gap<30 and District.overlap(body,player)) or (fallen and layout.person_down(body,p))
 			if gap<324 or not guest.is_empty():
 				for section in reserved:
 					if District.overlap(body,section):
 						occupied=true
 						break
 			if has_visitors:
-				for other in people:
-					if other.responding and p.distance_squared_to(other.p)<2 and District.overlap(body,other.box):
+				for other in visiting:
+					if p.distance_squared_to(other.p)<2 and District.overlap(body,other.box):
 						occupied=true
 						break
 			for vehicle in hazards:
@@ -95,13 +141,25 @@ func advance(dt,m,guest,reserved=[],agents=[]):
 		if active:
 			var face=person.axis*person.dir if walking else person.face
 			var target=-face.angle()+PI/2
-			person.node.rotation.y=lerp_angle(person.node.rotation.y,target,minf(1,dt*9))
+			person.heading=lerp_angle(person.heading,target,minf(1,dt*9))
+			person.walking=walking
+	if not deferred_pose:
+		render(pos)
+
+# Keep motion and collision at 60 Hz, but pose the skeleton only for the
+# frame that will be displayed, even if the renderer needed several ticks.
+func render(pos:Vector2):
+	for person in people:
+		if person.node.visible and not person.still and not person.responding:
+			var gap=person.p.distance_squared_to(pos)
+			var walking=person.walking
+			person.node.rotation.y=person.heading
 			person.node.position=Vector3(person.p.x,-.005-(.015+.044*pow(cos(person.stride),2) if walking else 0.),person.p.y)
-			if OS.has_feature("web") and gap>1156:
+			if web and gap>1156:
 				continue
-			person.node.get_node("GroundShade").position.y=.019-person.node.position.y
+			person.shade.position.y=.019-person.node.position.y
 			preload("res://scripts/portraits.gd").stride(person.limbs,person.stride,walking)
-			var head=person.node.get_meta("head")
+			var head=person.head
 			head.rotation.y=.16*sin(elapsed*1.37+person.anchor.x) if not walking else .052*sin(person.stride)
 			head.rotation.x=.03*sin(elapsed*2.+person.anchor.y)
 			if gap<144:

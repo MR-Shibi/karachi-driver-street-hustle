@@ -384,7 +384,11 @@ func save():
 			return
 	issue = "" if immediate else "Save failed. This session can still be played."
 
-func load_slots(base):
+# The 0.13 campaign starts once on each device. The previous campaign's
+# slots stay intact in both the Godot filesystem and the Web save mirror.
+const PROFILE="user://karachi-2-"
+
+func load_slots(base=PROFILE):
 	file = base
 	if OS.has_feature("web"):
 		mirror = JavaScriptBridge.get_interface("mtvSaves")

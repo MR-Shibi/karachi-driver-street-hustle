@@ -2,6 +2,62 @@ extends RefCounted
 const Haulers=preload("res://scripts/haulers.gd")
 ## A clockwise outer loop and a second, independent left-side circuit.
 const District=preload("res://scripts/district.gd")
+# Typed records keep the per-tick hot path out of string-keyed dictionaries.
+class Agent:
+	var node:Node3D
+	var curve:Curve2D
+	var s:float
+	var v:float
+	var cruise:float
+	var rick:bool
+	var bike:bool
+	var stationary:bool
+	var mass:float
+	var size:Vector2
+	var damage:Array
+	var finish
+	var next:int
+	var home:float
+	var shift:float
+	var detour:float
+	var remaining:float
+	var waiting:float
+	var look_gap:float
+	var filtering:bool
+	var impatient:float
+	var horn_wait:float
+	var shifting:float
+	var ratio_index:int
+	var rpm:float
+	var p:Vector2
+	var forward:Vector2
+	var box:PackedVector2Array
+	var hit:bool
+	var trailing:bool
+	var pause_line:float
+	var braking_for_player:bool
+	var slow:float
+	var evade_time:float
+	var escape:float
+	var rest:float
+	var caution:float
+	var merge:Curve2D
+	var fall
+	var joining:bool
+	var exit_heading:Vector2
+	var travelled:float
+	var engine_type:int
+	var engine_pitch:float
+	var parts:Array
+
+	func _init(body,path,first,velocity,leader):
+		node=body
+		curve=path
+		s=first
+		home=first
+		cruise=velocity
+		next=leader
+
 var agents=[]
 var circuits=[]
 var bodies=[]
@@ -41,7 +97,8 @@ func _init(art,layout=null):
 		for i in range(4):
 			var along=curve.get_baked_length()*(i+0.4)/4.0
 			var node=build_vehicle(i)
-			var obj={"node":node,"curve":curve,"s":along,"v":0.,"cruise":5.4+i*0.7,"rick":i%2==0}
+			var obj=Agent.new(node,curve,along,5.4+i*.7,index*4+(i+1)%4)
+			obj.rick=i%2==0
 			obj.bike=false
 			obj.mass=440. if obj.rick else 1230.
 			obj.damage=[0,0,0,0]
@@ -49,7 +106,6 @@ func _init(art,layout=null):
 			obj.stationary=false
 			obj.size=Vector2(1.41,2.56) if obj.rick else Vector2(1.82,4.22)
 			obj.home=curve.get_baked_length()*(i+(.24 if index==1 else .63))/4.
-			obj.next=index*4+(i+1)%4
 			agents.append(obj)
 	for lane in range(2):
 		var circuit=Bikes.make_path(1 if lane==0 else -1)
@@ -58,13 +114,17 @@ func _init(art,layout=null):
 			var id=lane*3+j
 			var start=180. if lane==0 else 39.
 			var s=start+circuit.get_baked_length()*j/3.
-			agents.append({"node":Bikes.rig(world,id),"curve":circuit,"s":s,"home":s,
-				"bike":true,"engine_type":id%3,"engine_pitch":id*.024,"rick":false,"size":Vector2(.80,1.94),"next":8+lane*3+(j+1)%3,
-				"v":0.,"cruise":[14.6,12.8,15.6,15.4,13.2,14.1][id]})
+			var rider=Agent.new(Bikes.rig(world,id),circuit,s,[14.6,12.8,15.6,15.4,13.2,14.1][id],8+lane*3+(j+1)%3)
+			rider.bike=true
+			rider.engine_type=id%3
+			rider.engine_pitch=id*.024
+			rider.size=Vector2(.80,1.94)
+			rider.parts=rider.node.get_children()
+			agents.append(rider)
 	# Fill the gaps in the two circuits, preserving the leader chain.
 	for i in [0,1,2,3,4,6]:
 		var original=agents[i]
-		var a=original.duplicate()
+		var a=Agent.new(null,original.curve,original.home,original.cruise,original.next)
 		var heavy={0:0,1:1,3:2,4:0,6:1}.get(i,-1)
 		a.rick=false
 		if heavy>=0:
@@ -96,7 +156,7 @@ func build_vehicle(index):
 	auto.set_meta("finish",world.traffic_finish(auto,skin,Vector2(w,length)))
 	return auto
 
-func place(agent):
+func place(agent:Agent):
 	var curve=agent.curve
 	var pos=curve.sample_baked(agent.s)
 	var dir=(curve.sample_baked(fposmod(agent.s+0.33,curve.get_baked_length()))-pos).normalized()
@@ -110,7 +170,7 @@ func place(agent):
 func reset(m=null):
 	horn_delay=0.
 	for i in range(agents.size()):
-		var agent=agents[i]
+		var agent:Agent=agents[i]
 		if agent.bike:
 			Fall.reset_pose(agent)
 		agent.hit=false
@@ -154,12 +214,13 @@ func reset(m=null):
 			person.node.position=Vector3(person.p.x,0,person.p.y)
 
 func occupied(id,limit):
-	var a=agents[id]
+	var a:Agent=agents[id]
+	var center:Vector2=a.p
 	for j in range(limit):
 		if id==j:
 			continue
-		var other=agents[j]
-		if a.p.distance_squared_to(other.p)<49 and District.overlap(a.box,other.box):
+		var other:Agent=agents[j]
+		if center.distance_squared_to(other.p)<49 and District.overlap(a.box,other.box):
 			return true
 	return false
 
@@ -175,7 +236,7 @@ func physical_boxes(pos,radius=10.):
 
 # Project slow queues onto the lateral axis. Prefer a gap bounded by two
 # vehicles, then a clear shoulder. Validate the approach and exit at bike scale.
-func filter_gap(a,m,player,guest,reserved):
+func filter_gap(a:Agent,m,player,guest,reserved):
 	var side=a.forward.orthogonal()
 	var bands=[]
 	var lead=INF
@@ -237,7 +298,7 @@ func filter_gap(a,m,player,guest,reserved):
 			return true
 	return false
 
-func set_pass(a,m,player):
+func set_pass(a:Agent,m,player):
 	# Try a short, low-speed path around a parked car. Either side may be obstructed.
 	var gap=m.pos-a.p
 	var along=gap.dot(a.forward)
@@ -305,7 +366,7 @@ func topple(a,normal,relative,mass):
 	a.waiting=0.
 	return true
 
-func fall_clear(a,p,box,player,guest,reserved):
+func fall_clear(a:Agent,p,box,player,guest,reserved):
 	if district.blocked(box,p,[player]) or (not guest.is_empty() and District.overlap(box,guest)):
 		return false
 	for step in reserved:
@@ -319,7 +380,7 @@ func fall_clear(a,p,box,player,guest,reserved):
 			return false
 	return true
 
-func tumble(a,dt,player,guest,reserved):
+func tumble(a:Agent,dt,player,guest,reserved):
 	var f=a.fall
 	# Prefer the impulse side. If space is crowded, try the free side once.
 	if f.roll==0 and not f.lifting:
@@ -364,7 +425,7 @@ func tumble(a,dt,player,guest,reserved):
 		a.shift=0.
 		a.remaining=0.
 
-func merge_car(a,dt,player,guest,reserved):
+func merge_car(a:Agent,dt,player,guest,reserved):
 	# Pull forward along a tangent-matched curve instead of sliding sideways.
 	if a.merge==null:
 		var offset=a.p.distance_to(a.curve.sample_baked(a.s))
@@ -401,7 +462,7 @@ func merge_car(a,dt,player,guest,reserved):
 		a.joining=false
 		a.merge=null
 
-func rejoin(a,dt,player,guest,reserved):
+func rejoin(a:Agent,dt,player,guest,reserved):
 	if not a.bike:
 		merge_car(a,dt,player,guest,reserved)
 		return
@@ -419,22 +480,22 @@ func rejoin(a,dt,player,guest,reserved):
 	a.node.rotation.y=-angle-PI/2
 	a.joining=next!=target or absf(a.forward.angle_to(tangent))>.001
 
-func add_near(a,m):
+func add_near(a:Agent,m):
 	if m.pos.distance_squared_to(a.p)<100:
 		near_agents.append(a)
 		bodies.append(a.box)
 		labels.append("Motorcycle" if a.bike else ("Rickshaw" if a.rick else "Car"))
 
-func anticipate(a,m,dt,guest,reserved):
-	var gap=m.pos-a.p
-	var speed=Vector2.UP.rotated(m.yaw)*m.speed
-	var along=gap.dot(a.forward)
-	var lateral=absf(gap.cross(a.forward))
+func anticipate(a:Agent,m,dt,guest,reserved):
+	var gap:Vector2=m.pos-a.p
 	a.pause_line=maxf(0.,a.pause_line-dt)
 	a.evade_time=maxf(0.,a.evade_time-dt)
 	if gap.length_squared()>32.*32. or m.speed<1.:
 		a.trailing=false
 		return
+	var speed=Vector2.UP.rotated(m.yaw)*m.speed
+	var along=gap.dot(a.forward)
+	var lateral=absf(gap.cross(a.forward))
 	# An overtake has a trailing phase, a shared direction and a completed pass.
 	var lead=(m.SIZE[m.model].y+a.size.y)*.5
 	if speed.normalized().dot(a.forward)>.78 and speed.dot(a.forward)>a.v+.3 and lateral<5.8:
@@ -480,7 +541,7 @@ func anticipate(a,m,dt,guest,reserved):
 
 # A near miss or a lane change alone is silent. Arm on deceleration,
 # consume once at rest, and discard if the obstruction clears or we collide.
-func blocked_rider(a,blocked,previous):
+func blocked_rider(a:Agent,blocked,previous):
 	if not blocked or a.fall!=null:
 		a.braking_for_player=false
 	elif previous>1. and a.v<previous:
@@ -493,16 +554,16 @@ func blocked_rider(a,blocked,previous):
 
 # Traffic still follows a path, but the driver asks the engine for a
 # bounded acceleration. Heavy vehicles have lower gearing and longer shifts.
-func drive_rate(a,dt,desired):
+func drive_rate(a:Agent,dt,desired):
 	if a.bike:
 		return 8.4 if desired<a.v else 4.4
 	var truck=a.mass>2400.
 	var wheels=a.v/(.49 if truck else .306)*9.5493
 	var final=6.55 if truck else 4.24
 	var ratios=[3.52,2.15,1.46,1.02,.79]
-	var idx=a.get("ratio_index",0)
+	var idx=a.ratio_index
 	var rev=wheels*final*ratios[idx]
-	var delay=maxf(0.,a.get("shifting",0.)-dt)
+	var delay=maxf(0.,a.shifting-dt)
 	if delay==0. and idx<4 and rev>(2550. if truck else 3700.):
 		idx+=1
 		delay=.38 if truck else .19
@@ -534,7 +595,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	street.advance(dt,m,guest,reserved,agents)
 	var player=m.footprint()
 	for i in range(agents.size()):
-		var a=agents[i]
+		var a:Agent=agents[i]
 		a.caution=maxf(0.,a.caution-dt)
 		var waiting=a.joining and a.caution>0. and a.merge==null and a.p.distance_squared_to(m.pos)<100 and absf(m.speed)<.5
 		if a.hit or a.rest>0. or waiting:
@@ -549,7 +610,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 			add_near(a,m)
 			continue
 		anticipate(a,m,dt,guest,reserved)
-		var next=agents[a.next]
+		var next:Agent=agents[a.next]
 		var length=a.curve.get_baked_length()
 		var ahead=fposmod(next.s-a.s,length)
 		var gap=m.pos-a.p
@@ -592,8 +653,10 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 			for j in range(agents.size()):
 				if j==i:
 					continue
-				var other=agents[j]
-				var delta=other.p-a.p
+				var other:Agent=agents[j]
+				var delta:Vector2=other.p-a.p
+				if delta.length_squared()>506.:
+					continue
 				var distance=delta.dot(a.forward)
 				if not other.bike and other.remaining>0. and absf(other.forward.dot(a.forward))<.5:
 					if distance>0. and distance<21. and absf(delta.cross(a.forward))<8. and delta.dot(other.forward)<3.:
@@ -653,7 +716,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 			blocked_rider(a,blocked,previous_speed)
 			if a.fall==null:
 				var lean=clampf((prev_shift-a.shift)*3.5,-.19,.19)
-				for child in a.node.get_children():
+				for child in a.parts:
 					child.rotation.z=lerpf(child.rotation.z,lean,minf(1.,dt*9))
 		a.waiting=a.waiting+dt if a.v<.25 else 0.
 		add_near(a,m)

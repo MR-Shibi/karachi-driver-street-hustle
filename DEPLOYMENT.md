@@ -1,6 +1,6 @@
 # Build, verify and release
 
-[Play 0.12.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play 0.13.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
 
 ## Prerequisites
 
@@ -13,6 +13,10 @@ Use Godot 4.8 Standard with exact matching Web and Windows templates. The runtim
 ```
 
 Use the packaging script for the Web build. Its loading page includes the immediate save backup used by the reload checks. The script imports resources, generates engine and dependency notices, exports both formats and prints checksums. It puts outputs in a build subfolder named after the Git revision. Builds from a working tree with changes receive a dev suffix. A source archive without Git metadata is labeled local. Omit -Windows for a browser-only export. On Windows, use the console executable of the Godot editor for automated builds.
+
+The builder preloads the WebAssembly and game pack. With the exact supported Godot Web wrapper, it also requests the faster GPU and prepares 35 matching shader programs during scene creation when parallel compilation is available. Other browsers keep the normal linking path. To test the normal linker use `?cold=1`. New engine wrappers skip this extra step until reviewed.
+
+To regenerate the optional program data, set `MTV_STOCK_WEB=1`, build and extract Web, then run `node tests/web.cjs EXTRACTED startup chrome build/capture` followed by `node tools/pack_programs.cjs build/capture/timing.json`. Unset the variable, rebuild and check the school, home, phone and district screenshots. The export step changes only the packaged JavaScript.
 
 ## Local QA
 
@@ -36,6 +40,7 @@ godot --headless -s tests/gait.gd
 godot --headless -s tests/passengers.gd
 godot --headless -s tests/rush.gd
 godot --headless -s tests/lessons.gd
+godot --headless -s tests/responsiveness.gd
 godot --headless -s tests/bazaar.gd
 godot --headless -s tests/free_walk.gd
 godot --headless -s tests/departure.gd
@@ -95,7 +100,7 @@ node tests/web.cjs EXTRACTED traffic chrome
 node tests/web.cjs EXTRACTED services chrome
 node tests/web.cjs EXTRACTED upgrade chrome
 node tests/web.cjs EXTRACTED roadside chrome
-node tests/web.cjs EXTRACTED profile chrome
+node tests/web.cjs EXTRACTED profile chrome build/perf
 node tests/web.cjs EXTRACTED homecall chrome
 node tests/web.cjs EXTRACTED market chrome
 node tests/web.cjs EXTRACTED career chrome
