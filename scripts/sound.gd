@@ -9,6 +9,7 @@ var thud=AudioStreamPlayer.new()
 var rumble=AudioStreamPlayer.new()
 var clatter=AudioStreamPlayer.new()
 var voice=AudioStreamPlayer.new()
+var my_horn=AudioStreamPlayer.new()
 var horn=AudioStreamPlayer.new()
 var bike_channels=[]
 var queued_reply=""
@@ -27,7 +28,7 @@ var last_stage=""
 var enabled=true
 
 func _ready():
-	for player in [engine,feedback,click,thud,rumble,clatter,voice,horn]:
+	for player in [engine,feedback,click,thud,rumble,clatter,voice,horn,my_horn]:
 		add_child(player)
 	for index in 3:
 		var motor=AudioStreamPlayer.new()
@@ -37,6 +38,9 @@ func _ready():
 		bike_channels.append(motor)
 	horn.stream=horn_pair()
 	horn.volume_db=-13
+	my_horn.stream=horn.stream
+	my_horn.pitch_scale=.89
+	my_horn.volume_db=-9.
 	voice.volume_db=-3.5
 	engine.stream=wave(49,true)
 	feedback.stream=wave(660,false)
@@ -145,10 +149,7 @@ func mix(m,driving,stage,sound,in_shop=false,dt=1./60.):
 	if sound and driving:
 		if not engine.playing:
 			engine.play()
-		var pitch=[1.1,.97,.76,1.16,.83][m.model]+absf(m.speed)*.095+maxf(m.accel,0)*.05
-		if m.model>=3:
-			# Lower the revs with each upshift.
-			pitch-=minf(3.,floorf(absf(m.speed)/7.))*.34
+		var pitch=[1.1,.97,.76,1.16,.83][m.model]+(m.rpm-850.)*.00039
 		engine.pitch_scale=lerpf(engine.pitch_scale,pitch,0.14)
 		engine.volume_db=-29.-duck_db+minf(10,absf(m.speed)*0.72)+maxf(m.accel,0)
 	elif engine.playing:

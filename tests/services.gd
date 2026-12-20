@@ -25,9 +25,9 @@ func run():
 		check(not line[0].is_empty() and line[1].get_length()>.3 and line[1].get_length()<5.,key+" clip")
 		check(not streams.has(line[1].resource_path),key+" separate recording")
 		streams[line[1].resource_path]=true
-	check(streams.size()==80,"all lines present")
+	check(streams.size()==84,"all lines present")
 	check(s.present(g,0) and not s.present(g,2),"garage at first spawn")
-	for i in range(3):
+	for i in range(4):
 		c.online=true
 		c.select(0)
 		c.accept()
@@ -45,7 +45,8 @@ func run():
 		check(g.page=="garage" and s.line==Voice.LINES[["bonnet","boss","bumper","boss"][j]][0],"diagnosis")
 		g.action("diagnose")
 		g.action("repair")
-		check(g.m.condition_percent()==100 and c.credits==cash and s.line=="Lo boss, gaari fit hai. Aaraam se jaana!","free physical repair")
+		cash-=62
+		check(g.m.condition_percent()==100 and c.credits==cash and s.line=="Lo boss, gaari fit hai. Aaraam se jaana!","proportional physical repair")
 		g.action("close")
 		g.action("menu")
 		g.spawn(0,c.STOPS[0])
@@ -62,8 +63,7 @@ func run():
 				g.m.pos=c.STOPS[i]+Vector2.RIGHT*distance
 				g.m.speed=v
 				check(s.present(g,i)==(distance<=5.5 and v==0.),"parking tolerance")
-	g.spawn(0,c.STOPS[2])
-	g.action("use")
+	check(preload("res://tests/visit.gd").showroom(g),"entered on foot")
 	check(g.page=="shop" and g.exhibit==1 and g.sound.voice.stream==Voice.LINES.welcome[1],"greeting and sales car")
 	g.action("price")
 	check(s.speaker==2 and g.sound.voice.stream==Voice.LINES.price[1],"second adviser")
@@ -78,13 +78,12 @@ func run():
 	check(c.owns_sedan and c.credits==cash-1050,"single debit")
 	g.action("sedan")
 	check(c.active==0,"no showroom switch")
-	g.action("garage_nav")
-	check(g.goal==0 and g.page=="","return to garage")
+	g.action("close")
+	check(g.goal==10 and g.page=="chapter","home route on foot")
 	g.action("sedan")
 	check(c.active==0,"no remote switch")
-	g.spawn(0,c.STOPS[0])
-	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
-	g.action("sedan")
+	g.chapter.hide(g)
+	check(preload("res://tests/visit.gd").at_home(g,1),"choose car at home")
 	check(c.active==1 and g.m.model==1 and c.panels[0][0]==8,"switch after travelling")
 	c.online=true
 	check(c.select(0),"online passenger selected")

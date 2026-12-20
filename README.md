@@ -1,6 +1,6 @@
 # Mind The Van
 
-[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.11.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
+[Play Mind The Van in your browser](https://mr-shibi.github.io/mind-the-van/) · **0.12.0** · Landscape recommended. WebGL 2 required. Loading time varies by device and connection.
 
 You’re a FAST student building a game on your laptop. Ahsan’s voice note wakes you on your charpai. Step outside into a fictional Shah Latif Town, earn fares in the white hatchback and get home in time to show your friend the game.
 
@@ -29,21 +29,21 @@ The course simplifies the controls for a game. The observation and crossing prom
 
 ## Pulling over
 
-Brake with **S** or **Down**. Release at zero or use **Space** to stay stopped. Holding the brake for another 0.38 seconds engages reverse. **W** brings an automatically reversing car to rest before selecting drive. On touch, use **Brake + Reverse** or the separate **Stop** button. Keep the car nearly parallel to the edge of the street. Leave both ends of the car clear of the crossing, including the four streets near home. Stopping in a traffic lane, across the road or at a junction keeps the phone locked. The minimap and turn guidance stay available while driving. A missed call rings again later.
+Brake with **S** or **Down**. Release at zero or use **Space** to stay stopped. Holding the brake for another 0.38 seconds engages reverse. **W** brings an automatically reversing car to rest before selecting drive. On touch, use **Brake + Reverse** or the separate **Stop** button. Park parallel beside a **blue P** sign to use the driver phone or answer a call. You also have phone access after a drop-off until you move. The map is separate. Click the minimap or press **M** to open it. A missed call rings again later.
 
 ## First ride
 
-1. Choose **Start at home**. Press **E** to check your phone, then **E** to play Ahsan’s note. After you reply, press **E** to take the keys. Hold **W** to walk downstairs. Press **E** at the gate, walk around the corner and press **E** at the white hatchback. Start offline with 0 Cr. Explore for as long as you like.
-2. Park parallel to either kerb away from a junction. Stop fully, press **P**, go online and select the first request. Accept or make a counteroffer.
+1. Choose **Start at home**. Press **E** for your phone and Ahsan’s note, then walk downstairs with **W**. Press **E** at the gate. Abbu hands you the keys to a white hatchback at 50% condition. Take the keys, walk up to the car and press **E** to drive. GPS points to Gul Garage. You have 0 Cr and Rashid offers udhar.
+2. Stop beside a **P** sign, press **P**, go online and select a request. Pick the exact fare, up to 200 Cr above the offer in 50 Cr steps. A 560 Cr street booking lets you try 760 Cr, then settle at 710 Cr. Declining or losing a bid removes the request until the list refreshes.
 3. Follow the mint route. Brake inside the gold ring and press **E**. Repeat at the destination to earn the agreed fare and a safe-driving bonus.
-4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Buy the sedan there, then press **G** and drive to Gul Garage to switch. The sedan opens Comfort requests.
+4. Save **1,050 Cr**. After two or three introductory jobs, press **B** for directions to Clifton Cars. Walk inside and buy the sedan there, then drive home to collect it. The sedan opens Comfort requests.
 5. Pick up the Ali family at Chai corner. Three ride in the hatch, four in each larger car. Stop at Rose Marquee and press **E** to drop everyone off and collect one fare.
 
 ## Pehla Player
 
-Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop your car and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. The white hatchback needs room for the door to swing. Try the opposite side if the first one is blocked. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. After licensing, **Q** from the menu loads the career directly, starting at the garage on a fresh save.
+Walk freely with **WASD**. Drag on the world or use **← / →** to turn the camera. At the gate, walk forward to the crossing, then left alongside the white car. Stop your car and press **X** to get out. You can leave it behind and explore on foot. Walk back to either front door and press **E** to get in. The white hatchback needs room for the door to swing. Try the opposite side if the first one is blocked. **Space** skips to the parked car. Tap the equivalent controls on a touch screen. Existing players can use **Replay opening**. After licensing, **Q** from the menu loads the career directly, starting with Abbu on a fresh save.
 
-**MAMA ❤️** calls after you leave home. Pull over and stop completely beside the kerb. Wait for **Pull over** to change to **Phone**, then press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Milk costs **30 fictional credits**. Earn a fare first if you need to, then tap Mama’s banner to resume the route.
+**MAMA ❤️** calls after you leave home. Stop at a signed parking bay or stay stopped after a passenger drop-off. Wait for **Pull over** to change to **Phone**, then press **Y** to pick up or **N** to let her try again later. After the conversation press **E** for directions. Milk costs **30 fictional credits**. Earn a fare first if you need to, then tap Mama’s banner to resume the route.
 
 1. Park at **Bombay Bakers**. Stop completely and use **X** or **Exit for bakery**.
 2. Walk inside to the counter. Press **E** to ask for one litre of milk. Wait for the price, then press **E** to pay or **Esc** to cancel.
@@ -55,7 +55,7 @@ The first offer runs from Chai corner to Campus gate. Finishing the Ali family f
 
 ## Finding your way
 
-Press **M** or tap **Map** outdoors on foot or in a car parked beside the kerb. Tap anywhere to drop a coral pin. Tap elsewhere to move it, or choose **Clear waypoint**. The mint line follows roads, with the final drive ending at the closest street for an off-road pin. Active fares keep priority. Pins last for the current outing.
+Press **M** or click the minimap outdoors on foot or in the car. Tap anywhere to drop a coral pin. Tap elsewhere to move it, or choose **Clear waypoint**. The mint line follows roads, with the final drive ending at the closest street for an off-road pin. Active fares keep priority. Pins last for the current outing.
 
 After getting out, look for the gold **MY CAR** arrow and distance. It points toward the car when it leaves the screen. **Map → Find my car** switches walking directions back to your parked vehicle and keeps the pin for your drive. Use **M** or **Esc** to close the map.
 
@@ -63,18 +63,18 @@ After getting out, look for the gold **MY CAR** arrow and distance. It points to
 
 ## Visiting the garage and showroom
 
-Press **G** or tap **Garage** beside the minimap for directions to **Gul Garage**. Park in the marked bay. Press **X** or tap **Exit car** and walk into the open workshop. Find Ustad Rashid in the blue cap by the lift or workbench. He may be finishing another job. Approach and press **E** when he’s free to hand him the keys. Give him space and follow him back to your car. When he finishes, approach him again and press **E** for the keys and report. Repair or switch cars there. **Back on foot** returns you to the street. The line depends on the damaged panels. Heavy front damage can prompt “Ustad, bonnet naya lagega.”
+Press **G** or tap **Garage** beside the minimap for directions to **Gul Garage**. Park in the marked bay. Press **X** or tap **Exit car** and walk into the open workshop. Find Ustad Rashid in the blue cap by the lift or workbench. He may be finishing another job. Approach and press **E** when he’s free to hand him the keys. Give him space and follow him back to your car. When he finishes, approach him again and press **E** for the keys and report. Review the price and choose whether to repair. **Back on foot** returns you to the street. The line depends on the damaged panels. Heavy front damage can prompt “Ustad, bonnet naya lagega.”
 
-Choose **Visit showroom** or press **B** on the street. Follow the route, turn right at the first junction from the garage, and look for the gold bay on your left. Stop inside it and press **E** or tap **Visit showroom**. Select a model and ask Imran and Hina about its fares and price. Use the arrows to rotate the car and compare it with the hatch. A purchase keeps your previous cars and adds the new one to **My cars** at Gul Garage. Return there, get your keys back after inspection and select a model to drive. Each car keeps its own damage.
+Press **B** to find the gold bay outside Clifton Cars. Exit and walk between the display cars to Imran at the sales desk. Press **E** to browse. Your parents accompany you. Compare models and ask about fares and prices. After buying, return to your current car and follow GPS home. At the signed spot near the gate, press **E** to park inside. Collect mithai from Mama, then walk up to any owned vehicle and press **E** to drive it. Press **H** for directions back to the house whenever you want to switch. Each car keeps its own damage.
 
 | Car | Price | Top speed on a clear road | Available work |
 | --- | ---: | ---: | --- |
-| White hatch | Starter | 50 km/h | City and Family |
-| Touring sedan | 1,050 Cr | 60 km/h | Adds Comfort at 655 Cr |
-| Sahil Turbo | 2,100 Cr | 84 km/h | Adds Express at 825 Cr |
-| Falcon GT | 3,500 Cr | 105 km/h | Adds VIP at 1,050 Cr |
+| White hatch | Starter | 70 km/h | City and Family |
+| Touring sedan | 1,050 Cr | 80 km/h | Adds Comfort at 655 Cr |
+| Sahil Turbo | 2,100 Cr | 104 km/h | Adds Express at 825 Cr |
+| Falcon GT | 3,500 Cr | 125 km/h | Adds VIP at 1,050 Cr |
 
-Figures are for undamaged cars. Each upgrade offers its own special booking alongside City and Family. The Turbo turns more tightly. The GT is heavier, brakes more firmly and cushions rough roads. Traffic and stopping distance still matter.
+Figures are game limits for undamaged cars. Automatic shifts follow engine RPM. Wheel torque, vehicle and passenger mass, drag, grip and damage all affect acceleration or braking. At high speed the available steering angle decreases, with a slower turn-in for the two fastest cars. Each upgrade offers its own special booking alongside City and Family. The Turbo turns more tightly. The GT is heavier, brakes more firmly and cushions rough roads. Traffic and stopping distance still matter.
 
 The garage and showroom buttons set GPS directions when you are away. Finish or leave the current booking to use them. You can also find both destinations on the [offline phone](docs/services-phone.png). Each visit starts from your parked car.
 
@@ -88,7 +88,7 @@ Five regular cars, two cargo trucks, two dumpers, a large family 4×4, four rick
 
 Watch for motorcycles squeezing between lanes, pedestrians at the kerb and dark, broken patches of asphalt. Crossing a deep pothole quickly shakes the car and costs a little speed. The sedan smooths these out. Thin cracks are visual.
 
-After a vehicle impact, release the accelerator and brake while the cars settle. A wall or kerb stops the car immediately. Once stopped, press **R** to reverse out of a forward collision or **F** to drive out of a reverse collision, then accelerate. On touch, tap the current gear to switch. Try **V** for overhead clearance or **Pause → Return to last clear spot** if stuck.
+After a vehicle impact, release the accelerator and brake while the cars settle. A wall or kerb stops the car immediately. Hold **S** to back away or **W** to pull forward. Try **V** for overhead clearance or **Pause → Return to last clear spot** if stuck.
 
 ## Crash damage and recovery
 
@@ -98,7 +98,7 @@ A person in the path of a fast car can shout “Aray, bachao!” before impact. 
 
 A hard crash can crush panels, mark paint and darken lamps. The front, right, rear and left take separate damage. A damaged car accelerates more slowly and loses some top speed. Stop and press **I** or tap the condition meter to inspect it. Use the arrows to turn the car. Closing inspection resumes the street.
 
-To repair, finish or leave your current job. Choose **Garage** or press **G**. Park at Gul Garage, give Rashid the keys on foot and choose **Repair car** after the inspection. Repairs are free. Going offline, recovering a stuck car, switching vehicles or reloading the game preserves damage on each owned car. Practice is separate. Retrying the photography van supplies a fresh van.
+To repair, finish or leave your current job. Choose **Garage** or press **G**. Park at Gul Garage, give Rashid the keys on foot and review the quote. Repairs cost 2 Cr for each lost condition point. The wallet pays what it can, and Ustad writes down any unpaid balance as udhar. The next fares repay him automatically. Damage, ownership and the repair account survive a reload.
 
 A sufficient hit can tip a motorcycle and its rider. The bike slides and stays on the pavement while the rider recovers. The rider then lifts the bike and rejoins traffic when clear. Give them room. The chase camera rises briefly when camera smoothing is enabled.
 
@@ -110,7 +110,7 @@ A sufficient hit can tip a motorcycle and its rider. The bike slides and stays o
 
 When a queue backs up nearby, a driver may give two short blasts and shout “Aray bhai, jaldi niklo!” Check beside the car before pulling out. Riders check the space between slow vehicles and can pass through a safe gap. A driver can ease around a stationary car.
 
-Stop, press **X** and walk into one of the 239 open shopfronts. Look for bread trays, tea mugs, fabric rolls and tyre racks. You can ask for one signature item per shop type, from a scarf to a tyre gauge. Shopping is available between fares. The wallet keeps each receipt. Only the milk order affects the story. Vehicle purchases and repairs still use Clifton Cars and Gul Garage.
+Stop, press **X** and walk into one of the 237 open shopfronts. Look for bread trays, tea mugs, fabric rolls and tyre racks. You can ask for one signature item per shop type, from a scarf to a tyre gauge. Shopping is available between fares. The wallet keeps each receipt. Only the milk order affects the story. Vehicle purchases and repairs still use Clifton Cars and Gul Garage.
 
 ## Controls
 
@@ -125,7 +125,7 @@ Stop, press **X** and walk into one of the 239 open shopfronts. Look for bread t
 |Driving school|L from the menu, pause screen or a stopped car|
 |Steer|A D / Left Right|
 |Handbrake|Space|
-|Drive or reverse|R while stopped, or F for drive|
+|Horn and headlights|K and J, or the onscreen controls|
 |Answer Mama when parked, defer call|Y, N|
 |Phone, map|P, M when parked clear of a chowk|
 |Garage, showroom, home|G, B, H|

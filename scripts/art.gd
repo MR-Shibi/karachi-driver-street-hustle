@@ -165,6 +165,9 @@ func block(r):
 			var wall=["deb287","c38261","e4bd92","c99985","edd0a1","91b5a6"][rng.randi_range(0,5)]
 			var accent=[TEAL,"aa593c","266376","853d41","38536c"][rng.randi_range(0,4)]
 			var rot=Vector3(0,a,0)
+			if absf(p.z-63.)<.1 and absf(p.x-36.)<10.:
+				piece(self,p-f*6+Vector3.UP*5.84,Vector3(10.98,3.48,10),"375264",rot)
+				continue
 			if p.distance_to(Vector3(-9,0,91.5))<.1:
 				# Leave the street-facing ground floor open for Gul Garage.
 				piece(self,p-f*7+Vector3.UP*5.58,Vector3(10.93,3.2,8),wall,rot)
@@ -187,7 +190,7 @@ func block(r):
 			if p.distance_to(Vector3(-113.5,0,-135))<.1:
 				kind=1
 				label3(self,"BOMBAY  BAKERS",p-f*1.21+Vector3.UP*3.27,a,.55)
-				label3(self,"MILK   •   30 Cr",p-f*2.50+Vector3.UP*2.67,a,.21)
+				label3(self,"MILK   •   30 Cr     /     UDHAR BAND HAI",p-f*2.50+Vector3.UP*2.67,a,.21)
 				market.milk_counter=Vector2(p.x-f.x*2.8,p.z-f.z*2.8)
 			elif absf(p.x)<86 and absf(p.z)<154 and i%2==0:
 				kind=rng.randi_range(0,7)
@@ -668,12 +671,15 @@ func shadowless(obj):
 
 func pose(car_model,m,braking,cockpit=false):
 	var root=car_model.node
+	var lit=m.headlights(night)
 	if OS.has_feature("web"):
 		var direction=Vector2.UP.rotated(m.yaw)
-		RenderingServer.global_shader_parameter_set("headlights",Vector4(m.pos.x,m.pos.y,direction.x,direction.y))
+		RenderingServer.global_shader_parameter_set("headlights",Vector4(m.pos.x,m.pos.y,direction.x,direction.y) if lit else Vector4(8000,8000,0,-1))
 	if car_model.has("beam"):
-		car_model.beam.light_energy=3.55*maxf(.05,1.-m.damage[0]*.017) if night else 0.
+		car_model.beam.light_energy=3.55*maxf(.05,1.-m.damage[0]*.017) if lit else 0.
 	car_model.finish.apply_damage(m.damage,self)
+	for lamp in car_model.finish.front_lights:
+		lamp.material_override=mat("53443d" if m.damage[0]>22 else "fff3c1" if lit else "abb6bd")
 	root.position=Vector3(m.pos.x,0,m.pos.y)
 	root.rotation.y=-m.yaw
 	car_model.shell.visible=m.model==0 or not cockpit

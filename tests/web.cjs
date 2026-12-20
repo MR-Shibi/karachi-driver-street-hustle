@@ -83,6 +83,16 @@ server.listen(0,'127.0.0.1',async()=>{
    if(mobile)await page.touchscreen.tap(x*factor,y*factor);else await page.mouse.click(x,y);
    await page.waitForTimeout(300)
  };
+ const collectKeys=async()=>{
+   await wait(()=>v[14]==='yard','first keys');
+   await shot('abbu');
+   await key('e');
+   await page.keyboard.down('w');
+   await wait(()=>v[17]<1.64,'walk to hatch',8000);
+   await page.keyboard.up('w');
+   await key('e');await state('','idle');
+   if(v[13]!==50||v[27]!==0)throw Error('missing first repair objective');
+ };
  const drive=async(z,brakes)=>{
    await page.keyboard.down('w');
    await wait(()=>v[3]-z < v[4]*v[4]/(2*brakes)+Math.max(0.7,0.19*v[4]),'drive to '+z,45000);
@@ -146,7 +156,7 @@ server.listen(0,'127.0.0.1',async()=>{
        await wait(()=>v[34]>=4.35,'school speed',5000);
        await page.keyboard.up(pedal);
      }
-     await wait(()=>v[33]>[11.85,8.95,11.65,15.65,11.65,11.85][i],'braking point',12000);
+     await wait(()=>v[33]>[10.67,8.95,10.47,15.65,10.47,10.67][i],'braking point',12000);
      await page.keyboard.up(pedal);await page.keyboard.down('Space');
      if(i===2||i===4){
        await wait(()=>v[34]===0,'stop for crossing',3500);
@@ -203,10 +213,16 @@ server.listen(0,'127.0.0.1',async()=>{
    // The first menu state arrives before the Web loading overlay is gone.
    await page.locator('#arriving').waitFor({state:'detached'});
    await shot('graduated');
-   await key('q');await state('','idle');await shot('after');
+   await key('q');await collectKeys();await shot('after');
+   await click(1133,203);await state('map');await shot('parking-map');
+   await key('Escape');await key('j');await key('k');await key('r'); // R must have no effect.
    await page.waitForTimeout(4350);await shot('dumper');
    await key('p');await state('phone');await click(618,318);await state('licence');
    await key('Escape');await state('phone');await key('Escape');await state('','idle');
+   await key('p');await state('phone');await click(745,152);await click(618,365);await state('fare');
+   await shot('five-prices');await click(808,495);await state('fare');await shot('try-lower');
+   await click(720,496);await state('','pickup');
+   if(v[11]!==710)throw Error('lower offer not accepted');
    await page.keyboard.down('s');await wait(()=>v[4]<-.5,'hold S reverses',4500);
    await page.keyboard.up('s');await page.keyboard.down('w');await wait(()=>v[4]>.5,'W resumes drive',4500);
    await page.keyboard.up('w');
@@ -221,28 +237,31 @@ server.listen(0,'127.0.0.1',async()=>{
        p95:Math.round(deltas[Math.floor(deltas.length*.95)]),worst:Math.round(deltas.at(-1))};
    });
    console.log('Menu',await read());
-   await key('q');await state('','idle');await page.waitForTimeout(2500);
-   console.log('At garage',await read());
+   await key('q');await collectKeys();await page.waitForTimeout(2500);
+   console.log('At home',await read());
    try{await page.keyboard.down('w');await page.waitForTimeout(5000)}
    finally{await page.keyboard.up('w')}
    console.log('Five seconds driving',await read(),'position',v.slice(2,5));
    if(v[3]>=85)throw Error('car did not leave the garage');
  }else if(mode==='roadside'){
-   await key('q');await state('','idle');
-   if(!v[29])throw Error('garage shoulder not usable');
+   await key('q');await collectKeys();
+   if(!v[29])throw Error('home signed parking not usable');
    await key('p');await state('phone');await key('Escape');await state('','idle');
    await page.keyboard.down('w');
    await wait(()=>v[4]>1,'pull away');await key('p');
    if(v[0]!==''||v[29])throw Error('phone while rolling');
-   await drive(72,6.2);
+   await wait(()=>v[2]>-112.4,'near chowk',8000);
+   await page.keyboard.up('w');await page.keyboard.down('Space');
    await wait(()=>v[30]&&v[4]===0,'incoming at the chowk',15000);
-   if(Math.abs(v[3]-72)>7||v[29])throw Error('bad intersection test');
-   for(const k of ['p','y','m'])await key(k);
-   await click(1130,52);await click(715,210);await shot('blocked');
+   await page.keyboard.up('Space');
+   if(Math.abs(v[2]+108)>5||v[29])throw Error('bad intersection test');
+   for(const k of ['p','y'])await key(k);
+   await click(1130,52);await shot('blocked');
    if(v[0]!==''||!v[30])throw Error('phone or call at junction');
-   await drive(50,6.2);
-   await wait(()=>v[4]===0&&v[29]&&v[30],'ready at the kerb',16000);
-   await click(715,210);await state('call');await shot('answered');
+   await page.keyboard.down('s');await wait(()=>v[2]<-115,'return to sign',14000);
+   await page.keyboard.up('s');await page.keyboard.down('Space');
+   await wait(()=>v[4]===0&&v[29]&&v[30],'ready beside sign',8000);
+   await page.keyboard.up('Space');await key('y');await state('call');await shot('answered');
  }else if(mode==='chapter'||mode==='walktouch'){
    const stage=async s=>wait(()=>v[0]==='chapter'&&v[14]===s,'chapter '+s);
    const use=async()=>mobile?click(1104,646):key('e');
@@ -260,11 +279,14 @@ server.listen(0,'127.0.0.1',async()=>{
      await wait(fn,'walk '+k,32000);
      if(mobile)await heldTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.keyboard.up(k);
    };
-   await walk('w',()=>v[21]==='Step outside',144,576);await use();await stage('street');await shot('gate');
-   await walk('w',()=>v[17]<111.64,144,576);
-   await walk('a',()=>v[16]<-116.34,65,653);
+   await walk('w',()=>v[21]==='Step outside',144,576);await use();await stage('yard');await shot('gate');
+   if(mobile)await click(650,640);else await key('e');
+   await walk('w',()=>v[17]<1.6,144,576);
+   await use();await state('','idle');
+   if(mobile)await click(112,422);else await key('x');
+   await stage('street');
    await wait(()=>v[21]==='Get in','next to car',5000);await shot('hatch');
-   if(mobile)await click(1155,310);else await key('m');
+   await click(1140,183);
    await wait(()=>v[22],'map while on foot');
    await click(290,181);await wait(()=>v[23],'pin on foot');await shot('walking-pin');
    await click(914,453);await wait(()=>!v[22]&&v[24]&&v[23],'find parked car');
@@ -318,7 +340,7 @@ server.listen(0,'127.0.0.1',async()=>{
    // Answer after the first drive becomes available. Wait in simulation samples
    // so a slow renderer cannot race the incoming call.
    await key('Enter');await wait(()=>v[14]==='room','new chapter');
-   await key('Space');await state('','idle');
+   await key('Space');await collectKeys();
    await page.waitForTimeout(6700);await shot('ring');
    for(let i=0;i<10&&v[0]==='';i++){await key('y');await page.waitForTimeout(300)}
    await state('call');await shot('salaam');
@@ -450,20 +472,19 @@ server.listen(0,'127.0.0.1',async()=>{
    await click(551,189);await click(551,313);
    await wait(()=>v[12]===true,'touch enabled');
    await click(655,608);await state('menu');
-   await key('q');await state('','idle');await shot('touch-enabled');
+   await key('q');await collectKeys();await shot('touch-enabled');
    await key('F8');
    await page.waitForFunction(()=>document.fullscreenElement!==null,null,{timeout:5000});
    await page.evaluate(()=>document.exitFullscreen());
    await key('Escape');await state('pause');await click(500,305);await state('settings');
    await click(550,189);await click(550,313);await click(655,608);await state('pause');
    await key('Escape');await state('','idle');
-   await inspectCar();await shot('garage');
-   await key('Escape');await state('chapter','idle');
-   await page.keyboard.down('s');await wait(()=>v[21]==='Get in','reach door',10000);await page.keyboard.up('s');await key('e');await state('','idle');
-   await key('r');await page.keyboard.down('w');
-   await wait(()=>v[4]<-1.2,'reverse');await page.keyboard.up('w');await page.keyboard.down('Space');
+   await key('x');await wait(()=>v[21]==='Get in','by door',10000);
+   await key('e');await state('','idle');
+   await key('r');await page.keyboard.down('s');
+   await wait(()=>v[4]<-1.2,'reverse');await page.keyboard.up('s');await page.keyboard.down('Space');
    await wait(()=>Math.abs(v[4])<0.05,'handbrake');await page.keyboard.up('Space');
-   await key('f');await key('v');await shot('overhead');
+   await key('v');await shot('overhead');
    await page.keyboard.down('a');await page.keyboard.down('w');
    await wait(()=>Math.abs(v[5])>0.12,'steer',5000);
    await page.keyboard.up('w');await page.keyboard.up('a');await page.keyboard.down('s');

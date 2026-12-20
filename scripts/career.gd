@@ -8,9 +8,9 @@ const PREMIUM=[0,655,0,825,1050]
 const MILK=1
 # Stable stock IDs and prices for replaying receipts in version 1 saves.
 const GOODS=[["Cotton scarf",55],["Milk  •  1 litre",30],["Glasses case",40],["Chai & paratha",25],["Car freshener",45],["Fresh flowers",35],["Tyre gauge",60],["Photo prints",20]]
-const NAMES = ["Gul garage", "Chai corner", "Clifton cars", "Campus gate", "Rose marquee", "Saddar bazaar", "Palm court", "Bakery", "Seaview café", "Station road", "Home"]
+const NAMES = ["Gul garage", "Chai corner", "Clifton cars", "Campus gate", "Rose marquee", "Saddar bazaar", "Palm court", "Bakery", "Seaview café", "Station road", "Home", "Gali East", "Gali North"]
 # Stable stop IDs preserve save and receipt compatibility with 0.1.0.
-const STOPS = [Vector2(-3,91),Vector2(-3,35),Vector2(36,69),Vector2(-3,-112),Vector2(-3,-151),Vector2(120,-3),Vector2(-141,38),Vector2(-112,-141),Vector2(141,-95),Vector2(-112,141),Vector2(-108,108)]
+const STOPS = [Vector2(-3,91),Vector2(-3,35),Vector2(36,69),Vector2(-3,-112),Vector2(-3,-151),Vector2(120,-3),Vector2(-141,38),Vector2(-112,-141),Vector2(141,-95),Vector2(-112,141),Vector2(-108,108),Vector2(-90,110.1),Vector2(-110.1,91)]
 const RIDERS = ["Maha","Hamza","Sana","Azhar","Ali","Rida","Bilal","Iqra"]
 const ROUTES = [[1,3],[3,5],[5,2],[2,8],[8,9],[9,7],[7,6],[6,0],[0,7]]
 
@@ -34,6 +34,33 @@ var bumps = 0
 # Front, right, rear and left. Keep the third slot for vehicle stress tests.
 var panels=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
 var last_place = 0
+var gift=false
+var celebrate=-1
+var debt=0
+var repaid=0
+var dismissed=[]
+
+func first_keys():
+	if licensed() and rides==0 and ledger.is_empty() and not intro_seen:
+		gift=true
+		last_place=10
+		panels[0]=[26,9,8,7]
+
+func quote():
+	return mini(100,panels[active].reduce(func(a,b):return a+b,0))*2
+
+func repair():
+	var cost=quote()
+	if stage!="idle" or cost<=0:
+		return false
+	var paid=mini(cost,credits)
+	credits-=paid
+	debt+=cost-paid
+	ledger.append({"id":-3,"label":"Gul repair","amount":-paid,"cost":cost})
+	panels[active].fill(0)
+	save()
+	return true
+
 var intro_seen = false
 var demo_played = false
 var errand=0 # 0 pending, 1 collect milk, 2 take home, 3 delivered
@@ -45,17 +72,21 @@ func offers():
 		return result
 	for i in range(2):
 		var n = (rides + turn + i * 2) % ROUTES.size()
-		var route = ROUTES[n]
-		result.append(request(RIDERS[(n+i)%RIDERS.size()], route[0], route[1], 370+25*((n+i)%5), "City"))
+		var route=ROUTES[n] if i==0 else [[11,3],[5,12],[12,8],[2,11]][(turn+2)%4]
+		result.append(request(RIDERS[(n+i)%RIDERS.size()],route[0],route[1],370+25*(n%5) if i==0 else 560,"City"))
 	if PREMIUM[active]>0:
 		var route=[[],[2,9],[],[7,8],[9,3]][active]
 		result.append(request(["","Daniyal","","Aiman","Farhan"][active],route[0],route[1],PREMIUM[active],CLASSES[active]))
 	result.append(request("The Ali family", 1, 4, 600, "Family"))
-	return result
+	return result.filter(func(job): return not job.key in dismissed)
+
+func refresh_offers():
+	turn+=1
+	dismissed.clear()
 
 func request(who, start, finish, price, kind):
 	return {"seats":(mini(4,3+active) if kind=="Family" else 1),"name":who,"from":start,"to":finish,"price":price,"kind":kind,
-		"cap":price+50+25*((start+rides)%3),"rounds":0,"id":rides+1}
+		"key":"%s/%d/%d"%[who,start,finish],"cap":price+(150 if price==560 else 50+50*((start+rides)%4)),"last":price+250,"rounds":0,"id":rides+1}
 
 func select(index):
 	var list = offers()
@@ -68,15 +99,17 @@ func select(index):
 func counter(amount):
 	if stage != "offer" or typeof(amount) != TYPE_INT or amount <= ride.price or amount > 2000:
 		return "invalid"
+	if amount>=ride.last and ride.rounds>0:
+		return "invalid"
 	ride.rounds += 1
 	if amount <= ride.cap:
 		ride.price = amount
 		accept()
 		return "accepted"
-	if amount > ride.cap+150 or ride.rounds >= 3:
-		cancel()
+	if amount > ride.price+200 or ride.rounds >= 2:
+		dismiss()
 		return "declined"
-	ride.price = mini(ride.price+25,ride.cap)
+	ride.last=amount
 	return "counter"
 
 func accept():
@@ -87,10 +120,16 @@ func accept():
 	bumps = 0
 	return true
 
+func dismiss():
+	if stage=="offer":
+		dismissed.append(ride.key)
+		ride={}
+		stage="idle"
+
 func cancel():
 	ride = {}
 	stage = "idle"
-	turn += 1
+	refresh_offers()
 
 func goal_index():
 	if stage == "pickup":
@@ -123,6 +162,11 @@ func settle(id):
 	var tip = bonus()
 	ledger.append({"id":id,"label":ride.name,"fare":ride.price,"bonus":tip,"amount":ride.price+tip,"place":ride.to})
 	credits += ride.price + tip
+	repaid=mini(debt,ride.price+tip)
+	if repaid:
+		debt-=repaid
+		credits-=repaid
+		ledger.append({"id":-4,"label":"Ustad udhar","amount":-repaid})
 	rides += 1
 	last_place = ride.to
 	stage = "result"
@@ -152,6 +196,8 @@ func buy(which=1):
 	ledger.append({"id":-1,"vehicle":which,"label":label,"amount":-PRICES[which]})
 	credits-=PRICES[which]
 	titles.append(which)
+	celebrate=which
+	last_place=2
 	save()
 	return true
 
@@ -159,7 +205,7 @@ func switch_car(which):
 	if stage!="idle" or not owns(which):
 		return false
 	active = which
-	last_place = 0
+	last_place = 10
 	save()
 	return true
 
@@ -221,12 +267,13 @@ func issue_licence(who,dob):
 	return ""
 
 func snapshot():
-	return {"version":1,"lessons":lessons,"driver_name":driver_name,"pronunciation":pronunciation,"birthdate":birthdate,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.duplicate(true)}
+	return {"version":1,"gift":gift,"celebrate":celebrate,"lessons":lessons,"driver_name":driver_name,"pronunciation":pronunciation,"birthdate":birthdate,"serial":serial,"transactions":ledger.duplicate(true),"active":active,"place":last_place,"intro":intro_seen,"demo":demo_played,"errand":errand,"settings":options.duplicate(),"panels":panels.duplicate(true)}
 
 func restore(data):
 	if typeof(data) != TYPE_DICTIONARY or data.get("version") != 1 or typeof(data.get("transactions")) != TYPE_ARRAY:
 		return false
 	var cash = 0
+	var owing=0
 	var count = 0
 	var owned = [0]
 	for row in data.transactions:
@@ -249,6 +296,15 @@ func restore(data):
 			var product=GOODS[int(sku)]
 			if row.label!=product[0] or row.amount!=-product[1]:
 				return false
+		elif row.id == -3:
+			var cost=row.get("cost")
+			if row.label!="Gul repair" or typeof(cost) not in [TYPE_INT,TYPE_FLOAT] or cost!=int(cost) or cost<2 or cost>200 or int(cost)%2 or row.amount!=-mini(cash,int(cost)):
+				return false
+			owing+=int(cost)+int(row.amount)
+		elif row.id == -4:
+			if row.label!="Ustad udhar" or row.amount>=0 or -row.amount>owing:
+				return false
+			owing+=int(row.amount)
 		elif row.id == count+1 and row.amount > 0 and row.amount <= 2070:
 			count += 1
 		else:
@@ -286,6 +342,11 @@ func restore(data):
 	active = int(data.active)
 	last_place = int(data.place)
 	credits = cash
+	debt=owing
+	gift=typeof(data.get("gift"))==TYPE_BOOL and data.gift and count==0
+	var delivery=data.get("celebrate",-1)
+	celebrate=int(delivery) if typeof(delivery) in [TYPE_FLOAT,TYPE_INT] and int(delivery) in owned and delivery>0 else -1
+	dismissed.clear()
 	rides = count
 	titles = owned
 	ledger = data.transactions.duplicate(true)

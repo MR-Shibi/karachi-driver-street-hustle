@@ -300,7 +300,7 @@ func tick(g,dt,axis,gas,brake,hand):
 		var why={2:"Stop before the stripes.",4:"Red light. Stop behind the line.",5:"Too close to the dumper. Leave a bigger gap."}
 		fail_attempt(g,why.get(index,"Brake earlier and stop inside the mint bay."))
 		return
-	if not prompted and d>=target-(3.7 if index in [1,3] else 6.4):
+	if not prompted and d>=target-(3.7 if index in [1,3] else 7.2):
 		prompted=true
 		speak(g,"learnstop")
 	var parked=absf(d-target)<=2. and absf(motor.pos.x)<=.82 and absf(motor.yaw)<.15

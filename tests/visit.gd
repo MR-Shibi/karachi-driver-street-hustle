@@ -28,3 +28,33 @@ static func inspect_car(g):
 	ch.walk.p=w.at+w.at.direction_to(g.m.pos)*(-.87)
 	g.action("use")
 	return g.page=="garage"
+
+static func showroom(g):
+	g.spawn(g.c.active,Vector2(36,66.2),PI*.5)
+	g.action("use")
+	finish_door(g)
+	if g.page!="chapter" or g.services.can_shop(g):
+		return false
+	var w=g.chapter.walk
+	for step in 85:
+		if w.p.y<59.6:
+			break
+		w.advance(g,Vector2.UP,.09)
+	g.action("use")
+	return g.page=="shop"
+
+static func at_home(g,id):
+	if g.page=="shop" or g.page=="garage":
+		g.action("close")
+		g.chapter.hide(g)
+	g.spawn(g.c.active,g.map.START,PI*.5)
+	g.action("use")
+	if g.chapter.step!="yard" or not g.yard.fleet.has(id):
+		return false
+	if g.yard.stage!="park":
+		for k in 14:
+			g.chapter.tick(g,.1)
+		g.action("use")
+	g.chapter.walk.p=Vector2(g.yard.SLOTS[id],1.35)
+	g.action("use")
+	return g.c.active==id and g.page==""

@@ -29,6 +29,12 @@ func load_game():
 	g.settings()
 	# The driver is built once on first use. Include the rig in the initial
 	# node count, then require the exact same count at every checkpoint.
+	# Include lazy display vehicles in the retained scene baseline.
+	for i in 3:
+		g.m.pos=g.services.COUNTER
+		g.page=""
+		g.services.update_floor(g)
+	g.title()
 	var initial=get_node_count()
 	g.chapter.prepare(g)
 	var ready_count=get_node_count()

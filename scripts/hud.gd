@@ -91,7 +91,7 @@ func _input(ev):
 			held.erase(index)
 
 func pan_view(delta):
-	if g.page=="chapter" and not g.nav.open_foot and not g.chapter.paused and g.chapter.step in ["stairs","street"]:
+	if g.page=="chapter" and not g.nav.open_foot and not g.chapter.paused and g.chapter.step in ["stairs","street","yard"]:
 		g.chapter.walk.look(delta/scale_ui)
 
 func dot(p,r,col):
@@ -159,7 +159,7 @@ func _draw():
 				modal(c)
 	if g.note_life>0:
 		var tw=mini(1030,int(font.get_string_size(g.note,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x+68))
-		var y=H-163 if g.page=="" else H-86
+		var y=H-163 if g.page=="" else 5
 		panel((W-tw)/2,y,tw,49,OIL,22)
 		txt((W-tw)/2,y+31,g.note,20,AMBER,false,tw,HORIZONTAL_ALIGNMENT_CENTER)
 	if c.issue!="":
@@ -199,6 +199,8 @@ func menu():
 	txt(W-301,H-47,"DRIVER CAREER     "+str(ProjectSettings.get_setting("application/config/version")),16,PAPER,true)
 
 func mini_map(x,y,extent,zoom,focus,c):
+	if extent<350:
+		buttons.append([Rect2(x,y,extent,extent),"map"])
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)
 	var center=Vector2(x,y)+Vector2.ONE*(extent/2)
 	var bounds=Rect2(x+5,y+6,extent-10,extent-12)
@@ -220,14 +222,20 @@ func mini_map(x,y,extent,zoom,focus,c):
 		var spot=(p-focus)*zoom+center
 		draw_line(last.clamp(bounds.position,end),spot.clamp(bounds.position,end),MINT,5,true)
 		last=spot
+	for bay in g.map.bays:
+		var symbol=center+(bay[0]-focus)*zoom
+		if bounds.has_point(symbol):
+			panel(symbol.x-8,symbol.y-9,16,18,Color("1566c6"),4)
+			txt(symbol.x-8,symbol.y+5,"P",13,PAPER,true,16,HORIZONTAL_ALIGNMENT_CENTER)
 	for i in range(c.STOPS.size()):
 		var point=(c.STOPS[i]-focus)*zoom+center
 		if bounds.has_point(point):
 			var sel=g.goal==i
-			dot(point,9 if sel else 4,AMBER if sel else MUTED)
+			if sel:
+				dot(point,5,AMBER)
 			if extent>350:
-				var dx=[-96,-55,14,-87,-93,-55,8,4,-94,4,9][i]
-				txt(clampf(point.x+dx,x+2,end.x-104),point.y-10,c.NAMES[i],14,AMBER if sel else PAPER,true)
+				var dx=[-96,-55,14,-87,-93,-55,8,4,-94,4,-65,14,-64][i]
+				txt(clampf(point.x+dx,x+2,end.x-104),point.y-12,c.NAMES[i],14,AMBER if sel else PAPER,true)
 	if g.goal>=0 and not foot:
 		dot(last.clamp(bounds.position,end),8,AMBER)
 	if g.nav.pin.is_finite():
@@ -299,7 +307,7 @@ func hud(c):
 		draw_rect(Rect2(6,6,W-12,H-12),Color(RED,clampf(g.bump_flash*2,0,1)),false,12)
 	if g.m.contact!="" and g.note_life<=0:
 		panel(W/2-180,H-154,360,43,CARD)
-		txt(W/2-180,H-125,g.impact_text+"  •  "+("Hold S to reverse" if g.m.gear>0 else "Shift to drive"),18,RED,true,360,HORIZONTAL_ALIGNMENT_CENTER)
+		txt(W/2-180,H-125,g.impact_text+"  •  "+("Hold S to reverse" if g.m.gear>0 else "Hold W to drive"),18,RED,true,360,HORIZONTAL_ALIGNMENT_CENTER)
 	var touch=g.touch()
 	var obj=g.objective()
 	panel(26,23,545,95,CARD,16)
@@ -323,11 +331,11 @@ func hud(c):
 			button(W-218,by,191,54,"","garage_nav" if k==0 else "shop_nav",4)
 			var title="Garage" if k==0 else "Showroom"
 			txt(W-205,by+23,title+("" if touch else ("   G" if k==0 else "   B")),17,shade,true)
-			txt(W-205,by+43,"Repair & switch" if k==0 else "Buy cars",14,PAPER)
+			txt(W-205,by+43,"Inspection" if k==0 else "Buy cars",14,PAPER)
 			txt(W-101,by+43,hint,14,shade,true,62,HORIZONTAL_ALIGNMENT_RIGHT)
 	var y=H-116 if not touch else 148
 	panel(25,y,210,88,CARD,18)
-	var velocity=absf(g.m.speed)
+	var velocity=g.m.rpm/350.
 	for step in 18:
 		panel(41+10*step,y+74,8,4,(MINT if step<14 else AMBER) if velocity>step*.93 else SLATE,2)
 	if c.lessons<6:
@@ -336,9 +344,14 @@ func hud(c):
 		buttons.append([Rect2(248,y,44,44),"school"])
 		if not touch:
 			txt(248,y+68,"%d / 6"%c.lessons,15,PAPER,true,44,HORIZONTAL_ALIGNMENT_CENTER)
-	txt(43,y+59,"%02d"%roundi(absf(g.m.speed)*3.6),45,PAPER,true)
-	txt(114,y+56,"km/h",16,MUTED)
-	button(167,y+18,52,53,"D" if g.m.gear==1 else "R","gear",2 if g.m.gear==1 else 1,24)
+	txt(41,y+21,"%d RPM"%roundi(g.m.rpm),14,MUTED,true)
+	txt(40,y+61,"%02d"%roundi(absf(g.m.speed)*3.6),38,PAPER,true)
+	txt(115,y+58,"km/h",16,MUTED)
+	panel(168,y+13,53,52,SLATE,12)
+	txt(168,y+47,"D%d"%(1+g.m.ratio_index) if g.m.gear==1 else "R",22,MINT,true,53,HORIZONTAL_ALIGNMENT_CENTER)
+	var controls=455 if touch else y-257
+	button(25,controls,98,46,"Horn  K","horn",4,16)
+	button(130,controls,105,46,"Lights  J","lights",2 if g.m.headlights(g.world.night) else 4,16)
 	button(25,y-57 if not touch else y+100,210,47,["Chase","Cockpit","Overhead","Rear"][g.camera_mode]+"    C","camera",4,17)
 	if g.m.condition_percent()<100:
 		var health=g.m.condition_percent()
@@ -397,13 +410,17 @@ func phone(c):
 			txt(x,t+292,g.objective()[0],20)
 			button(x,t+340,412,63,"Resume trip","close",2)
 			button(x,t+415,412,57,"End trip without pay","abandon",0)
+		elif c.celebrate>0:
+			txt(x,t+239,"Your new car is home",24,AMBER,true)
+			txt(x,t+284,"Park inside to collect it before your next ride.",17,PAPER)
+			button(x,t+323,412,64,"Navigate home","home_nav",2,19)
 		elif not c.online:
 			panel(x,t+179,412,156,DARK,16)
 			txt(x+18,t+214,"DRIVING SCHOOL    /    USTAD SALEEM",15,MINT,true)
 			txt(x+18,t+251,"6 of 6 lessons passed",20,PAPER,true)
 			button(x+18,t+270,376,49,"View driver licence","licence",2,18)
 			txt(x,t+368,"CAR SERVICES    /    GPS",16,MINT,true)
-			button(x,t+389,412,64,"Gul Garage    •    Repair & switch","garage_nav",2,19)
+			button(x,t+389,412,64,"Gul Garage    •    Inspection & repair","garage_nav",2,19)
 			button(x,t+466,412,64,"Clifton showroom    •    Buy a car","shop_nav",1,19)
 			txt(x,t+569,"Park in the marked bay to meet the staff.",17,MUTED)
 		else:
@@ -430,24 +447,31 @@ func phone(c):
 		txt(x,t+175,"FROM    "+c.NAMES[job.from],20)
 		txt(x,t+215,"TO         "+c.NAMES[job.to],20)
 		panel(x,t+249,412,115,SLATE)
-		txt(x+17,t+283,"Passenger counteroffer" if job.rounds else "Passenger offer",18,MUTED)
+		txt(x+17,t+283,"Declined %d Cr   •   Try lower"%job.last if job.rounds else "Passenger offer",18,MUTED)
 		txt(x+17,t+339,str(job.price)+" Cr",36,PAPER,true)
-		button(x,t+382,412,63,"Accept ride","accept",2,22)
-		button(x,t+461,198,58,"Ask +50 Cr","ask50")
-		button(x+212,t+461,200,58,"Ask +100 Cr","ask100")
+		txt(x,t+405,"Choose your fare   /   Cr",19,MINT,true)
+		for i in 5:
+			var amount=job.price+50*i
+			var bx=x+i*83
+			if amount<job.last:
+				button(bx,t+432,78,70,str(amount),"ask"+str(i*50) if i else "accept",0 if i else 2,20)
+			else:
+				panel(bx,t+432,78,70,SLATE,12)
+				txt(bx,t+475,str(amount),19,MUTED,true,78,HORIZONTAL_ALIGNMENT_CENTER)
+				draw_line(Vector2(bx+13,t+467),Vector2(bx+65,t+467),RED,2.)
 		button(x,t+541,412,51,"Decline","decline",3)
 		var trip_m=g.map.metres(c.STOPS[job.from],c.STOPS[job.to])
 		txt(x,t+630,"%d rider%s   •   %d m by road"%[job.seats,"s" if job.seats>1 else "",trip_m],18,MUTED)
 	else:
 		txt(x,t+137,str(c.credits)+" Cr",42,AMBER,true)
-		txt(x,t+187,str(c.rides)+" rides completed",22)
+		txt(x,t+187,"%d rides   •   Udhar %d Cr"%[c.rides,c.debt],22)
 		txt(x,t+240,"RECENT TRANSACTIONS",16,MUTED,true)
 		for i in range(mini(6,c.ledger.size())):
 			var r=c.ledger[-1-i]
 			txt(x,t+279+i*44,r.label,19)
 			txt(x+248,t+279+i*44,"%+d Cr"%int(r.amount),19,MINT if r.amount>0 else RED,true,154,HORIZONTAL_ALIGNMENT_RIGHT)
 		button(x,t+531,412,50,"Find showroom","shop_nav",1)
-		button(x,t+595,412,50,"Find my garage","garage_nav",0)
+		button(x,t+595,412,50,"My cars at home","home_nav",0)
 
 func service_panel(c,page):
 	var shop=page=="shop"
@@ -490,11 +514,13 @@ func service_panel(c,page):
 		if not c.owns(id) and c.credits<cost:
 			balance+="     /     %d Cr left to earn"%(cost-c.credits)
 		txt(x,y+401,balance,19,MINT,true)
-		if c.owns(id):
-			button(x,y+424,w,59,"Owned   •   Drive to garage to switch","garage_nav",2,19)
+		if c.celebrate>0:
+			button(x,y+424,w,59,"Return home for mithai   •   Set GPS","home_nav",2,19)
+		elif c.owns(id):
+			button(x,y+424,w,59,"Parked inside home   •   Set GPS","home_nav",2,19)
 		else:
 			button(x,y+424,w,59,"Buy "+g.m.TITLES[id]+"    •    %d Cr"%cost,"buy",1)
-		button(x,y+499,w,52,"Back to the street","close",0,18)
+		button(x,y+499,w,52,"Walk back to my car" if c.celebrate>0 else "Back to showroom","close",0,18)
 	else:
 		var health=g.m.condition_percent()
 		txt(x,y+223,g.m.TITLES[id],23,PAPER,true)
@@ -507,19 +533,13 @@ func service_panel(c,page):
 				damage.append(["Front","Right","Rear","Left"][k])
 		txt(x,y+285,"No panel damage" if damage.is_empty() else "Damage    /    "+"  •  ".join(damage),17,MUTED)
 		button(x,y+308,w,46,"Ask about the inspection","diagnose",0,18)
-		txt(x,y+397,"MY CARS",16,MINT,true)
-		txt(x,y+397,"Wallet   %d Cr"%c.credits,17,PAPER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
-		for slot in 4:
-			var choice=c.STOCK[slot]
-			var label=["Hatch","Touring","Turbo","GT"][slot]
-			var action=["hatch","sedan","turbo","gt"][slot] if c.owns(choice) else "shop_nav"
-			var left=x+slot*128
-			var current=choice==c.active
-			var verb="Active" if current else ("Drive" if c.owns(choice) else "Showroom")
-			button(left,y+412,121,62,"",action,2 if current else 0)
-			txt(left,y+438,label,18,OIL if current else PAPER,true,121,HORIZONTAL_ALIGNMENT_CENTER)
-			txt(left,y+461,verb,14,OIL if current else (MINT if c.owns(choice) else AMBER),true,121,HORIZONTAL_ALIGNMENT_CENTER)
-		button(x,y+495,266,56,"Repair car    •    Free" if health<100 else "No repairs needed","repair" if health<100 else "diagnose",1 if health<100 else 3,18)
+		var cost=c.quote()
+		var due=maxi(0,cost-c.credits)
+		txt(x,y+398,"Repair   %d Cr"%cost,21,MINT,true)
+		txt(x,y+398,"Wallet   %d Cr"%c.credits,19,PAPER,true,w,HORIZONTAL_ALIGNMENT_RIGHT)
+		txt(x,y+434,"Pay %d Cr now    /    Add %d Cr to udhar"%[cost-due,due],18,PAPER)
+		txt(x,y+465,"Outstanding %d Cr   •   Repaid from fares"%c.debt,17,MUTED)
+		button(x,y+495,266,56,("Repair on udhar" if due else "Pay & repair") if cost else "No repairs needed","repair" if cost else "diagnose",1 if cost else 3,18)
 		button(x+278,y+495,227,56,"Back on foot","close",0,18)
 
 func modal(c):
@@ -540,7 +560,7 @@ func modal(c):
 			panel(220,row-13,maxf(2.,1.88*(100-amount)),9,RED if amount>35 else AMBER if amount else MINT,4)
 			txt(426,row,"Intact" if amount==0 else "Damaged",17,AMBER if amount else MINT,true)
 		txt(74,y+386,"Engine power   %d%%"%roundi(g.m.power()*100),20,MINT,true)
-		var hint="Free repairs at Gul Garage when off duty."
+		var hint="Gul repair estimate   •   %d Cr"%c.quote()
 		txt(74,y+429,hint,18,MUTED)
 		if c.stage=="idle":
 			button(74,y+476,222,57,"Garage & repairs","garage_nav",2,18)
@@ -565,7 +585,7 @@ func modal(c):
 		for i in range(list.size()):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else (2 if list[i][1]=="school" else 0))
 	elif page=="help":
-		var lines=["W / Up    Drive      S / Down    Brake, hold to reverse","A D / Left Right    Steer      Space    Handbrake","R    Reverse / drive when stopped","P  Phone  /  M  Map    Park by the kerb first","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
+		var lines=["W / Up    Drive      S / Down    Brake, hold to reverse","A D / Left Right    Steer      Space    Handbrake","K    Horn      J    Headlights      M    Map","P    Phone at P signs or after drop-off","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Leave space for bikes in slow traffic.","For a family fare, stop and press E once."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)
@@ -582,7 +602,9 @@ func modal(c):
 		button(x,y+255,553,64,"Return to trip","close",2)
 		button(x,y+345,553,64,"Leave booking","end")
 	elif page=="result":
-		var pay=c.ledger.back()
+		var pay=c.ledger[-2 if c.repaid else -1]
+		if c.repaid:
+			txt(x,y+178,"Ustad udhar paid   −%d Cr"%c.repaid,18,MINT,true)
 		txt(x,y+95,c.ride.name+" reached "+c.NAMES[c.ride.to],23,MINT,true)
 		txt(x,y+143,"Fare %d     +     Safe driving %d     =     %d Cr"%[pay.fare,pay.bonus,pay.amount],21,AMBER,true)
 		txt(x,y+221,"Wallet   /   "+str(c.credits)+" Cr",29,PAPER,true)

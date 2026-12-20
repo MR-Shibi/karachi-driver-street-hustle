@@ -51,7 +51,7 @@ func begin(g,returning=false):
 	progress=0.
 	line=""
 	remaining=0.
-	flat.keys.visible=true
+	flat.keys.visible=not g.c.gift
 	flat.room.visible=true
 	actor.body.visible=true
 	step="home" if visit else "room"
@@ -66,6 +66,8 @@ func begin(g,returning=false):
 	tick(g,0.)
 
 func hide(g):
+	if g.yard.room:
+		g.yard.room.hide()
 	retail.reset()
 	g.nav.open_foot=false
 	g.nav.find_car=false
@@ -83,6 +85,9 @@ func hide(g):
 	paused=false
 
 func depart(g):
+	if g.c.gift or (g.c.celebrate>0 and g.yard.parked(g)):
+		g.yard.enter(g)
+		return
 	if g.services.work.holds_keys():
 		return
 	var intro=walk.opening
@@ -109,6 +114,8 @@ func respond(g,a):
 		g.title()
 	elif paused or door.active:
 		return
+	elif step=="yard":
+		g.yard.action(g,a)
 	elif a=="skip" and walk.opening:
 		depart(g)
 	elif a=="use":
@@ -137,6 +144,9 @@ func lens(g,eye,aim,fov):
 
 func tick(g,dt):
 	if paused or g.nav.open_foot:
+		return
+	if step=="yard":
+		g.yard.tick(g,minf(.12,dt))
 		return
 	if retail.phase!="":
 		retail.tick(g,dt)
@@ -199,6 +209,9 @@ func draw(ui):
 		ui.button(w/2-169,h/2-26,338,55,"Resume    Esc","pause",1)
 		ui.button(w/2-169,h/2+42,338,49,"Main menu","menu")
 		return
+	if step=="yard":
+		ui.g.yard.draw(ui)
+		return
 	if retail.phase!="":
 		retail.draw(ui)
 		return
@@ -220,7 +233,7 @@ func draw(ui):
 			label=ui.g.c.display_name()+"’s LAPTOP    /    BUILD 01"
 			title="Pehla Player"
 			detail="My goal? Someone who asks to play a second round."
-			verb="Take keys"
+			verb="Meet Abbu" if ui.g.c.gift else "Take keys"
 		"home":
 			title="Back on the charpai"
 			detail="Take the Ali family fare. Ahsan will test my game later."

@@ -15,7 +15,7 @@ func check(ok,why):
 
 func blocked():
 	g.family_call.ring=10.
-	for action in ["phone","map","wallet","online","select0","answer","later"]:
+	for action in ["phone","wallet","online","select0","answer","later"]:
 		g.action(action)
 		check(g.page=="" and not g.c.online and g.c.stage=="idle" and g.family_call.ring==10.,"blocked "+action)
 		g.page=""
@@ -26,7 +26,7 @@ func run():
 	g.home=Game.Career.new()
 	g.home.options.sound=false
 	g.start()
-	for model in [0,1]:
+	for model in [0,1,3,4]:
 		for stop in g.c.STOPS:
 			var pose=g.map.parking_pose(stop)
 			g.spawn(model,pose[0],pose[1])
@@ -36,9 +36,9 @@ func run():
 			for sign_side in [-1,1]:
 				for direction in [0.,PI]:
 					g.m.set_pose(model,Vector2(axis+sign_side*6.4,39),direction)
-					check(g.can_phone(),"north/south")
+					check(g.map.roadside(g.m.pos,direction,g.m.SIZE[model]),"north/south")
 					g.m.set_pose(model,Vector2(34,axis+sign_side*6.),direction+PI*.5)
-					check(g.can_phone(),"east/west")
+					check(g.map.roadside(g.m.pos,direction+PI*.5,g.m.SIZE[model]),"east/west")
 				for cross in g.map.SIDE:
 					g.m.set_pose(model,Vector2(axis+sign_side*6.,cross-7),0.)
 					check(not g.can_phone(),"intersection")
@@ -47,7 +47,9 @@ func run():
 			blocked()
 		for d in g.map.LANES:
 			g.m.set_pose(model,g.map.CHOWK+12*d+2.15*d.orthogonal(),d.angle()+PI*.5)
-			check(g.can_phone(),"home kerb")
+			check(g.map.roadside(g.m.pos,g.m.yaw,g.m.SIZE[model]),"home kerb")
+		g.m.set_pose(model,Vector2(6,20),0.)
+		blocked()
 		g.m.set_pose(model,g.map.START,PI*.5)
 		for velocity in [-5.,-.001,.001,12.]:
 			g.m.speed=velocity

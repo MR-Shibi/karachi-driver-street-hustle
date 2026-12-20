@@ -20,7 +20,7 @@ func present(g,stop):
 	return g.c.stage=="idle" and g.m.model==g.c.active and g.walking<=0 and g.crashes.player==null and absf(g.m.speed)<.05 and g.m.pos.distance_to(g.c.STOPS[stop])<=RADIUS
 
 func at_counter(g,stop):
-	return g.page==("shop" if stop==SHOP else "garage") and present(g,stop) and (stop==SHOP or (work.duty=="report" and work.valid(g)))
+	return g.page==("shop" if stop==SHOP else "garage") and present(g,stop) and (can_shop(g) if stop==SHOP else (work.duty=="report" and work.valid(g)))
 
 func say(g,id,key):
 	speaker=id
@@ -47,10 +47,14 @@ func diagnosis(g):
 func enter(g,shop):
 	if not present(g,SHOP if shop else GARAGE):
 		return
+	if shop and (g.page!="chapter" or not can_shop(g)):
+		return
 	if not shop and (work.duty!="report" or not work.valid(g) or g.page!="chapter" or not work.nearby(g,g.chapter.walk.p)):
 		return
 	if not shop:
 		g.chapter.hide(g)
+	else:
+		g.chapter.actor.body.hide()
 	g.page="shop" if shop else "garage"
 	comparison=1
 	g.exhibit=1 if shop else g.c.active
@@ -73,18 +77,13 @@ func handle(g,a):
 				say(g,0,key)
 		"repair":
 			if garage and g.m.condition_percent()<100:
-				g.m.damage.fill(0)
+				var short=g.c.credits<g.c.quote()
+				if not g.c.repair():
+					return
 				g.exhibit=g.c.active
-				g.c.save()
-				say(g,0,"fixed")
+				say(g,0,"udhar" if short else "fixed")
 				if g.home.options.sound:
 					g.sound.clatter.play()
-		"hatch","sedan","turbo","gt":
-			var id={"hatch":0,"sedan":1,"turbo":3,"gt":4}[a]
-			if garage and g.c.switch_car(id):
-				work.reset_job()
-				g.spawn(g.c.active,g.map.parking_pose(g.c.STOPS[GARAGE])[0])
-				g.notify("Now driving the "+g.m.TITLES[g.c.active])
 		"compare":
 			if shop:
 				if g.exhibit:
@@ -107,7 +106,7 @@ func handle(g,a):
 				else:
 					say(g,2 if id==1 else 1,{1:"comfort",3:"turbo",4:"gt"}[id])
 		"buy":
-			if shop and not g.c.owns(g.exhibit):
+			if shop and g.c.celebrate<0 and not g.c.owns(g.exhibit):
 				if g.c.buy(g.exhibit):
 					say(g,1,"sold")
 				else:
@@ -151,6 +150,9 @@ func street(g,shop):
 			w.piece(bay,Vector3(x*2.6,0,z*1.55),Vector3(1.75,.012,.115),color)
 			w.piece(bay,Vector3(x*3.42,0,z*1.06),Vector3(.12,.012,.98),color)
 	var stand=w.part(bay,Vector3(0,0,-6.29))
+	if shop:
+		build_floor(g)
+		return
 	var trim="845231" if shop else "13514e"
 	w.piece(stand,Vector3(0,3.05,-.08),Vector3(10,1.15,.26),trim)
 	w.piece(stand,Vector3(0,2.47,.04),Vector3(10,.09,.13),color)
@@ -158,14 +160,7 @@ func street(g,shop):
 	for i in [-1,1]:
 		w.piece(stand,Vector3(i*4.83,1.29,-.03),Vector3(.17,2.42,.16),trim)
 		w.piece(stand,Vector3(i*4.83,1.74,.06),Vector3(.07,1.43,.02),color)
-	# Both workers stand on the protected pavement behind the kerb.
-	if shop:
-		person(w,stand,1,Vector3(-1.42,.17,-.55),.17)
-		person(w,stand,2,Vector3(1.42,.17,-.55),-.17)
-		w.piece(stand,Vector3(0,.65,-.63),Vector3(1.5,1,.62),"253748")
-		w.piece(stand,Vector3(0,1.17,-.63),Vector3(1.63,.08,.7),GOLD)
-	else:
-		work.build(g)
+	work.build(g)
 	var locator=w.label3(bay,"SHOWROOM  •  BUY" if shop else "GARAGE  •  PARK",Vector3(0,3.1,0),0,.66,color)
 	locator.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	locator.visibility_range_begin=8.
@@ -174,6 +169,7 @@ func street(g,shop):
 
 func build(g):
 	var w=g.world
+	parking(g)
 	for shop in [false,true]:
 		street(g,shop)
 		var room=w.part(g.showroom)
@@ -185,6 +181,11 @@ func build(g):
 			w.piece(room,Vector3(2*k,1.91,-4.67),Vector3(.035,4.1,.02),"47616b")
 		w.piece(room,Vector3(0,.52,-4.60),Vector3(17,.05,.05),trim)
 		if shop:
+			for side in [-1,1]:
+				var parent=w.human("8d513a" if side<0 else "ab4974")
+				parent.reparent(room,false)
+				parent.position=Vector3(side*3.,0,-.38)
+				parent.rotation.y=-side*.68
 			staff.append(person(w,room,1,Vector3(-2.58,0,1.38),.43))
 			staff.append(person(w,room,2,Vector3(2.92,0,1.45),-.62))
 		else:
@@ -214,3 +215,116 @@ func animate(g,dt):
 		worker.limbs[1].rotation.z=-.056-.27*lift
 		worker.limbs[3].rotation.x=-.113-.105*wave
 		worker.node.rotation.z=.011*wave+.008*breath
+const COUNTER=Vector2(36,58.65)
+const DISPLAY=[Vector2(29.45,58.9),Vector2(41.1,58.9),Vector2(44.4,58.9)]
+var showroom_floor
+var displayed=[]
+
+func on_floor(q):
+	return absf(q.x-36.)<10.65 and q.y>54.5 and q.y<63.4
+
+func floor_clear(q,r):
+	if absf(q.x-36.)>10.46-r or q.y<54.85+r:
+		return false
+	if q.y>62.25 and absf(q.x-36.)>2.15-r:
+		return false
+	if q.y<57.86+r and absf(q.x-36.)<2.21+r:
+		return false
+	for car in DISPLAY:
+		var d=(q-car).abs()
+		if d.x<1.22+r and d.y<2.57+r:
+			return false
+	for x in [-2.8,2.8]:
+		if q.distance_to(Vector2(36+x,59.15))<.32+r:
+			return false
+	return true
+
+func can_shop(g):
+	return present(g,SHOP) and g.chapter.step=="street" and not g.chapter.door.active and g.chapter.walk.p.distance_to(COUNTER)<2.03
+
+func leave_shop(g,route_home):
+	g.page="chapter"
+	g.chapter.actor.body.show()
+	g.sound.stop_voice()
+	g.hud.held.clear()
+	if route_home:
+		g.custom=10
+		g.refresh()
+	g.chapter.tick(g,0.)
+
+func build_floor(g):
+	var w=g.world
+	var hall=w.part(w,Vector3(36,.18,63))
+	showroom_floor=hall
+	w.piece(hall,Vector3(0,-.06,-4.2),Vector3(21.6,.16,9.),"c4cecf")
+	w.piece(hall,Vector3(0,1.93,-8.54),Vector3(21.65,4,.18),"162f40")
+	w.piece(hall,Vector3(0,3.93,-4.3),Vector3(21.85,.14,9.25),"25445a")
+	for x in range(-10,11,2):
+		w.piece(hall,Vector3(x,3.81,-4.2),Vector3(.11,.06,7.6),"ffe497")
+		w.piece(hall,Vector3(x,.026,-4.2),Vector3(.025,.009,8.4),"738a94")
+	for side in [-1,1]:
+		w.piece(hall,Vector3(side*10.76,2,-4.22),Vector3(.18,4,8.7),"19384a")
+		for x in [2.27,6.45,10.67]:
+			w.piece(hall,Vector3(side*x,1.6,-.19),Vector3(.15,3.2,.3),"203b50")
+			w.piece(hall,Vector3(side*x,1.8,-.03),Vector3(.05,2.7,.035),"ffe497")
+		w.piece(hall,Vector3(side*6.48,.18,-.19),Vector3(8.4,.36,.35),"264557")
+		w.piece(hall,Vector3(side*6.48,2.7,-.19),Vector3(8.4,.06,.19),"759eae")
+		var parent=w.human("8d513a" if side<0 else "ab4974")
+		parent.reparent(hall,false)
+		parent.position=Vector3(2.8*side,.03,-3.85)
+		parent.rotation.y=-side*1.06
+	w.piece(hall,Vector3(0,3.44,.03),Vector3(21.84,1.06,.62),"0e293d")
+	w.piece(hall,Vector3(0,2.94,.37),Vector3(21.84,.065,.06),"ffe497")
+	w.label3(hall,"C L I F T O N     /     C A R S",Vector3(0,3.48,.36),0,.71)
+	w.label3(hall,"TOURING",Vector3(-7.2,3.46,.36),0,.39,GOLD)
+	w.label3(hall,"TURBO    •    GT",Vector3(7.2,3.46,.36),0,.39,GOLD)
+	w.label3(hall,"NEW   VEHICLES",Vector3(0,2.32,-8.411),0,.64)
+	w.piece(hall,Vector3(0,.56,-5.65),Vector3(4.3,1.08,.78),"16374c")
+	w.piece(hall,Vector3(0,1.115,-5.65),Vector3(4.39,.085,.85),GOLD)
+	w.label3(hall,"SALES   /   IMRAN",Vector3(0,.72,-5.24),0,.245)
+	for i in 2:
+		person(w,hall,i+1,Vector3(-.88+i*1.76,.04,-6.33),0.)
+	for i in 3:
+		var x=DISPLAY[i].x-36
+		var id=[1,3,4][i]
+		w.piece(hall,Vector3(x,.074,-4.1),Vector3(2.83,.11,5.41),"264357")
+		w.piece(hall,Vector3(x,.125,-4.1),Vector3(2.73,.05,5.3),"527082")
+		w.label3(hall,g.m.TITLES[id],Vector3(x,2.36,-3.2),0,.295,GOLD)
+		w.label3(hall,"%d Cr"%g.c.PRICES[id],Vector3(x,2.02,-3.2),0,.22)
+
+func update_floor(g):
+	# Amortise creating the three detailed display cars over approach frames.
+	if displayed.size()>=3 or g.page not in ["","chapter"] or not showroom_floor:
+		return
+	if minf(g.m.pos.distance_to(COUNTER),g.chapter.walk.p.distance_to(COUNTER))>58.:
+		return
+	var i=displayed.size()
+	var car=g.world.car([1,3,4][i])
+	car.node.reparent(showroom_floor,false)
+	car.node.position=Vector3(DISPLAY[i].x-36,.156,-4.1)
+	car.node.rotation.y=PI
+	g.world.web.prepare(car.node)
+	displayed.append(car)
+
+func parking(g):
+	var w=g.world
+	for bay in g.map.bays:
+		var center=bay[0]
+		var side=Vector2.RIGHT.rotated(bay[1])
+		var local=g.map.local_lane(center)
+		var axis=g.map.CHOWK if local else center.snapped(Vector2.ONE*g.map.SPACE)
+		side*=signf((center-axis).dot(side))
+		var at=center+side*((4.18 if local else 9.21)-absf((center-axis).dot(side)))
+		if center.distance_to(g.c.STOPS[SHOP])<5. or center.distance_to(g.c.STOPS[GARAGE])<5.:
+			at+=side.orthogonal()*3.6
+		var board=w.part(w,Vector3(at.x,.02,at.y))
+		w.piece(board,Vector3(0,1.24,0),Vector3(.07,2.48,.07),"65757f")
+		var sign=w.part(board,Vector3(0,2.42,0))
+		sign.rotation.y=atan2(-side.x,-side.y)
+		w.piece(sign,Vector3.ZERO,Vector3(1.04,1.23,.06),"f9f4e8")
+		w.piece(sign,Vector3(0,0,.035),Vector3(.95,1.14,.03),"1458bb")
+		w.label3(sign,"P",Vector3(0,.1,.06),0,.84)
+		w.label3(sign,"PARK",Vector3(0,-.38,.06),0,.165)
+		for end in [-1,1]:
+			var line=center+side.orthogonal()*end*4.15
+			w.piece(board,Vector3(line.x-at.x,.019,line.y-at.y),Vector3(2.62,.018,.1),"e4e7d5",Vector3(0,-bay[1],0))

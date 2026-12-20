@@ -144,7 +144,7 @@ func register_shop(w,p,a,kind,accent,wall):
 			k.put(q+Vector3.UP*.135,Vector3(.19,.27,.19),"bf874d",k.rod)
 			k.put(q+Vector3.UP*.145,Vector3(.192,.118,.192),"efe3bf",k.rod)
 			k.put(q+Vector3.UP*.281,Vector3(.196,.034,.196),"21615a",k.rod)
-		w.label3(w,"FRESH  DAILY",p-out*5.245+Vector3.UP*2.32,a,.174,"713826")
+		w.label3(w,"UDHAR BAND HAI",p-out*5.245+Vector3.UP*2.32,a,.174,"713826")
 	if kind==3:
 		k.put(Vector3(1.5,1.30,-3.81),Vector3(.37,.34,.37),"b2b2ad",k.rod)
 		k.line(Vector3(1.64,1.24,-3.81),Vector3(1.84,1.44,-3.81),.073,"ddd3be")

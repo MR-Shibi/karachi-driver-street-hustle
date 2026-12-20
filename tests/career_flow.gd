@@ -29,12 +29,12 @@ func run():
 	check(g.page=="garage","starter garage")
 	g.action("shop_nav")
 	check(g.goal==2,"dealership directions")
-	g.m.pos=g.c.STOPS[2]
-	g.action("use")
+	check(preload("res://tests/visit.gd").showroom(g),"walk to sales")
 	g.action("buy")
 	check(not first.owns_sedan and first.credits==0,"insufficient funds")
 	g.action("close")
-	g.m.set_pose(0,Vector2(36,66),PI*.5)
+	g.chapter.hide(g)
+	g.spawn(0,Vector2(36,66),PI*.5)
 	g.action("phone")
 	g.action("online")
 	check(first.offers().size()==3,"available")
@@ -51,32 +51,33 @@ func run():
 		var fare=g.c.ride.price
 		var balance=g.c.credits
 		check(g.c.stage=="pickup" and g.goal==g.c.ride.from,"offer to gps")
-		g.m.pos=g.c.STOPS[g.goal]
+		var aligned=g.map.parking_pose(g.c.STOPS[g.goal])
+		g.m.pos=aligned[0]
+		g.m.yaw=aligned[1]
 		g.action("use")
 		check(g.c.stage=="drive" and g.goal==g.c.ride.to,"boarding")
+		g.walk_guest(g.walk_duration+.05)
 		g.c.bumps=4
-		g.m.pos=g.c.STOPS[g.goal]
+		aligned= g.map.parking_pose(g.c.STOPS[g.goal])
+		g.m.pos=aligned[0]
+		g.m.yaw=aligned[1]
 		g.action("use")
 		check(g.page=="result" and g.c.credits==balance+fare,"payment")
 		check(not g.c.settle(id),"duplicate blocked")
+		g.walk_guest(g.walk_duration+.05)
 		g.action("finish")
-		var parked=g.map.parking_pose(g.m.pos)
-		g.m.set_pose(0,parked[0],parked[1])
+		check(g.can_phone(),"phone after drop-off")
 		g.action("phone")
 	g.action("wallet")
 	g.action("shop_nav")
 	check(g.goal==2 and first.credits>=1050,"three rides")
-	g.m.pos=g.c.STOPS[2]
-	g.action("use")
+	check(preload("res://tests/visit.gd").showroom(g),"walk to sales")
 	check(g.page=="shop","shop")
 	var old=first.credits
 	g.action("buy")
 	g.action("buy")
 	check(first.credits==old-1050 and first.owns_sedan,"one purchase")
-	g.action("garage_nav")
-	g.m.pos=g.c.STOPS[0]
-	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
-	g.action("sedan")
+	check(preload("res://tests/visit.gd").at_home(g,1),"delivery")
 	check(g.m.model==1 and first.active==1 and first.offers()[2].kind=="Comfort","upgrade")
 	g.action("menu")
 	var reload=Career.new()
@@ -84,11 +85,9 @@ func run():
 	g.home=reload
 	g.action("career")
 	check(g.c.owns_sedan and g.m.model==1,"reload and drive")
-	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
-	g.action("hatch")
+	check(preload("res://tests/visit.gd").at_home(g,0),"switch in parking room")
 	check(g.m.model==0 and g.c.active==0,"switch")
-	check(preload("res://tests/visit.gd").inspect_car(g),"on-site inspection")
-	g.action("sedan")
+	check(preload("res://tests/visit.gd").at_home(g,1),"switch in parking room")
 	g.action("phone")
 	g.action("online")
 	check(g.c.offers()[2].price>g.c.offers()[0].price,"premium")

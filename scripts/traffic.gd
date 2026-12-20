@@ -135,6 +135,9 @@ func reset(m=null):
 		agent.horn_wait=0.
 		agent.s=agent.home
 		agent.v=0
+		agent.shifting=0.
+		agent.ratio_index=0
+		agent.rpm=950.
 		place(agent)
 		if m!=null:
 			for attempt in range(60):
@@ -488,6 +491,36 @@ func blocked_rider(a,blocked,previous):
 			remarks.append([a.node,"blocked"])
 			a.pause_line=8.
 
+# Traffic still follows a path, but the driver asks the engine for a
+# bounded acceleration. Heavy vehicles have lower gearing and longer shifts.
+func drive_rate(a,dt,desired):
+	if a.bike:
+		return 8.4 if desired<a.v else 4.4
+	var truck=a.mass>2400.
+	var wheels=a.v/(.49 if truck else .306)*9.5493
+	var final=6.55 if truck else 4.24
+	var ratios=[3.52,2.15,1.46,1.02,.79]
+	var idx=a.get("ratio_index",0)
+	var rev=wheels*final*ratios[idx]
+	var delay=maxf(0.,a.get("shifting",0.)-dt)
+	if delay==0. and idx<4 and rev>(2550. if truck else 3700.):
+		idx+=1
+		delay=.38 if truck else .19
+	elif delay==0. and idx>0 and rev<(1200. if truck else 1550.):
+		idx-=1
+		delay=.17
+	a.ratio_index=idx
+	a.shifting=delay
+	a.rpm=maxf(950.,wheels*final*ratios[idx])
+	var health=1.-.005*minf(100.,a.damage[0]+a.damage[1]+a.damage[2]+a.damage[3])
+	if desired<a.v:
+		return (4.35 if truck else 4.9)*(.8+.2*health)
+	var kw=175. if truck else (14. if a.rick else 73.)
+	var torque=minf(kw*9549.3/a.rpm,740. if truck else (27. if a.rick else 134.))
+	var drive=torque*final*ratios[idx]*.86/(.49 if truck else .306)
+	var output=drive*health/a.mass*(.37 if delay>0 else 1.)
+	return clampf(output-.14-.0003*a.v*a.v,.12,1.8)
+
 func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 	# Existing circuit vehicles have priority at crossing points. Bikes brake later.
 	landed=false
@@ -584,7 +617,7 @@ func advance(dt,m,guest=PackedVector2Array(),reserved=[]):
 		if a.remaining>0:
 			desired=minf(desired,1.3 if absf(a.shift-target)>.12 else 4.8)
 		var previous_speed=a.v
-		a.v=move_toward(a.v,desired,dt*((8.4 if a.bike else 4.9) if desired<a.v else (4.4 if a.bike else 1.8)))
+		a.v=move_toward(a.v,desired,dt*drive_rate(a,dt,desired))
 		var start=a.s
 		a.s=fposmod(start+a.v*dt,length)
 		place(a)

@@ -27,8 +27,9 @@ func run():
 					g.spawn(i,p,angle+tilt+(PI if reverse else 0))
 					var bumps=g.c.bumps
 					g.m.gear=-1 if reverse else 1
+					g.m.auto_back=reverse
 					g.m.speed=-3.6 if reverse else g.m.SPEED[i]
-					g.hud.held[0]="gas"
+					g.hud.held[0]="brake" if reverse else "gas"
 					for k in range(185):
 						g._physics_process(1./60)
 						if k%15==0:
@@ -44,10 +45,10 @@ func run():
 						var bumper=Vector3(rear.x,.35,rear.y)
 						check(g.camera.is_position_in_frustum(bumper),"rear bumper visible on wall contact")
 						check(g.camera.is_position_in_frustum(Vector3(g.m.pos.x,1,g.m.pos.y)),"rear lens shows car")
-					g.action("gear")
+					g.hud.held[0]="gas" if reverse else "brake"
 					for k in range(80):
 						g._physics_process(1./60)
-					check(g.m.contact=="" and absf(g.m.speed)>0.8,"escape")
+					check(g.m.contact=="" and absf(g.m.speed)>0.8,"escape %s tilt %.2f reverse %s speed %.2f contact %s"%[g.m.TITLES[i],tilt,reverse,g.m.speed,g.m.contact])
 					g.hud.held.clear()
 	print("Impact and camera ",samples," checks / ",failures," failures")
 	quit(1 if failures else 0)

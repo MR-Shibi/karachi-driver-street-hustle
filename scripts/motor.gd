@@ -4,16 +4,60 @@ const TITLES = ["White hatch","Touring sedan","Studio van","Sahil Turbo","Falcon
 const SIZE = [Vector2(1.70,3.82),Vector2(1.81,4.54),Vector2(2.04,5.10),Vector2(1.84,4.36),Vector2(1.92,4.78)]
 const BASE = [2.45,2.72,3.10,2.65,2.86]
 const MASS = [975,1280,2160,1230,1500]
-const ENGINE = [3100,5260,5700,7350,10350]
+# kW, peak crank torque (Nm), tyre radius (m) and final drive.
+const KW=[40.,82.,78.,125.,193.]
+const TORQUE=[75.,153.,185.,222.,320.]
+const TYRE=[.28,.308,.34,.313,.332]
+const FINAL=[4.45,4.12,4.85,4.1,3.92]
+const RATIOS=[3.55,2.12,1.48,1.13,.88,.71]
+const GRIP=[6.6,7.5,5.7,8.65,9.35]
+const CDA=[.64,.61,1.35,.63,.59]
 const BRAKE = [6.2,7.6,5.4,8.6,9.6]
 const LOCK = [0.61,0.59,0.63,.64,.565]
-const SPEED = [13.9,16.7,12.5,23.33,29.17]
+const SPEED = [70./3.6,80./3.6,12.5,104./3.6,125./3.6]
 var load_kg=0.
+var rpm=850.
+var ratio_index=0
+var shift=0.
+var lights_override=-1
+static var times={}
 
-# Time integral of the full-throttle acceleration curve, unloaded on level asphalt.
 func time_to_forty(id):
-	var k=.55/SPEED[id]
-	return -log(1.-k*40./3.6)*MASS[id]/(ENGINE[id]*k)
+	if not times.has(id):
+		var test=get_script().new()
+		test.set_pose(id,Vector2.ZERO)
+		var ticks=0
+		while test.speed<40./3.6 and ticks<1800:
+			test.tick(1./60.,0,true,false,false)
+			ticks+=1
+		times[id]=ticks/60.
+	return times[id]
+
+func headlights(night):
+	return night if lights_override<0 else lights_override==1
+
+func transmission(dt,throttle):
+	var wheel=absf(speed)*9.5493/ TYRE[model]*FINAL[model]
+	shift=maxf(shift-dt,0.)
+	if gear<0 or absf(speed)<.1:
+		ratio_index=0
+	elif shift==0.:
+		var rev=wheel*RATIOS[ratio_index]
+		if rev> (5300. if throttle else 3800.) and ratio_index<5:
+			ratio_index+=1
+			shift=.18
+		elif rev< (2450. if throttle else 1550.) and ratio_index>0:
+			ratio_index-=1
+			shift=.14
+	var ratio=RATIOS[ratio_index]*FINAL[model]
+	# Torque converter lets the crank spin up from rest without stalling.
+	rpm=lerpf(rpm,clampf(wheel*RATIOS[ratio_index],1900. if throttle else 850.,6600.),1.-exp(-dt*19.))
+	var curve=1.-.23*pow((rpm-3700.)/2850.,2)
+	var torque=minf(TORQUE[model]*curve,KW[model]*9549.3/rpm)
+	var thrust=torque*ratio*.88*power()/TYRE[model]
+	# Extra passenger load is distributed across both axles. Only a
+	# fraction transfers to the driven wheels at launch.
+	return minf(thrust,GRIP[model]*(MASS[model]+.5*load_kg)*.8)*(.28 if shift>0. else 1.)
 
 func mass():
 	return float(MASS[model])+load_kg
@@ -41,8 +85,7 @@ func select_gear(value):
 	auto_back=false
 	gear=value
 
-# Keep R + accelerator for drivers using the explicit selector. Holding the
-# brake alone also selects reverse, but only after resting at zero.
+# Automatic reverse requires a continuous hold at rest.
 func drive(dt,axis,forward,back,hand,map=null,others=[]):
 	braking=back or hand
 	var power_on=forward and not back
@@ -80,6 +123,7 @@ var stopped_gear = 0
 var normal=Vector2.ZERO
 var incoming=Vector2.ZERO
 var incoming_spin=0.
+var time_used=0.
 var rejected=PackedVector2Array()
 var damage=[0,0,0,0]
 
@@ -110,6 +154,9 @@ var rough_hit=false
 
 func set_pose(i,p,angle=0.0):
 	model=i
+	ratio_index=0
+	shift=0.
+	rpm=850.
 	load_kg=0.
 	damage=[0,0,0,0]
 	normal=Vector2.ZERO
@@ -160,20 +207,32 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 	# No repeated nudging or repeat penalties while holding the same pedal.
 	if not gas or stopped_gear!=gear:
 		stopped_gear=0
+	time_used=0.
 	var before = speed
-	var max_angle = LOCK[model] / (1+0.009*speed*speed)
-	steer = move_toward(steer,axis*max_angle,dt*(1.8 if axis==0 else [1.37,1.58,1.06,1.82,1.64][model]))
-	var target = 0.0
-	var rate = 0.42+speed*speed*0.004
-	wait = maxf(0,wait-dt)
+	var v=absf(speed)
+	var v2=v*v
+	# Limit curvature by lateral tyre grip. Filter steering in fractions of
+	# available lock so a short key tap at 125 km/h can't snap to full lock.
+	var limit=minf(LOCK[model]/(1.+.009*v2),atan(BASE[model]*GRIP[model]/maxf(v2,.1)))
+	var response=clampf(4.6*limit,.06,1.65)
+	if model>=3:
+		response=minf(response,(3.35 if axis else 5.8)*limit)
+	steer=clampf(move_toward(steer,axis*limit,dt*response),-limit,limit)
+	wait=maxf(0,wait-dt)
+	var throttle=gas and not (hand or brake) and wait==0. and stopped_gear==0
+	var force=transmission(dt,throttle)
+	var resistance=.014*9.81*mass()+.6125*CDA[model]*v2
 	if hand or brake:
-		rate = BRAKE[model] * sqrt(MASS[model]/mass()) * (1.28 if hand else 1.0)
-	elif gas and wait == 0 and stopped_gear==0:
-		target = SPEED[model]*(.7+.3*condition_percent()*.01) if gear>0 else -3.6
-		rate = power()*ENGINE[model]/mass() * (1.0-0.55*clampf(absf(speed/target),0,1))
-		if gear<0:
-			rate *= 0.72
-	speed = move_toward(speed,target,dt*rate)
+		var decel=BRAKE[model]*sqrt(MASS[model]/mass())*(.86+.0014*condition_percent())
+		var lateral=v2*tan(steer)/BASE[model]
+		var available=sqrt(maxf(0.,1.-.65*pow(lateral/GRIP[model],2)))
+		speed=move_toward(speed,0.,dt*minf(9.8,decel*(1.12 if hand else 1.))*available)
+	elif throttle:
+		var target=SPEED[model]*(.7+.003*condition_percent()) if gear>0 else -3.6
+		var rate=(force*(1. if gear>0 else .72)-resistance)/mass()
+		speed=move_toward(speed,target,dt*maxf(0.,rate))
+	else:
+		speed=move_toward(speed,0.,dt*(resistance/mass()+.28+v*.017))
 	accel = lerpf(accel,(speed-before)/dt,minf(dt*9.0,1))
 	var arc = speed*dt
 	var offset = BASE[model]*0.5
@@ -191,6 +250,7 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 		var next=pos+Vector2.UP.rotated(yaw+turn*0.5)*travel+(Vector2.UP.rotated(yaw+turn)-Vector2.UP.rotated(yaw))*offset
 		var corners=District.box(next,yaw+turn,SIZE[model])
 		if map and map.blocked(corners,next,others):
+			time_used=dt*i/steps
 			rejected=corners
 			hit_speed=absf(speed)
 			impact=contact=="" or hit_speed>0.8
@@ -216,4 +276,4 @@ func tick(dt, axis, gas, brake, hand, map=null, others=[]):
 		pos=next
 		yaw=wrapf(yaw+turn,-PI,PI)
 		distance+=absf(travel)
-		spin-=travel/(.32 if model==0 else .334)
+		spin-=travel/TYRE[model]

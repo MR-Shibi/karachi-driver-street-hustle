@@ -115,7 +115,7 @@ func badge(ui):
 		ui.panel(x,127,390,126,ui.OIL,21)
 		contact(ui,x+24,166)
 		var ready=g.can_phone()
-		ui.txt(x+157,164,"Incoming call" if ready else "Park at the kerb first",17,ui.MUTED if ready else Color("ffbe51"))
+		ui.txt(x+157,164,"Incoming call" if ready else "Stop at a blue P first",17,ui.MUTED if ready else Color("ffbe51"))
 		ui.button(x+14,185,166,53,"Later   N","later",3,18)
 		ui.button(x+191,185,185,53,"Answer   Y","answer",2 if ready else 3,18)
 	elif g.c.errand in [1,2]:

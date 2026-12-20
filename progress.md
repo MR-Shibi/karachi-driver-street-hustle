@@ -5,10 +5,12 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.11.0 • Spoken names and performance cars**. Mind The Van remains provisional. The six-lesson licence unlocks the career. MAMA, Ahsan, the campus passenger, a neighbour, the shopkeeper, the mechanic and the dealer use spoken names. The showroom adds the Sahil Turbo and Falcon GT. The wedding mode stays retired. GitHub Pages is the approved host. Videos and competition submission stay local.
+**0.12.0 • Home delivery, driving and fares**. Mind The Van remains provisional. The approved GitHub Pages deployment follows the local brake, impact and career checks. Competition submission and video distribution remain separate. The game uses fictional credits only.
 
 
 ## 3. Approved Development Plan
+
+20 Dec, PKT. Raise all four playable limits by 20 km/h, model power and automatic shifts, verify loaded and damaged emergency stops and oblique impacts, then test the complete licence, Abbu, repair, street fare, walk-in sales, home delivery and mithai sequence. Validate signed parking, the drop-off exception and the five exact fare choices. Preserve older saves and the retired wedding challenge. Test exports before updating the approved Pages deployment.
 
 20 Dec, PKT. The owner requested audible licence names, more realism for cars and people and faster showroom choices. Keep voice generation offline, test alternate spellings and timing on real dialogue, verify each title, price, fare class, brake response and saved condition. Inspect the models in the game. Check both exports before publishing the Web release.
 
@@ -113,6 +115,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+20 Dec, PKT • 0.12.0. All four career cars now have higher limits, automatic gearing, a tachometer and speed-sensitive steering. Brake and impact tests caught weak reverse acceleration after heavy damage. Raising reverse torque resolved all 21 escape failures. GPS now handles both new lane stops at all 169 origin and destination pairs. The signed parking policy grants temporary phone access at drop-off. Ustad speaks while busy, quotes repairs and can extend udhar. New drivers meet Abbu at home. The two central retail units at Clifton Cars became a walk-in car display with a staffed desk. Buyers drive home to collect mithai and choose a vehicle inside. New audio uses the existing offline tools. The game title stays provisional.
 
 - 20 Dec, 0.11.0. Added local spoken-name assembly and licence playback, two performance cars and four new sales recordings. The original sedan and both additions use new bodywork, interior, wheels, lights and glazing. Added close-range blinking, talking gestures, jaw motion, walking sway and steering movement. Kept the previous save and receipt format, reserving ID 2 for the test van. Extra models load on first use.
 

@@ -21,8 +21,6 @@ func test_exit(g,dir):
 	var m=g.m
 	var target=dir*26.5
 	var backing=dir==Vector2.LEFT
-	if backing:
-		g.action("gear")
 	var turn=backing
 	var hit=false
 	for tick in 1050:
@@ -38,9 +36,9 @@ func test_exit(g,dir):
 		if absf(command)>.022:
 			g.hud.held[0]="right" if command>0 else "left"
 		if turn and left<=m.speed*m.speed/12.4+.05:
-			g.hud.held[1]="brake"
+			g.hud.held[1]="hand" if backing else "brake"
 		elif absf(m.speed)<(3.55 if p.length()<8. or not turn else 5.8):
-			g.hud.held[1]="gas"
+			g.hud.held[1]="brake" if backing else "gas"
 		g._physics_process(DT)
 		if m.impact or g.crashes.player!=null or g.map.blocked(m.footprint(),m.pos):
 			hit=true

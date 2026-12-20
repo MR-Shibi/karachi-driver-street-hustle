@@ -38,9 +38,14 @@ func hit(model,point,heading,reverse,label):
 		var other=g.traffic.near_agents[m.struck]
 		var start=other.p
 		check(g.crashes.player!=null and other.hit,"both bodies engaged")
-		for tick in range(180):
+		# Coasting drag after impact is 4.5 m/s². Give the fastest car its
+		# measured post-impact runout plus half a second for angular settling.
+		var remaining=maxi(180,ceili(g.crashes.player.v.length()/4.5/DT)+30) if g.crashes.player else 180
+		for tick in range(remaining):
 			g._physics_process(DT)
 			check(not g.map.overlap(m.footprint(),other.box),"post-impact separation")
+			if tick>=179 and g.crashes.player==null:
+				break
 		check(m.pos.distance_to(stopped)>.025 and start.distance_to(other.p)>.025,"both bodies move")
 		check(other.damage.max()>0 and m.damage.max()>0,"damage to both")
 		check(g.crashes.player==null and m.speed==0,"tyres bring vehicle to rest")
@@ -59,7 +64,7 @@ func run():
 	g.home=Game.Career.new()
 	g.home.options.sound=false
 	g.start()
-	for model in range(3):
+	for model in [0,1,2,3,4]:
 		for reverse in [false,true]:
 			for i in [0,1,8,11]:
 				g.traffic.reset()

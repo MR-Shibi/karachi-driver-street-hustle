@@ -1,6 +1,6 @@
 # Build, verify and release
 
-[Play 0.11.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
+[Play 0.12.0 on GitHub Pages](https://mr-shibi.github.io/mind-the-van/) · [Read the hosted build ID](https://mr-shibi.github.io/mind-the-van/BUILD.txt)
 
 ## Prerequisites
 
@@ -108,7 +108,7 @@ The lessons route checks a saved licence, audio output from Hear MAMA and differ
 
 The traffic route drives from Gul garage into the path of an oncoming car, verifies displacement after a dent, waits for rest and opens the inspector. The witness route uses keyboard steering at two locations on the first block. It measures the Web Audio output in two time windows and saves screenshots. The first location may have no bystander within approach range. The second must produce both a cry and a reply. The impulse suite exercises the numerical solver in isolation. The pileup suite covers actual traffic, the venue and both impact directions.
 
-The boundary route also checks panel inspection, damage retention after reload, free garage service and persistence of the repair. These tests create disposable browser contexts. A #qa fragment enables local state logs for assertions. No remote analytics are sent. For the Windows package, extract the full archive and keep the .exe and .pck together.
+The earlier boundary, upgrade, services, witness, family, traffic, market and career browser scenarios assume the pre-0.12 garage start and manual gear selector. Keep these historical routes for reference. For this build use the lessons, roadside, chapter, walktouch, controls and homecall scenarios and the engine tests for the workshop, dealer and full-speed impacts.
 
 ## Shop checks and live verification
 

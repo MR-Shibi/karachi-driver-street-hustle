@@ -37,10 +37,15 @@ func room_clear(q,r):
 	return q.y> -6.95+r or (q.x>=-.651+r and q.x<=.91-r)
 
 func clear_at(g,q,eye=false):
+	if g.chapter.step=="yard":
+		return g.yard.clear_at(g,q)
 	if inside:
 		return room_clear(q,.08 if eye else .235)
 	var work=g.services.work
-	if work.in_bay(q):
+	if g.services.on_floor(q):
+		if not g.services.floor_clear(q,.1 if eye else .235):
+			return false
+	elif work.in_bay(q):
 		if not work.clear_at(q,.10 if eye else .235):
 			return false
 	elif g.map.blocked(g.map.box(q,0,Vector2.ONE*.19 if eye else FEET),q) and not g.world.market.accessible(q,.10 if eye else .235):
@@ -73,6 +78,8 @@ func leave(g):
 	var side=-1 if garage and across.x>0 else 1
 	# At the bakery prefer the door facing the counter, subject to the
 	# same clearance and pedestrian checks as every other exit.
+	if g.services.present(g,2):
+		side=1 if across.y<0. else -1
 	if g.family_call.at_shop(g):
 		side=1 if across.dot(g.world.market.milk_counter-g.m.pos)>=0. else -1
 	for sign_side in [side,-side]:
@@ -93,6 +100,8 @@ func leave(g):
 			g.hud.held.clear()
 			opening=false
 			place(door,-PI*.5 if garage else ((g.world.market.milk_counter-door).angle()+PI*.5 if g.family_call.at_shop(g) else g.m.yaw),false)
+			if g.services.present(g,2):
+				yaw=0.
 			if garage:
 				g.services.work.arrive(g)
 			g.chapter.door.begin(g,false)
@@ -112,12 +121,14 @@ func verb(g):
 	if inside:
 		return "Step outside" if p.y<=-11.86 else ""
 	var work=g.services.work
+	if g.services.can_shop(g):
+		return "Talk to Imran"
 	if work.nearby(g,p):
 		return work.verb()
 	if by_door(g) and not work.holds_keys():
 		return "Get in"
 	if at_home(g):
-		return "Give milk to Mama" if g.c.errand==2 else "Go upstairs"
+		return "Give milk to Mama" if g.c.errand==2 else ("My cars at home" if g.yard.parked(g) and not opening else "Go upstairs")
 	var shop=g.chapter.retail.nearby(g)
 	if not shop.is_empty():
 		return "Ask for milk" if shop.kind==g.c.MILK else "Talk to shopkeeper"
@@ -127,7 +138,12 @@ func use(g):
 	var ch=g.chapter
 	var action=verb(g)
 	match action:
+		"Talk to Imran": g.services.enter(g,true)
+		"My cars at home": g.yard.enter(g)
 		"Step outside":
+			if g.c.gift or (g.c.celebrate>0 and g.yard.parked(g)):
+				g.yard.enter(g)
+				return
 			# Avoid materialising in a car, parked across the gate.
 			for d in [0.,.69,-.69,1.35,-1.35,2.,-2.,3.,-3.]:
 				var pos=g.map.LANDING+Vector2(0,d)
@@ -188,7 +204,7 @@ func tick(g,dt):
 		g.services.work.tick(g,dt)
 	var base=ch.flat.room.position if inside else Vector3.ZERO
 	var height=Flat.floor_height(p.y) if inside else g.services.work.floor_at(p)
-	if not inside and g.world.market.accessible(p,.18):
+	if not inside and (g.world.market.accessible(p,.18) or g.services.on_floor(p)):
 		height=.209
 	var at=base+Vector3(p.x,height,p.y)
 	ch.actor.body.position=at
@@ -227,6 +243,13 @@ func draw(ui):
 	if inside:
 		title="Walk downstairs" if p.y> -6.65 else "Head to the gate"
 		help="Walk with WASD or the buttons below. Drag to look."
+	elif g.services.present(g,2) and g.c.celebrate<0:
+		title="Clifton Cars   /   Walk inside"
+		help="Meet Imran at the gold desk. Press E to browse."
+		target=g.services.COUNTER
+	elif g.c.celebrate>0 and g.services.present(g,2):
+		title="Mubarak ho!   /   Your car is at home"
+		help="Get back in your car. Follow the route home for mithai."
 	elif work.holds_keys() or (g.services.present(g,0) and not opening):
 		title=work.title()
 		help=work.hint(p)

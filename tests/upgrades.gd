@@ -85,8 +85,7 @@ func run():
 			g.action("show"+str(id))
 			g.action("buy")
 			check(not c.owns(id),"no remote sale")
-			g.spawn(c.active,c.STOPS[2])
-			g.action("use")
+			check(Visit.showroom(g),"walk to Imran")
 			g.action("show"+str(id))
 			g.action("compare")
 			check(g.exhibit==0,"compare hatch")
@@ -100,11 +99,8 @@ func run():
 			check(c.owns(id) and c.credits==before-c.PRICES[id] and s.voice.stream==s.line("sold"),"one named sale")
 			g.action(action)
 			check(c.active!=id,"no showroom switch")
-			g.action("garage_nav")
-			g.spawn(c.active,c.STOPS[0])
-			check(Visit.inspect_car(g),"hand keys to mechanic")
-			g.action(action)
-			check(c.active==id and g.m.model==id,"garage switch")
+			check(Visit.at_home(g,id),"collect at home")
+			check(c.active==id and g.m.model==id,"home switch")
 			c.online=true
 			check(c.offers()[2].price==c.PREMIUM[id] and c.offers()[2].kind==c.CLASSES[id],"upgrade fare")
 		g.m.damage[0]=id+1

@@ -21,7 +21,7 @@ func run():
 	var shops=g.world.market
 	var walk=g.chapter.walk
 	walk.inside=false
-	check(shops.fronts.size()==239,"every retail unit")
+	check(shops.fronts.size()==237,"every retail unit")
 	var count=get_node_count()
 	var kinds={}
 	for f in shops.fronts:

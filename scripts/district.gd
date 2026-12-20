@@ -138,6 +138,9 @@ static func roadside(p,yaw,size):
 static func parking_pose(stop):
 	if stop==CHOWK:
 		return [START,PI*.5]
+	var local=(stop-CHOWK).abs()
+	if maxf(local.x,local.y)<27. and minf(local.x,local.y)<4.:
+		return [stop,PI*.5 if local.x>local.y else 0.]
 	# Return saved trips to the shoulder nearest their original stop.
 	var p=stop
 	var angle=0.
@@ -154,6 +157,23 @@ static func parking_pose(stop):
 			p.x=CHOWK.x+signf(p.x-CHOWK.x)*8.
 		angle=-signf(stop.y-snappedf(stop.y,SPACE))*PI*.5
 	return [p,angle]
+
+# Aligned lay-bys. A sign identifies the middle of each marked stretch.
+var bays=[]
+
+func place_bays(stops):
+	bays.clear()
+	for stop in stops:
+		bays.append(parking_pose(stop))
+
+func signed_parking(p,yaw,size):
+	if not roadside(p,yaw,size):
+		return false
+	for bay in bays:
+		var offset=(p-bay[0]).rotated(-bay[1]).abs()
+		if offset.y<=4. and offset.x<=2. and absf(cos(yaw-bay[1]))>.92:
+			return true
+	return false
 
 func route(p, dest):
 	if local_lane(p) and local_lane(dest):
@@ -177,7 +197,7 @@ func route(p, dest):
 		var trail=[p]
 		if centre.distance_to(p)>.25:
 			trail.append(centre)
-		if direction.dot(delta)<0.01 and centre.distance_to(CHOWK)>.3:
+		if direction.dot(centre-CHOWK)<0.01 and centre.distance_to(CHOWK)>.3:
 			trail.append(CHOWK)
 		trail.append_array(grid_route(exit_point,dest))
 		var length=0.

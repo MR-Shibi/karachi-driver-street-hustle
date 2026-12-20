@@ -90,8 +90,7 @@ func talk(g):
 		return
 	var ch=g.chapter
 	if duty=="busy":
-		ch.line="Bhai, abhi haath laga hua hai. Zara ruk jao."
-		ch.remaining=2.7
+		ch.speak(g,"busy")
 	elif duty=="free":
 		position=g.m.pos
 		model=g.c.active

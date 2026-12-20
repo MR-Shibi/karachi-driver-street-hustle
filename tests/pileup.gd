@@ -32,7 +32,10 @@ func launch(speed,targets):
 	var max_spin=0.
 	var speed_after=0.
 	for i in range(180):
+		var before=m.pos
+		var initial=absf(m.speed)
 		g._physics_process(1./60)
+		check(before.distance_to(m.pos)<=maxf(initial,absf(m.speed))/60.+.008,"single integration at contact")
 		check(not g.map.blocked(m.footprint(),m.pos,g.traffic.physical_boxes(m.pos)),"free player")
 		for a in targets:
 			check(not g.map.hard_edge(a.box,a.p),"target inside city")

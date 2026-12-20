@@ -12,6 +12,8 @@ var owner_data
 var damage
 var box
 var fixed_brake=false
+var delay=0.
+var interval=0.
 var proposed
 var step_pos:Vector2
 var step_angle:float
@@ -107,8 +109,12 @@ func drag(dt,braking):
 		w=0.
 
 func propose(dt):
-	step_pos=p+v*dt
-	step_angle=wrapf(angle+w*dt,-PI,PI)
+	# A newly struck pair starts sliding at the impact substep. Other
+	# vehicles in the district still integrate the whole physics frame.
+	interval=maxf(0.,dt-delay)
+	delay=maxf(0.,delay-dt)
+	step_pos=p+v*interval
+	step_angle=wrapf(angle+w*interval,-PI,PI)
 	proposed=District.box(step_pos,step_angle,size)
 	stop=false
 

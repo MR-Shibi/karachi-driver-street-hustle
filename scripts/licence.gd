@@ -116,6 +116,7 @@ func action(g,key):
 		if error=="":
 			clear()
 			issued=true
+			g.home.first_keys()
 			g.home.save()
 
 func draw(u):

@@ -24,14 +24,17 @@ func run():
 	g.home=Game.Career.new()
 	g.home.options.sound=false
 	g.start()
+	for model in [3,4]:
+		g.ensure_model(model,false)
+		g.cars[model].node.hide()
 	var nodes=get_node_count()
 	var args=OS.get_cmdline_user_args()
 	var repeats=60 if args.is_empty() else maxi(1,int(args[0]))
 	var start=Time.get_ticks_msec()
 	for run_id in range(repeats):
-		var model=run_id%3
+		var model=run_id%5
 		var angle=(run_id%4)*PI*.5
-		var lane=[-3.,3.,-75.,69.,-141.][run_id%5]
+		var lane=[-3.,3.,-75.,69.,-141.][(run_id+floori(run_id/5.))%5]
 		g.spawn(model,Vector2(lane,126).rotated(angle),angle)
 		var m=g.m
 		var last=m.distance
@@ -41,7 +44,7 @@ func run():
 			if hold>0:
 				hold-=1
 				if hold==0:
-					g.action("gear")
+					g.hud.held[0]="brake" if m.gear>0 else "gas"
 			if k>1050 and k%67==0:
 				g.hud.held[1]=["left","right","","right","left",""][int(k/67)%6]
 			if k%240==0:
@@ -54,7 +57,7 @@ func run():
 				hold=25
 				impacts[g.impact_text]=impacts.get(g.impact_text,0)+1
 			check(m.pos.is_finite() and is_finite(m.yaw) and absf(m.speed)<=m.SPEED[model]+.01,"speed")
-			check(before.distance_to(m.pos)<.4,"jump")
+			check(before.distance_to(m.pos)<maxf(.4,m.SPEED[model]*DT+.028),"jump")
 			check(not g.map.blocked(m.footprint(),m.pos,g.traffic.physical_boxes(m.pos)),"overlap")
 		g.hud.held.clear()
 		check(get_node_count()==nodes and g.c.credits==0 and g.c.rides==0,"leaked node or credit")

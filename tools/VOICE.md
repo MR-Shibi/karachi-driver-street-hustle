@@ -1,6 +1,6 @@
 # Recording the dialogue
 
-The game plays 80 mono WAVs and the offline name bank in assets/voice. Launching the game, running the tests and exporting in Godot require no speech service or separate voice download.
+The game plays 84 mono WAVs and the offline name bank in assets/voice. Launching the game, running the tests and exporting in Godot require no speech service or separate voice download.
 
 ## Cast and editing
 

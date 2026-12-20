@@ -21,6 +21,8 @@ var camera_mode=0
 var cars=[]
 var traffic
 var safety=preload("res://scripts/people.gd").new()
+var yard=preload("res://scripts/yard.gd").new()
+var drop_at=Vector2.INF
 var services=preload("res://scripts/services.gd").new()
 var reactions=preload("res://scripts/reactions.gd").new()
 var crashes=preload("res://scripts/collisions.gd").new()
@@ -86,6 +88,7 @@ func _ready():
 		display.node.reparent(showroom,false)
 		exhibits.append(display)
 		school.mark(world,display,i,home.lessons)
+	map.place_bays(home.STOPS)
 	services.build(self)
 	showroom.visible=false
 	party.build(self)
@@ -111,7 +114,7 @@ func _ready():
 	world.web.prepare(world)
 	settings()
 	title()
-	print("Mind The Van 0.11.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Mind The Van 0.12.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -205,6 +208,7 @@ func spawn(id,p,angle=0.0):
 					break
 			if clear:
 				break
+	drop_at=Vector2.INF
 	m.set_pose(id,p,angle)
 	m.damage=c.panels[id]
 	bump_flash=0
@@ -241,7 +245,10 @@ func start():
 	clear_gps()
 	var parked=map.parking_pose(c.STOPS[c.last_place])
 	spawn(c.active,parked[0],parked[1])
-	if c.errand in [1,2]:
+	if c.celebrate>0:
+		custom=10
+		refresh()
+	elif c.errand in [1,2]:
 		custom=7 if c.errand==1 else 10
 		refresh()
 	note_life=0
@@ -287,14 +294,14 @@ func _unhandled_input(ev):
 			if page!="menu":
 				action("pause" if page=="" else "close")
 		elif page=="":
-			var key={KEY_Y:"answer",KEY_N:"later",KEY_X:"exit_car",KEY_H:"home_nav",KEY_G:"garage_nav",KEY_B:"shop_nav",KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_R:"gear",KEY_F:"forward",KEY_TAB:"pause"}.get(ev.keycode,"")
+			var key={KEY_Y:"answer",KEY_N:"later",KEY_X:"exit_car",KEY_H:"home_nav",KEY_G:"garage_nav",KEY_B:"shop_nav",KEY_P:"phone",KEY_M:"map",KEY_C:"camera",KEY_I:"inspect",KEY_V:"overhead",KEY_E:"use",KEY_J:"lights",KEY_K:"horn",KEY_TAB:"pause"}.get(ev.keycode,"")
 			if key!="":
 				action(key)
 		elif ev.keycode in [KEY_P,KEY_M,KEY_TAB] and page in ["pause","map","phone","wallet"]:
 			action("close")
 
 func can_phone():
-	return m.speed==0. and crashes.player==null and walking<=0. and map.roadside(m.pos,m.yaw,m.SIZE[m.model])
+	return m.speed==0. and crashes.player==null and walking<=0. and (m.pos.distance_to(drop_at)<.25 or map.signed_parking(m.pos,m.yaw,m.SIZE[m.model]))
 
 func phone_blocked():
 	if m.speed!=0. or crashes.player!=null:
@@ -302,7 +309,14 @@ func phone_blocked():
 	elif walking>0.:
 		notify("Let your passengers finish boarding first.")
 	else:
-		notify("Park along the kerb, clear of the chowk.")
+		notify("Stop beside a blue P sign. Use M to find parking.")
+
+func ride_alert():
+	if c.online and c.celebrate<0 and c.stage=="idle" and c.offers().size()>0:
+		notify("%d rides available   •   Check your phone at a P sign"%c.offers().size())
+		if home.options.sound:
+			sound.feedback.pitch_scale=1.16
+			sound.feedback.play()
 
 func action(a):
 	if page=="licence":
@@ -332,7 +346,12 @@ func action(a):
 		return
 	if nav.handle(self,a):
 		return
-	if a in ["phone","map","wallet","online","refresh","accept","ask50","ask100","decline"] or a.begins_with("select"):
+	if a=="map" and page=="":
+		note_life=0.
+		hud.held.clear()
+		page="map"
+		return
+	if a in ["phone","wallet","online","refresh","accept","ask50","ask100","ask150","ask200","decline"] or a.begins_with("select"):
 		if page not in ["","phone","fare","wallet","map"]:
 			return
 		if not can_phone():
@@ -342,7 +361,10 @@ func action(a):
 		nav.reset()
 	if family_call.action(self,a):
 		return
-	if a in ["close","menu","shop_nav","garage_nav","hatch","sedan","turbo","gt"] and page in ["shop","garage"]:
+	if page=="shop" and a in ["close","home_nav"]:
+		services.leave_shop(self,a=="home_nav" or c.celebrate>0)
+		return
+	if a in ["close","menu","shop_nav","garage_nav"] and page in ["shop","garage"]:
 		sound.stop_voice()
 		if page=="garage" and a in ["close","shop_nav","garage_nav"]:
 			services.work.reset_job()
@@ -362,6 +384,9 @@ func action(a):
 		chapter.respond(self,a)
 		return
 	if a.begins_with("select"):
+		if c.celebrate>0:
+			notify("Return home for the new car first.")
+			return
 		if c.select(a.right(1).to_int()):
 			page="fare"
 		return
@@ -373,11 +398,17 @@ func action(a):
 		return
 	match a:
 		"menu": title()
-		"chapter": chapter.begin(self)
+		"chapter":
+			if home.celebrate>0:
+				start()
+			else:
+				chapter.begin(self)
 		"exit_car": chapter.walk.leave(self)
 		"career":
 			home.intro_seen=true
 			start()
+			if c.gift:
+				yard.enter(self)
 		"pause": page="pause"
 		"help","settings":
 			last=page
@@ -398,15 +429,20 @@ func action(a):
 		"online":
 			if c.stage=="idle":
 				c.online=not c.online
+				ride_alert()
 			else:
 				notify("Finish or end the current trip first.")
-		"refresh": c.turn+=1
-		"accept","ask50","ask100":
+		"refresh":
+			c.refresh_offers()
+			ride_alert()
+		"accept","ask50","ask100","ask150","ask200":
+			if c.stage!="offer":
+				return
 			var result="accepted"
 			if a=="accept":
 				c.accept()
 			else:
-				result=c.counter(c.ride.price+(50 if a=="ask50" else 100))
+				result=c.counter(c.ride.price+int(a.substr(3)))
 			if result=="accepted":
 				page=""
 				custom=-1
@@ -416,7 +452,7 @@ func action(a):
 				page="phone"
 				notify("Passenger declined. Choose another ride.")
 		"decline":
-			c.cancel()
+			c.dismiss()
 			page="phone"
 		"abandon": page="abandon"
 		"end":
@@ -429,13 +465,13 @@ func action(a):
 				custom=10
 				page=""
 				refresh()
-				notify("Home   •   Stop at the crossing to go upstairs")
+				notify("Home   •   Park at the blue P by the gate")
 		"shop_nav","garage_nav":
 			var stop=2 if a=="shop_nav" else 0
 			if c.stage!="idle":
 				notify("Finish your current ride first.")
 			elif stop==2 and services.present(self,stop):
-				services.enter(self,stop==2)
+				chapter.walk.leave(self)
 			else:
 				custom=stop
 				page=""
@@ -443,7 +479,7 @@ func action(a):
 				notify("GPS   •   "+c.NAMES[stop]+"   /   Park in the marked bay")
 		"turn_left": rotation_view-=0.66
 		"turn_right": rotation_view+=0.66
-		"buy","repair","hatch","sedan","turbo","gt","compare","show1","show3","show4","specs","price","diagnose":
+		"buy","repair","compare","show1","show3","show4","specs","price","diagnose":
 			services.handle(self,a)
 		"inspect":
 			if absf(m.speed)>.05 or walking>0:
@@ -462,6 +498,8 @@ func action(a):
 			page=""
 			if a=="deal_after":
 				custom=2
+			elif not family:
+				ride_alert()
 			elif family and not c.demo_played:
 				custom=10
 				notify("Ahsan wants to try the demo. Follow GPS home.")
@@ -471,11 +509,13 @@ func action(a):
 		"camera","overhead":
 			camera_mode=2 if a=="overhead" else (camera_mode+1)%4
 			update_camera(1,true)
-		"gear","forward":
-			if absf(m.speed)<0.25 and crashes.player==null:
-				m.select_gear(1 if a=="forward" else -m.gear)
-			else:
-				notify("Brake to a stop before changing gear.")
+		"horn":
+			if page=="" and home.options.sound:
+				sound.my_horn.play()
+		"lights":
+			if page=="":
+				m.lights_override=0 if m.headlights(world.night) else 1
+				notify("Headlights on" if m.lights_override else "Headlights off")
 		"use": use()
 
 func objective():
@@ -489,14 +529,14 @@ func objective():
 	if custom==7 and c.errand==1:
 		return ["Bakery   /   Milk for Mama   •   30 Cr",d+("Park, exit and walk inside" if distance<=18 else instruction)]
 	if custom==10:
-		return ["Bring milk to Mama" if c.errand==2 else "Head home   /   Pehla Player",d+("Park, exit and walk to the brown door" if distance<=18 else instruction)]
+		return ["Bring milk to Mama" if c.errand==2 and c.celebrate<0 else ("Mithai awaits   /   Park at home" if c.celebrate>0 else "Home   /   My cars"),d+(("Press E to park inside" if c.errand!=2 or c.celebrate>0 else "Exit and walk to the brown door") if distance<=18 else instruction)]
 	if custom>=0:
 		var service="Stop in the bay and tap the gold button" if touch() else "Park in the marked bay and press E"
 		if custom==0:
 			service="Park, exit and find Ustad inside"
-		return [c.NAMES[custom]+("   /   Repair & switch" if custom==0 else "   /   Buy a car"),d+(service if distance<=18 else instruction)]
+		return [c.NAMES[custom]+("   /   Repairs" if custom==0 else "   /   Buy a car"),d+(service if distance<=18 else instruction)]
 	if not can_phone():
-		return ["Explore Karachi","P   •   Park parallel to the kerb, clear of junctions"]
+		return ["Explore Karachi","M   •   Find a blue P and park there for phone access"]
 	return ["Explore Karachi",("P   •   View nearby requests" if c.online else "P   •   Go online to receive fares")+"     /     M   •   Map"]
 
 func context():
@@ -508,7 +548,9 @@ func context():
 		"idle":
 			if family_call.at_shop(self):
 				return "Exit for bakery"
-			if m.pos.distance_to(map.CHOWK)<=5.5:
+			if yard.parked(self) and (c.errand!=2 or c.celebrate>0):
+				return "Park inside home"
+			if m.pos.distance_to(map.CHOWK)<=5.5 or yard.parked(self):
 				return "Walk home"
 			for i in [0,2]:
 				if services.present(self,i):
@@ -522,10 +564,10 @@ func use():
 		return
 	match c.stage:
 		"idle":
-			if act in ["Exit for bakery","Walk home","Exit to find Ustad"]:
-				chapter.walk.leave(self)
+			if act=="Park inside home":
+				yard.enter(self)
 			else:
-				services.enter(self,act=="Visit showroom")
+				chapter.walk.leave(self)
 		"pickup","drive":
 			var pickup=c.stage=="pickup"
 			if walking>0. and party.count>1:
@@ -549,6 +591,7 @@ func use():
 				reserved=route.reserved
 				party.start(self,pickup,route)
 				if c.stage=="result":
+					drop_at=m.pos
 					page="result"
 				if pickup:
 					if c.ride.to==3 and c.rides==0:
@@ -567,6 +610,8 @@ func refresh():
 	if goal<0 and c.stage=="idle" and not to_pin:
 		goal=custom
 	var target=nav.curb if to_pin else (c.STOPS[goal] if goal>=0 else m.pos)
+	if goal==10 and c.stage=="idle":
+		target=map.START
 	marker.visible=to_pin or goal>=0
 	path=map.route(m.pos,target) if marker.visible else []
 	if marker.visible:
@@ -574,12 +619,17 @@ func refresh():
 		if c.stage=="pickup" and walking<=0 and not guest.visible:
 			var axis=target.snapped(Vector2.ONE*map.SPACE)
 			var side=Vector2.RIGHT if absf(axis.x-target.x)<absf(axis.y-target.y) else Vector2.DOWN
+			var edge=7.63
+			if map.local_lane(target):
+				axis=map.CHOWK
+				side=Vector2.RIGHT if absf(axis.x-target.x)<absf(axis.y-target.y) else Vector2.DOWN
+				edge=3.44
 			var sign_side=-1 if (target-axis).dot(side)<=0 else 1
 			var extra=traffic.physical_boxes(target,16.)
 			extra.append(m.footprint())
 			for lateral in [sign_side,-sign_side]:
 				for along in [1.,-2.5,4.,-5.]:
-					var p=target+side*((axis-target).dot(side)+7.63*lateral)+side.orthogonal()*along
+					var p=target+side*((axis-target).dot(side)+edge*lateral)+side.orthogonal()*along
 					if not map.blocked(map.box(p,0,Vector2.ONE*.94),p,extra):
 						guest.position=Vector3(p.x,0,p.y)
 						guest.rotation.y=(-side*lateral).angle()*-1+PI/2
@@ -634,6 +684,8 @@ func _physics_process(dt):
 	if guest.visible and walking<=0:
 		extra.append_array(party.extra)
 		extra.append(person_box)
+	if m.speed!=0. or crashes.player!=null:
+		drop_at=Vector2.INF
 	var old_speed=m.speed
 	m.impact=false
 	var vehicle_hit=false
@@ -706,9 +758,9 @@ func _physics_process(dt):
 				sound.thud.play()
 		brake_light=true
 		bump_flash=0.55 if m.hit_speed>0.8 else 0.2
-		var escape="Hold S or Down to reverse." if m.gear>0 else "Press F to drive forward."
+		var escape="Hold S or Down to reverse." if m.gear>0 else "Hold W to drive forward."
 		if touch():
-			escape="Hold Brake to reverse." if m.gear>0 else "Tap R to drive forward."
+			escape="Hold Brake to reverse." if m.gear>0 else "Hold Go to drive forward."
 		if impact_text in ["Guest","Pedestrian","Passenger"] and m.hit_speed>.7:
 			bike_view=2.8
 		var label="Motorcycle down" if agent!=null and agent.fall!=null else impact_text
@@ -800,6 +852,7 @@ func _process(dt):
 		return
 	var outside=page=="chapter" and chapter.step=="street" and not chapter.paused and not nav.open_foot and chapter.retail.phase==""
 	sound.bikes(traffic.agents,chapter.walk.p if outside else m.pos,dt,(page=="" or outside) and home.options.sound)
+	services.update_floor(self)
 	world.market.update(camera.position,dt if home.options.motion else 0.)
 	family_call.tick(self,dt)
 	note_life-=dt

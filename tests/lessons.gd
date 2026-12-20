@@ -74,7 +74,7 @@ func run():
 			g.action("use")
 		for attempt in (2 if i in [2,4] else 1):
 			for k in 660:
-				var slow=sc.distance()>[12.7,9.,12.7,16.2,12.7,12.7][i]
+				var slow=sc.distance()>[11.2,9.,11.2,16.2,11.2,11.2][i]
 				var coast=i==3 and sc.motor.speed>4.5
 				sc.tick(g,DT,0,i!=1 and not slow and not coast,i==1 and not slow,slow)
 				if sc.phase!="drive" or sc.walk_time>0.:

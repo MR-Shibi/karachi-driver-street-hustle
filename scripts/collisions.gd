@@ -116,7 +116,16 @@ func strike(g,a,n,own_velocity,other_velocity,driver_caused):
 	var driver=vehicle(g,null,own_velocity)
 	if driver_caused and player==null:
 		driver.w=g.m.incoming_spin
-	return collide(g,driver,vehicle(g,a,other_velocity),n,driver_caused)
+	var other=vehicle(g,a,other_velocity)
+	var first=player==null and driver_caused
+	var parked=not a.hit
+	if not collide(g,driver,other,n,driver_caused):
+		return false
+	if first:
+		driver.delay=g.m.time_used
+		if parked:
+			other.delay=g.m.time_used
+	return true
 
 func blocked(g,b,guest,reserved):
 	var box=b.proposed
@@ -221,7 +230,7 @@ func advance(g,dt,guest,reserved,brake):
 		for b in participants:
 			if not b.stop:
 				b.accept()
-			b.drag(h,brake if b==player else false)
+			b.drag(b.interval,brake if b==player else false)
 	for b in participants:
 		project(g,b)
 		if b.v.is_zero_approx() and b.w==0.:
