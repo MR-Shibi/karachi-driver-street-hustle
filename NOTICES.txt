@@ -1,4 +1,4 @@
-Mind The Van   /   Engine and third-party notices
+Karachi Driver Street Hustle   /   Engine and third-party notices
 
 Original Roman Urdu dialogue rendered offline with Kokoro-82M (hexgrad, Apache-2.0, https://huggingface.co/hexgrad/Kokoro-82M).
 The game includes finished clips. Model weights and rendering software are separate.
