@@ -5,7 +5,7 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**0.16.0 · Release preparation · 20 Dec 2026** · The owner approved publishing the game and requested a two-to-three-minute local demo after live verification. The redesigned menu frames the hatchback on Shah Latif Town’s street, shows lesson progress and offers a personalised return screen. The game title now reads **Karachi Driver Street Hustle**. Keep the repository URL and save identifiers. Publish only the Web export to GitHub Pages.
+**0.16.0 · Live on GitHub Pages · 20 Dec 2026** · [Play Karachi Driver Street Hustle](https://mr-shibi.github.io/mind-the-van/). Released game source `92b4f11` to Pages `0ccca44`. All 11 hosted files matched the Web archive. Fresh Chrome and Edge sessions passed the release checks. The local 2m52s demo is ready for owner review. The contest form and video upload remain pending separate authorization.
 
 **0.15.1 · Local playtest · 20 Dec 2026** · Kept the graphics presets, shadows and full street population. Split dense shop and residential geometry into smaller groups with their original draw distances, skipped off-camera limb work, cached HUD text measurements and lamp state, and checked the collision calculations against the previous implementation. All 42 automated suites and a separate 18,000-tick district run passed. The two-minute RTX run at 1280 × 720 averaged 59.80 FPS including startup. Intel UHD browser rush segments measured 51.8–54.2 Hz. The owner will play the build before any publication.
 
@@ -16,7 +16,7 @@ The 0.15.x playtests stayed local while the public preview ran 0.14.0. Existing 
 
 ## 3. Approved Development Plan
 
-20 Dec, PKT · 0.16.0. Test the release locally. Verify the public package and play in a clean browser before recording the gameplay demo. Leave video publishing and competition entry for separate approval.
+20 Dec, PKT · 0.16.0. Published the approved build, verified its contents and tested the live career before recording a separate gameplay demo. Keep the demo local until the owner approves its use.
 
 20 Dec, PKT · 0.15.1. Profile actual rendered driving, preserve every graphics option and traffic participant, stress test both packages locally and give the owner the verified files for playtesting. Keep publication on hold.
 
@@ -95,10 +95,11 @@ Before detailed models, make the garage and showroom visible from the road and t
 - [x] 2D Six required lessons, personalised licence and career unlock
 - [x] 0.15 Local handling pass, drift, five physical chowrangis and final title
 - [x] 20 December development vlog, local only
+- [x] 0.16 Redesigned menu, final title, release checks, Pages publication and local demo
 - [ ] 3 Environment and realism
 - [ ] 4 Visual and gameplay polish
 - [ ] 5 Stress testing and remediation
-- [ ] 6 Live verification and delivery
+- [x] 6 Live verification and local delivery
 
 ## 5. Detailed Task Tracker
 
@@ -136,6 +137,8 @@ Before detailed models, make the garage and showroom visible from the road and t
 |REL-01|P0|Packaging after QA|[GitHub Pages](https://mr-shibi.github.io/mind-the-van/) active. All 11 hosted files match the Web package|[Instructions](DEPLOYMENT.md)|
 
 ## 6. Development History
+
+20 Dec · 0.16.0. Reframed the title screen around the hatchback and KD emblem. Added progress for learners and a personalised return screen. Removed the title colon from the game and new build materials. Verified the local exports and published the Web files after authorization.
 
 20 Dec · 0.15.0. Confirmed the final title, updated the KD mark, menu, Web loader, exports and local submission text. A 50 km/h coasting left turn at a fixed north junction changed from a 27.0 m steering radius to 10.6 m at tick 14. A brief handbrake input adds a recoverable slide with tyre sound and marks. Five new islands have physical kerbs, clockwise arrows and GPS guidance. Recorded a separate 36-second developer vlog.
 
@@ -283,6 +286,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 
 ## 8. Performance Measurements
 
+20 Dec · 0.16.0. The 90-second rendered street run averaged about 59 FPS on the RTX A2000. Chrome on Intel UHD varied with workload. See [live measurements](TEST_RESULTS.md). A locked 60 FPS remains unconfirmed.
+
 20 Dec · 0.15.0. At 1280 × 720 on the RTX A2000 Laptop, the two-minute rendered rush test with 20 vehicles and 84 pedestrians completed 1,604 m, 40 steering events and 39 direction changes without a gameplay error. It averaged 42.94 FPS. One repeat recorded 50 paused frames immediately before a focus change. The scripted runner now ignores unrelated OS shortcut key events in the gameplay shortcut handler and explicitly stops the audio players before quitting. The release itself still accepts normal controls and pauses on loss of focus. The final 120 s run completed 1,715 m, 38 steering events, 39 cuts and two focus resumes with zero errors and a clean audio shutdown. It averaged 26.54 FPS, with a 57.68 ms p95 frame time and a worst frame of 2,001 ms. The results show substantial variation. Stable 60 FPS has not been achieved. The 36 s vlog uses fixed-step capture. It does not measure real-time performance.
 
 0.14.0 · 1280 × 720, full traffic and original graphics. The two-minute Windows rush test on RTX A2000 Laptop averaged 59.81 FPS with startup hitches. Local Chrome on Intel UHD averaged 56.7 FPS in a one-minute traffic shuttle with one 100 ms interval. GitHub Pages in the same browser averaged 53.5 FPS driving, 57.2 switching the phone and 60 with the phone open. First playable frames took 6.477 s locally and 25.393 s on the public visit. These browser figures use animation callback intervals. A locked 60 FPS remains out of reach on this Web test.
@@ -302,6 +307,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
+
+20 Dec · 0.16.0. All 42 suites passed, plus 54,011 district checks, local archive verification, Chrome and Edge live tests and a 90-second rendered trip with two focus resumes. See [results](TEST_RESULTS.md).
 
 20 Dec · 0.15.0. All 84 controlled runs cleared the representative north turn with the restored steering curve at a 15 m lead. The earlier public motor could strike the wall at the same speed and input. Late steering can still hit the wall. The 90-second crossing test initially caught nine vehicles held in a queue at the end of the run. Earlier bike braking left clearance beside the truck. The repeat had zero faults. A separate 180-second test with 20 vehicles and 84 pedestrians recorded a longest wait of 1.93 seconds. See [current release tests](TEST_RESULTS.md).
 
@@ -354,9 +361,9 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 12. Deployment Information
 
-0.15.0 is local only. The public link below opens the earlier 0.14.0 game. The GitHub repository name, historical build IDs and on-disk save directory have not changed.
+[Play 0.16.0](https://mr-shibi.github.io/mind-the-van/) · [Game 92b4f11](https://github.com/MR-Shibi/mind-the-van/commit/92b4f11) · [Pages 0ccca44](https://github.com/MR-Shibi/mind-the-van/commit/0ccca44). Verified at 21:12 PKT. The repository and on-disk save directory retain their original identifiers.
 
-[Play 0.14.0](https://mr-shibi.github.io/mind-the-van/) · [Game source d645c62](https://github.com/MR-Shibi/mind-the-van/commit/d645c62) · [Pages e7f8ce2](https://github.com/MR-Shibi/mind-the-van/commit/e7f8ce2)
+Historical 0.14.0 · [Game source d645c62](https://github.com/MR-Shibi/mind-the-van/commit/d645c62) · [Pages e7f8ce2](https://github.com/MR-Shibi/mind-the-van/commit/e7f8ce2)
 
 20 December 2026, 16:32 PKT. All 11 files fetched from GitHub Pages matched the extracted Web release by hash. Existing 0.13 careers carry over. No competition submission or video upload.
 
@@ -371,7 +378,7 @@ See [current limitations](KNOWN_ISSUES.md). This is a small stylized prototype. 
 1. Check PKT and the 20 Dec 22:00 deadline. Read this file, git status -sb and git log -5 --oneline. Confirm the working game and clean source against the latest push.
 2. The character, home, street and car direction has owner approval. Keep large tool installations subject to separate approval. Keep BUG-04 under observation. The 0.2.2 full rendered run and 0.4.0 controlled focus test passed. Keep new features subject to explicit owner approval.
 3. Monitor Web shader and frame times using the profile test. Keep the browser upgrade test as a regression. Next compare first-contact and rest telemetry at different browser input timings. Test mobile landscape on hardware, blocked storage, focus recovery, difficult turns and character clearance. Use the human checklist in [competition notes](SUBMISSION.md).
-4. Review the final handling and title locally before recording the competition demo. The confirmed title is Karachi Driver Street Hustle. Retain earlier builds. Publication, dashboard actions, and video uploads require separate authorization.
+4. Review the 2m52s local demo and the live game with the owner. Keep video uploads and the competition form pending explicit authorization. Use the build identifier and archive hashes in TEST_RESULTS.md.
 
 - 18 Dec 19:58 PKT · 3A • Approved scope recorded and three original material textures imported. All three drivetrains passed the scene test.
 

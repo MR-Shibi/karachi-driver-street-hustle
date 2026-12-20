@@ -42,6 +42,19 @@ After the family gets to Rose Marquee, follow the route back to your lane, step 
 
 The owner supplied the concept, creative direction and final name. OpenAI Codex assisted with planning, GDScript, procedural models, generated waveforms, interfaces, testing, build automation and documentation. Godot 4.8 Standard, WebGL 2, WebAssembly, Git, PowerShell, Node and Playwright support this build. See [test evidence](TEST_RESULTS.md) and [asset sources](ASSET_LICENSES.md). The prototype uses a fictional district.
 
+## Gameplay demo for review
+
+*The First Shift* · 2m52s · Urdu narration and dialogue with English captions. Captured locally from the verified 0.16.0 game pack. It uses scripted checkpoints and camera cuts. The final vehicle slide is a separate handling preview. The video remains local.
+
+| Start | Scene |
+|---|---|
+| 0:00 | Mehran Chowrangi, updated menu, final lesson and licence |
+| 0:23 | Ahsan’s voice note, the laptop and Abbu’s car |
+| 0:55 | Key handoff and 100 Cr repair on credit |
+| 1:12 | Family fare negotiation, map, pickup, cockpit and receipt |
+| 1:50 | Mama’s call, bakery, delivery and Ahsan’s first playtest |
+| 2:32 | Showroom, Falcon GT slide and public game address |
+
 ## Recording plan
 
 |Day|20–30 seconds of genuine progress|

@@ -1,5 +1,54 @@
 # Karachi Driver Street Hustle • Test report
 
+## Published 0.16.0 · 20 December 2026
+
+[Play the verified release](https://mr-shibi.github.io/mind-the-van/) · [Game source 92b4f11](https://github.com/MR-Shibi/mind-the-van/commit/92b4f11) · [Pages 0ccca44](https://github.com/MR-Shibi/mind-the-van/commit/0ccca44)
+
+The new menu shows the learner’s progress, the white hatchback and a personalised return screen. The title reads **Karachi Driver Street Hustle** on the menu, browser tab and loading page. The repository address and save identifiers are unchanged.
+
+### Package verification
+
+| Release archive | SHA-256 |
+|---|---|
+| Web | `8cfaec8f3e384a9896eefebab1b1fc14ba474011ac5fb6abeb4b4da8c6199416` |
+| Windows x64 | `7b4b708e88f83cba32f9aa251b97e6fabba12397a69c617293078641cadc6c3b` |
+
+Both ZIPs passed archive integrity checks and byte comparison against the extracted files. The Windows executable completed a launch check. At 21:12 PKT all 11 files retrieved over HTTPS from Pages matched the extracted Web files by SHA-256. The public [build record](https://mr-shibi.github.io/mind-the-van/BUILD.txt) identifies the export as `Karachi Driver Street Hustle 0.16.0 92b4f11`. Documentation commits can follow that export.
+
+### Tests on this build
+
+- Godot 4.8 passed 42 automated suites covering driving and physics, reactions, the six lessons, the licence, the career ledger, the family trip, purchases, ownership, walking, the workshop, navigation and rendering. The cornering suite passed 73,702 checks and the mixed simulation passed 95,790. The district stress test ran 18,000 ticks and 54,011 checks over five simulated minutes with zero errors. It included contacts with vehicles, kerbs, traffic islands, a pedestrian and the boundary wall.
+- The local Web ZIP passed the Chrome lessons and touch scenarios. On the public URL a new Chrome profile passed the menu, help, settings, six driving tests, saved driver and licence reload, spoken name preview, first car, clickable map, phone, 760 Cr rejection followed by 710 Cr acceptance and reverse-to-forward controls. The Edge touch scenario passed steering, braking, release and map checks. Both used a desktop browser on Intel UHD. Physical mobile hardware remains untested.
+- Godot rendered the Web pack locally with the native engine on an RTX A2000 Laptop at 1280 × 720. The 90-second street test recorded 5,310 frames, two street impacts, two intentional focus loss and resume cycles and zero errors. That works out to approximately 59 FPS. The first 60 seconds measured 57.29 FPS with a 19.21 ms 95th-percentile frame time.
+
+### Live Web performance
+
+Two clean Chrome runs at 1280 × 720 used Intel UHD via ANGLE. The table shows the mean callback rate in Hz using browser animation-frame timestamps. Each rush section ran for 15 seconds. The phone freezes the 3D view while the player reads it. The open-phone rate does not measure a moving street.
+
+| Scene | First run | Repeat |
+|---|---:|---:|
+| Parked | 34.5 | 43.2 |
+| Seven phone switches | 55.8 | 55.8 |
+| Phone open | 60.0 | 60.0 |
+| Driving across the junction | 36.7 | 41.9 |
+| Stopped in traffic | 23.8 | 43.5 |
+| Rush 1 | 26.2 | 45.4 |
+| Rush 2 | 21.4 | 49.1 |
+| Rush 3 | 18.9 | 48.1 |
+| Rush 4 | 18.9 | 47.9 |
+
+The first drive covered 186.8 m with six reversals. The repeat covered 185.9 m with 6 reversals. The four rush intervals had 95th-percentile frame times of 50, 67, 67 and 67 ms on the first run and 33, 33, 33 and 33 ms on the repeat. Both browser tests completed the route checks. Stable 60 FPS in traffic remains unresolved. These observations do not isolate a cause. The original local 0.15.1 benchmark is below for context.
+
+From navigation to the first five playable frames, the public lessons test took 13.51 s in Chrome and the touch test took 15.22 s in Edge. The Chrome profiles took 22.42 s and 13.12 s respectively. These measurements include network transfer and browser startup work on the page.
+
+To repeat the browser scenarios from PowerShell, set `$env:MTV_PAGES="1"` and run `node tests/web.cjs <web-folder> lessons chrome <output-folder>` or `node tests/web.cjs <web-folder> thumbs msedge <output-folder>`. For the driving run set `MTV_LIGHT` and `MTV_RUSH` to `1` and use mode `profile` with Chrome. Use separate output folders for each run.
+
+### Local demo
+
+*The First Shift* runs 2 minutes 52 seconds. It uses the verified Web game pack with scripted inputs, planned checkpoint jumps, alternate camera angles, an extended map view and dialogue mixed after capture. The final class follows the first five passed lessons. The Falcon GT segment is a separate handling demonstration. The on-screen family trip negotiated 600 to 700 Cr, earned a 70 Cr bonus, then spent 30 Cr on milk. The wallet ended at 740 Cr with 100 Cr still owed to Ustad. All figures are fictional. The fixed-step recording is unsuitable for measuring live frame rate.
+
+The local MP4 decoded end to end without errors. It has 5,160 video frames at 30 fps, 1440 × 810 H.264 video, 48 kHz stereo AAC, English captions, 16 chapters and a duration of 172 seconds. Its SHA-256 is `7ad9e59a564135dd72c81d350ce2070524ce4299f4c2f0c28a3d493a1dbd67aa`.
+
 ## Local 0.15.1 playtest · 20 December 2026
 
 Build `460f4b0-pace` is a local working-tree export. Publication is on hold for owner review. All graphics presets, resolution scales, shadow settings, traffic routes, 60 Hz physics and population limits are unchanged.
