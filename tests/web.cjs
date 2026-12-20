@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
 });
 server.listen(0,'127.0.0.1',async()=>{
  let b,page,errors=[],v=[],old='',frames=0;
- const mobile=mode==='touch'||mode==='walktouch';
+ const mobile=mode==='thumbs'||mode==='touch'||mode==='walktouch';
  const factor=mobile?0.625:1;
  const shot=async n=>{
    await page.waitForTimeout(400);
@@ -283,6 +283,24 @@ server.listen(0,'127.0.0.1',async()=>{
    await page.keyboard.down('s');await wait(()=>v[4]<-.5,'hold S reverses',4500);
    await page.keyboard.up('s');await page.keyboard.down('w');await wait(()=>v[4]>.5,'W resumes drive',4500);
    await page.keyboard.up('w');
+ }else if(mode==='thumbs'){
+   await key('q');await collectKeys();await page.waitForTimeout(800);await shot('thumbs');
+   const touch=await page.context().newCDPSession(page);
+   const move=(type,xs)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:xs.map((x,id)=>({id,x:x*factor,y:630*factor}))});
+   const yaw=v[5];
+   try{
+     await move('touchStart',[1190,82]);
+     await wait(()=>v[4]>.8&&v[5]<yaw-.07,'accelerate and turn left',3500);
+     const left=v[5];
+     await move('touchMove',[1190,220]);
+     await wait(()=>v[4]>1.1&&v[5]>left+.04,'steer back while still accelerating',3000);
+     await move('touchMove',[1055,470]);
+     await wait(()=>v[4]===0,'slide to brake',3000);
+     console.log('Touch steering',yaw,left,v[5],'speed',v[4]);
+   }finally{await move('touchEnd',[])}
+   await page.waitForTimeout(800);
+   if(v[4]!==0||v[0]!=='')throw Error('stuck input or accidental menu');
+   await key('m');await state('map');await key('Escape');await state('','idle');await shot('after');
  }else if(mode==='profile'){
    const read=()=>page.evaluate(()=>{
      const {samples,links,longChecks}=window.gameStats;

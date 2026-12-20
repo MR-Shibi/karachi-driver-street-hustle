@@ -5,7 +5,7 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
-**[0.12.0 is live](https://mr-shibi.github.io/mind-the-van/) • Home parking, driving and fares.** Mind The Van remains provisional. Competition submission and video distribution remain separate. The game uses fictional credits only.
+**[0.13.0 is live](https://mr-shibi.github.io/mind-the-van/) • Faster phone, steering and a fresh career for everyone.** Mind The Van remains provisional. Competition submission and video distribution remain separate. The game uses fictional credits only.
 
 
 ## 3. Approved Development Plan
@@ -88,7 +88,7 @@ Before detailed models, make the garage and showroom visible from the road and t
 
 |ID|Priority|Description and dependency|Acceptance and status|Evidence|
 |---|---|---|---|---|
-|PERF-13|P0|Faster loading, traffic, parked phone and controls with a one-time fresh career|Engine checks passed. Verify exported Web and Windows before release.|responsiveness.gd, district_stress.gd, soak.gd, web.cjs|
+|PERF-13|P0|Faster loading, traffic, parked phone and controls with a one-time fresh career|Passed 39 engine suites, rendered stress and exported Web and Windows checks.|responsiveness.gd, district_stress.gd, soak.gd, web.cjs|
 |LICENCE|P0|Require six practical passes, name and date|Pass. Keyboard gates, invalid dates, saved name, mobile controls and legacy passes|lessons.gd, web.cjs|
 |BASE|P0|Fresh history, engine and matching templates|Pass. HTTP Web start, native start|[Build guide](DEPLOYMENT.md)|
 |WORLD-01, CAR-01/02/03|P0|Metric map, steering and obstacles after BASE|Pass baseline. Drive, brake, reverse and steer all three profiles in simulation|driving.gd, scene.gd, street.png|
@@ -255,6 +255,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 
 ## 8. Performance Measurements
 
+0.13.0 · Back-to-back local Chrome runs at 1280 × 720 reached the first playable samples in 7.302 s and 6.016 s. In this pair the old and new builds were close in the junction, at 50.3 and 49.9 FPS, and both reached 60 FPS with the phone open. A busier machine can run much slower. The parked phone took 35 draws per frame in a separate detailed profile, down from 930. The isolated Windows test recorded 5,378 frames in 90 seconds. [Timings and caveats](TEST_RESULTS.md).
+
 0.11.0 • The name bank uses 2,329,855 bytes. The Web pack now measures 9,916,688 bytes including dialogue, models and scripts. The isolated 90-second native test rendered 5,372 frames at 1280 by 720 with no errors. Read the timings and the earlier concurrent pause in [the report](TEST_RESULTS.md).
 
 0.9.0 • Same live Chrome route and input as 0.8.1 on this laptop. Indexed WebGL draws per browser callback fell from about 847 to 606. Godot reported 53.4, 58.4 and 58.2 FPS against 46.8, 51.4 and 51.6 FPS. The slowest p95 sample dropped from 26.3 to 18.6 ms. There were four browser gaps of 42 ms or more against three previously. Readiness was essentially unchanged at 11.16 seconds. See [conditions and caveats](TEST_RESULTS.md).
@@ -266,6 +268,8 @@ BUG-13 · A staged rush demonstration placed the queue on top of an existing ric
 Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.7.1 rendered interruption test the two measured intervals averaged 58.21 and 60.0 FPS with 8,310 nodes and 169–170 MiB static memory. All three deliberate resumptions succeeded across 7,994 frames in 135 seconds. Signed-out browser starts in concurrent fresh profiles took around a minute. See [the measurements](TEST_RESULTS.md).
 
 ## 9. Testing Results
+
+20 Dec · 0.13.0. All 39 engine suites passed across development runs and focused repeats, including 6,464 responsiveness checks and 36,000 district ticks. The extracted Web game passed lesson and licence reloads and the full phone profile. The isolated Windows run passed after two earlier runs recorded unexpected focus pauses. Keep BUG-04 under observation.
 
 20 Dec · 0.12.0. The 38 engine suites passed across development runs and targeted reruns. The brake and collision suite passed 58,418 checks. The expanded traffic run revealed a double step on contact. After limiting the collision response to the remaining frame time, the same 36,000-tick route passed 108,021 checks. The packaged Windows build launched and closed cleanly. Local Chrome completed all six lessons, licence persistence, the walk to Abbu’s car, parking map, 760 to 710 Cr negotiation and reverse. See the [release test report](TEST_RESULTS.md) for distances, limits and Web observations.
 
@@ -306,7 +310,7 @@ Windows 11, i7-11850H, 32 GB RAM, RTX A2000 Laptop 4 GB and Intel UHD. On the 0.
 
 ## 12. Deployment Information
 
-[Play version 0.12.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [8e60cb0](https://github.com/MR-Shibi/mind-the-van/commit/8e60cb0). [Game source 32ce174](https://github.com/MR-Shibi/mind-the-van/commit/32ce174) produced the packages in build/32ce174. All 11 hosted files matched the extracted Web ZIP. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The competition form and video uploads remain untouched.
+[Play version 0.13.0](https://mr-shibi.github.io/mind-the-van/) from the gh-pages branch at [bf1ddba](https://github.com/MR-Shibi/mind-the-van/commit/bf1ddba). [Game source 7b48f3a](https://github.com/MR-Shibi/mind-the-van/commit/7b48f3a) produced the packages in build/7b48f3a. All 11 hosted files matched the extracted Web ZIP. [Checksums and evidence](TEST_RESULTS.md) · [Build procedure](DEPLOYMENT.md). The competition form and video uploads remain untouched.
 
 ## 13. Known Limitations
 

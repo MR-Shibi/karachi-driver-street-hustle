@@ -1,8 +1,47 @@
 # Mind The Van • Test report
 
+## 0.13.0 · Traffic, controls and fresh careers · 20 December 2026
+
+[Play](https://mr-shibi.github.io/mind-the-van/) · [Source 7b48f3a](https://github.com/MR-Shibi/mind-the-van/commit/7b48f3a) · [Pages bf1ddba](https://github.com/MR-Shibi/mind-the-van/commit/bf1ddba)
+
+### Frame timing
+
+Chrome, Windows, 1280 × 720, Intel UHD. The table compares the old and new Web archives back-to-back. Each run used a clean browser session, completed school, collected keys at home, opened and closed the phone seven times, held it open on the eighth try, then drove across the junction and stopped by Karachi Mart. The test measures browser animation frames, with variable device load. The last row observes moving traffic with the player stopped. The driving window includes the approach, impact and stop. Lower p95 frame times are better. The test used `MTV_LIGHT=1` to leave WebGL calls untouched.
+
+|Segment|0.12.0 FPS|0.13.0 FPS|p95 before / after|
+|---|---:|---:|---:|
+|Parked outside home|44.3|46.7|33 / 33 ms|
+|Seven open and close cycles|58.7|58.0|17 / 17 ms|
+|Phone open|60.0|60.0|17 / 17 ms|
+|Driving through junction|50.3|49.9|33 / 33 ms|
+|Traffic by the shops|50.8|51.0|33 / 33 ms|
+
+First playable samples took 7.302 s and 6.016 s respectively, about 18% faster in this pair. Average driving and traffic FPS and frame-time percentiles were essentially unchanged. Both driving runs had a 67 ms worst frame. The old build recorded one driving frame over 50 ms, the new one recorded two. No phone frames exceeded 50 ms in this pair.
+
+Earlier runs during development showed much larger variation. With draw counting and other work on the machine, the old build measured 6.6 FPS driving and 20.2 FPS on the phone. A visually verified 0.13 development build measured 9.8 and 30 respectively. Load changed during those tests. The difference cannot be attributed solely to the game changes.
+
+The load measurement ends at the fifth QA sample from a local web server. Server latency and network speed affect the public page. Device load matters. In a separate run with draw counting, the open phone took 35 WebGL draws per frame, down from 930. We caught a broken early loader that left the street black, fixed the missing uniform counter, added pixel checks and discarded that run. We kept the same quality presets, pedestrian pool and 60 Hz simulation.
+
+### Simulation and controls
+
+- All 39 headless suites passed across development runs and focused reruns. The new 6,464-check suite covers short taps, fast steering release, opposite inputs, multi-touch, 120 phone cycles, 6,000 comparisons against the original static collision scan and the one-time save transition. The older career files remained byte-identical. A new lesson pass survived a second load.
+- A 36,000-tick district simulation across five vehicle bodies covered 4,678 m and 79 impacts including pedestrians, motorcycles, rickshaws, cars, kerbs and boundary walls. All 108,021 assertions passed. The speed and emergency braking suite passed 58,490 checks. The 12,000 impact trials passed 72,006 checks.
+- Windows launched from the extracted ZIP. The 90-second rendered test at 1280 × 720 on the RTX A2000 laptop GPU recorded 5,378 frames, two impacts, two deliberate pauses and resumes, and zero errors in isolation. The first minute averaged 59.62 FPS with 17.84 ms p95. Two earlier runs saw an unexpected pause at three checkpoints in total while other work was in progress. The exact cause was not isolated. Keep monitoring window focus.
+- The extracted Web build passed the six-lesson Chrome route, reload after lesson one, saved licence and audio checks, keys, walking to the hatch, parking map, 760 to 710 Cr negotiation and reverse. An 800 × 450 Chrome emulation run used two simultaneous touch points. The heading changed in both directions while accelerating and sliding onto the brake brought speed to zero. Both touches released without opening a menu. The map closed and the road was visible again.
+- GitHub Pages served all 11 files byte-for-byte. First playable samples on the public URL took 10.095 s including transfers. Chrome completed six lessons, the licence, keys and the full phone and traffic profile on that URL. Averages were 48.8 FPS at home, 57.3 while switching the phone, 60 with the phone open, 51.8 crossing the junction and 52.8 watching traffic at the shops. The driving p95 was 33 ms and its longest frame was 50 ms.
+
+### Reproduction
+
+Use the [build instructions](DEPLOYMENT.md) and run each benchmark separately. For a detailed profile leave `MTV_LIGHT` unset. For the comparison set it to `1` and run `node tests/web.cjs EXTRACTED profile chrome build/perf`. The tests did not cover physical phones or sustained play on low-power devices.
+
+|Release ZIP|SHA-256|
+|---|---|
+|Web| `aedabe2450a076d4e710b03c8a433af4fdb2a40857f6b7b2361aa60317e0a016` |
+|Windows| `651c27c41bc4bbd898fa159e5522fa6f46725166479fd3354a6b981c1c50908c` |
+
 ## 0.12.0 · Home parking, street fares and driving · 20 December 2026
 
-[Play](https://mr-shibi.github.io/mind-the-van/) · [Source 32ce174](https://github.com/MR-Shibi/mind-the-van/commit/32ce174) · [Pages 8e60cb0](https://github.com/MR-Shibi/mind-the-van/commit/@PAGE@)
+[Play](https://mr-shibi.github.io/mind-the-van/) · [Source 32ce174](https://github.com/MR-Shibi/mind-the-van/commit/32ce174) · [Pages 8e60cb0](https://github.com/MR-Shibi/mind-the-van/commit/8e60cb0)
 
 ### Brakes and impacts
 

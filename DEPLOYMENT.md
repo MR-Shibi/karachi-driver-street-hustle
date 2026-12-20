@@ -101,6 +101,7 @@ node tests/web.cjs EXTRACTED services chrome
 node tests/web.cjs EXTRACTED upgrade chrome
 node tests/web.cjs EXTRACTED roadside chrome
 node tests/web.cjs EXTRACTED profile chrome build/perf
+node tests/web.cjs EXTRACTED thumbs chrome build/thumbs
 node tests/web.cjs EXTRACTED homecall chrome
 node tests/web.cjs EXTRACTED market chrome
 node tests/web.cjs EXTRACTED career chrome
@@ -108,6 +109,8 @@ node tests/web.cjs EXTRACTED family chrome
 node tests/web.cjs EXTRACTED controls msedge
 node tests/web.cjs EXTRACTED touch msedge
 ```
+
+The thumbs route uses Chrome touch emulation. It checks simultaneous throttle and steering, a change of direction with the same finger, sliding to brake, release and map return. Set `MTV_LIGHT=1` for the profile route to record frame timing without WebGL instrumentation. This mode skips draw and shader counters.
 
 The lessons route checks a saved licence, audio output from Hear MAMA and different playback lengths after entering a pronunciation. The services route checks workshop speech, sets showroom GPS, lets crossing traffic clear, drives to the dealer and attempts to buy all three models without funds. The longer upgrade route earns two fares, buys the sedan, reloads, visits the garage, switches, reloads again and checks the Comfort offer. Browser steering is timing-sensitive. Inspect the last state and screenshot before diagnosing a failed route. Each route starts with fresh local storage.
 
