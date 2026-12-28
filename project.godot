@@ -2,7 +2,8 @@ config_version=5
 
 [application]
 config/name="Karachi Driver Street Hustle"
-config/version="0.17.0"
+config/version="0.18.0"
+config/quit_on_go_back=false
 ; Preserve existing Windows career saves after the title change.
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Mind The Van"
@@ -41,4 +42,5 @@ headlights={
 }
 
 [input_devices]
+sensors/enable_accelerometer=true
 pointing/emulate_mouse_from_touch=true

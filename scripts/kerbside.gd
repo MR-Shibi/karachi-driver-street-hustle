@@ -28,7 +28,7 @@ class Walker:
 
 var people:Array[Walker]=[]
 var deferred_pose=false
-var web=OS.has_feature("web")
+var web=(OS.has_feature("web") or OS.has_feature("android"))
 var palettes=["385974","ab4f41","cc8734","784a87","d2bd8c","217664","ab4974","405464"]
 var elapsed=0.
 var has_visitors=false

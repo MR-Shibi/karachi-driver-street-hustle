@@ -9,6 +9,12 @@ dist/
 *.exe
 *.tpz
 *.key
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+*.p12
 .env*
 export_credentials.cfg
 .DS_Store

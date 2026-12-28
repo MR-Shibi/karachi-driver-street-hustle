@@ -91,7 +91,7 @@ void fragment(){
 }"""
 
 func _init():
-	if OS.has_feature("web"):
+	if (OS.has_feature("web") or OS.has_feature("android")):
 		# The dominant street and crowd batches have no texture or clearcoat.
 		# Specialise those materials to avoid sampling a white texture and
 		# interpolating unused triplanar coordinates on every pixel.
@@ -133,7 +133,7 @@ func finish_for(m):
 	return out
 
 func prepare(root):
-	if OS.has_feature("web"):
+	if (OS.has_feature("web") or OS.has_feature("android")):
 		for obj in root.find_children("*","GeometryInstance3D",true,false):
 			if obj.material_override is StandardMaterial3D:
 				obj.material_override=finish_for(obj.material_override)

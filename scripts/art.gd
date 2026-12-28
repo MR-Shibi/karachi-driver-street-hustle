@@ -57,7 +57,7 @@ func mat(color):
 			m.emission_enabled=true
 			m.emission=Color("ffbb55" if color=="ffe497" else color)
 			m.emission_energy_multiplier=1.35 if color=="fff3c1" else .93
-		materials[color]=web.finish_for(m) if OS.has_feature("web") else m
+		materials[color]=web.finish_for(m) if (OS.has_feature("web") or OS.has_feature("android")) else m
 	return materials[color]
 
 func piece(parent,p,dim,col,rot=Vector3.ZERO,mesh=null):
@@ -82,7 +82,7 @@ func bake():
 	var material=StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo=true
 	material.vertex_color_is_srgb=true
-	var finish=web.finish_for(material) if OS.has_feature("web") else material
+	var finish=web.finish_for(material) if (OS.has_feature("web") or OS.has_feature("android")) else material
 	var plaster=Finishes.mineral("render")
 	var lamp=mat("ffe497")
 	for key in groups:
@@ -306,7 +306,7 @@ func district(map):
 	sun.rotation_degrees=Vector3(-36,-42,0)
 	sun.light_color=Color("ffdeb2")
 	sun.light_energy=0.31
-	sun.shadow_enabled=not OS.has_feature("web")
+	sun.shadow_enabled=not (OS.has_feature("web") or OS.has_feature("android"))
 	sun.directional_shadow_max_distance=55
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
@@ -454,7 +454,7 @@ var portraits=preload("res://scripts/portraits.gd").new()
 # Replace small costume pieces with one coloured mesh at street distance.
 # The independent legs still walk, and all collision bodies stay active.
 func distant_body(body,col,skin,index,casual):
-	if not OS.has_feature("web"):
+	if not (OS.has_feature("web") or OS.has_feature("android")):
 		return
 	var key=[col,index]
 	if not distant.has(key):
@@ -573,7 +573,7 @@ func human(col,variant=0):
 		for side in [-1,1]:
 			detail.put(Vector3(side*.05,1.325,.084),Vector3(.037,.102,.026),col,detail.rounded,Vector3(-.52,0,-side*.66))
 	detail.flush()
-	if OS.has_feature("web"):
+	if (OS.has_feature("web") or OS.has_feature("android")):
 		for element in body.find_children("*","GeometryInstance3D",true,false):
 			element.visibility_range_end=minf(24.,element.visibility_range_end) if element.visibility_range_end>0. else 24.
 		distant_body(body,col,complexion,index,casual)

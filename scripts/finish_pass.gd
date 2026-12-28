@@ -207,7 +207,7 @@ func _process(_dt):
 	if here==LANE and driver.page=="menu" and previous==key:
 		return
 	previous=key
-	var width=mini(size.x,352 if OS.has_feature("web") else 576)
+	var width=mini(size.x,352 if (OS.has_feature("web") or OS.has_feature("android")) else 576)
 	mirror.size=Vector2i(width,maxi(1,roundi(width*float(size.y)/size.x)))
 	reflected.keep_aspect=eye.keep_aspect
 	reflected.fov=eye.fov

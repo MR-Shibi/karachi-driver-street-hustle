@@ -5,7 +5,7 @@ static func mineral(kind:String):
 	m.shader=preload("res://scripts/mineral.gdshader")
 	m.set_shader_parameter("grain",preload("res://assets/surfaces/aggregate.png"))
 	m.set_shader_parameter("relief",preload("res://assets/surfaces/mineral.png"))
-	m.set_shader_parameter("browser",OS.has_feature("web"))
+	m.set_shader_parameter("browser",(OS.has_feature("web") or OS.has_feature("android")))
 	m.set_shader_parameter("wall",kind=="render")
 	m.set_shader_parameter("lane",kind=="sand")
 	if kind=="sand":

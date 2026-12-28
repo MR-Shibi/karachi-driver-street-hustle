@@ -81,7 +81,7 @@ func build(w,d):
 		w.lamp_centers.append(base.position+k.frame*(lamp-Vector3.UP*.92))
 		k.line(lamp+Vector3(-1.1,-.3,0),lamp,.043,METAL)
 		k.put(lamp,Vector3(.49,.1,.2),lit)
-		k.lamp(lamp-Vector3.UP*.18,"d9e6ff",11.2,4.6,face==1 and not OS.has_feature("web"))
+		k.lamp(lamp-Vector3.UP*.18,"d9e6ff",11.2,4.6,face==1 and not (OS.has_feature("web") or OS.has_feature("android")))
 		k.line(lamp+Vector3(-.97,-.63,0),lamp+Vector3(-.38,-.125,0),.032,METAL)
 		var flood=Vector3(3.23,3.4,20)
 		k.put(flood,Vector3(.31,.092,.16),lit)
