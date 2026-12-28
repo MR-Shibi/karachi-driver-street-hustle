@@ -9,6 +9,9 @@ const TEAL = "0a726d"
 const PAINT = ["e76823","277f8a","cee2db"]
 var venue_people=[]
 var cube = BoxMesh.new()
+var stucco=BoxMesh.new()
+var luminous=BoxMesh.new()
+const Finishes=preload("res://scripts/materials.gd")
 var tube = CylinderMesh.new()
 var ball = SphereMesh.new()
 var materials = {}
@@ -30,8 +33,7 @@ func lighting(dark):
 	var key=get_node("Evening")
 	key.light_color=Color("c0d7ff" if dark else "ffdeb2")
 	key.light_energy=.15 if dark else .36
-	if OS.has_feature("web"):
-		RenderingServer.global_shader_parameter_set("after_dark",dark)
+	RenderingServer.global_shader_parameter_set("after_dark",dark)
 
 var groups = {}
 var rng = RandomNumberGenerator.new()
@@ -51,10 +53,10 @@ func mat(color):
 		var m = StandardMaterial3D.new()
 		m.albedo_color = Color(color)
 		m.roughness = 0.45 if color in PAINT or color==GLASS else 0.91
-		if color=="ffe497":
+		if color in ["ffe497","fff3c1","ff1735"]:
 			m.emission_enabled=true
-			m.emission=Color("ffbb55")
-			m.emission_energy_multiplier=1.1
+			m.emission=Color("ffbb55" if color=="ffe497" else color)
+			m.emission_energy_multiplier=1.35 if color=="fff3c1" else .93
 		materials[color]=web.finish_for(m) if OS.has_feature("web") else m
 	return materials[color]
 
@@ -81,6 +83,8 @@ func bake():
 	material.vertex_color_use_as_albedo=true
 	material.vertex_color_is_srgb=true
 	var finish=web.finish_for(material) if OS.has_feature("web") else material
+	var plaster=Finishes.mineral("render")
+	var lamp=mat("ffe497")
 	for key in groups:
 		var mesh=key[0]
 		var list=groups[key]
@@ -95,9 +99,11 @@ func bake():
 		var inst=MultiMeshInstance3D.new()
 		inst.multimesh=mm
 		if key[1].x!=20:
-			inst.visibility_range_end=160.0 if mesh==cube else 95.0
+			inst.visibility_range_end=160.0 if mesh in [cube,stucco] else 95.0
 			inst.visibility_range_end_margin=9.0
-		inst.material_override=finish
+		inst.material_override=plaster if mesh==stucco else (lamp if mesh==luminous else finish)
+		if mesh==luminous:
+			shadowless(inst)
 		add_child(inst)
 	groups.clear()
 
@@ -184,8 +190,8 @@ func block(r):
 				continue
 			var shallow=p.distance_to(Vector3(-19.5,0,81))<.1
 			if not shallow:
-				piece(self,p-f*8.16+Vector3.UP*1.53,Vector3(10.93,3.06,5.68),wall,rot)
-			piece(self,p-f*7+Vector3.UP*(height+3.)*.5,Vector3(10.93,height-3.,8.),wall,rot)
+				piece(self,p-f*8.16+Vector3.UP*1.53,Vector3(10.93,3.06,5.68),wall,rot,stucco)
+			piece(self,p-f*7+Vector3.UP*(height+3.)*.5,Vector3(10.93,height-3.,8.),wall,rot,stucco)
 			piece(self,p-f*7+Vector3.UP*height,Vector3(11.1,0.3,8.6),WHITE,rot)
 			# Vary the skyline without advancing the street/traffic seed.
 			# All details use the existing instanced meshes and wall footprint.
@@ -194,13 +200,18 @@ func block(r):
 				var tank=p-f*6.2+right*2.65+Vector3.UP*(height+1.)
 				piece(self,tank,Vector3(1.74,1.71,1.74),"384855",rot,tube)
 				piece(self,tank+Vector3.UP*.89,Vector3(1.27,.13,1.27),"213441",rot,tube)
+				for dy in [-.65,-.41,.41,.65]:
+					piece(self,tank+Vector3.UP*dy,Vector3(1.81,.084,1.81),"52606a",rot,tube)
+				var pipe=tank+right*1.09
+				plank(pipe,pipe-right*.36,.105,"8c9594")
+				plank(pipe,pipe-Vector3.UP*1.,.105,"8c9594")
 			var rail=accent if style%3==0 else wall
 			for j in range(1,int(height/3)):
 				var up=Vector3.UP*(j*3+1.75)
 				for w in [-1,0,1]:
 					var pane=posmod(style*3+w*7+j*5,13)
 					var glass="ffdd93" if pane<2 else ("4c6876" if pane<6 else GLASS)
-					piece(self,p-f*2.92+up+right*w*3,Vector3(1.52,1.92,0.16),glass,rot)
+					piece(self,p-f*2.92+up+right*w*3,Vector3(1.52,1.92,0.16),glass,rot,luminous if pane==0 else cube)
 					piece(self,p-f*2.81+up+right*w*3,Vector3(0.09,1.92,0.15),wall,rot)
 				var balcony=p+up
 				var span=9.
@@ -208,7 +219,9 @@ func block(r):
 					span=6.
 					balcony+=right*(1.5 if style%2 else -1.5)
 				piece(self,balcony-f*2.46-Vector3.UP,Vector3(span+.16,0.18,1.22),WHITE,rot)
-				piece(self,balcony-f*1.89-Vector3.UP*.55,Vector3(span,.7,.1),rail,rot)
+				balustrade(balcony,f,right,span,rot,rail,style)
+				if j==1 and style%3!=0:
+					condenser(p+up+right*(4.43 if style%2 else -4.43),f,right,rot)
 				if style%3==2:
 					piece(self,balcony-f*2.42+Vector3.UP*1.03,Vector3(9.28,.13,1.33),accent,rot)
 			piece(self,p-f*2.26+Vector3.UP*3,Vector3(9.1,0.27,1.92),accent,Vector3(0.18,a,0))
@@ -235,11 +248,37 @@ func block(r):
 		var lamp=mid-right*16-f*0.52
 		plank(lamp,lamp+Vector3.UP*7,0.16,INK)
 		plank(lamp+Vector3.UP*6.75,lamp+Vector3.UP*7.25+f*2,0.12,INK)
-		piece(self,lamp+Vector3.UP*7.2+f*2,Vector3(0.4,0.17,1),"ffe497",Vector3(0,a,0))
+		var hood=lamp+Vector3.UP*7.2+f*2
+		piece(self,hood,Vector3(.54,.18,1.32),INK,Vector3(0,a,0))
+		piece(self,hood-Vector3.UP*.108,Vector3(.45,.078,1.13),"ffe497",Vector3(0,a,0),luminous)
 		for h in [6.1,6.4]:
 			for k in range(4):
 				var v=lamp+Vector3.UP*h
 				plank(v+right*(k*11-11)-Vector3.UP*sin(k*PI/4)*0.5,v+right*((k+1)*11-11)-Vector3.UP*sin((k+1)*PI/4)*0.5,0.034,INK)
+
+func balustrade(center,f,right,span,rot,rail,style):
+	var at=center-f*1.89
+	if style%3==0:
+		piece(self,at-Vector3.UP*.63,Vector3(span,.56,.125),rail,rot)
+	else:
+		for j in [0,1]:
+			piece(self,at-Vector3.UP*(.39+j*.29),Vector3(span,.047,.056),INK,rot)
+	for i in range(int(span/1.5)+1):
+		piece(self,at+right*(i*1.5-span*.5)-Vector3.UP*.54,Vector3(.073,.82,.079),INK,rot)
+	piece(self,at-Vector3.UP*.13,Vector3(span+.12,.081,.12),"594843" if style%2==0 else INK,rot)
+	for side in [-1,1]:
+		piece(self,at+right*(span*.5*side)-Vector3.UP*.13-f*.55,Vector3(.074,.081,1.14),INK,rot)
+
+func condenser(center,f,right,rot):
+	var at=center-f*2.74+Vector3.UP*.49
+	piece(self,at,Vector3(1.02,.62,.46),"d9cabe",rot)
+	var fan=at+f*.244-right*.137
+	piece(self,fan,Vector3(.51,.038,.51),"354556",Vector3(PI/2.,rot.y,0),tube)
+	for bar in range(-2,3):
+		piece(self,fan+f*.032+Vector3.UP*.086*bar,Vector3(.53,.025,.034),"b7afa9",rot)
+	for side in [-1,1]:
+		piece(self,at-Vector3.UP*.35+right*.38*side,Vector3(.061,.073,.59),INK,rot)
+	piece(self,at+right*.316+f*.24,Vector3(.21,.075,.036),"9b5144",rot)
 
 func district(map):
 	var env=WorldEnvironment.new()
@@ -276,12 +315,7 @@ func district(map):
 	asphalt_node.name="BrokenAsphalt"
 	asphalt_node.mesh=map.pavement.mesh()
 	asphalt_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var asphalt=StandardMaterial3D.new()
-	asphalt.vertex_color_use_as_albedo=true
-	asphalt.roughness=.96
-	asphalt.metallic_specular=.07
-	asphalt.cull_mode=BaseMaterial3D.CULL_DISABLED
-	asphalt_node.material_override=asphalt
+	asphalt_node.material_override=Finishes.mineral("asphalt")
 	add_child(asphalt_node)
 	for r in map.blocks:
 		if r.size.x==54:

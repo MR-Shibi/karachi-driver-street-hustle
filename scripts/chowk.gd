@@ -23,7 +23,7 @@ func build(w,d):
 	wood.roughness=.43
 	wood.uv1_scale=Vector3(4.5,.62,4.5)
 	stone=k.texture(preload("res://assets/surfaces/karostone.png"),1.73,"e2d9cd")
-	var sand=k.texture(preload("res://assets/surfaces/malir.png"),4.4,"b7b4b0")
+	var sand=preload("res://scripts/materials.gd").mineral("sand")
 	lit=k.material("e8f3ff",.2,0.,3.)
 	amber=k.material("ffc378",.5,0.,.39)
 	k.put(Vector3(0,-.074,0),Vector3(54.12,.12,54.12),sand)
