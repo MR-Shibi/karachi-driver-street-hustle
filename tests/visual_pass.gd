@@ -61,5 +61,21 @@ func run():
 	var mineral=g.world.get_node("BrokenAsphalt").material_override
 	for source in ["relief","grain"]:
 		check(mineral.get_shader_parameter(source).get_size()==Vector2(256,256),"PBR "+source)
+	for x in [-550.,390.,520.,0.,-108.]:
+		g.camera.position=Vector3(x,1.4,36.)
+		pass_node.atmosphere()
+		check(pass_node.haze.visible==(absf(x)<260.),"outdoor fog bounds")
+	check(pass_node.haze.layers==1 and pass_node.air.get_shader_parameter("lamp_a") in g.world.lamp_centers,"volume placement")
+	check(g.hud.material==null and g.canvas.material is ShaderMaterial,"grade only scene")
+	g.home.options.night=true
+	g.settings()
+	check(pass_node.bright.render_target_update_mode==SubViewport.UPDATE_DISABLED and pass_node.bloom.render_target_update_mode==SubViewport.UPDATE_DISABLED,"pause bloom")
+	pass_node.resize(Vector2i(1280,720))
+	check(pass_node.bright.size==Vector2i(320,180) and pass_node.bloom.size==Vector2i(160,90),"reduced bloom buffers")
+	g.home.options.night=false
+	g.settings()
+	check(!g.world.night and g.canvas.material.get_shader_parameter("glow")==pass_node.bloom.get_texture(),"grade samples glow")
+	check(g.world.mat("fff3c1").emission_enabled and g.world.mat("ff1735").emission_enabled,"active lights")
+	check(!g.world.mat("53443d").emission_enabled,"damaged lights")
 	print("Visual pass ",checks," checks, ",failures," failures")
 	quit(1 if failures else 0)

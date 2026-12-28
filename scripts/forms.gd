@@ -88,6 +88,7 @@ func lamp(p,hue,reach,energy,shadows=false):
 	l.position=frame*p
 	l.light_color=Color(hue)
 	l.light_energy=energy
+	l.light_specular=.30
 	l.omni_range=reach
 	l.omni_attenuation=1.4
 	l.shadow_enabled=shadows

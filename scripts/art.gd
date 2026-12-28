@@ -19,20 +19,20 @@ var web=preload("res://scripts/web_finish.gd").new()
 var atmosphere
 var sky
 var night=true
+var lamp_centers=[]
 
 func lighting(dark):
 	night=dark
-	sky.sky_top_color=Color("0b1531" if dark else "354c86")
-	sky.sky_horizon_color=Color("475979" if dark else "999abd")
+	sky.sky_top_color=Color("061129" if dark else "23508a")
+	sky.sky_horizon_color=Color("283953" if dark else "ffd4a2")
+	sky.sky_curve=.29 if dark else .245
 	sky.ground_horizon_color=sky.sky_horizon_color
 	sky.ground_bottom_color=Color("181527" if dark else "857084")
-	atmosphere.ambient_light_color=Color("adc1ea" if dark else "bdc9ed")
-	atmosphere.ambient_light_energy=.26 if dark else .39
-	atmosphere.fog_light_color=Color("4e5368" if dark else "9b9cb0")
-	atmosphere.fog_density=.0078 if dark else .0042
+	atmosphere.ambient_light_color=Color("a4bcec" if dark else "b8d5f4")
+	atmosphere.ambient_light_energy=.249 if dark else .42
 	var key=get_node("Evening")
-	key.light_color=Color("c0d7ff" if dark else "ffdeb2")
-	key.light_energy=.15 if dark else .36
+	key.light_color=Color("c0d7ff" if dark else "ffdaab")
+	key.light_energy=.155 if dark else .421
 	RenderingServer.global_shader_parameter_set("after_dark",dark)
 
 var groups = {}
@@ -249,6 +249,7 @@ func block(r):
 		plank(lamp,lamp+Vector3.UP*7,0.16,INK)
 		plank(lamp+Vector3.UP*6.75,lamp+Vector3.UP*7.25+f*2,0.12,INK)
 		var hood=lamp+Vector3.UP*7.2+f*2
+		lamp_centers.append(hood-Vector3.UP*1.28)
 		piece(self,hood,Vector3(.54,.18,1.32),INK,Vector3(0,a,0))
 		piece(self,hood-Vector3.UP*.108,Vector3(.45,.078,1.13),"ffe497",Vector3(0,a,0),luminous)
 		for h in [6.1,6.4]:
@@ -296,11 +297,11 @@ func district(map):
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color=Color("bdc9ed")
 	e.ambient_light_energy=0.42
-	e.fog_enabled=true
-	e.fog_light_color=Color("9b9cb0")
-	e.fog_density=0.0042
+	# The height and lamp volumes are integrated once at the scene depth.
+	e.fog_enabled=false
 	add_child(env)
 	var sun=DirectionalLight3D.new()
+	sun.sky_mode=DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	sun.name="Evening"
 	sun.rotation_degrees=Vector3(-36,-42,0)
 	sun.light_color=Color("ffdeb2")
@@ -744,9 +745,8 @@ func shadowless(obj):
 func pose(car_model,m,braking,cockpit=false):
 	var root=car_model.node
 	var lit=m.headlights(night)
-	if OS.has_feature("web"):
-		var direction=Vector2.UP.rotated(m.yaw)
-		RenderingServer.global_shader_parameter_set("headlights",Vector4(m.pos.x,m.pos.y,direction.x,direction.y) if lit else Vector4(8000,8000,0,-1))
+	var direction=Vector2.UP.rotated(m.yaw)
+	RenderingServer.global_shader_parameter_set("headlights",Vector4(m.pos.x,m.pos.y,direction.x,direction.y) if lit and m.damage[0]<=22 else Vector4(8000,8000,0,-1))
 	if car_model.has("beam"):
 		car_model.beam.light_energy=3.55*maxf(.05,1.-m.damage[0]*.017) if lit else 0.
 	car_model.finish.apply_damage(m.damage,self)

@@ -26,12 +26,13 @@ func build(w):
 	paint.clearcoat=.76
 	paint.clearcoat_roughness=.15
 	chrome=k.material("c6c8d1",.29,.48)
-	glass=k.material("576575",.14,.26)
+	glass=k.material("576575",.27,.11)
+	glass.metallic_specular=.22
 	glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.albedo_color=Color("34485971")
 	glass.clearcoat_enabled=true
-	glass.clearcoat=.93
-	glass.clearcoat_roughness=.085
+	glass.clearcoat=.38
+	glass.clearcoat_roughness=.25
 	glass.cull_mode=BaseMaterial3D.CULL_BACK
 	# Clip the side panels at both jambs. The void goes through the belt line
 	# and the window. Keep the outer skin unindexed for the dent solver.

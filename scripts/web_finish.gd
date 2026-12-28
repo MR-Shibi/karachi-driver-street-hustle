@@ -41,6 +41,8 @@ void vertex() {
 		vec3 lamp=vec3(520.2,2.55,clamp(p.z,-12.,0.))-p;
 		lit=vec3(.49,.47,.50)+vec3(.82,.67,.49)*(.38+.62*max(0.,dot(n,normalize(lamp))))/(1.+.085*dot(lamp,lamp));
 		lit+=vec3(.10,.19,.37)*max(0.,dot(n,vec3(-.7,.1,.7)));
+	} else if (p.x>365. || (p.z>54. && p.z<63. && p.x>25. && p.x<47. && p.y<4.)) {
+		lit=lit*vec3(.91,.91,.96)+vec3(.25,.202,.159)*max(n.y,0.);
 	} else if (after_dark && p.x<300.) {
 		vec2 block=abs(fract(p.xz/72.+.5)-.5);
 		float pool=exp(-38.*dot(block,block));
@@ -84,7 +86,7 @@ void fragment(){
 		color=mix(color,sky,.10+view_edge*.37)+vec3(.15,.14,.13)*skyline*band;
 	}
 #endif
-	ALBEDO=mix(color,after_dark ? vec3(.23,.24,.33) : vec3(.56,.57,.69),smoothstep(19.,100.,-VERTEX.z)*.99);
+	ALBEDO=mix(color,after_dark ? vec3(.16,.223,.325) : vec3(.92,.79,.659),smoothstep(61.,100.,-VERTEX.z)*.94);
 	// GLASS
 }"""
 

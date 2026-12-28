@@ -5,6 +5,8 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
+**29 Dec 2026 · Night lighting and atmosphere** · Integrated height fog and finite light volumes up to the visible geometry in Compatibility. Added highlight extraction and diffusion at reduced resolution, a day and night colour grade below the UI, and lower windscreen glare. Kept the apartment, school and turntable clear of street haze. Checked day and night on the RTX A2000. Visual checks 186, chapter 2,022, learner 6,151 and rendering and collision equivalence 12,098 passed. A raw Chrome startup capture took 17.3 s without prewarming. Next regenerate the WebGL startup cache and verify both local exports.
+
 **29 Dec 2026 · Planar reflections** · One mirrored camera serves the home puddles, walking showroom and rotating car inspection platform. Local rendering only. The main streets skip the pass and the parked menu caches it. Checked mirrored ray registration, layer isolation, late-loaded cars, pause and camera transitions in 174 visual checks. Services, market and upgrades passed. Compared reflected frames against the original on the RTX A2000. Next check colour, bloom, haze and browser cost.
 
 **29 Dec 2026 · Surface and building pass** · Local development after 0.16.0. Baked original tileable aggregate and packed slope, roughness and occlusion data. Added lit window and lamp batches, balcony ironwork, air conditioners and rooftop details without changing the collision mesh or street seed. Compared ten 1280 × 720 RTX A2000 frames. Scene, pavement (61 holes, 574 cracks), damage and bazaar checks passed. Next check Web rendering and the reflective surfaces.

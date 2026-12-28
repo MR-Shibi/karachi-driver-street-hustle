@@ -89,7 +89,7 @@ func make_view():
 	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	view.handle_input_locally=false
 	view.size=get_window().size
-	add_child(view)
+	finish_pass.wrap(self,view)
 	canvas=TextureRect.new()
 	canvas.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	canvas.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -159,7 +159,7 @@ func _ready():
 	finish_pass.install(self,platform)
 	settings()
 	title()
-	print("Karachi Driver Street Hustle 0.16.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
+	print("Karachi Driver Street Hustle ",ProjectSettings.get_setting("application/config/version")," | district ready in ",Time.get_ticks_msec()-timer," ms")
 
 func settings():
 	var preset=int(home.options.quality)
@@ -173,6 +173,7 @@ func settings():
 func render_scale():
 	var viewport=view
 	viewport.size=get_window().size.max(Vector2i.ONE)
+	finish_pass.resize(viewport.size)
 	if page=="menu":
 		title_framing()
 	if frozen:

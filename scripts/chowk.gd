@@ -78,6 +78,7 @@ func build(w,d):
 	for face in range(4):
 		k.place(Vector3.ZERO,face*PI*.5)
 		var lamp=Vector3(-3.31,4.58,5.33)
+		w.lamp_centers.append(base.position+k.frame*(lamp-Vector3.UP*.92))
 		k.line(lamp+Vector3(-1.1,-.3,0),lamp,.043,METAL)
 		k.put(lamp,Vector3(.49,.1,.2),lit)
 		k.lamp(lamp-Vector3.UP*.18,"d9e6ff",11.2,4.6,face==1 and not OS.has_feature("web"))

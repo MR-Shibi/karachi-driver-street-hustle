@@ -16,6 +16,40 @@ var surfaces={}
 var active=0
 var previous=[]
 var shots=0
+var haze=MeshInstance3D.new()
+var air=ShaderMaterial.new()
+var last_lights=Vector3.INF
+var last_reach=0.
+var bright=SubViewport.new()
+var bloom=SubViewport.new()
+
+func screen(target,shader,input,source):
+	target.disable_3d=true
+	target.handle_input_locally=false
+	target.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	var quad=ColorRect.new()
+	quad.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	quad.material=ShaderMaterial.new()
+	quad.material.shader=shader
+	quad.material.set_shader_parameter(input,source.get_texture())
+	target.add_child(quad)
+	quad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func wrap(game,view):
+	# Render the scene, extract highlights, then diffuse them. The full
+	# resolution HUD is outside the chain.
+	game.add_child(bloom)
+	bloom.add_child(bright)
+	bright.add_child(view)
+	screen(bright,preload("res://scripts/bright.gdshader"),"source_view",view)
+	screen(bloom,preload("res://scripts/bloom.gdshader"),"highlights",bright)
+	resize(view.size)
+
+func resize(size):
+	var width=mini(size.x,1920)
+	var h=maxi(1,roundi(width*float(size.y)/size.x))
+	bright.size=(Vector2i(width,h)/4).max(Vector2i.ONE)
+	bloom.size=(Vector2i(width,h)/8).max(Vector2i.ONE)
 
 func mark(node,layer):
 	for item in node.find_children("*","VisualInstance3D",true,false):
@@ -81,6 +115,51 @@ func install(game,platform):
 	for item in game.cars:
 		if item!=null:
 			mark(item.node,LANE)
+	haze.name="CoastalHaze"
+	haze.mesh=QuadMesh.new()
+	haze.mesh.size=Vector2(2.,2.)
+	haze.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	haze.position.z=-1.
+	haze.extra_cull_margin=8.
+	haze.layers=1
+	air.shader=preload("res://scripts/coastal_haze.gdshader")
+	air.set_shader_parameter("sun",game.world.get_node("Evening").basis.z)
+	air.render_priority=-110
+	haze.material_override=air
+	eye.add_child(haze)
+	game.canvas.material=ShaderMaterial.new()
+	game.canvas.material.shader=preload("res://scripts/grade.gdshader")
+	game.canvas.material.set_shader_parameter("glow",bloom.get_texture())
+
+func atmosphere():
+	# Keep the apartment, training yard and studio clear. The optical depth
+	# integral only applies outdoors in the street district.
+	var pos=eye.global_position
+	haze.visible=absf(pos.x)<260. and absf(pos.z)<235.
+	if not haze.visible:
+		return
+	if eye.far!=last_reach:
+		last_reach=eye.far
+		air.set_shader_parameter("reach",minf(eye.far,170.))
+	if pos.distance_squared_to(last_lights)<1.:
+		return
+	last_lights=pos
+	var nearest=Vector3(900.,0.,0.)
+	var second=nearest
+	var d1=INF
+	var d2=INF
+	for light in get_parent().world.lamp_centers:
+		var d=pos.distance_squared_to(light)
+		if d<d1:
+			d2=d1
+			second=nearest
+			d1=d
+			nearest=light
+		elif d<d2:
+			d2=d
+			second=light
+	air.set_shader_parameter("lamp_a",nearest)
+	air.set_shader_parameter("lamp_b",second)
 
 static func reflect_pose(tr:Transform3D,height:float):
 	var b=tr.basis
@@ -101,9 +180,13 @@ func choose():
 	return 0
 
 func _process(_dt):
+	if scene.render_target_update_mode!=bright.render_target_update_mode:
+		bright.render_target_update_mode=scene.render_target_update_mode
+		bloom.render_target_update_mode=scene.render_target_update_mode
 	if scene.render_target_update_mode==SubViewport.UPDATE_DISABLED:
 		mirror.render_target_update_mode=SubViewport.UPDATE_DISABLED
 		return
+	atmosphere()
 	var here=choose()
 	if here!=active:
 		if active:
