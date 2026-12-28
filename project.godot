@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Karachi Driver Street Hustle"
-config/version="0.16.0"
+config/version="0.17.0"
 ; Preserve existing Windows career saves after the title change.
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Mind The Van"

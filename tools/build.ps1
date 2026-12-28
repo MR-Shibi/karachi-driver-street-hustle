@@ -46,7 +46,8 @@ $hints='<link rel="preload" href="index.wasm" as="fetch" crossorigin><link rel="
 $index = $index.Replace('</head>', $hints+'</head>')
 $index = $index.Replace('<div id="status">',$loading.Replace('RELEASE_ID',$tag))
 Set-Content -LiteralPath $indexPath -Value $index -Encoding utf8
-Set-Content -LiteralPath "$folder/web/BUILD.txt" -Value "Karachi Driver Street Hustle 0.16.0 $tag" -Encoding utf8
+$version = (Select-String -Path 'project.godot' -Pattern '^config/version="([^"]+)"$').Matches[0].Groups[1].Value
+Set-Content -LiteralPath "$folder/web/BUILD.txt" -Value "Karachi Driver Street Hustle $version $tag" -Encoding utf8
 Copy-Item -LiteralPath "$folder/NOTICES.txt" -Destination "$folder/web/NOTICES.txt"
 if ($Windows) {
     New-Item -ItemType Directory -Force -Path "$folder/windows" | Out-Null

@@ -5,6 +5,8 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
+**29 Dec 2026 · Local 0.17.0 preview** · Captured 71 distinct scene and post-process programs from a fresh unmodified WebGL export. Rebuilt the exact-source warmup bank and added capture validation. Builds now read the version from project.godot. No live deployment. Next run the release suites, driving profiles and package checks.
+
 **29 Dec 2026 · Night lighting and atmosphere** · Integrated height fog and finite light volumes up to the visible geometry in Compatibility. Added highlight extraction and diffusion at reduced resolution, a day and night colour grade below the UI, and lower windscreen glare. Kept the apartment, school and turntable clear of street haze. Checked day and night on the RTX A2000. Visual checks 186, chapter 2,022, learner 6,151 and rendering and collision equivalence 12,098 passed. A raw Chrome startup capture took 17.3 s without prewarming. Next regenerate the WebGL startup cache and verify both local exports.
 
 **29 Dec 2026 · Planar reflections** · One mirrored camera serves the home puddles, walking showroom and rotating car inspection platform. Local rendering only. The main streets skip the pass and the parked menu caches it. Checked mirrored ray registration, layer isolation, late-loaded cars, pause and camera transitions in 174 visual checks. Services, market and upgrades passed. Compared reflected frames against the original on the RTX A2000. Next check colour, bloom, haze and browser cost.

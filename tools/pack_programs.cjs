@@ -12,11 +12,11 @@ function encode(src){
 }
 // The first 20 programs implement engine initialisation. Start preparing the
 // scene shaders while Godot builds the city and loads the sound bank.
-const pairs=all.slice(20,55).map(({sh,attr})=>{
+const pairs=all.slice(20).map(({sh,attr})=>{
  if(attr.length||sh.length!==2||!sh[1].includes('gl_Position')||sh[0].includes('gl_Position'))throw Error('Unexpected shader layout');
  return sh.map(encode);
 });
-if(pairs.length!==35)throw Error('Incomplete shader capture');
+if(pairs.length<35 || pairs.length>90 || !['lamp_a','floor_color','source_view','highlights','_micro','_warm'].every(term=>all.slice(20).some(z=>z.sh[0].includes(term))))throw Error('Incomplete visual pass capture');
 const packed=zlib.gzipSync(JSON.stringify([lines,pairs]),{level:9});
 fs.writeFileSync(path.join(__dirname,'scene-programs.gz'),packed);
 console.log(pairs.length,'programs',packed.length,'bytes');
