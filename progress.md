@@ -5,6 +5,8 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
+**29 Dec 2026 · Verified 0.17.0 preview** · [Source 8705346](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/8705346451ef1d17fb429fca0918e2b00e8bd5bd) backed up on `visual-pass`. All 43 suites, 18,000 district ticks, Windows startup, Windows rush driving, Chrome keyboard and Edge touch emulation passed. Six matching before and after scenes are available locally. Windows averaged 58.69 FPS at 1280 × 720 and Chrome rush segments measured 32.8–44.1 Hz. Startup and occasional slow frames remain concerns. See [test report](TEST_RESULTS.md) for timings and hashes. Next review the local preview. Production stays on 0.16.0.
+
 **29 Dec 2026 · Local 0.17.0 preview** · Captured 71 distinct scene and post-process programs from a fresh unmodified WebGL export. Rebuilt the exact-source warmup bank and added capture validation. Builds now read the version from project.godot. No live deployment. Next run the release suites, driving profiles and package checks.
 
 **29 Dec 2026 · Night lighting and atmosphere** · Integrated height fog and finite light volumes up to the visible geometry in Compatibility. Added highlight extraction and diffusion at reduced resolution, a day and night colour grade below the UI, and lower windscreen glare. Kept the apartment, school and turntable clear of street haze. Checked day and night on the RTX A2000. Visual checks 186, chapter 2,022, learner 6,151 and rendering and collision equivalence 12,098 passed. A raw Chrome startup capture took 17.3 s without prewarming. Next regenerate the WebGL startup cache and verify both local exports.

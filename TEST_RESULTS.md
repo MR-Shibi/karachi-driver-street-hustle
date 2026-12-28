@@ -1,5 +1,27 @@
 # Karachi Driver Street Hustle • Test report
 
+## Local visual preview 0.17.0 · 29 December 2026
+
+[Build source 8705346](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/8705346451ef1d17fb429fca0918e2b00e8bd5bd) is on `visual-pass`. The published game remains 0.16.0. The local preview uses a separate origin. No player data was migrated.
+
+### Rendering checks
+
+- Compared matching 1280 × 720 Windows frames in daytime, at night, outside the home, on a shop street, inside the showroom and on the inspection platform. The source textures are baked offline with `godot --headless -s tools/bake_grit.gd`. Slopes, roughness and pore occlusion share one texture, with aggregate brightness in a second texture.
+- The mirror reflects selected geometry in three locations. The mirror width is capped at 576 pixels on Windows and 352 in the browser. It skips ordinary streets. Haze integrates optical depth to the scene depth and illuminates nearby volumes around lamps and headlights. The Compatibility renderer uses a reduced-resolution bright pass, so other intense highlights can also glow. The HUD is drawn separately.
+- All 42 existing suites and 186 checks in `tests/visual_pass.gd` passed. A separate run of `godot --headless -s tests/district_stress.gd -- 10` passed 54,011 checks over 18,000 ticks and 1,823 metres. The argument counts 1,800-tick runs. An oversized preliminary invocation was interrupted and replaced with the completed ten-run test.
+
+### Packaged game results
+
+- Windows executable started and exited cleanly. The two-minute test ran `tests/rush_render.gd` against the exported Windows pack on an RTX A2000 Laptop GPU at 1280 × 720 with a 60 FPS cap. All 20 traffic vehicles and 84 pedestrians stayed present. The test covered 1,386 m, including cockpit and chase views, with three focus recoveries and no gameplay errors. The entire run averaged 58.69 FPS. The slowest startup frame took 611 ms. After the first two seconds the average was 59.20 FPS, p95 was 28.42 ms, nine frames exceeded 50 ms and the worst was 281 ms.
+- Chrome on Intel UHD passed the fresh profile route. The WebGL cache prepared 71 programs. First playable frames took 10.49 s locally, compared with 7.01 s in the preceding 0.16.0 sample and 17.32 s in the unprepared 0.17.0 shader capture. The phone held 60 Hz. The four 15-second rush segments measured 44.1, 32.8, 33.9 and 35.2 Hz over 183 m and six direction changes. The 0.16.0 sample measured 36.5, 34.6, 36.6 and 41.9 Hz. A driving frame outside the rush segments took 350 ms. The headless suites overlapped the preview run, so these are individual observations under different loads. Browser performance remains below 60 FPS.
+- Edge passed the touch-emulated school and licence, collection of keys, acceleration, steering in both directions, braking and map return. First playable frames took 17.98 s. A physical phone remains untested.
+- All 11 local HTTP responses matched the extracted Web files byte for byte. The external comparison slider loaded all six image pairs at 1280 px and 390 px widths.
+
+| Local archive | SHA-256 |
+|---|---|
+| Windows.zip | `14FEDC33E8663E6486D804CB5403B3B2E7232687355D544E32C773D03B534EA3` |
+| Web.zip | `AD25D7D53F9F65A3CA2AB1D311CCA0785F5D0460AC67ED314F52D15271F6B64E` |
+
 ## Published 0.16.0 · 20 December 2026
 
 [Play the verified release](https://mr-shibi.github.io/karachi-driver-street-hustle/) · [Game source 92b4f11](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/92b4f11) · [Pages 0ccca44](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/0ccca44)
