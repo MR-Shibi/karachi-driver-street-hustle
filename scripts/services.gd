@@ -241,6 +241,7 @@ func animate(g,dt):
 const COUNTER=Vector2(36,58.65)
 const DISPLAY=[Vector2(29.45,58.9),Vector2(41.1,58.9),Vector2(44.4,58.9)]
 var showroom_floor
+var tiles
 var displayed=[]
 
 func on_floor(q):
@@ -279,7 +280,10 @@ func build_floor(g):
 	var w=g.world
 	var hall=w.part(w,Vector3(36,.18,63))
 	showroom_floor=hall
-	w.piece(hall,Vector3(0,-.06,-4.2),Vector3(21.6,.16,9.),"c4cecf")
+	tiles=w.piece(hall,Vector3(0,-.06,-4.2),Vector3(21.6,.16,9.),"c4cecf")
+	var lighting=preload("res://scripts/forms.gd").new(hall,40.)
+	for x in [-6.1,0.,6.1]:
+		lighting.lamp(Vector3(x,3.5,-2.8),"fff0dc",6.4,1.64)
 	w.piece(hall,Vector3(0,1.93,-8.54),Vector3(21.65,4,.18),"162f40")
 	w.piece(hall,Vector3(0,3.93,-4.3),Vector3(21.85,.14,9.25),"25445a")
 	for x in range(-10,11,2):
@@ -327,6 +331,7 @@ func update_floor(g):
 	car.node.position=Vector3(DISPLAY[i].x-36,.156,-4.1)
 	car.node.rotation.y=PI
 	g.world.web.prepare(car.node)
+	g.finish_pass.mark(car.node,g.finish_pass.HALL)
 	displayed.append(car)
 
 func parking(g):

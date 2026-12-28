@@ -69,6 +69,7 @@ var report_due=5.0
 
 var view:SubViewport
 var canvas:TextureRect
+var finish_pass=preload("res://scripts/finish_pass.gd").new()
 var frozen=false
 var overlay_key=[]
 var cpu_ticks=0
@@ -116,9 +117,15 @@ func _ready():
 		cars.append(world.car(i))
 		school.mark(world,cars[i],i,home.lessons)
 	showroom=world.part(world,Vector3(390,0,0))
-	world.piece(showroom,Vector3(0,-0.24,0),Vector3(65,0.25,50),"14323d")
-	world.piece(showroom,Vector3(0,-0.01,0),Vector3(6.2,0.05,6.2),"54646a",Vector3.ZERO,world.tube)
-	world.piece(showroom,Vector3(0,-0.069,0),Vector3(6.27,0.05,6.27),"ffb446",Vector3.ZERO,world.tube)
+	world.piece(showroom,Vector3(0,-0.24,0),Vector3(65,0.25,50),"14323d").set_meta("no_mirror",true)
+	var turntable=world.tube.duplicate()
+	turntable.radial_segments=96
+	var platform=world.piece(showroom,Vector3(0,-0.01,0),Vector3(6.2,0.05,6.2),"54646a",Vector3.ZERO,turntable)
+	world.piece(showroom,Vector3(0,-0.069,0),Vector3(6.27,0.05,6.27),"ffb446",Vector3.ZERO,turntable).set_meta("no_mirror",true)
+	var studio=preload("res://scripts/forms.gd").new(showroom)
+	for side in [-1,1]:
+		studio.lamp(Vector3(2.4*side,3.45,1.6),"ffe7c0" if side<0 else "dcefff",7.,2.3)
+		world.piece(showroom,Vector3(side*3.42,2.62,-5.23),Vector3(.078,4.64,.07),"ffe497")
 	world.piece(showroom,Vector3(-5,5,-6),Vector3(55,12,0.5),"294650")
 	for side in range(-4,6):
 		world.piece(showroom,Vector3(side*1.5,3,-5.6),Vector3(0.045,6,0.1),"e7a84d")
@@ -148,6 +155,8 @@ func _ready():
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.g=self
 	world.web.prepare(world)
+	add_child(finish_pass)
+	finish_pass.install(self,platform)
 	settings()
 	title()
 	print("Karachi Driver Street Hustle 0.16.0 | district ready in ",Time.get_ticks_msec()-timer," ms")
@@ -238,6 +247,7 @@ func ensure_model(id,display):
 		if display:
 			pool[id].node.reparent(showroom,false)
 		world.web.prepare(pool[id].node)
+		finish_pass.mark(pool[id].node,finish_pass.STAND if display else finish_pass.LANE)
 
 func spawn(id,p,angle=0.0):
 	skid_marks.clear()

@@ -5,6 +5,8 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
+**29 Dec 2026 · Planar reflections** · One mirrored camera serves the home puddles, walking showroom and rotating car inspection platform. Local rendering only. The main streets skip the pass and the parked menu caches it. Checked mirrored ray registration, layer isolation, late-loaded cars, pause and camera transitions in 174 visual checks. Services, market and upgrades passed. Compared reflected frames against the original on the RTX A2000. Next check colour, bloom, haze and browser cost.
+
 **29 Dec 2026 · Surface and building pass** · Local development after 0.16.0. Baked original tileable aggregate and packed slope, roughness and occlusion data. Added lit window and lamp batches, balcony ironwork, air conditioners and rooftop details without changing the collision mesh or street seed. Compared ten 1280 × 720 RTX A2000 frames. Scene, pavement (61 holes, 574 cracks), damage and bazaar checks passed. Next check Web rendering and the reflective surfaces.
 
 **0.16.0 · Live on GitHub Pages · 20 Dec 2026** · [Play Karachi Driver Street Hustle](https://mr-shibi.github.io/karachi-driver-street-hustle/). Released game source `92b4f11` to Pages `0ccca44`. All 11 hosted files matched the Web archive. Fresh Chrome and Edge sessions passed the release checks. The local 2m52s demo is ready for owner review. The contest form and video upload remain pending separate authorization.
