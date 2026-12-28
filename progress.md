@@ -5,6 +5,8 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
+**Direct friend rooms** | Added 15 Hz ENet free drives with a six-digit room code, one host and up to three guests. Only numeric car poses, stock IDs, brake lights, headlights and horn signals are exchanged. No licence names, dates or ledger entries. Four loopback peers passed wrong-code, malformed state, roster, timeout and reconnect tests. Requires a reachable host. No relay, matchmaking or external service.
+
 **Android playtest 0.18.0 · export and rendering** | Android first, local testing before any release. The separate playtest package targets both ARM variants, bundles spoken names and uses the shared lightweight material path, distance batching and smaller mirrors. A signed trial export verified with Android SDK tools. Previewed the phone profile on the desktop GPU at 1560 × 720. Physical phone testing is pending.
 
 **29 Dec 2026 · Verified 0.17.0 preview** · [Source 8705346](https://github.com/MR-Shibi/karachi-driver-street-hustle/commit/8705346451ef1d17fb429fca0918e2b00e8bd5bd) backed up on `visual-pass`. All 43 suites, 18,000 district ticks, Windows startup, Windows rush driving, Chrome keyboard and Edge touch emulation passed. Six matching before and after scenes are available locally. Windows averaged 58.69 FPS at 1280 × 720 and Chrome rush segments measured 32.8–44.1 Hz. Startup and occasional slow frames remain concerns. See [test report](TEST_RESULTS.md) for timings and hashes. Next review the local preview. Production stays on 0.16.0.
