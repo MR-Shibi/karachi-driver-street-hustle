@@ -59,7 +59,17 @@ func txt(x,y,s,sz=20,col=PAPER,heavy=false,limit=-1,align=HORIZONTAL_ALIGNMENT_L
 			sz=maxi(12,floori(sz*limit/width))
 	draw_string(face,Vector2(x,y),str(s),align,limit,sz,col)
 
+const SHORTCUTS=[" E"," Space"," Esc"," M"," G"," B"," Y"," N"," L"," Q"]
+func touch_label(label):
+	if "   " in label:
+		for key in SHORTCUTS:
+			if label.ends_with("  "+key):
+				return label.trim_suffix(key).strip_edges()
+	return label
+
 func button(x,y,w,h,s,action,style=0,sz=19):
+	if g.touch():
+		s=touch_label(s)
 	var rect=Rect2(x,y,w,h)
 	var bg=[SLATE,AMBER,MINT,OIL,Color("13232be0")][style]
 	if hover==action:
@@ -84,6 +94,9 @@ func pressed(key):
 const DRIVING=["left","right","gas","brake","hand"]
 func slide(id,at):
 	var current=held.get(id)
+	if current in ["wheel","walk"]:
+		g.controls.drag(self,current,(at-origin)/scale_ui)
+		return
 	if current not in DRIVING and current!="released":
 		return
 	var next=hit(at)
@@ -109,11 +122,16 @@ func _input(ev):
 		if ev is InputEventMouseButton and (ev.button_index!=MOUSE_BUTTON_LEFT or ev.device==-1):
 			return
 		var index=ev.index if ev is InputEventScreenTouch else -2
-		if ev.pressed:
+		if ev.pressed and not ev.canceled:
 			if g.nav.tap(g,(ev.position-origin)/scale_ui):
 				held[index]="map_pin"
 				return
 			var act=hit(ev.position)
+			if act in ["wheel","walk"]:
+				if not pressed(act):
+					held[index]=act
+					g.controls.grab(self,act,(ev.position-origin)/scale_ui)
+				return
 			held[index]=act
 			if act!="" and act not in DRIVING:
 				g.action(act)
@@ -121,6 +139,9 @@ func _input(ev):
 			held.erase(index)
 
 func pan_view(delta):
+	if g.page=="" and g.touch() and g.camera_mode==0:
+		g.controls.glance=clampf(g.controls.glance-delta.x/scale_ui*.006,-PI,PI)
+		return
 	if g.page=="chapter" and not g.nav.open_foot and not g.chapter.paused and g.chapter.step in ["stairs","street","yard"]:
 		g.chapter.walk.look(delta/scale_ui)
 
@@ -135,7 +156,7 @@ func witness_line():
 	var projected=Vector2(W*.5,202)
 	var nearby=not g.camera.is_position_behind(point) and talk.speaker.visible
 	if nearby:
-		var at=g.camera.unproject_position(point)/scale_ui
+		var at=(g.camera.unproject_position(point)-origin)/scale_ui
 		nearby=Rect2(6,120,W-12,H-268).has_point(at)
 		if nearby:
 			projected=at
@@ -153,12 +174,19 @@ func witness_line():
 func _draw():
 	if not g:
 		return
-	scale_ui=minf(size.x/1280,size.y/720)
+	var area=Rect2(Vector2.ZERO,size)
+	if OS.has_feature("android"):
+		var safe=Rect2(DisplayServer.get_display_safe_area())
+		var ratio=size/Vector2(get_window().size.max(Vector2i.ONE))
+		var visible=area.intersection(Rect2(safe.position*ratio,safe.size*ratio))
+		if visible.size.x>=size.x*.75 and visible.size.y>=size.y*.75:
+			area=visible
+	origin=area.position
+	scale_ui=minf(area.size.x/1280,area.size.y/720)
 	if scale_ui<=0:
 		return
-	W=size.x/scale_ui
-	H=size.y/scale_ui
-	origin=Vector2.ZERO
+	W=area.size.x/scale_ui
+	H=area.size.y/scale_ui
 	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
 	buttons.clear()
 	if g.page=="licence":
@@ -171,8 +199,13 @@ func _draw():
 		g.chapter.draw(self)
 		return
 	var c=g.c
+	if g.page=="friends":
+		g.convoy.lobby(self)
+		return
 	if g.page=="menu":
 		menu()
+	elif g.convoy.active:
+		g.convoy.drive(self)
 	else:
 		if g.page=="":
 			hud(c)
@@ -203,7 +236,7 @@ func title_line(x,y,label,colour,width):
 		wordmark.variation_embolden=1.28
 	var stretch=width/text_width(wordmark,label,88)
 	var matrix=Transform2D(Vector2(stretch,0),Vector2(-.155,1),Vector2(x,y))
-	draw_set_transform_matrix(matrix.scaled(Vector2.ONE*scale_ui))
+	draw_set_transform_matrix(matrix.scaled(Vector2.ONE*scale_ui).translated(origin))
 	draw_string(wordmark,Vector2(0,4),label,HORIZONTAL_ALIGNMENT_LEFT,-1,88,Color("040e18"))
 	draw_string(wordmark,Vector2.ZERO,label,HORIZONTAL_ALIGNMENT_LEFT,-1,88,colour)
 	draw_set_transform(origin,0,Vector2.ONE*scale_ui)
@@ -214,6 +247,8 @@ func band(x,y,w,h,shade):
 	draw_colored_polygon(PackedVector2Array([v,v+Vector2(w,0),v+d+Vector2(w,0),v+d]),shade)
 
 func menu_link(x,y,w,label,action,primary=false):
+	if g.touch():
+		label=touch_label(label)
 	var h=68 if primary else 51
 	var active=hover==action or held.values().has(action)
 	var tint=Color("ffb526") if primary else Color("152d39")
@@ -275,6 +310,8 @@ func menu():
 		menu_link(420,top+459,199,"Replay opening" if seen else "Quick drive   Q","chapter" if seen else "career")
 		menu_link(420,top+536,199,"Driving school","school")
 		menu_link(57,top+601,353,"Licence    /    "+g.home.display_name(),"licence")
+		if not OS.has_feature("web"):
+			button(420,top+601,199,51,"Drive with friends","friends",2,17)
 	else:
 		txt(57,top+409,"DRIVING SCHOOL",15,MINT,true)
 		txt(391,top+409,"%d / 6 lessons passed"%count,15,PAPER,false,196,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -282,7 +319,7 @@ func menu():
 			panel(57+i*89,top+423,83,5,MINT if i<count else Color("37505b"),2)
 		var next="Get your licence" if count==6 else ("Start driving school" if count==0 else "Resume lesson "+str(count+1))
 		menu_link(57,top+450,528,next,"school",true)
-		txt(57,top+627,"Earn your licence to unlock free driving and fares.",17,MUTED)
+		txt(57,top+627,"Earn your licence to unlock fares and drives with friends." if g.mobile else "Earn your licence to unlock free driving and fares.",17,MUTED)
 	var width=171 if licensed else 258
 	menu_link(57,top+536,width,"How to play","help")
 	menu_link(69+width,top+536,width,"Settings","settings")
@@ -296,7 +333,7 @@ func menu():
 	txt(W-119,H-39,"v"+str(ProjectSettings.get_setting("application/config/version")),13,MUTED,false,64,HORIZONTAL_ALIGNMENT_RIGHT)
 
 func mini_map(x,y,extent,zoom,focus,c):
-	if extent<350:
+	if extent<350 and not g.convoy.active:
 		buttons.append([Rect2(x,y,extent,extent),"map"])
 	panel(x-5,y-5,extent+10,extent+10,CARD,20)
 	var center=Vector2(x,y)+Vector2.ONE*(extent/2)
@@ -330,6 +367,8 @@ func mini_map(x,y,extent,zoom,focus,c):
 				draw_arc(screen,7,0.,TAU,20,MINT,2.,true)
 				txt(screen.x-82,screen.y-19,g.map.CIRCLES[circle]+" Chowrangi",12,MINT,true,164,HORIZONTAL_ALIGNMENT_CENTER)
 	for bay in g.map.bays:
+		if g.convoy.active:
+			break
 		var symbol=center+(bay[0]-focus)*zoom
 		if bounds.has_point(symbol):
 			panel(symbol.x-8,symbol.y-9,16,18,Color("1566c6"),4)
@@ -392,7 +431,7 @@ func guides():
 			var corner=corners[j if direction>0 else 3-j]
 			var world_point=Vector3(corner.x,0.11,corner.y)
 			if not g.camera.is_position_behind(world_point):
-				pair.append(g.camera.unproject_position(world_point)/scale_ui)
+				pair.append((g.camera.unproject_position(world_point)-origin)/scale_ui)
 		if pair.size()==2 and prev.size()==2 and k>1:
 			for j in [0,1]:
 				draw_line(prev[j],pair[j],RED if blocked else Color("72facecc"),3,true)
@@ -414,9 +453,14 @@ func hud(c):
 		draw_rect(Rect2(6,6,W-12,H-12),Color(RED,clampf(g.bump_flash*2,0,1)),false,12)
 	if g.m.contact!="" and g.note_life<=0:
 		panel(W/2-180,H-154,360,43,CARD)
-		txt(W/2-180,H-125,g.impact_text+"  •  "+("Hold S to reverse" if g.m.gear>0 else "Hold W to drive"),18,RED,true,360,HORIZONTAL_ALIGNMENT_CENTER)
+		var hint="Hold S to reverse" if g.m.gear>0 else "Hold W to drive"
+		if g.touch():
+			hint="Hold Brake to reverse" if g.m.gear>0 else "Hold Go to drive"
+		txt(W/2-180,H-125,g.impact_text+"  •  "+hint,18,RED,true,360,HORIZONTAL_ALIGNMENT_CENTER)
 	var touch=g.touch()
 	var obj=g.objective()
+	if touch:
+		obj[1]=obj[1].replace("Press E","Tap the action").replace("press E","tap the action").replace("M   •   ","Map   •   ").replace("P   •   ","Phone   •   ")
 	panel(26,23,545,95,CARD,16)
 	panel(40,38,6,64,AMBER,3)
 	txt(60,57,obj[0],23,PAPER,true,501)
@@ -430,7 +474,7 @@ func hud(c):
 		txt(W-435,69,"Udhar %d Cr"%c.debt,14,PAPER,true,128)
 	txt(W-320,58,"ONLINE" if c.online else "OFFLINE",16,MINT if c.online else MUTED,true)
 	mini_map(W-216,103,186,1.35,g.m.pos,c)
-	button(W-218,306,191,42,"Map   M","map",4,17)
+	button(W-218,306,191,42,"Map" if touch else "Map   M","map",4,17)
 	if c.stage=="idle":
 		for k in range(2):
 			var idx=k*2
@@ -460,22 +504,22 @@ func hud(c):
 	panel(168,y+13,53,52,SLATE,12)
 	txt(168,y+47,"D%d"%(1+g.m.ratio_index) if g.m.gear==1 else "R",22,MINT,true,53,HORIZONTAL_ALIGNMENT_CENTER)
 	var controls=455 if touch else y-257
-	button(25,controls,98,46,"Horn  K","horn",4,16)
-	button(130,controls,105,46,"Lights  J","lights",2 if g.m.headlights(g.world.night) else 4,16)
-	button(25,y-57 if not touch else y+100,210,47,["Chase","Cockpit","Overhead","Rear"][g.camera_mode]+"    C","camera",4,17)
+	button(25,controls,98,46,"Horn" if touch else "Horn  K","horn",4,16)
+	button(130,controls,105,46,"Lights" if touch else "Lights  J","lights",2 if g.m.headlights(g.world.night) else 4,16)
+	button(25,y-57 if not touch else y+100,210,47,["Chase","Cockpit","Overhead","Rear"][g.camera_mode]+("" if touch else "    C"),"camera",4,17)
 	if g.m.condition_percent()<100:
 		var health=g.m.condition_percent()
 		var by=312 if touch else y-141
 		var tint=AMBER if health>50 else RED
 		panel(25,by,210,75,CARD,13)
 		buttons.append([Rect2(25,by,210,75),"inspect"])
-		txt(41,by+63,"Inspect   I   ›",16,PAPER,true)
+		txt(41,by+63,"Inspect   ›" if touch else "Inspect   I   ›",16,PAPER,true)
 		txt(41,by+25,"Condition   %d%%"%health,17,tint,true)
 		panel(41,by+34,178,6,SLATE,3)
 		if health>0:
 			panel(41,by+34,1.78*health,6,tint,3)
 	if c.stage in ["idle","drive","pickup"]:
-		button(25,399 if touch else y-201,210,50,"Exit car    X","exit_car",4,18)
+		button(25,399 if touch else y-201,210,50,"Exit car" if touch else "Exit car    X","exit_car",4,18)
 	if g.walking>0. and g.party.count>1:
 		txt(260,H-127,"Family    •    %d / %d seated"%[int(g.m.load_kg/68),g.party.count],19,MINT,true)
 	var act=g.context()
@@ -491,9 +535,9 @@ func hud(c):
 		pedals()
 
 func pedals():
-	button(W-427,H-143,124,115,"Drift" if g.m.speed>7. and absf(g.m.steer)>.01 else "Stop","hand",0,22)
-	button(24,H-143,120,115,"<","left",4,36)
-	button(159,H-143,120,115,">","right",4,36)
+	var pilot=g.school.motor if g.page=="school" else (g.yard.pilot if g.page=="chapter" else g.m)
+	button(W-427,H-143,124,115,"Drift" if pilot.speed>7. and absf(pilot.steer)>.01 else "Stop","hand",0,22)
+	g.controls.draw(self)
 	button(W-287,H-143,117,115,"Brake","brake",4,21)
 	txt(W-287,H-51,"+ Reverse",14,AMBER,true,117,HORIZONTAL_ALIGNMENT_CENTER)
 	button(W-154,H-165,129,137,"Go","gas",2,25)
@@ -711,6 +755,8 @@ func modal(c):
 			button(x,y+75+i*68,553,56,list[i][0],list[i][1],1 if i==0 else (2 if list[i][1]=="school" else 0))
 	elif page=="help":
 		var lines=["W / Up    Drive      S / Down    Brake, hold to reverse","A D / Left Right    Steer      Space    Handbrake","K    Horn      J    Headlights      M    Map","P    Phone at P signs or after drop-off","X    Exit     E    Interact / enter     Esc    Pause","On foot    WASD to walk, drag to look","Go online to choose a fare. Follow the mint","line and stop inside the gold pickup marker.","B   •   Showroom GPS, sedan 1,050 Cr","G    Park, exit, take your keys to Ustad","Space + steer above 25 km/h to drift.","Release or countersteer to recover."]
+		if g.touch():
+			lines=["Tap the steering mode beside your left thumb.","Buttons, drag wheel or tilt your phone.","Hold level and tap Recenter to zero tilt.","Go to drive. Hold Brake to reverse after stopping.","Steer and tap Stop above 25 km/h to drift.","Drag to look. Use the thumbstick on foot.","Tap the map to set a destination.","Park at a P sign to use your phone.","Go online in the phone to choose a fare.","Stop in the gold circle for your passenger.","Exit the car to visit shops and the garage.","Get a licence to join a drive with friends."]
 		for i in range(lines.size()):
 			txt(x,y+97+34*i,lines[i],20,MINT if i<5 else PAPER)
 		button(x,y+511,553,53,"Got it","close",1)
@@ -718,7 +764,18 @@ func modal(c):
 		var settings=c.options
 		var j=0
 		for key in ["sound","assist","touch","motion","quality","night"]:
+			if key=="touch" and g.touch():
+				button(x,y+78+j*69,210,56,"Steer   /   "+g.controls.MODES[settings.steering],"next_mode",2,17)
+				button(x+218,y+78+j*69,174,56,"Feel   /   "+g.controls.FEEL[settings.sensitivity],"sensitivity",0,16)
+				if g.mobile or DisplayServer.is_touchscreen_available():
+					button(x+400,y+78+j*69,153,56,"Flip tilt    "+("On" if settings.invert else "Off"),"invert",0,16)
+				else:
+					button(x+400,y+78+j*69,153,56,"Touch   /   On","set_touch",0,16)
+				j+=1
+				continue
 			var value=["Eco","Balanced","High"][settings.quality] if key=="quality" else ("On" if settings[key] else "Off")
+			if key=="quality" and g.mobile:
+				value+="    •    "+("30 FPS cap" if settings.quality==0 else "60 FPS cap")
 			button(x,y+78+j*69,553,56,{"sound":"Sound","assist":"Parking guides","touch":"Show touch controls","motion":"Camera smoothing","quality":"Graphics","night":"Night lighting"}[key]+"     /     "+value,"set_"+key)
 			j+=1
 		button(x,y+504,553,57,"Save settings","close",1)

@@ -158,7 +158,7 @@ func car_arrow(ui):
 	var g=ui.g
 	var walk=g.chapter.walk
 	var target=Vector3(g.m.pos.x,1.85,g.m.pos.y)
-	var pos=g.camera.unproject_position(target)/ui.scale_ui
+	var pos=(g.camera.unproject_position(target)-ui.origin)/ui.scale_ui
 	var delta=(g.m.pos-walk.p).rotated(-walk.yaw)
 	var direction=Vector2.DOWN
 	var bounds=Rect2(104,163,ui.W-208,ui.H-304)

@@ -185,7 +185,7 @@ func draw(ui):
 	var label="Cancel"
 	var act="cancel_shop"
 	if phase=="quote":
-		hint="Confirm payment with E or cancel with Esc"
+		hint="Tap Pay to confirm or Cancel to leave." if g.touch() else "Confirm payment with E or cancel with Esc"
 		label="Pay   "+str(item[1])+" Cr    E"
 		act="use"
 		ui.button(x+398,y+19,97,56,"Cancel","cancel_shop",4,16)

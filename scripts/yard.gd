@@ -243,7 +243,7 @@ func tick(g,dt):
 		var right=Input.is_key_pressed(KEY_D) or g.hud.pressed("right")
 		var left=Input.is_key_pressed(KEY_A) or g.hud.pressed("left")
 		var back=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or g.hud.pressed("brake")
-		stride=walk.advance(g,Vector2(int(right)-int(left),int(back)-int(g.gas())).rotated(walk.yaw),dt)
+		stride=walk.advance(g,(g.controls.walking(g.hud)+Vector2(int(right)-int(left),int(back)-int(g.gas()))).rotated(walk.yaw),dt)
 	elif stage=="sweets":
 		family[1].position.z=lerpf(.17,1.99,smoothstep(0.,1.1,elapsed))
 		var limbs=g.world.joints(family[1])
@@ -271,10 +271,12 @@ func draw(ui):
 		var into=in_slot(g)
 		var forward=(cos(pilot.yaw)<0.)!=inbound
 		var verb="W  /  Go" if forward else "Hold S  /  Reverse"
+		if g.touch():
+			verb="Go" if forward else "Hold Brake to reverse"
 		ui.panel(24,21,585,104,ui.CARD)
 		ui.txt(45,55,"HOME   /   BAY 0%d     •     %s"%[g.c.STOCK.find(bay_index)+1,g.m.TITLES[bay_index]],21,ui.MINT,true)
 		ui.txt(45,82,verb+(" to your bay" if inbound else " to the striped gate"),19,ui.PAPER,true)
-		ui.txt(45,107,"A / D   Steer      •      Space   Stop      •      E   Confirm",16,ui.MUTED)
+		ui.txt(45,107,"Stop in the marked area, then tap to confirm." if g.touch() else "A / D   Steer      •      Space   Stop      •      E   Confirm",16,ui.MUTED)
 		ui.button(w-147,23,121,54,"Pause","pause")
 		ui.panel(w-323,21,165,56,ui.CARD)
 		ui.txt(w-308,57,"%s   %02d km/h"%["D" if pilot.gear>0 else "R",roundi(absf(pilot.speed)*3.6)],20,ui.AMBER,true)
@@ -298,11 +300,10 @@ func draw(ui):
 			ui.button(w*.5-178,h-105,356,65,"Take the keys    E" if stage=="gift" else "Take mithai    E","use",1,21)
 		return
 	ui.button(w-308,24,161,50,"Go upstairs","upstairs",4,17)
-	for b in [[0,-1,"W","gas"],[-1,0,"A","left"],[0,0,"S","brake"],[1,0,"D","right"]]:
-		ui.button(109+b[0]*82,h-99+b[1]*79,76,72,b[2],b[3],4,23)
+	g.controls.draw_walk(ui)
 	var id=nearest(g)
 	if id>=0:
 		ui.button(w-399,h-102,368,65,"Drive "+g.m.TITLES[id]+"    E","use",1,20)
 	else:
 		ui.panel(w-431,h-102,400,66,ui.CARD,16)
-		ui.txt(w-411,h-62,"Walk up to a car and press E to drive",18,ui.PAPER,true)
+		ui.txt(w-411,h-62,"Walk up to a car and tap Drive" if g.touch() else "Walk up to a car and press E to drive",18,ui.PAPER,true)

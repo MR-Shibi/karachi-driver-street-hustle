@@ -191,7 +191,7 @@ func tick(g,dt):
 	var right=Input.is_key_pressed(KEY_D) or hud.pressed("right")
 	var back=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or hud.pressed("brake")
 	yaw+=dt*2.2*(int(Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_LEFT)))
-	var dir=Vector2(int(right)-int(left),int(back)-int(g.gas())).rotated(yaw)
+	var dir=(g.controls.walking(g.hud)+Vector2(int(right)-int(left),int(back)-int(g.gas()))).rotated(yaw)
 	var distance=advance(g,dir,dt)
 	ch.progress=.58-p.y if inside else p.distance_to(g.m.pos)
 	if not inside and dt>0:
@@ -276,6 +276,8 @@ func draw(ui):
 		var sku=ch.retail.nearby(g).kind
 		title=ch.retail.SIGNS[sku]+"   /   "+g.c.GOODS[sku][0]+"   •   "+str(g.c.GOODS[sku][1])+" Cr"
 		help="Press E to ask. Check the price before paying."
+	if g.touch():
+		help=help.replace("WASD   Walk","Stick to walk").replace("E   Interact","Tap to interact").replace("WASD or the buttons below","the stick").replace("Press E","Tap the action").replace("Open the map with M.","Tap Map.").replace("Use G","Tap Garage")
 	if command=="Get in" and not g.services.present(g,0) and target==g.m.pos:
 		title="Parked    /    "+g.m.TITLES[g.m.model]
 	ui.panel(25,22,563,86,ui.CARD,16)
@@ -300,10 +302,9 @@ func draw(ui):
 		var y=194 if g.c.errand==2 and not inside else h-226
 		ui.panel((w-width)/2,y,width,48,ui.OIL,18)
 		ui.txt((w-width)/2,y+31,ch.line,19,ui.PAPER,false,width,HORIZONTAL_ALIGNMENT_CENTER)
-	for b in [[0,-1,"W","gas"],[-1,0,"A","left"],[0,0,"S","brake"],[1,0,"D","right"]]:
-		ui.button(109+b[0]*82,h-99+b[1]*79,76,72,b[2],b[3],4,23)
+	g.controls.draw_walk(ui)
 	if command != "":
-		ui.button(w-326,h-109,298,73,command+"     E","use",1,21)
+		ui.button(w-326,h-109,298,73,command+("" if g.touch() else "     E"),"use",1,21)
 	elif not g.touch():
 		ui.panel(w-316,h-82,290,49,ui.CARD,15)
 		ui.txt(w-295,h-51,"Drag or use Left / Right to look",16,ui.PAPER,true)

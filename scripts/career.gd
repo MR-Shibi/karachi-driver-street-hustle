@@ -77,7 +77,9 @@ func repair():
 var intro_seen = false
 var demo_played = false
 var errand=0 # 0 pending, 1 collect milk, 2 take home, 3 delivered
-var options = {"sound":true, "assist":true, "quality":1, "motion":true, "touch":false, "night":true}
+const LEVELS=["quality","steering","sensitivity"]
+var options = {"sound":true, "assist":true, "quality":1, "motion":true, "touch":false, "night":true,
+	"steering":0, "sensitivity":1, "invert":false}
 
 func offers():
 	var result = []
@@ -379,9 +381,9 @@ func restore(data):
 	if typeof(data.get("settings")) == TYPE_DICTIONARY:
 		for key in options:
 			var v = data.settings.get(key)
-			if typeof(v) == TYPE_BOOL and key != "quality":
+			if typeof(v) == TYPE_BOOL and key not in LEVELS:
 				options[key] = v
-			elif key == "quality" and typeof(v) in [TYPE_FLOAT,TYPE_INT] and v >= 0 and v <= 2:
+			elif key in LEVELS and typeof(v) in [TYPE_FLOAT,TYPE_INT] and v>=0 and v<=2 and v==int(v):
 				options[key] = int(v)
 	stage = "idle"
 	online = false

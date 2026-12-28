@@ -5,6 +5,8 @@ A browser-first Karachi cab career with an open neighbourhood. Banao Express 202
 
 ## 2. Current Status
 
+**Android controls and free drive integration** | Connected buttons, wheel and calibrated tilt to lessons, home manoeuvres and free driving. Added walking stick, camera drag, saved sensitivity, tilt inversion, safe area margins and Android Back. Fixed numeric settings after JSON reload. Eco starts at a 30 FPS cap, Balanced and High target 60. After the licence, Drive with friends opens a keypad and a separate unsaved session. Direction markers track nearby drivers. Focus loss closes the room. Desktop checks passed for touch inputs, two complete game instances, connection loss and preservation of both careers.
+
 **Direct friend rooms** | Added 15 Hz ENet free drives with a six-digit room code, one host and up to three guests. Only numeric car poses, stock IDs, brake lights, headlights and horn signals are exchanged. No licence names, dates or ledger entries. Four loopback peers passed wrong-code, malformed state, roster, timeout and reconnect tests. Requires a reachable host. No relay, matchmaking or external service.
 
 **Android playtest 0.18.0 · export and rendering** | Android first, local testing before any release. The separate playtest package targets both ARM variants, bundles spoken names and uses the shared lightweight material path, distance batching and smaller mirrors. A signed trial export verified with Android SDK tools. Previewed the phone profile on the desktop GPU at 1560 × 720. Physical phone testing is pending.

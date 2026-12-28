@@ -96,7 +96,7 @@ func submitted(_value,g,i):
 func layout(u):
 	for i in fields.size():
 		var f=fields[i]
-		f.position=Vector2(u.W*.5-261+X[i],u.H*.5-111+106*mini(1,i))*u.scale_ui
+		f.position=u.origin+Vector2(u.W*.5-261+X[i],u.H*.5-111+106*mini(1,i))*u.scale_ui
 		f.size=Vector2(WIDTHS[i],57)
 		f.scale=Vector2.ONE*u.scale_ui
 

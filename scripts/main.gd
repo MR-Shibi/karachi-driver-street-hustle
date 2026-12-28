@@ -17,6 +17,10 @@ var map=District.new()
 var world=Art.new()
 var skid_marks=preload("res://scripts/skid.gd").new()
 var hud=HUD.new()
+var convoy=preload("res://scripts/convoy.gd").new()
+var controls=preload("res://scripts/touch_drive.gd").new()
+var mobile=OS.has_feature("android")
+var compact=mobile or OS.has_feature("web")
 var camera=Camera3D.new()
 var camera_mode=0
 var chase_yaw=0.
@@ -104,7 +108,7 @@ func make_view():
 func _ready():
 	if OS.has_feature("web"):
 		inspect_run=str(JavaScriptBridge.get_interface("window").location.hash)=="#qa"
-	if OS.has_feature("web"):
+	if compact:
 		home.options.quality=0
 	var timer=Time.get_ticks_msec()
 	home.load_slots()
@@ -113,7 +117,7 @@ func _ready():
 	world.district(map)
 	traffic=preload("res://scripts/traffic.gd").new(world,map)
 	traffic.street.deferred_pose=DisplayServer.get_name()!="headless"
-	for i in range(1 if OS.has_feature("web") else 3):
+	for i in range(1 if compact else 3):
 		cars.append(world.car(i))
 		school.mark(world,cars[i],i,home.lessons)
 	showroom=world.part(world,Vector3(390,0,0))
@@ -129,7 +133,7 @@ func _ready():
 	world.piece(showroom,Vector3(-5,5,-6),Vector3(55,12,0.5),"294650")
 	for side in range(-4,6):
 		world.piece(showroom,Vector3(side*1.5,3,-5.6),Vector3(0.045,6,0.1),"e7a84d")
-	for i in range(0 if OS.has_feature("web") else 3):
+	for i in range(0 if compact else 3):
 		var display=world.car(i)
 		display.node.reparent(showroom,false)
 		exhibits.append(display)
@@ -148,7 +152,7 @@ func _ready():
 		var obj=world.piece(world.part(world),Vector3.ZERO,Vector3(0.24,0.042,1.17),"54ffba")
 		dots.append(obj)
 	camera.near=0.06
-	camera.far=137 if OS.has_feature("web") else 280
+	camera.far=137 if compact else 280
 	var layer=CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(hud)
@@ -163,7 +167,9 @@ func _ready():
 
 func settings():
 	var preset=int(home.options.quality)
-	if OS.has_feature("web"):
+	if mobile:
+		Engine.max_fps=30 if preset==0 else 60
+	if compact:
 		camera.far=[98.,124.,150.][preset]
 	world.get_node("Evening").shadow_enabled=preset>0
 	world.lighting(home.options.night)
@@ -181,7 +187,9 @@ func render_scale():
 	overlay_key=[]
 	var level=int(home.options.quality)
 	var scale=[.75,.9,1.][level]
-	if OS.has_feature("web"):
+	if mobile:
+		scale=clampf(float([960,1200,1600][level])/viewport.size.x,.25,1.)
+	elif OS.has_feature("web"):
 		# Retina and 4K displays otherwise ask an integrated GPU to draw
 		# millions of extra pixels. The map and HUD keep native resolution.
 		var width=viewport.get_window().size.x
@@ -190,7 +198,7 @@ func render_scale():
 	viewport.scaling_3d_scale=scale
 
 func touch():
-	return home.options.touch or DisplayServer.is_touchscreen_available()
+	return mobile or home.options.touch or DisplayServer.is_touchscreen_available()
 
 func title():
 	chapter.hide(self)
@@ -321,9 +329,20 @@ func notify(message):
 	note_life=3.3
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+	if not is_node_ready():
+		return
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST:
+		if page=="menu":
+			get_tree().quit()
+		else:
+			action("pause" if page=="" else "close")
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]:
+		controls.reset()
 		hud.held.clear()
 		m.cancel_pedal()
+		if convoy.active or convoy.waiting:
+			convoy.leave(self,"Drive closed while away. Rejoin when ready.")
+			return
 		if page=="school":
 			school.pause(self)
 		elif page=="":
@@ -382,6 +401,8 @@ func ride_alert():
 			sound.feedback.play()
 
 func action(a):
+	if controls.handle(self,a) or convoy.handle(self,a):
+		return
 	if page=="licence":
 		licence.action(self,a)
 		return
@@ -738,11 +759,12 @@ func _physics_process(dt):
 	var right=Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or hud.pressed("right")
 	brake_light=Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or hud.pressed("brake")
 	var hand=Input.is_key_pressed(KEY_SPACE) or hud.pressed("hand")
+	var turn=controls.axis(self,dt,int(right)-int(left))
 	if page=="chapter":
-		yard.physics(self,dt,int(right)-int(left),gas(),brake_light,hand)
+		yard.physics(self,dt,turn,gas(),brake_light,hand)
 		return
 	if page=="school":
-		school.tick(self,dt,int(right)-int(left),gas(),brake_light,hand)
+		school.tick(self,dt,turn,gas(),brake_light,hand)
 		return
 	if inspect_run:
 		start_us=Time.get_ticks_usec()
@@ -769,7 +791,7 @@ func _physics_process(dt):
 		if walking<=0 and crashes.strike(self,arrival.agent,arrival.axis,m.travel_axis()*m.speed,arrival.velocity,false):
 			vehicle_hit=true
 	if crashes.player==null:
-		m.drive(dt,int(right)-int(left),gas() and walking<=0,brake_light,hand or walking>0,map,extra)
+		m.drive(dt,turn,gas() and walking<=0,brake_light,hand or walking>0,map,extra)
 		brake_light=m.braking
 		if m.impact:
 			var target=m.parking_hit
@@ -887,7 +909,9 @@ func update_camera(dt,snap=false):
 			var target_length=lerpf(back,3.6,reveal)
 			# Retract immediately and only ease out after the obstruction clears.
 			chase_reach=target_length if reset else move_toward(chase_reach,target_length,12.*dt)
-			var boom=Vector2.DOWN.rotated(chase_yaw)
+			if not hud.pressed(""):
+				controls.glance=move_toward(controls.glance,0.,dt*3.8)
+			var boom=Vector2.DOWN.rotated(chase_yaw+controls.glance)
 			var delta=boom*chase_reach
 			var steps=maxi(1,ceili(delta.length()/0.24))
 			for j in range(1,steps+1):
@@ -932,6 +956,7 @@ func walk_guest(dt):
 	party.advance(self)
 
 func _process(dt):
+	convoy.tick(self,dt)
 	if boot_frames < 3:
 		boot_frames+=1
 		if boot_frames==3 and OS.has_feature("web"):
@@ -942,6 +967,7 @@ func _process(dt):
 		view.render_target_update_mode=SubViewport.UPDATE_DISABLED if lock else SubViewport.UPDATE_ALWAYS
 		overlay_key=[]
 		if lock:
+			controls.reset()
 			hud.held.clear()
 	if frozen:
 		note_life-=dt
@@ -968,7 +994,8 @@ func _process(dt):
 	sound.bikes(traffic.agents,chapter.walk.p if outside else m.pos,dt,(page=="" or outside) and home.options.sound)
 	services.update_floor(self)
 	world.market.update(camera.position,dt if home.options.motion else 0.)
-	family_call.tick(self,dt)
+	if not convoy.active:
+		family_call.tick(self,dt)
 	note_life-=dt
 	bump_flash=maxf(0,bump_flash-dt)
 	if page=="":
@@ -994,7 +1021,7 @@ func _process(dt):
 		camera.fov=39 if page=="inspect" else 46
 	elif page=="chapter":
 		chapter.tick(self,dt)
-	elif page not in ["menu","settings","help"] and is_node_ready():
+	elif page not in ["menu","settings","help","friends"] and is_node_ready():
 		world.pose(cars[m.model],m,brake_light,camera_mode==1)
 		update_camera(dt,was_preview)
 		if page=="" and traffic.street.deferred_pose:

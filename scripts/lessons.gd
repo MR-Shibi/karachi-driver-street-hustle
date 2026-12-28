@@ -212,6 +212,8 @@ func speak(g,key):
 func pause(g):
 	if phase=="drive":
 		phase="paused"
+		g.controls.reset()
+		g.hud.held.clear()
 		motor.cancel_pedal()
 		g.sound.voice.stream_paused=true
 
@@ -352,7 +354,7 @@ func draw(u):
 		var gap=absf(stop_zone.position.z)-distance()
 		var cmd="Hold S / Down to reverse" if index==1 else "W / Up   •   Start straight. Tap A / D to adjust."
 		if u.g.touch():
-			cmd="Hold Brake to reverse" if index==1 else "Start straight. Tap arrows to adjust."
+			cmd="Hold Brake to reverse" if index==1 else ["Tap arrows to adjust.","Drag the wheel to steer.","Hold level, then tilt gently."][u.g.home.options.steering]
 		if index==3:
 			cmd="Tap Go  •  Maximum 20 km/h" if u.g.touch() else "Tap W and coast  •  Maximum 20 km/h"
 		if prompted:
